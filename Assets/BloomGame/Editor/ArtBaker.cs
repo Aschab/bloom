@@ -27,7 +27,19 @@ namespace BloomGame.EditorTools
             c.ink = Mat("Ink", "Ink"); c.inkTwoSided = Mat("InkTwoSided", "Ink", m => m.SetFloat("_Cull", 0)); c.inkCrowd = Mat("InkCrowd", "Ink", m => { m.EnableKeyword("_CROWD"); m.SetFloat("_Mode", 1); m.SetFloat("_Outline", .014f); }); c.inkFlora = Mat("InkFlora", "Ink", m => { m.EnableKeyword("_FLORA"); m.SetFloat("_Mode", 2); m.SetFloat("_Cull", 0); });
             c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
             c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = Sounds();
+            foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni" }) CheckFacing(n);
             EditorUtility.SetDirty(c); AssetDatabase.SaveAssets(); Scene(); Debug.Log($"BLOOM rebuilt: {c.girlClips.Length} hero clips, {c.crowd.Length} soldiers, {c.props.Length} props, {c.sounds.Sum(s => s.clips.Length)} sounds");
+        }
+
+        /// <summary>Characters must look along +Z with their right hand on +X, or every attack reads backwards.</summary>
+        static void CheckFacing(string model)
+        {
+            var path = Models + model + ".fbx"; var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path)); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().First(c => c.name == "Idle").SampleAnimation(go, 0);
+            var bones = go.GetComponentsInChildren<Transform>(); Vector3 At(string n) => bones.First(b => b.name == n).position;
+            var side = At("RightUpperArm") - At("LeftUpperArm"); var front = Vector3.Cross(side, At("Head") - At("Hips"));
+            if (side.x < 0 || front.z < 0) Debug.LogError($"BLOOM {model} faces the wrong way: right side {side}, front {front.normalized}");
+            Object.DestroyImmediate(go);
         }
 
         static Texture2D Tex(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "UI/" + n + ".png");

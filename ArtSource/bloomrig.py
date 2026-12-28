@@ -294,10 +294,13 @@ def export(name, objs, clips=None):
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
+    roots = [o for o in objs if o.parent is None]
+    for o in roots: o.rotation_euler.z += math.pi      # Unity's axis baking turns models round; ArtBaker checks the result
     bpy.ops.export_scene.fbx(filepath=f'{MODELS}/{name}.fbx', use_selection=True, object_types={'ARMATURE', 'MESH'},
         apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y', mesh_smooth_type='FACE', colors_type='SRGB',
         add_leaf_bones=False, bake_anim=clips is not None, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False,
         bake_anim_simplify_factor=0.0)
+    for o in roots: o.rotation_euler.z -= math.pi
     if clips is not None:
         with open(f'{MODELS}/{name}.clips.json', 'w') as f: json.dump(dict(fps=FPS, clips=clips), f, indent=1)
     print('EXPORTED', name, sum(len(o.data.polygons) for o in objs if o.type == 'MESH'), 'faces')
