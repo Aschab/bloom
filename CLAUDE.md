@@ -1,0 +1,59 @@
+# BLOOM
+
+Third-person ink-painting musou roguelite. The girl fights crowds with a giant brush; what the player does in battle becomes a unique painting and timelapse. Goal: a polished, replayable commercial release on Steam for Windows, macOS and Steam Deck.
+
+**Team.** Claude writes all code and most assets. The user owns design direction, taste and playtesting.
+
+## Sources of truth
+1. The user's latest direction. 2. This file and `PROGRESS.md`. 3. `Share/` (design bible, concept art, data).
+
+`Share/` is a guide, not a contract. Change it when something plays better, and edit the affected doc so it never contradicts the game. Its process rules (test-first on every task, Windows only, seven modules) are replaced by this file.
+Read only what the task needs: `Share/Design/Combat.md` (controls, combat), `Valley.md` (first map), `Guardians.md` (bosses), `Run.md` (rewards), `World.md` (story, later maps), `Presentation.md` (UI, text, audio), `Share/Engineering/Painting.md` (painting), `Share/Art/` (look, palette).
+
+Start each session with `PROGRESS.md`. Update it when a milestone, decision or open risk changes. Keep it under a page.
+
+## How we work
+- Fun first: playable and good-feeling beats complete. Get it on screen early, then iterate.
+- Decide technical matters alone. Ask only about taste, scope, money or anything irreversible.
+- For feel questions, give the user a short test: what to open, what to press, what to judge (3 steps at most, one question each).
+- Push back when a design idea hurts the game, and offer an alternative.
+- Report honestly: say what was run, what was not, and what only the user can judge.
+
+## Code
+- Unity 6000.3.9f1, URP, Input System. Do not upgrade the editor or packages without a reason.
+- Root namespace is `BloomGame`, never `Bloom` (it collides with URP's `Bloom` effect).
+- Our files live in `Assets/BloomGame/`; imported packs in `Assets/ThirdParty/`. Never edit third-party code: wrap it.
+- Assemblies: `Core` (plain C# rules: combat, crowd, rewards, painting layout; no scene access), `Game` (MonoBehaviours, rendering, UI, audio, saves), `Editor`, `Tests`. Core never references Game.
+- Rules run at a fixed 60 Hz tick and emit events. Visuals, audio, UI and the painting only listen. Animation never decides damage timing.
+- Tuning lives in data files, not in code. New techniques, enemies and upgrades should be mostly data plus small reusable effects.
+- Crowds are arrays drawn with GPU instancing, never one GameObject with an Animator per soldier. No per-frame allocations in combat; pool everything spawned.
+- Seeded random for anything that affects a run or a painting.
+- All player-facing text goes through localization keys. All input goes through actions with rebindable glyphs.
+- Small files, clear names, no speculative abstractions. Add a system when a second use appears. Delete dead code.
+- Comments only for a non-obvious *why*.
+- Tests only for rules that break silently: combo and mixture logic, rewards, save/load, painting determinism. No tests for visuals, wiring or tuning values.
+
+## Polish bar
+A feature is done when it has anticipation, impact, sound, camera and controller response, and reads clearly in a full crowd. Telegraphs always win over effects. Every shake, flash and rumble respects its accessibility setting. UI must be readable at 1280x800 and fully usable with a controller.
+
+## Performance
+Target 60 fps at 1080p on a mid-range PC and at 1280x800 on Steam Deck. Steam Deck runs the Windows build through Proton. Test with a full crowd, and measure before claiming a number.
+
+## Assets
+- Library: `/Volumes/Arturonchis/superserious/PurePackages/Assets` (read only). Copy only what is used, always with its `.meta` file so references survive. Skip demo folders. Never copy whole audio packs.
+- New models, rigs and animations: Blender through MCP. Keep sources in `ArtSource/` (outside Assets), export FBX, 1 unit = 1 m.
+- Concept images in `Share/Art` are references, never shipped as game art.
+- Log each imported or generated pack in `Assets/ThirdParty/SOURCES.md` with source and license. Never make the repo public: it holds licensed files.
+
+## Git and checks
+- Work on `master` in small working commits, and push after each one. Binary files go through LFS (10 GB free quota: do not commit large files that will churn).
+- Never commit a project that does not compile.
+- Editor: `/Volumes/Arturonchis/Unity/Hub/Editor/6000.3.9f1/Unity.app/Contents/MacOS/Unity`. Batch mode fails while the user has the project open; never close their editor.
+- After changing `Share/Data`, run `python3 Share/Tools/validate.py`.
+
+## Where things are
+- Live tuning: `Assets/BloomGame/Resources/Data/` (`Combat.json`, `Enemies.csv`, `Bosses.json`, `Valley.json` for the chapter, `Painting.json`, `English.csv`). `Share/Data` is only the original proposal.
+- Models and animations: `ArtSource/build.sh` regenerates every FBX from scripts. Then run the menu Bloom > Rebuild art and arena, which bakes crowd animation, materials, `ArtCatalog` and the Arena scene. Never edit `Art/Generated` by hand.
+- `Game.cs` is the loop, `Flow.cs` moves between title, lessons, chapter and free fight, `React.cs` answers battle events, `Store.cs` keeps settings, run and gallery, `Screens.cs` draws menus. Automated runs save nothing unless given `-bloomdata <folder>`.
+- `AutoPlay.cs` films and times the game without a player: `Bloom -batchmode -bloomcapture <folder> [-bloomscript RRGB] [-bloomarmy 300] [-bloomticks 900] [-bloomevery 40]`. Look at frames after every visual change. `-bloomevery 6000` renders every frame for timing. Add `-bloommode title|lessons|chapter|free`, and for a chapter `-bloomcleared bridge,west` to start further in.
+- While the user's editor is open, compile, test and build in a synced copy of the project outside this folder.
