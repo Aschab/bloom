@@ -1,0 +1,27 @@
+# Player-facing language, interface and sound
+## Voice policy
+Characters communicate through written overlays. No spoken lines, synthesized speech, recorded muttering or voice-like syllable tracks. A short optional brush flick or instrumental note can identify a speaker. Silence it independently. Expressions, gestures and changes in ink weight carry emotion. Never map one sound to each letter. Do not block platform screen readers.
+
+## English first
+Install the editor-compatible Unity Localization package at project creation. One English locale (en). Use String Tables for UI and narrative, Smart Strings with named arguments. Data/English.csv is the initial import source. Map its three columns to key, source value and translator note in an editor importer. Preserve persistent table IDs across reimport, never key content by English. Add translations in separate columns or tables. Save IDs, raw values, timestamps and speaker IDs, never rendered prose. Pass dynamic bindings as inline action sprites with text alternatives. Use full messages, locale-aware number and plural forms and Unicode fonts with licensed fallback. Never concatenate translated fragments or bake words into art. Include boss names, move labels, tutorial text, seal prompts, export messages, achievements and accessibility text. Storefront localization is separate. 
+   
+Resolve saved locale → supported system locale → en. A missing entry falls back to English and logs once. Missing English is a CI error. Refresh open overlays, choices and prompt glyphs on locale or input change without reopening or rerolling. Allow independent scale 100–175%, adjustable background, reflow, controller scrolling and line height. Test pseudo-locales with +50% expansion, combining accents, CJK glyphs and RTL layout with correctly shaped text before enabling any new locale. No flags as language identifiers. Provide translator context for names and variables. Keep user art free of localized UI. Give exports locale-neutral stable filenames.
+ 
+## Flow and focus
+| Surface | Presentation and first focus | Exit |
+|---|---|---|
+| Title | Continue if valid save, else Begin. Settings, Quit | Confirm quit |
+| Workshop | Brush rack, gallery, sketchbook, seal, scroll. List equivalent to walking | Back to title |
+| Field | Top left HP, portrait, white diamonds. Map top right. Bottom left three wells with glyphs, triangle R, leaf G, wave B. Ink slash, Inspiration flower, current pair preview. | Menu pauses, View opens map |
+| Reward | Compare candidate to current with branch path, formulas, tags and replace costs. Focus first card. | Back banks, confirm commits once |
+| Lake | Boss bar at top, phase ticks, readable danger arcs. Hide optional pins | Final stroke then reveal |
+| Results | Full artwork first. Watch, save PNG, export video, continue | Back to gallery or return to route |
+| Gallery | Chronological thumbnails, filter unfinished, pan and zoom scroll, replay, cancel export | Restore focus to selected work |
+| Settings | Controls, language, mix, assists, motion, contrast and text | Apply, cancel and reset with confirmation |
+ 
+South confirms and East cancels in UI, D-pad navigates. Keep a focus stack for nested modals, block gameplay on UI frames. On disconnect auto-pause and show reconnect or keyboard. Provide remapping, invert Y, hold alternative, vibration scale, camera shake zero, high contrast, no flashes, reduced particles and optional fixed framing. Friendly text cannot obscure enemy tells. 
+   
+Dialogue priority story > tutorial > chatter. Pin lines to a safe margin with speaker name and symbol, two lines at normal scale, wrap to pages by measured width. Ambient duration max(3 s, graphemes/14 + 1 s), postpone during hard tells. No mandatory input during battle. Critical text pauses in safe scenes and awaits confirmation by default. Allow instant whole lines, history, adjustable auto advance. Cancel cosmetic chatter at transitions, queue important entries. Never time a critical choice against reading speed. Final Stroke has a pause-to-choose assist.
+ 
+## Nonverbal score
+Original instrumental layers only. Workshop dry brush and sparse plucked notes. Valley bed is bamboo wind and water, add low drums at first well, string tremolo as river rises and wide resonant percussion at eclipse. Crossfade layers at phrase boundaries without scheduling combat to music. R wood impact, G reed crack, B water sweep, M echo, Y bell, C whirl, K brief silence, W breath of air. Prioritise threats over score, duck music 4 dB for major attacks. Aggregate fodder impacts per 60 ms window. Separate master, music, environment, combat, narrative cue and UI buses. Provide optional visual sound-direction markers. No vocal stems or music in default share exports.

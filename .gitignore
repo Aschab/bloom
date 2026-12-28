@@ -1,0 +1,31 @@
+# Unity
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]uild/
+/[Bb]uilds/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.booproj
+*.unityproj
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+/Assets/AddressableAssetsData/*/*.bin*
+/Assets/StreamingAssets/aa*
+
+# Tools and OS
+.vscode/
+.idea/
+.DS_Store
+__pycache__/
+*.blend1
+*.blend2
+.claude/settings.local.json

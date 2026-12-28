@@ -1,0 +1,10 @@
+# Data contract v1
+UTF-8. Lowercase ASCII stable IDs. Rules.json is the scalar settings object. Other JSON files are ordered arrays of objects. CSV uses a header and standard quoted fields. Import with a CSV reader. Bind name and description to English.csv keys. Add future rows before UI use. All numerical values are first-pass balance settings. Validation checks structure, not game feel.
+ 
+**Techniques.** timingMs is startup, active, recovery. Apply the same segment durations to each step except finishers (recovery ×1.2). moveM gives metres by step. Arc 150° centred ahead, fan 90°, disc centred at end of movement, lane 3 m wide. Reach defines radius or length. Step damage ×1/1.15/1.6. Double splits equally with separate contact at start and halfway. Sweep standard, launch_circle full circle knockback, branch three rays in fan, pull 4 m inward, root_burst binds 1 s, pass straight, curve arcs 45° to stick side default right, lift launches. Poise R/G/B 80/35/25. Colour semantics survive shape changes. Round once after all modifiers.
+ 
+**Paths.** Base ID → a or b → matching numbered leaf. No stacking siblings. Shared mechanics authored once per effect, VFX follow the base pigment. Wide adds 25% reach and ×1.1 damage. Focused gives ×1.35 damage with ×0.9 reach. Vortex adds 4 m pull and ×1.3 finisher damage. Petals emit three seekers at 20% each to unique targets within 12 m per finisher. Echo repeats final impact at 55% after 0.5 s. Breaker gives ×1.25 damage and doubles poise. Avoid scaling movement through radius stats.
+ 
+**Upgrades.** Unique by id. Match exact effect string. Add percent fields within their category. max_hp removes max and clamps current on drop, no swap healing exploit (grant once per run). heal applies from next objective. Cyan uses 6 m circle, garden 5 m radius max two. All bonus hits are secondary. No resource generation, event loops or extra combo steps.
+ 
+**Field.** xz and radius in metres. Rewards are category IDs. Enemies CSV units in headers. Boss pattern arrays align by index to descending phase thresholds. Each move belongs to its boss. heart is a recovery-only opportunity. 

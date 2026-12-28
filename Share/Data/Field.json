@@ -1,0 +1,10 @@
+[
+{"id":"bridge","type":"general","xz":[0,-48],"radius":16,"reward":"regular"},
+{"id":"west","type":"well","xz":[-80,8],"radius":14,"reward":"technique"},
+{"id":"east","type":"well","xz":[80,10],"radius":14,"reward":"technique"},
+{"id":"south","type":"well","xz":[-49,-61],"radius":14,"reward":"technique"},
+{"id":"shrine","type":"challenge","xz":[65,-57],"radius":18,"reward":"regular"},
+{"id":"grove","type":"rescue","xz":[-79,65],"radius":22,"reward":"utility"},
+{"id":"river","type":"serpent","xz":[0,0],"radius":20,"reward":"evolution"},
+{"id":"lake","type":"wolf","xz":[0,60],"radius":35,"reward":"discovery"}
+]

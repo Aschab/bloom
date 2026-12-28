@@ -1,0 +1,182 @@
+[
+  {
+    "id": "wide",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "common",
+    "effect": "reach_pct",
+    "value": 15,
+    "name": "upgrade.wide",
+    "description": "effect.wide"
+  },
+  {
+    "id": "weight",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "common",
+    "effect": "poise_pct",
+    "value": 35,
+    "name": "upgrade.weight",
+    "description": "effect.weight"
+  },
+  {
+    "id": "surf",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "common",
+    "effect": "surf_pct",
+    "value": 40,
+    "name": "upgrade.surf",
+    "description": "effect.surf"
+  },
+  {
+    "id": "landing",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "common",
+    "effect": "air_pct",
+    "value": 35,
+    "name": "upgrade.landing",
+    "description": "effect.landing"
+  },
+  {
+    "id": "mono",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "common",
+    "effect": "mono_pct",
+    "value": 30,
+    "name": "upgrade.mono",
+    "description": "effect.mono"
+  },
+  {
+    "id": "ink",
+    "pool": "regular",
+    "utility": true,
+    "rarity": "common",
+    "effect": "token_ms",
+    "value": 1500,
+    "name": "upgrade.ink",
+    "description": "effect.ink"
+  },
+  {
+    "id": "paper",
+    "pool": "regular",
+    "utility": true,
+    "rarity": "common",
+    "effect": "max_hp",
+    "value": 180,
+    "name": "upgrade.paper",
+    "description": "effect.paper"
+  },
+  {
+    "id": "stitch",
+    "pool": "regular",
+    "utility": true,
+    "rarity": "common",
+    "effect": "heal",
+    "value": 65,
+    "name": "upgrade.stitch",
+    "description": "effect.stitch"
+  },
+  {
+    "id": "harmony",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "pure_count",
+    "value": 3,
+    "name": "upgrade.harmony",
+    "description": "effect.harmony"
+  },
+  {
+    "id": "magenta",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "M_echo_pct",
+    "value": 35,
+    "name": "upgrade.magenta",
+    "description": "effect.magenta"
+  },
+  {
+    "id": "yellow",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "Y_stun_ms",
+    "value": 800,
+    "name": "upgrade.yellow",
+    "description": "effect.yellow"
+  },
+  {
+    "id": "cyan",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "C_pull_m",
+    "value": 3,
+    "name": "upgrade.cyan",
+    "description": "effect.cyan"
+  },
+  {
+    "id": "white",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "white_pct",
+    "value": 30,
+    "name": "upgrade.white",
+    "description": "effect.white"
+  },
+  {
+    "id": "counter",
+    "pool": "regular",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "counter_pct",
+    "value": 40,
+    "name": "upgrade.counter",
+    "description": "effect.counter"
+  },
+  {
+    "id": "wind",
+    "pool": "regular",
+    "utility": true,
+    "rarity": "common",
+    "effect": "surf_speed_pct",
+    "value": 20,
+    "name": "upgrade.wind",
+    "description": "effect.wind"
+  },
+  {
+    "id": "ghost",
+    "pool": "masterpiece",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "repeat_every",
+    "value": 10,
+    "name": "upgrade.ghost",
+    "description": "effect.ghost"
+  },
+  {
+    "id": "sun",
+    "pool": "masterpiece",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "collision_radius_m",
+    "value": 3,
+    "name": "upgrade.sun",
+    "description": "effect.sun"
+  },
+  {
+    "id": "garden",
+    "pool": "masterpiece",
+    "utility": false,
+    "rarity": "rare",
+    "effect": "garden_s",
+    "value": 5,
+    "name": "upgrade.garden",
+    "description": "effect.garden"
+  }
+]

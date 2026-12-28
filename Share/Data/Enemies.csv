@@ -1,0 +1,6 @@
+id,hp,poise,speed_mps,range_m,windup_ms,active_ms,recovery_ms,damage
+ashigaru,105,45,4.2,2.5,650,160,1050,42
+parasol,260,125,3,2,850,220,1450,65
+tengu,130,50,5,18,1200,120,1900,48
+oni,590,230,2.7,4,1250,220,2100,115
+general,4800,540,5.8,6,920,300,1550,100

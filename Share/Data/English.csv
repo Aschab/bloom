@@ -1,0 +1,159 @@
+key,en,context
+tech.crescent,Scarlet Crescent,Base technique
+evo.crescent.a,Crimson Cyclone,Evolution
+evo.crescent.a1,Infernal Vortex,Evolution
+evo.crescent.a2,Thousand Petals,Evolution
+evo.crescent.b,Falling Sun,Evolution
+evo.crescent.b1,Meteor Shower,Evolution
+evo.crescent.b2,Solar Eclipse,Evolution
+tech.hammer,Mountain Splitter,Base technique
+evo.hammer.a,Tremor,Evolution
+evo.hammer.a1,Twin Fault,Evolution
+evo.hammer.a2,Ash Cloud,Evolution
+evo.hammer.b,Summit,Evolution
+evo.hammer.b1,Caldera,Evolution
+evo.hammer.b2,Peak Breaker,Evolution
+tech.roots,Awakening Spring,Base technique
+evo.roots.a,Reed Bed,Evolution
+evo.roots.a1,Willow Cage,Evolution
+evo.roots.a2,Flying Leaves,Evolution
+evo.roots.b,Deep Root,Evolution
+evo.roots.b1,Thicket,Evolution
+evo.roots.b2,Sacred Knot,Evolution
+tech.lotus,Lotus Field,Base technique
+evo.lotus.a,Lake Garden,Evolution
+evo.lotus.a1,Floating Isles,Evolution
+evo.lotus.a2,Petal Rain,Evolution
+evo.lotus.b,Lotus Heart,Evolution
+evo.lotus.b1,Reflection,Evolution
+evo.lotus.b2,Golden Seed,Evolution
+tech.river,Flowing River,Base technique
+evo.river.a,Current,Evolution
+evo.river.a1,Riptide,Evolution
+evo.river.a2,Silver Spray,Evolution
+evo.river.b,Deep Water,Evolution
+evo.river.b1,Undertow,Evolution
+evo.river.b2,Whitecap,Evolution
+tech.mist,Mist Dance,Base technique
+evo.mist.a,Cloud Step,Evolution
+evo.mist.a1,Vapour Ring,Evolution
+evo.mist.a2,Ice Needles,Evolution
+evo.mist.b,Dewpoint,Evolution
+evo.mist.b1,Double Moon,Evolution
+evo.mist.b2,Frost Edge,Evolution
+upgrade.wide,Wide Brush,Card title
+effect.wide,Increase primary reach by 15%.,Card body
+upgrade.weight,Heavy Ink,Card title
+effect.weight,Deal 35% more poise damage.,Card body
+upgrade.surf,Foam Trail,Card title
+effect.surf,Deal 40% more damage on a surfing strike.,Card body
+upgrade.landing,Falling Leaf,Card title
+effect.landing,Deal 35% more aerial damage.,Card body
+upgrade.mono,Single Hue,Card title
+effect.mono,Pure primary finishers deal 30% more damage.,Card body
+upgrade.ink,Deep Ink,Card title
+effect.ink,Store black ink for 1.5 seconds longer.,Card body
+upgrade.paper,Layered Paper,Card title
+effect.paper,Gain 180 maximum and current health.,Card body
+upgrade.stitch,Paper Mender,Card title
+effect.stitch,Heal 65 after each completed objective.,Card body
+upgrade.harmony,Quiet Harmony,Card title
+effect.harmony,Earn white after three pure finishers.,Card body
+upgrade.magenta,Double Exposure,Card title
+effect.magenta,Magenta hits echo once after half a second for 35%.,Card body
+upgrade.yellow,Golden Dust,Card title
+effect.yellow,Yellow stuns ordinary soldiers for 0.8 seconds.,Card body
+upgrade.cyan,River Mouth,Card title
+effect.cyan,Cyan pulls nearby soldiers 3 metres on impact.,Card body
+upgrade.white,Dawn,Card title
+effect.white,White strikes deal 30% more damage.,Card body
+upgrade.counter,Nightfall,Card title
+effect.counter,Black strikes deal 40% more damage.,Card body
+upgrade.wind,Tailwind,Card title
+effect.wind,Surf 20% faster.,Card body
+upgrade.ghost,The Hundred Hands,Card title
+effect.ghost,Every tenth primary repeats once at full power.,Card body
+upgrade.sun,The Red Sun,Card title
+effect.sun,Body collisions splash 60 damage within 3 metres.,Card body
+upgrade.garden,Endless Spring,Card title
+effect.garden,Green finishers grow a five-second garden dealing 50 damage each second.,Card body
+title.game,BLOOM,title
+title.continue,Continue,title
+title.new,Begin a scroll,title
+title.settings,Settings,title
+title.quit,Quit,title
+work.gallery,Gallery,work
+work.sketch,Sketchbook,work
+work.seal,Choose a seal,work
+work.brush,Brush rack,work
+work.route,Choose a landscape,work
+map.wells,Inkwells restored {count}/2,map
+map.river,Follow the River Serpent,map
+map.lake,Approach the lake,map
+map.shrine,Try three different moves,map
+map.grove,Protect the cranes,map
+map.bridge,Meet the General,map
+hud.hits,Hits {count},hud
+hud.counter,Counter,hud
+hud.form,Become the Goddess,hud
+hud.white,White charges {count}/3,hud
+hud.ink,Black ink ready,hud
+hud.rank,Inspiration,hud
+hud.final,Choose the final stroke,hud
+hint.red,Press {action} to sweep the line.,hint
+hint.surf,Hold {action} after dodging to surf.,hint
+hint.black,Dodge just before impact. Strike to release the ink.,hint
+hint.harmony,Land three different colours to earn white.,hint
+reward.choose,Choose a technique,reward
+reward.retain,Keep and strengthen,reward
+reward.bank,Open rewards,reward
+reward.reroll,Reroll,reward
+reward.pass,Pass,reward
+reward.swap,Replace {item},reward
+pause.resume,Resume,pause
+pause.retire,Retire and keep the painting,pause
+pause.confirm,Finish this run?,pause
+common.back,Back,common
+common.cancel,Cancel,common
+common.confirm,Confirm,common
+common.retry,Retry,common
+gallery.valley,Valley of a Thousand Moons,gallery
+gallery.unfinished,Unfinished work,gallery
+gallery.play,Watch timelapse,gallery
+gallery.png,Save painting,gallery
+gallery.mp4,Export video,gallery
+gallery.progress,Exporting {percent}%,gallery
+gallery.done,Saved to {path},gallery
+error.disk,Could not save. Free some space or choose another folder.,error
+error.video,Video encoding unavailable. Save frames or try again.,error
+error.data,This version cannot replay that scroll. Its painting is still available.,error
+settings.language,Language,settings
+settings.text,Text size,settings
+settings.hold,Hold to use white,settings
+settings.shake,Camera shake,settings
+settings.motion,Reduce motion,settings
+settings.sound,Sound effects,settings
+settings.music,Music,settings
+settings.lines,Dialogue advance,settings
+settings.bind,Change controls,settings
+settings.contrast,High contrast,settings
+settings.difficulty,Difficulty,settings
+name.general,The General,name
+name.girl,Painted Girl,name
+name.goddess,Goddess,name
+name.wolf,The Moon Devourer,name
+name.serpent,River Serpent,name
+name.ashigaru,Ink Ashigaru,name
+name.parasol,Karakasa,name
+name.tengu,Karasu Tengu,name
+name.oni,Oni,name
+story.start,Someone left a brush here.,Dialogue
+story.meet,Have we met before?,Dialogue
+story.return,There you are. I kept the bridge for you.,Dialogue
+story.river,So this is where the river goes.,Dialogue
+story.wolf,Why does it feel like you're waiting for me?,Dialogue
+story.loss,I'll leave this part open.,Dialogue
+story.repeat,I drew a different path for you this time.,Dialogue
+story.reveal,I chose to forget. I wanted to wonder what would happen next.,Dialogue
+story.first,Do you remember your first flower?,Dialogue
+story.end,What shall we paint today?,Dialogue

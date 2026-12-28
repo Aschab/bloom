@@ -1,0 +1,13 @@
+# Design decisions  |  2026-12-28
+## Owner direction
+- Solo developer, ambitious production. Clean Unity project. The implementing AI evaluates supplied purchases. PC/Steam, controller first. English for code, documentation and initial player text. Localizable from day one. No voices.
+- Traditional manually pressed musou attacks. Always three primaries. Ordered mixtures and branching evolutions. Black rewards defence. Dynamic camera, Ink Surfing and contextual air attacks. No beat checks.
+- Objectives award upgrades. Variation earns bonuses. Repetition never reduces base effectiveness. Living battlefield with escalating pressure.
+- A 15–25 minute chapter produces an individual painting and shareable timelapse. Chapters form a continuous scroll. Prioritise combat. Interpret actions in a separate structured composition. Location and finishing pigment shape major subjects.
+- Girl and Goddess are the same creator. She chose forgetting for the joy of creation. No evil force. Ordinary inhabitants sense familiarity, then remember after run one. Japanese folklore anchors a wider mythology. Mystical, elegant, psychedelic brushwork.
+- Specify the full game at design level and the first chapter at implementation depth.
+
+## Working calls, reversible after playtests
+Voice overlays mean written lines over action, optional brush and instrument cues, no vocal samples. A run ends on victory, defeat or explicit retirement after play. Three chapters, seven settings, a separate epilogue. Windows x64, offline, Unity 6 LTS URP. Tune numbers in Data. Use LB as an alternate white modifier, preserving hold by default. Transformation has priority over the earlier Sumi concept. Its seal is the ultimate. No competing ultimate input. A boss always resolves into its defining subject. Optional artistic details vary. One required miniboss in the slice.
+ 
+Difficulty rises mainly through world events. Rank changes never alter recovery frames or guaranteed rewards. Optional events decorate the painting even when missed. Protect the actual first painting for the ending. Archive the final still alongside event data in case a renderer changes.

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "serpent",
+    "hp": 13900,
+    "poise": 1200,
+    "phaseStartPct": [
+      100,
+      50
+    ],
+    "patterns": [
+      [
+        "rush",
+        "tail"
+      ],
+      [
+        "mirror",
+        "coil",
+        "tail"
+      ]
+    ],
+    "moves": [
+      {
+        "id": "rush",
+        "timingMs": [
+          1000,
+          600,
+          2000
+        ],
+        "damage": 110
+      },
+      {
+        "id": "tail",
+        "timingMs": [
+          850,
+          300,
+          1400
+        ],
+        "damage": 95
+      },
+      {
+        "id": "mirror",
+        "timingMs": [
+          1300,
+          1400,
+          2400
+        ],
+        "damage": 90
+      },
+      {
+        "id": "coil",
+        "timingMs": [
+          1400,
+          1200,
+          2200
+        ],
+        "damage": 125
+      }
+    ]
+  },
+  {
+    "id": "wolf",
+    "hp": 38500,
+    "poise": 1800,
+    "phaseStartPct": [
+      100,
+      65,
+      30
+    ],
+    "patterns": [
+      [
+        "paw",
+        "sweep",
+        "howl",
+        "bite"
+      ],
+      [
+        "paw",
+        "lanes",
+        "heart"
+      ],
+      [
+        "reflection",
+        "heart"
+      ]
+    ],
+    "moves": [
+      {
+        "id": "paw",
+        "timingMs": [
+          1200,
+          350,
+          2400
+        ],
+        "damage": 145
+      },
+      {
+        "id": "sweep",
+        "timingMs": [
+          1050,
+          500,
+          1650
+        ],
+        "damage": 120
+      },
+      {
+        "id": "howl",
+        "timingMs": [
+          1300,
+          400,
+          2000
+        ],
+        "damage": 0
+      },
+      {
+        "id": "bite",
+        "timingMs": [
+          950,
+          300,
+          2200
+        ],
+        "damage": 135
+      },
+      {
+        "id": "lanes",
+        "timingMs": [
+          1400,
+          1500,
+          2300
+        ],
+        "damage": 140
+      },
+      {
+        "id": "reflection",
+        "timingMs": [
+          1200,
+          1200,
+          1500
+        ],
+        "damage": 135
+      },
+      {
+        "id": "heart",
+        "timingMs": [
+          500,
+          0,
+          4000
+        ],
+        "damage": 0
+      }
+    ]
+  }
+]

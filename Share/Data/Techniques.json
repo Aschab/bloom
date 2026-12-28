@@ -1,0 +1,368 @@
+[
+  {
+    "id": "crescent",
+    "name": "tech.crescent",
+    "colour": "R",
+    "shape": "arc",
+    "reachM": 6,
+    "damage": 120,
+    "timingMs": [
+      160,
+      130,
+      360
+    ],
+    "moveM": [
+      1,
+      2,
+      1
+    ],
+    "steps": [
+      "sweep",
+      "double",
+      "launch_circle"
+    ],
+    "paths": [
+      {
+        "id": "crescent.a",
+        "parent": "crescent",
+        "name": "evo.crescent.a",
+        "effect": "wide"
+      },
+      {
+        "id": "crescent.a1",
+        "parent": "crescent.a",
+        "name": "evo.crescent.a1",
+        "effect": "vortex"
+      },
+      {
+        "id": "crescent.a2",
+        "parent": "crescent.a",
+        "name": "evo.crescent.a2",
+        "effect": "petals"
+      },
+      {
+        "id": "crescent.b",
+        "parent": "crescent",
+        "name": "evo.crescent.b",
+        "effect": "focused"
+      },
+      {
+        "id": "crescent.b1",
+        "parent": "crescent.b",
+        "name": "evo.crescent.b1",
+        "effect": "echo"
+      },
+      {
+        "id": "crescent.b2",
+        "parent": "crescent.b",
+        "name": "evo.crescent.b2",
+        "effect": "breaker"
+      }
+    ]
+  },
+  {
+    "id": "hammer",
+    "name": "tech.hammer",
+    "colour": "R",
+    "shape": "disc",
+    "reachM": 5,
+    "damage": 155,
+    "timingMs": [
+      260,
+      110,
+      400
+    ],
+    "moveM": [
+      2,
+      2,
+      3
+    ],
+    "steps": [
+      "sweep",
+      "double",
+      "launch_circle"
+    ],
+    "paths": [
+      {
+        "id": "hammer.a",
+        "parent": "hammer",
+        "name": "evo.hammer.a",
+        "effect": "wide"
+      },
+      {
+        "id": "hammer.a1",
+        "parent": "hammer.a",
+        "name": "evo.hammer.a1",
+        "effect": "vortex"
+      },
+      {
+        "id": "hammer.a2",
+        "parent": "hammer.a",
+        "name": "evo.hammer.a2",
+        "effect": "petals"
+      },
+      {
+        "id": "hammer.b",
+        "parent": "hammer",
+        "name": "evo.hammer.b",
+        "effect": "focused"
+      },
+      {
+        "id": "hammer.b1",
+        "parent": "hammer.b",
+        "name": "evo.hammer.b1",
+        "effect": "echo"
+      },
+      {
+        "id": "hammer.b2",
+        "parent": "hammer.b",
+        "name": "evo.hammer.b2",
+        "effect": "breaker"
+      }
+    ]
+  },
+  {
+    "id": "roots",
+    "name": "tech.roots",
+    "colour": "G",
+    "shape": "fan",
+    "reachM": 7,
+    "damage": 65,
+    "timingMs": [
+      120,
+      150,
+      280
+    ],
+    "moveM": [
+      0,
+      0,
+      0
+    ],
+    "steps": [
+      "branch",
+      "pull",
+      "root_burst"
+    ],
+    "paths": [
+      {
+        "id": "roots.a",
+        "parent": "roots",
+        "name": "evo.roots.a",
+        "effect": "wide"
+      },
+      {
+        "id": "roots.a1",
+        "parent": "roots.a",
+        "name": "evo.roots.a1",
+        "effect": "vortex"
+      },
+      {
+        "id": "roots.a2",
+        "parent": "roots.a",
+        "name": "evo.roots.a2",
+        "effect": "petals"
+      },
+      {
+        "id": "roots.b",
+        "parent": "roots",
+        "name": "evo.roots.b",
+        "effect": "focused"
+      },
+      {
+        "id": "roots.b1",
+        "parent": "roots.b",
+        "name": "evo.roots.b1",
+        "effect": "echo"
+      },
+      {
+        "id": "roots.b2",
+        "parent": "roots.b",
+        "name": "evo.roots.b2",
+        "effect": "breaker"
+      }
+    ]
+  },
+  {
+    "id": "lotus",
+    "name": "tech.lotus",
+    "colour": "G",
+    "shape": "disc",
+    "reachM": 6,
+    "damage": 83,
+    "timingMs": [
+      150,
+      160,
+      320
+    ],
+    "moveM": [
+      1,
+      0,
+      1
+    ],
+    "steps": [
+      "branch",
+      "pull",
+      "root_burst"
+    ],
+    "paths": [
+      {
+        "id": "lotus.a",
+        "parent": "lotus",
+        "name": "evo.lotus.a",
+        "effect": "wide"
+      },
+      {
+        "id": "lotus.a1",
+        "parent": "lotus.a",
+        "name": "evo.lotus.a1",
+        "effect": "vortex"
+      },
+      {
+        "id": "lotus.a2",
+        "parent": "lotus.a",
+        "name": "evo.lotus.a2",
+        "effect": "petals"
+      },
+      {
+        "id": "lotus.b",
+        "parent": "lotus",
+        "name": "evo.lotus.b",
+        "effect": "focused"
+      },
+      {
+        "id": "lotus.b1",
+        "parent": "lotus.b",
+        "name": "evo.lotus.b1",
+        "effect": "echo"
+      },
+      {
+        "id": "lotus.b2",
+        "parent": "lotus.b",
+        "name": "evo.lotus.b2",
+        "effect": "breaker"
+      }
+    ]
+  },
+  {
+    "id": "river",
+    "name": "tech.river",
+    "colour": "B",
+    "shape": "lane",
+    "reachM": 8,
+    "damage": 85,
+    "timingMs": [
+      70,
+      130,
+      200
+    ],
+    "moveM": [
+      8,
+      6,
+      8
+    ],
+    "steps": [
+      "pass",
+      "curve",
+      "lift"
+    ],
+    "paths": [
+      {
+        "id": "river.a",
+        "parent": "river",
+        "name": "evo.river.a",
+        "effect": "wide"
+      },
+      {
+        "id": "river.a1",
+        "parent": "river.a",
+        "name": "evo.river.a1",
+        "effect": "vortex"
+      },
+      {
+        "id": "river.a2",
+        "parent": "river.a",
+        "name": "evo.river.a2",
+        "effect": "petals"
+      },
+      {
+        "id": "river.b",
+        "parent": "river",
+        "name": "evo.river.b",
+        "effect": "focused"
+      },
+      {
+        "id": "river.b1",
+        "parent": "river.b",
+        "name": "evo.river.b1",
+        "effect": "echo"
+      },
+      {
+        "id": "river.b2",
+        "parent": "river.b",
+        "name": "evo.river.b2",
+        "effect": "breaker"
+      }
+    ]
+  },
+  {
+    "id": "mist",
+    "name": "tech.mist",
+    "colour": "B",
+    "shape": "arc",
+    "reachM": 5,
+    "damage": 92,
+    "timingMs": [
+      90,
+      150,
+      210
+    ],
+    "moveM": [
+      5,
+      4,
+      6
+    ],
+    "steps": [
+      "pass",
+      "curve",
+      "lift"
+    ],
+    "paths": [
+      {
+        "id": "mist.a",
+        "parent": "mist",
+        "name": "evo.mist.a",
+        "effect": "wide"
+      },
+      {
+        "id": "mist.a1",
+        "parent": "mist.a",
+        "name": "evo.mist.a1",
+        "effect": "vortex"
+      },
+      {
+        "id": "mist.a2",
+        "parent": "mist.a",
+        "name": "evo.mist.a2",
+        "effect": "petals"
+      },
+      {
+        "id": "mist.b",
+        "parent": "mist",
+        "name": "evo.mist.b",
+        "effect": "focused"
+      },
+      {
+        "id": "mist.b1",
+        "parent": "mist.b",
+        "name": "evo.mist.b1",
+        "effect": "echo"
+      },
+      {
+        "id": "mist.b2",
+        "parent": "mist.b",
+        "name": "evo.mist.b2",
+        "effect": "breaker"
+      }
+    ]
+  }
+]

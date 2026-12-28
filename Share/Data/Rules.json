@@ -1,0 +1,9 @@
+{
+  "schema":1,"ticksPerSecond":60,
+  "player":{"hp":1000,"moveMps":7,"sprintMps":11,"surfMps":16,"jumpMps":10,"gravityMps2":25,"dodgeM":5,"dodgeMs":320,"invulnerableMs":200,"perfectMs":120,"maxDodges":3,"refillMs":650},
+  "combat":{"inputBufferMs":150,"memoryMs":2500,"inkMs":3000,"holdMs":300,"whiteMax":3,"goddessMs":15000,"stepScale":[1,1.15,1.6],"poise":{"R":80,"B":25,"G":35}},
+  "mix":{"RB":"M","BR":"M","RG":"Y","GR":"Y","GB":"C","BG":"C"},
+  "director":{"population":[80,140,220,300],"attackers":[2,3,4,6],"wellIntervalSec":45,"maxPopulationBonus":0.2},
+  "painting":{"width":3840,"height":2160,"grid":[32,18],"quietFraction":0.25,"preview":[960,540],"movie":[1920,1080],"seconds":30,"fps":30},
+  "run":{"chapters":3,"sliceChapters":1,"wellsRequired":2,"regularSlots":8,"masterpieceSlots":3}
+}
