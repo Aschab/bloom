@@ -18,7 +18,7 @@ namespace BloomGame
         void Awake()
         {
             QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; art = ArtCatalog.Load(); Look.Apply(); Cam = Camera.main;
-            data = GameData.Parse(Resources.Load<TextAsset>("Data/Combat").text, Resources.Load<TextAsset>("Data/Enemies").text); battle = new Battle(data, seed); log = new Chronicle();
+            data = GameData.Parse(Resources.Load<TextAsset>("Data/Combat").text, Resources.Load<TextAsset>("Data/Enemies").text, Resources.Load<TextAsset>("Data/Bosses").text); battle = new Battle(data, seed); log = new Chronicle();
             controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); sfx = new Sfx(art); hud = new Hud(art); painting = new PaintingScreen(art, sfx);
             Arena.Build(art, flora); bot = AutoPlay.FromCommandLine(this); hud.HelpOpen = bot == null; from = battle.Hero.Pos;
             if (bot == null) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }

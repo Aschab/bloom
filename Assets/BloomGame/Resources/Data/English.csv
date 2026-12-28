@@ -179,3 +179,21 @@ painting.keys.key,"Enter  Save picture      Left / Right  Other arrangements    
 painting.skip,Skip,Painting screen
 painting.again,Watch again,Painting screen
 painting.covered,painted,Painting screen before a percentage
+effect.tech.hammer,Red becomes slow overhead slams. The finisher splits the ground in a long line.,Card body
+effect.tech.lotus,Green blooms all around you. The second strike lifts everyone near.,Card body
+effect.tech.mist,Blue circles you. The finisher spins three times.,Card body
+effect.tech.crescent,Red sweeps wide arcs. The finisher launches everyone around you.,Card body
+effect.tech.roots,Green pulls the crowd in and holds it.,Card body
+effect.tech.river,Blue dashes through the line and lifts it.,Card body
+effect.evo.crescent.a,The red finisher spins three times and reaches further.,Card body
+effect.evo.crescent.b,The red finisher drops a sun ahead of you a moment later.,Card body
+effect.evo.hammer.a,Every slam sends a shockwave 10 metres ahead.,Card body
+effect.evo.hammer.b,Slams hit harder and break guards and giants twice as fast.,Card body
+effect.evo.roots.a,Green strikes root soldiers for a second.,Card body
+effect.evo.roots.b,The green finisher pulls from further away and heals you for each soldier hit.,Card body
+effect.evo.lotus.a,The green finisher leaves a garden that keeps hurting whoever stands in it.,Card body
+effect.evo.lotus.b,Green strikes heal you for each soldier hit.,Card body
+effect.evo.river.a,A second current follows every blue strike.,Card body
+effect.evo.river.b,Blue strikes are much wider and lift everyone.,Card body
+effect.evo.mist.a,Blue hits give your dodges back.,Card body
+effect.evo.mist.b,Every blue strike bursts again half a second later.,Card body

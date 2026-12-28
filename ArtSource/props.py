@@ -92,13 +92,126 @@ def mountain(m, r):
     for i in range(n): m.f.append((a[i], a[i + 1], b[i + 1], b[i]))
 
 
-KIT = dict(Torii=torii, Lantern=lantern, Banner=banner, RockA=rock, RockB=rock, Pine=pine, Lily=lily, Bamboo=bamboo, Wave=wave, Grass=grass, Rank=rank, MountainA=mountain, MountainB=mountain)
+def bridge(m, r):
+    """Flat deck, top at y = 0.12. The railings carry the arch."""
+    W, W2 = srgb('7a5a40'), srgb('684a36'); n = 20
+    for i in range(n): m.box((r.uniform(-.05, .05), .03, -7.6 + 15.2 * i / (n - 1)), (8.7, .18, .72), W if i % 2 else W2, 'x')
+    for x in (-1, 1):
+        rise = lambda z: .42 * math.cos(z / 8 * math.pi / 2); m.box((x * 4.32, .10, 0), (.34, .34, 16), DARK, 'x')
+        zs = [-7.7 + 15.4 * i / 6 for i in range(7)]
+        for i, z in enumerate(zs):
+            h = 1.30 + rise(z) + (.22 if i in (0, 6) else 0); m.tube([((x * 4.32, 0, z), .17, .17), ((x * 4.32, h, z), .15, .15)], VERM, 'x', 7); m.tube([((x * 4.32, h - .04, z), .20, .20), ((x * 4.32, h + .20, z), .19, .19)], DARK, 'x', 7)
+            m.tube([((x * 4.32, h + .18, z), .07, .07), ((x * 4.32, h + .30, z), .15, .15), ((x * 4.32, h + .42, z), .10, .10), ((x * 4.32, h + .60, z), .008, .008)], GOLD, 'x', 7)
+        run = [-8.0 + 16 * i / 12 for i in range(13)]
+        m.tube([((x * 4.32, 1.16 + rise(z), z), .13, .10) for z in run], VERM, 'x', 6); m.tube([((x * 4.32, .66 + rise(z) * .7, z), .07, .07) for z in run], VERM, 'x', 5)
+        for i in range(12): z = -7.05 + 14.1 * i / 11; m.tube([((x * 4.32, .15, z), .045, .045), ((x * 4.32, 1.12 + rise(z), z), .045, .045)], DARK, 'x', 4, cap=(False, False))
+
+
+def roof(m, y, w, d, h, top, curl, col, col2, n=5):
+    """Curved hip roof: eaves w by d at height y, corners lifted by curl, closing to a ridge of length top."""
+    def ring(t):
+        k = 1 - t; hw, hd, yy = top / 2 + (w - top) / 2 * k, d / 2 * k + .06, y + h * (1 - (1 - t) ** .62) if t < 1 else y + h; out = []
+        for (ax, az), (bx, bz) in (((-1, 1), (1, 1)), ((1, 1), (1, -1)), ((1, -1), (-1, -1)), ((-1, -1), (-1, 1))):
+            for i in range(n):
+                u = i / n; e = abs(2 * u - 1) ** 2.4; out.append(((ax + (bx - ax) * u) * hw, yy + curl * e * k ** 2, (az + (bz - az) * u) * hd))
+        return out
+    lv = [[m.vert(p, col if i else col2, 'x') for p in ring(t)] for i, t in enumerate((0, .22, .48, .76, 1))]; lo = [m.vert((p[0] * .97, p[1] - .16, p[2] * .97), col2, 'x') for p in ring(0)]; c = 4 * n
+    for a, b in zip([lo] + lv, lv):
+        for k in range(c): m.f.append((a[k], a[(k + 1) % c], b[(k + 1) % c], b[k]))
+    m.f.append(tuple(lo)); m.f.append(tuple(lv[-1]))
+
+
+def well(m, r):
+    """Colour well: rim top 0.86, bowl floor 0.5, so the pigment can lie at 0.8 inside radius 1.3."""
+    for row in range(2):
+        for k in range(12):
+            a = 2 * math.pi * (k + row * .5) / 12; s = r.uniform(.94, 1.04); m.box((math.sin(a) * 1.52, .20 + .40 * row, math.cos(a) * 1.52), (.86 * s, .42, .42 * s), (STONE, STONE2, STONE)[(k + row) % 3], 'x', (0, math.degrees(a), 0), taper=.95)
+    n = 16; ring = lambda rad, y, c: [m.vert((math.sin(2 * math.pi * k / n) * rad, y, math.cos(2 * math.pi * k / n) * rad), c, 'x') for k in range(n)]
+    L = [ring(1.70, .74, STONE), ring(1.72, .86, STONE), ring(1.34, .86, STONE), ring(1.30, .60, DARK), ring(.95, .50, DARK)]
+    for a, b in zip(L, L[1:]):
+        for k in range(n): m.f.append((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    m.f.append(tuple(L[-1]))
+    for k in range(6): a = 1.05 * k + .3; m.ball((math.sin(a) * 1.72, .10, math.cos(a) * 1.72), (.34, .20, .30), MOSS if k % 2 else STONE2, 'x', 7, 3)
+    for x in (-1, 1): m.box((x * 1.52, .45, 0), (.36, .9, .36), DARK, 'x'); m.tube([((x * 1.52, .5, 0), .12, .12), ((x * 1.44, 2.62, 0), .10, .10)], VERM, 'x', 8)
+    m.tube([((-1.85, 2.42, 0), .09, .09), ((1.85, 2.42, 0), .09, .09)], VERM, 'x', 7); m.tube([((-1.15, 2.05, 0), .045, .045), ((0, 1.92, 0), .075, .075), ((1.15, 2.05, 0), .045, .045)], srgb('d8c49a'), 'x', 6)
+    for k in range(4): x = -.75 + .5 * k; m.sheet([[(x - .07, 1.94, .02), (x + .07, 1.94, .02)], [(x - .02, 1.76, .05), (x + .12, 1.76, .05)], [(x - .08, 1.58, .02), (x + .06, 1.58, .02)]], PAPER, 'x', .012)
+    roof(m, 2.60, 4.0, 2.2, .62, 2.3, .30, DARK, srgb('3f3a47'), 4); m.tube([((-1.40, 3.34, 0), .05, .05), ((-1.10, 3.24, 0), .09, .09), ((1.10, 3.24, 0), .09, .09), ((1.40, 3.34, 0), .05, .05)], DARK, 'x', 6)
+    for x in (-1, 1): m.ball((x * 1.42, 3.36, 0), (.07, .09, .07), GOLD, 'x', 6, 3)
+
+
+def house(m, r):
+    """Small temple hall for the background, front on +z."""
+    m.box((0, .30, 0), (8.4, .60, 6.4), STONE, 'x'); m.box((0, .66, 0), (8.0, .14, 6.0), DARK, 'x')
+    for i in range(3): m.box((0, .12 + .18 * i, 3.75 - .28 * i), (2.6, .22, .34), STONE2, 'x')
+    m.box((0, 2.0, 0), (6.4, 2.7, 4.4), PAPER, 'x')
+    for z in (-1, 1):
+        for i in range(5): m.tube([((-3.5 + 1.75 * i, .7, z * 2.55), .17, .17), ((-3.5 + 1.75 * i, 3.45, z * 2.55), .15, .15)], VERM, 'x', 8)
+        for y in (1.15, 2.95): m.box((0, y, z * 2.28), (6.5, .14, .14), DARK, 'x')
+        for i in range(9): m.box((-2.8 + .7 * i, 2.05, z * 2.24), (.07, 1.8, .10), DARK, 'x')
+        m.box((0, 3.35, z * 2.55), (7.5, .24, .26), VERM, 'x'); m.tube([((-4.0, 1.25, z * 2.95), .06, .06), ((4.0, 1.25, z * 2.95), .06, .06)], VERM, 'x', 5)
+    for x in (-1, 1):
+        for y in (1.15, 2.95): m.box((x * 3.24, y, 0), (.14, .14, 4.5), DARK, 'x')
+        m.box((x * 3.5, 3.35, 0), (.26, .24, 5.3), VERM, 'x')
+    for i in range(7): m.box((-3.3 + 1.1 * i, 3.58, 0), (.22, .22, 5.9), DARK, 'x')
+    TILE, TILE2 = srgb('2f2b38'), srgb('4a4553'); roof(m, 3.62, 9.4, 7.4, 1.55, 5.6, .75, TILE, TILE2, 6); m.box((0, 5.25, 0), (4.4, .75, 1.9), PAPER, 'x'); roof(m, 5.45, 6.6, 3.7, 1.15, 3.6, .55, TILE, TILE2, 5)
+    m.tube([((-2.15, 6.92, 0), .09, .09), ((-1.75, 6.66, 0), .17, .20), ((1.75, 6.66, 0), .17, .20), ((2.15, 6.92, 0), .09, .09)], TILE2, 'x', 7)
+    for x in (-1, 1):
+        m.tube([((x * 2.12, 6.86, 0), .11, .11), ((x * 2.02, 7.15, 0), .05, .05), ((x * 2.20, 7.36, 0), .006, .006)], GOLD, 'x', 6); m.tube([((x * 1.75, 3.1, 2.95), .02, .02), ((x * 1.75, 2.95, 2.95), .15, .15), ((x * 1.75, 2.55, 2.95), .15, .15), ((x * 1.75, 2.45, 2.95), .08, .08)], srgb('ffd27a', .4), 'x', 7)
+
+
+def cedar(m, r):
+    """Tall and narrow: ragged ink skirts stacked on a leaning trunk."""
+    bend = lambda y: .22 * math.sin(y * .55); m.tube([((bend(y), y, 0), .30 - .028 * y, .30 - .028 * y) for y in (0, 1.2, 3, 5, 7, 8.6)], BARK, 'x', 7)
+    for k in range(4): a = 1.6 * k; m.tube([((math.cos(a) * .12, .45, math.sin(a) * .12), .13, .13), ((math.cos(a) * .55, 0, math.sin(a) * .55), .03, .03)], BARK, 'x', 5)
+    for i in range(10):
+        y = 1.55 + i * .74; R = (1.62 - .135 * i) * r.uniform(.88, 1.12); n = 9; x0, ox, oz = bend(y), r.uniform(-.12, .12), r.uniform(-.12, .12); top = m.vert((x0, y + .92 - .02 * i, 0), PINE2 if i % 2 else PINE, 'x'); low = m.vert((x0, y + .18, 0), srgb('26342f'), 'x'); ro = []
+        for k in range(2 * n):
+            a = math.pi * k / n + i * .4; q = R * (r.uniform(.92, 1.18) if k % 2 == 0 else .60); ro.append(m.vert((x0 + ox + math.cos(a) * q, y - (.34 * r.uniform(.7, 1.3) if k % 2 == 0 else -.08), oz + math.sin(a) * q), srgb('26342f') if k % 2 == 0 else PINE, 'x'))
+        for k in range(2 * n): m.f.append((ro[k], ro[(k + 1) % (2 * n)], top)); m.f.append((ro[(k + 1) % (2 * n)], ro[k], low))
+
+
+def reeds(m, r):
+    for i in range(20):
+        a, l, o = r.uniform(0, 6.28), r.uniform(.8, 1.6), r.uniform(0, .38); c, s = math.cos(a), math.sin(a); x, z = c * o, s * o; b = r.uniform(.12, .42) * l
+        m.tube([((x, 0, z), .022, .010), ((x + c * b * .22, l * .5, z + s * b * .22), .026, .010), ((x + c * b, l * r.uniform(.86, 1), z + s * b), .002, .002)], (LEAF, MOSS, PINE2)[i % 3], 'x', 3, cap=(False, False))
+    for i in range(5):
+        a, l = 1.26 * i + .4, r.uniform(1.15, 1.6); x, z = math.cos(a) * .2, math.sin(a) * .2; m.tube([((x, 0, z), .012, .012), ((x * 1.5, l, z * 1.5), .009, .009)], STEM, 'x', 4, cap=(False, False)); m.tube([((x * 1.38, l * .78, z * 1.38), .02, .02), ((x * 1.40, l * .81, z * 1.40), .045, .045), ((x * 1.49, l * .97, z * 1.49), .042, .042), ((x * 1.52, l * 1.02, z * 1.52), .006, .006)], srgb('5a3a2c'), 'x', 6)
+
+
+def boat(m, r):
+    """River boat, bow on +z, waterline near y = 0.15."""
+    W, W2 = srgb('5e4636'), srgb('7a5a40'); st = [(-2.5, .30, .78, .42), (-1.9, .56, .60, .12), (-1.0, .72, .52, .02), (0, .78, .50, 0), (1.0, .70, .54, .02), (1.8, .46, .68, .14), (2.35, .18, .92, .42), (2.6, .04, 1.12, .78)]
+    def skin(off, col): return [[m.vert((x * max(w - off, .012), lo + off + (hi - lo - off) * y, z), col, 'x') for x, y in ((-1, 1), (-.94, .5), (-.70, .12), (0, 0), (.70, .12), (.94, .5), (1, 1))] for z, w, hi, lo in st]
+    A, Q = skin(0, W), skin(.07, W2)
+    for a, b in zip(A, A[1:]):
+        for k in range(6): m.f.append((a[k], a[k + 1], b[k + 1], b[k]))
+    for a, b in zip(Q, Q[1:]):
+        for k in range(6): m.f.append((b[k], b[k + 1], a[k + 1], a[k]))
+    for i in range(len(A) - 1):
+        for k in (0, 6): m.f.append((A[i][k], A[i + 1][k], Q[i + 1][k], Q[i][k]))
+    for e in (0, -1):
+        for k in range(6): m.f.append((A[e][k], A[e][k + 1], Q[e][k + 1], Q[e][k]))
+    for x in (-1, 1): m.tube([((x * w, hi + .02, z), .05, .04) for z, w, hi, lo in st], DARK, 'x', 5)
+    for z, w in ((-1.35, .60), (0, .74), (1.25, .58)): m.box((0, .40, z), (w * 2, .06, .30), W2, 'x')
+    m.tube([((.30, .50, -1.9), .025, .025), ((1.05, .78, .35), .025, .025), ((1.30, .88, 1.0), .11, .02), ((1.45, .93, 1.4), .09, .015)], BARK, 'x', 5); m.tube([((0, .85, 2.42), .03, .03), ((0, 1.95, 2.30), .025, .025), ((0, 2.02, 2.62), .02, .02)], DARK, 'x', 5)
+    m.tube([((0, 1.92, 2.62), .07, .07), ((0, 1.86, 2.62), .15, .15), ((0, 1.56, 2.62), .15, .15), ((0, 1.50, 2.62), .07, .07)], srgb('ffd27a', .4), 'x', 7)
+
+
+KIT = dict(Torii=torii, Lantern=lantern, Banner=banner, RockA=rock, RockB=rock, Pine=pine, Lily=lily, Bamboo=bamboo, Wave=wave, Grass=grass, Rank=rank, MountainA=mountain, MountainB=mountain, Bridge=bridge, Well=well, House=house, Cedar=cedar, Reeds=reeds, Boat=boat)
 reset(); obs = []
 for i, (n, fn) in enumerate(KIT.items()):
     m = Mesh(); fn(m, random.Random(i * 7 + 3)); ob = m.build(n); export(n, [ob]); ob.hide_render = True; obs.append(ob)
+    if i > 12: print('EXPORTED size', n, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons), 'dimensions', [round(x, 2) for x in ob.dimensions])
 if '--preview' in sys.argv:
     out = sys.argv[sys.argv.index('--preview') + 1]
     x = 0
-    for ob, s in zip(obs, (.35, .8, .4, .9, .9, .38, 2.4, .8, 3, 3.5, 1, .02, .02)):
+    for ob, s in zip(obs, (.35, .8, .4, .9, .9, .38, 2.4, .8, 3, 3.5, 1, .02, .02, .12, .6, .25, .22, 1.4, .4)):
         ob.hide_render = False; ob.scale = (s,) * 3; ob.location = B((x, 0, 0)); x += 2.6
     preview(out + '/props.png', [None], target=(x / 2 - 1, 1.2, 0), dist=34, yaw=0, pitch=8, size=1500, cols=1)
+    import subprocess; fs = []
+    for ob in obs[:13]: ob.hide_render = True
+    for ob, y, d in zip(obs[13:], (1, 1.7, 3.6, 4.5, .8, .8), (26, 9, 24, 22, 4.6, 9.5)):
+        ob.hide_render = False; ob.scale = (1,) * 3; ob.location = (0, 0, 0)
+        for yaw, pitch in ((180, 5), (225, 16)): f = f'{out}/_p{len(fs)}.png'; preview(f, [None], (0, y, 0), d, yaw, pitch, 420, 1); fs.append(f)
+        ob.hide_render = True
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/_p%d.png', '-vf', 'tile=4x3', '-frames:v', '1', out + '/props_new.png']); [os.remove(f) for f in fs]

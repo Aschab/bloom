@@ -1,0 +1,23 @@
+{
+ "id": "valley", "halfX": 104, "halfZ": 92, "startX": 0, "startZ": -80, "wellsNeeded": 2,
+ "population": [40, 90, 130, 170, 200],
+ "arrival": ["Ashigaru 24", "Ashigaru 32, Parasol 3", "Ashigaru 40, Parasol 4, Tengu 2"],
+ "waves": ["Ashigaru 40", "Ashigaru 32, Parasol 8", "Ashigaru 36, Tengu 8", "Ashigaru 40, Parasol 8, Oni 1", "Ashigaru 48, Parasol 8, Tengu 6, Oni 3"],
+ "sites": [
+  { "id": "bridge", "kind": "general", "x": 0, "z": -34, "radius": 15, "reward": "regular" },
+  { "id": "west", "kind": "well", "pigment": "R", "x": -66, "z": 12, "radius": 13, "reward": "technique" },
+  { "id": "east", "kind": "well", "pigment": "B", "x": 66, "z": 8, "radius": 13, "reward": "technique" },
+  { "id": "south", "kind": "well", "pigment": "G", "x": -58, "z": -58, "radius": 13, "reward": "technique" },
+  { "id": "river", "kind": "serpent", "x": 0, "z": 6, "radius": 16, "reward": "evolution" },
+  { "id": "lake", "kind": "wolf", "x": 0, "z": 60, "radius": 17, "reward": "masterpiece" }
+ ],
+ "camps": [
+  { "x": -26, "z": -20, "yaw": 160, "who": "Ashigaru 24" },
+  { "x": 32, "z": -14, "yaw": 200, "who": "Ashigaru 24, Tengu 3" },
+  { "x": -36, "z": 26, "yaw": 150, "who": "Ashigaru 24, Parasol 6" },
+  { "x": 38, "z": 34, "yaw": 210, "who": "Ashigaru 24, Oni 1" },
+  { "x": -84, "z": -22, "yaw": 130, "who": "Ashigaru 24" },
+  { "x": 80, "z": -34, "yaw": 230, "who": "Ashigaru 24, Parasol 4" },
+  { "x": 44, "z": -66, "yaw": 260, "who": "Ashigaru 24, Oni 1" }
+ ]
+}

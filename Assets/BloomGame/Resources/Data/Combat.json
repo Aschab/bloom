@@ -1,7 +1,48 @@
 {
  "hero": {"hp": 1000, "run": 7.5, "sprint": 11, "sprintMs": 1200, "accel": 60, "brake": 75, "turn": 900, "jump": 10, "gravity": 25, "dodge": 5.5, "dodgeMs": 320, "immuneMs": 220, "perfectMs": 150, "dodges": 3, "refillMs": 650, "surf": 18, "surfTurn": 230, "surfHit": 24, "inkMs": 3500, "memoryMs": 2500, "bufferMs": 170, "holdMs": 300, "whiteMax": 3, "goddessMs": 15000, "goddessReach": 1.4, "goddessDamage": 1.35, "cancel": 0.62},
- "crowd": {"attackers": [2, 3, 4, 6], "archerMs": [3200, 2600, 1900, 1300], "stageKills": [40, 140, 320], "arena": 46, "bodyHit": 30},
- "loadout": {"R": ["R1", "R2", "R3"], "G": ["G1", "G2", "G3"], "B": ["B1", "B2", "B3"]},
+ "crowd": {"attackers": [2, 3, 4, 6], "archerMs": [3200, 2600, 1900, 1300], "stageKills": [40, 140, 320], "bodyHit": 30, "rankHp": 0.28, "rankDamage": 0.14},
+ "techniques": [
+  {"id": "crescent", "pigment": "R", "strikes": ["R1", "R2", "R3"]},
+  {"id": "roots", "pigment": "G", "strikes": ["G1", "G2", "G3"]},
+  {"id": "river", "pigment": "B", "strikes": ["B1", "B2", "B3"]},
+  {"id": "hammer", "pigment": "R", "strikes": ["H1", "H2", "H3"]},
+  {"id": "lotus", "pigment": "G", "strikes": ["L1", "L2", "L3"]},
+  {"id": "mist", "pigment": "B", "strikes": ["M1", "M2", "M3"]}
+ ],
+ "evolutions": [
+  {"id": "crescent.a", "step": 3, "pulses": 3, "reach": 1.25, "damage": 0.75},
+  {"id": "crescent.b", "step": 3, "blast": 1.1, "blastRadius": 5, "blastAhead": 5, "blastMs": 380},
+  {"id": "hammer.a", "blast": 0.55, "blastRadius": 1.8, "blastLength": 10, "blastAhead": 3, "blastMs": 160},
+  {"id": "hammer.b", "damage": 1.25, "poise": 2.2},
+  {"id": "roots.a", "root": 1100, "reach": 1.1},
+  {"id": "roots.b", "step": 3, "effect": "pull", "reach": 1.35, "damage": 1.3, "heal": 5},
+  {"id": "lotus.a", "step": 3, "zone": 42, "zoneMs": 4500, "zoneRadius": 5},
+  {"id": "lotus.b", "heal": 3, "damage": 1.15},
+  {"id": "river.a", "blast": 0.6, "blastRadius": 2.2, "blastLength": 9, "blastAhead": 0, "blastMs": 300},
+  {"id": "river.b", "width": 1.6, "effect": "lift", "damage": 1.1},
+  {"id": "mist.a", "dodge": true, "reach": 1.2},
+  {"id": "mist.b", "blast": 0.5, "blastRadius": 4, "blastAhead": 2, "blastMs": 480}
+ ],
+ "cards": [
+  {"id": "wide", "pool": "regular", "rarity": "common", "effect": "reach_pct", "value": 15},
+  {"id": "weight", "pool": "regular", "rarity": "common", "effect": "poise_pct", "value": 35},
+  {"id": "surf", "pool": "regular", "rarity": "common", "effect": "surf_pct", "value": 40},
+  {"id": "landing", "pool": "regular", "rarity": "common", "effect": "air_pct", "value": 35},
+  {"id": "mono", "pool": "regular", "rarity": "common", "effect": "mono_pct", "value": 30},
+  {"id": "ink", "pool": "regular", "rarity": "common", "effect": "token_ms", "value": 1500},
+  {"id": "paper", "pool": "regular", "rarity": "common", "effect": "max_hp", "value": 180},
+  {"id": "stitch", "pool": "regular", "rarity": "common", "effect": "heal", "value": 65},
+  {"id": "harmony", "pool": "regular", "rarity": "rare", "effect": "pure_count", "value": 3},
+  {"id": "magenta", "pool": "regular", "rarity": "rare", "effect": "M_echo_pct", "value": 35},
+  {"id": "yellow", "pool": "regular", "rarity": "rare", "effect": "Y_stun_ms", "value": 800},
+  {"id": "cyan", "pool": "regular", "rarity": "rare", "effect": "C_pull_m", "value": 3},
+  {"id": "white", "pool": "regular", "rarity": "rare", "effect": "white_pct", "value": 30},
+  {"id": "counter", "pool": "regular", "rarity": "rare", "effect": "counter_pct", "value": 40},
+  {"id": "wind", "pool": "regular", "rarity": "common", "effect": "surf_speed_pct", "value": 20},
+  {"id": "ghost", "pool": "masterpiece", "rarity": "rare", "effect": "repeat_every", "value": 10},
+  {"id": "sun", "pool": "masterpiece", "rarity": "rare", "effect": "collision_radius_m", "value": 3},
+  {"id": "garden", "pool": "masterpiece", "rarity": "rare", "effect": "garden_s", "value": 5}
+ ],
  "strikes": [
   {"id": "R1", "clip": "R1", "pigment": "R", "startup": 160, "active": 130, "recovery": 340, "move": 1, "shape": "arc", "reach": 6, "angle": 160, "width": 0, "damage": 120, "poise": 80, "effect": "hit", "power": 1.2, "pulses": 1, "sweep": 1, "stop": 45, "shake": 0.2, "immune": false},
   {"id": "R2", "clip": "R2", "pigment": "R", "startup": 150, "active": 190, "recovery": 340, "move": 2, "shape": "arc", "reach": 6, "angle": 170, "width": 0, "damage": 70, "poise": 45, "effect": "hit", "power": 1.0, "pulses": 2, "sweep": -1, "stop": 35, "shake": 0.2, "immune": false},
@@ -21,6 +62,15 @@
   {"id": "WR", "clip": "WR", "pigment": "W", "startup": 170, "active": 600, "recovery": 420, "move": 2, "shape": "disc", "reach": 8.5, "angle": 0, "width": 0, "damage": 540, "poise": 600, "effect": "launch", "power": 1.7, "pulses": 1, "sweep": 1, "stop": 120, "shake": 1, "immune": true},
   {"id": "WG", "clip": "WG", "pigment": "W", "startup": 170, "active": 600, "recovery": 420, "move": 0, "shape": "disc", "reach": 12, "angle": 0, "width": 0, "damage": 115, "poise": 300, "effect": "pull", "power": 1.2, "pulses": 3, "sweep": 1, "stop": 50, "shake": 0.6, "immune": true},
   {"id": "WB", "clip": "WB", "pigment": "W", "startup": 170, "active": 600, "recovery": 420, "move": 0, "shape": "lane", "reach": 22, "angle": 0, "width": 6.5, "damage": 400, "poise": 500, "effect": "launch", "power": 1.4, "pulses": 1, "sweep": 1, "stop": 110, "shake": 0.9, "immune": true},
-  {"id": "Ascend", "clip": "Ascend", "pigment": "W", "startup": 400, "active": 120, "recovery": 330, "move": 0, "shape": "disc", "reach": 10, "angle": 0, "width": 0, "damage": 60, "poise": 600, "effect": "launch", "power": 1.4, "pulses": 1, "sweep": 1, "stop": 90, "shake": 1, "immune": true}
+  {"id": "Ascend", "clip": "Ascend", "pigment": "W", "startup": 400, "active": 120, "recovery": 330, "move": 0, "shape": "disc", "reach": 10, "angle": 0, "width": 0, "damage": 60, "poise": 600, "effect": "launch", "power": 1.4, "pulses": 1, "sweep": 1, "stop": 90, "shake": 1, "immune": true},
+  {"id": "H1", "clip": "AirR", "pigment": "R", "startup": 260, "active": 110, "recovery": 380, "move": 2, "shape": "disc", "reach": 5, "angle": 160, "width": 0, "damage": 165, "poise": 130, "effect": "launch", "power": 0.9, "pulses": 1, "sweep": 1, "stop": 60, "shake": 0.35, "immune": false},
+  {"id": "H2", "clip": "R1", "pigment": "R", "startup": 240, "active": 130, "recovery": 380, "move": 2.5, "shape": "arc", "reach": 5.5, "angle": 120, "width": 0, "damage": 175, "poise": 140, "effect": "hit", "power": 1.5, "pulses": 1, "sweep": -1, "stop": 60, "shake": 0.35, "immune": false},
+  {"id": "H3", "clip": "KR", "pigment": "R", "startup": 300, "active": 130, "recovery": 460, "move": 3, "shape": "lane", "reach": 11, "angle": 0, "width": 4.5, "damage": 290, "poise": 220, "effect": "launch", "power": 1.5, "pulses": 1, "sweep": 1, "stop": 95, "shake": 0.7, "immune": false},
+  {"id": "L1", "clip": "G2", "pigment": "G", "startup": 150, "active": 170, "recovery": 290, "move": 0, "shape": "disc", "reach": 6, "angle": 0, "width": 0, "damage": 88, "poise": 38, "effect": "hit", "power": 0.6, "pulses": 1, "sweep": 1, "stop": 35, "shake": 0.2, "immune": false},
+  {"id": "L2", "clip": "G3", "pigment": "G", "startup": 150, "active": 200, "recovery": 300, "move": 0, "shape": "disc", "reach": 7, "angle": 0, "width": 0, "damage": 62, "poise": 30, "effect": "lift", "power": 0.55, "pulses": 2, "sweep": 1, "stop": 30, "shake": 0.2, "immune": false},
+  {"id": "L3", "clip": "G1", "pigment": "G", "startup": 200, "active": 180, "recovery": 380, "move": 0, "shape": "disc", "reach": 8.5, "angle": 0, "width": 0, "damage": 165, "poise": 80, "effect": "launch", "power": 1.1, "pulses": 1, "sweep": 1, "stop": 70, "shake": 0.5, "immune": false},
+  {"id": "M1", "clip": "B2", "pigment": "B", "startup": 80, "active": 140, "recovery": 200, "move": 4, "shape": "arc", "reach": 5.5, "angle": 200, "width": 0, "damage": 78, "poise": 25, "effect": "hit", "power": 0.8, "pulses": 1, "sweep": 1, "stop": 25, "shake": 0.2, "immune": false},
+  {"id": "M2", "clip": "B1", "pigment": "B", "startup": 80, "active": 150, "recovery": 200, "move": 6, "shape": "lane", "reach": 8, "angle": 0, "width": 3, "damage": 84, "poise": 25, "effect": "hit", "power": 1.0, "pulses": 1, "sweep": -1, "stop": 30, "shake": 0.2, "immune": false},
+  {"id": "M3", "clip": "B2", "pigment": "B", "startup": 110, "active": 260, "recovery": 260, "move": 3, "shape": "arc", "reach": 6.5, "angle": 360, "width": 0, "damage": 62, "poise": 22, "effect": "hit", "power": 0.8, "pulses": 3, "sweep": 1, "stop": 65, "shake": 0.4, "immune": false}
  ]
 }

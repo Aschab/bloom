@@ -14,7 +14,8 @@ namespace BloomGame.Core
     public enum EventKind : byte
     {
         StrikeStart, StrikeActive, StrikeHit, Kill, Blast, HeroHurt, HeroDead, HeroRevive, Dodge, PerfectDodge, Jump, Land,
-        SurfStart, SurfEnd, SurfHit, WhiteGained, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock
+        SurfStart, SurfEnd, SurfHit, WhiteGained, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock,
+        Warn, HazardHit, BossHit, BossBreak, BossPhase, BossMove, FinalOffer, FinalStroke, BossDown, Zone, Echo
     }
 
     public struct SimEvent
@@ -24,7 +25,7 @@ namespace BloomGame.Core
         public Vector3 Pos, Dir;
         public float Yaw, Size;
         public int Count, StrikeId;
-        public int Heavy;             // strike hits: 1 + type of a heavy foe among the targets, 0 for none
+        public string Foe;            // strike hits: a heavy foe or boss among the targets. Boss events: the boss or its move
         public StrikeDef Strike;
     }
 }

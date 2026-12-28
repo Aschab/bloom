@@ -5,19 +5,21 @@ using UnityEngine;
 namespace BloomGame.Core
 {
     /// <summary>One brush mark on the battlefield, in metres. Surf marks with the same Run form one path. Foe names a heavy enemy the stroke landed on.</summary>
-    public struct Mark { public int Tick, Run; public Pigment Pigment; public Shape Shape; public Vector2 Pos; public float Yaw, Reach, Angle; public byte Weight; public string Foe; }
+    [Serializable] public struct Mark { public int Tick, Run; public Pigment Pigment; public Shape Shape; public Vector2 Pos; public float Yaw, Reach, Angle; public byte Weight; public string Foe; }
 
     /// <summary>Something worth a place in the painting: an Oni felled, a boss defeated, a transformation.</summary>
-    public struct Deed { public int Tick; public string Name; public Pigment Pigment; public Vector2 Pos; }
+    [Serializable] public struct Deed { public int Tick; public string Name; public Pigment Pigment; public Vector2 Pos; }
 
     /// <summary>Remembers a battle for the painter. Paintings are composed from this and nothing else.</summary>
     public sealed class Chronicle
     {
+        [Serializable] sealed class File { public List<Mark> marks, surfs, falls; public List<Deed> deeds; public List<string> names; public List<float> values; public int ticks, run; }
+
         public readonly List<Mark> Marks = new(4096), Surfs = new(1024), Falls = new(2048);      // Falls: where soldiers were struck down
         public readonly List<Deed> Deeds = new(64);
         public readonly Dictionary<string, float> Stats = new();
         public int Ticks;
-        int strikeId, strikeMark = -1, run; bool surfing;
+        int strikeId, strikeMark = -1, run, offset; bool surfing;
 
         public float this[string stat] => Stats.TryGetValue(stat, out var v) ? v : 0;
         public void Count(string stat, float n = 1) => Stats[stat] = this[stat] + n;
@@ -25,10 +27,17 @@ namespace BloomGame.Core
 
         public void Do(string name, Pigment p, Vector3 at) { Deeds.Add(new Deed { Tick = Ticks, Name = name, Pigment = p, Pos = Flat(at) }); Count(name); }
 
+        public string ToJson() => JsonUtility.ToJson(new File { marks = Marks, surfs = Surfs, falls = Falls, deeds = Deeds, names = new List<string>(Stats.Keys), values = new List<float>(Stats.Values), ticks = Ticks, run = run });
+
+        public static Chronicle FromJson(string json)
+        {
+            var f = JsonUtility.FromJson<File>(json); var c = new Chronicle { run = f.run, Ticks = f.ticks, offset = f.ticks }; c.Marks.AddRange(f.marks); c.Surfs.AddRange(f.surfs); c.Falls.AddRange(f.falls); c.Deeds.AddRange(f.deeds); for (int k = 0; k < f.names.Count; k++) c.Stats[f.names[k]] = f.values[k]; return c;
+        }
+
         /// <summary>Call once after every battle step.</summary>
         public void Observe(Battle b)
         {
-            Ticks = b.Tick; var h = b.Hero;
+            Ticks = offset + b.Tick; var h = b.Hero;
             foreach (var e in b.Events)
                 switch (e.Kind)
                 {
@@ -36,8 +45,9 @@ namespace BloomGame.Core
                         strikeId = e.StrikeId; strikeMark = Marks.Count;
                         Marks.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Shape = e.Strike.Shape, Pos = Flat(e.Pos), Yaw = e.Yaw, Reach = e.Size, Angle = e.Strike.angle, Weight = 24 }); break;
                     case EventKind.StrikeHit when e.StrikeId == strikeId && strikeMark >= 0:
-                        var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.id.EndsWith("3") ? 155 : 96); if (e.Heavy > 0) m.Foe = b.Data.Enemies[e.Heavy - 1].Id.ToLowerInvariant(); Marks[strikeMark] = m; break;
-                    case EventKind.Kill: Count("kills"); Falls.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Pos = Flat(e.Pos), Weight = 12 }); if (b.Data.Enemies[e.Count].Cost > 1) Do(b.Data.Enemies[e.Count].Id.ToLowerInvariant(), e.Pigment, e.Pos); break;
+                        var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.id.EndsWith('3') ? 155 : 96); if (e.Foe != null) m.Foe = e.Foe; Marks[strikeMark] = m; break;
+                    case EventKind.Kill: Count("kills"); Falls.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Pos = Flat(e.Pos), Weight = 12 }); if (b.Data.Enemies[e.Count].Cost > 1) Do(b.Data.Enemies[e.Count].Key, e.Pigment, e.Pos); break;
+                    case EventKind.BossDown: Do(e.Foe, e.Pigment, e.Pos); break;
                     case EventKind.Ascend: Do("goddess", Pigment.W, e.Pos); break;
                     case EventKind.PerfectDodge: Count("perfect"); break;
                     case EventKind.WhiteGained: Count("white"); break;

@@ -10,7 +10,7 @@ namespace BloomGame.Tests
         static Battle Arena(int dummies)
         {
             string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n);
-            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv")), 7) { Population = 0, Peaceful = true };
+            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json")), 7) { Population = 0, Peaceful = true };
             for (int k = 0; k < dummies; k++) { b.SpawnFile(new Vector3(0, 0, 2.5f), 3, 1); b.Agents[k].Hp = 1e6f; b.Agents[k].Poise = 1e6f; }
             return b;
         }
