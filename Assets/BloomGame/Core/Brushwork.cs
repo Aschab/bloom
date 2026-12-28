@@ -30,6 +30,7 @@ namespace BloomGame.Core
                 case "Moon": Moon(); break; case "Mist": Mist(); break; case "Bank": Bank(); break; case "Water": Water(); break; case "Seal": Seal(); break;
                 case "Lily": Lily(); break; case "Bamboo": Bamboo(); break; case "Wave": Wave(); break; case "Wisteria": Wisteria(); break;
                 case "Lotus": Lotus(); break; case "Chrysanthemum": Chrysanthemum(); break; case "Branch": Branch(); break; case "Crane": Crane(); break; case "Reeds": Reeds(); break;
+                case "Crescent": Crescent(); break; case "Butterflies": Butterflies(); break; case "Crows": Crows(); break; case "Lanterns": Lanterns(); break; case "Parasol": Parasol(); break; case "Koi": Koi(); break; case "Mask": Mask(); break; case "Tree": Tree(); break; case "Leaves": Leaves(); break;
                 default: Debug.LogError("Unknown painting recipe " + o.recipe); break;
             }
             float sum = 0, at = 0; foreach (var s in Out) sum += s.Length + .02f; for (int k = 0; k < Out.Count; k++) { var s = Out[k]; s.T0 = at / sum; at += s.Length + .02f; s.T1 = at / sum; Out[k] = s; }
@@ -222,6 +223,98 @@ namespace BloomGame.Core
             Line(Wet.Line, Pigment.K, 0, .92f, .016f, .070f, .016f, T(-.24f, -.02f), T(0, 0), T(.22f, .05f)); Line(Wet.Line, Pigment.W, 0, 1, .009f, .053f, .010f, T(-.23f, -.02f), T(0, 0), T(.22f, .05f));
             Line(Wet.Line, Pigment.K, 0, .95f, .019f, .013f, .009f, T(.20f, .05f), T(.33f, .10f), T(.45f, .07f), T(.55f, .11f)); Line(Wet.Line, Pigment.K, 0, .95f, .006f, .004f, .001f, T(.55f, .11f), T(.65f, .11f)); Dot(Pigment.R, 0, 1, T(.545f, .125f), .014f);
             foreach (float y in new[] { -.02f, -.05f }) Line(Wet.Line, Pigment.K, 0, .9f, .006f, .004f, .003f, T(-.22f, y), T(-.42f, y - .02f), T(-.60f, y + .01f));
+        }
+
+        // ------------------------------------------------------------ memories of what the player did
+        /// <summary>A young moon, for a short fight.</summary>
+        void Crescent()
+        {
+            var q = new Vector2[11]; for (int k = 0; k < 11; k++) q[k] = Polar(200 + k * 19, .40f); Line(Wet.Line, Pigment.K, 0, .8f, .004f, .112f, .004f, q); Line(Wet.Line, Pigment.W, 0, 1, .002f, .098f, .002f, q); var g = new Vector2[13]; for (int k = 0; k < 13; k++) g[k] = Polar(30 + k * 13, .47f); Line(Wet.Dry, Pigment.K, 0, .4f, .003f, .010f, .002f, g);
+        }
+
+        void Butterflies()
+        {
+            int n = r.Range(3, 6); for (int k = 0; k < n; k++)
+            {
+                float s = k == 0 ? .46f : r.Range(.20f, .30f), a = r.Range(-32f, 32f) * Mathf.Deg2Rad, fold = r.Range(.62f, 1f), near = r.Range(.45f, 1f); var c = k == 0 ? V(0, .48f) : V((k % 2 == 0 ? 1 : -1) * r.Range(.30f, .50f), k < 3 ? r.Range(.72f, .95f) : r.Range(.05f, .25f));
+                foreach (int side in new[] { -1, 1 })
+                {
+                    float open = side > 0 ? fold : fold * near; Vector2 W(float deg, float d) { var q = Polar(deg, d * s); q.x *= side * open; return c + V(q.x * Mathf.Cos(a) - q.y * Mathf.Sin(a), q.x * Mathf.Sin(a) + q.y * Mathf.Cos(a)); }
+                    void Wing(Pigment p, float shade, float grow, float w) { for (int q = 0; q < 4; q++) Line(Wet.Line, p, shade, 1, .03f * s, w * .95f * s, w * .22f * s, c, W(-32 - q * 13, .40f * grow), W(-30 - q * 15, (.70f - Mathf.Abs(q - 1.5f) * .05f) * grow)); for (int q = 0; q < 6; q++) Line(Wet.Line, p, shade, 1, .03f * s, w * 1.05f * s, w * .22f * s, c, W(56 - q * 11, .60f * grow), W(58 - q * 12.5f, (1.04f - q * .062f) * grow)); }
+                    Wing(Pigment.K, 0, 1.08f, .150f); Wing(op.pigment, .08f, .90f, .120f); for (int q = 0; q < 4; q++) Line(Wet.Line, Pigment.K, 0, .75f, .012f * s, .014f * s, .022f * s, W(50 - q * 13, .16f), W(52 - q * 14, .5f), W(53 - q * 15, .86f - q * .07f)); for (int q = 0; q < 3; q++) Dot(Pigment.W, 0, .95f, W(56 - q * 17, .93f - q * .07f), .024f * s);
+                    Line(Wet.Line, Pigment.K, 0, .9f, .012f * s, .010f * s, .018f * s, W(88, .24f), W(80, .46f), W(68, .62f));
+                }
+                Line(Wet.Line, Pigment.K, 0, 1, .035f * s, .060f * s, .015f * s, c + V(-Mathf.Sin(a), Mathf.Cos(a)) * (.26f * s), c, c - V(-Mathf.Sin(a), Mathf.Cos(a)) * (.42f * s));
+            }
+        }
+
+        /// <summary>A flock of black birds leaving at once.</summary>
+        void Crows()
+        {
+            int n = r.Range(6, 10); for (int k = 0; k < n; k++)
+            {
+                float u = k / (n - 1f), s = Mathf.Lerp(.34f, .13f, u) * r.Range(.85f, 1.15f), beat = r.Range(-.35f, .75f), t = r.Range(-14f, 22f) * Mathf.Deg2Rad; var c = V(Mathf.Lerp(-.36f, .44f, u) + r.Range(-.07f, .07f), Mathf.Lerp(.18f, .88f, u) + r.Range(-.09f, .09f)); Vector2 P(float x, float y) => c + V(x * Mathf.Cos(t) - y * Mathf.Sin(t), x * Mathf.Sin(t) + y * Mathf.Cos(t)) * s;
+                Line(Wet.Dry, Pigment.K, 0, 1, .10f * s, .16f * s, .01f * s, P(.04f, 0), P(-.34f, .30f + beat * .4f), P(-.95f, .10f + beat * .6f)); Line(Wet.Dry, Pigment.K, 0, 1, .10f * s, .15f * s, .01f * s, P(.04f, 0), P(.38f, .32f + beat * .4f), P(.86f, .16f + beat * .6f)); Line(Wet.Line, Pigment.K, 0, 1, .03f * s, .11f * s, .02f * s, P(-.42f, -.14f), P(0, 0), P(.44f, .07f));
+            }
+        }
+
+        /// <summary>Paper lanterns rising.</summary>
+        void Lanterns()
+        {
+            int n = r.Range(4, 7); for (int k = 0; k < n; k++)
+            {
+                float s = k == 0 ? .30f : r.Range(.13f, .22f); var c = k == 0 ? V(0, .42f) : V(r.Range(-.45f, .45f), r.Range(.05f, .95f)); Line(Wet.Line, Pigment.K, 0, .95f, .30f * s, .40f * s, .28f * s, c + V(0, -.42f * s), c, c + V(0, .46f * s)); Line(Wet.Line, op.pigment, .18f, 1, .25f * s, .35f * s, .23f * s, c + V(0, -.36f * s), c, c + V(0, .40f * s)); Line(Wet.Line, Pigment.W, 0, .85f, .04f * s, .17f * s, .04f * s, c + V(0, -.28f * s), c + V(0, -.06f * s), c + V(0, .16f * s));
+                for (int q = -1; q <= 1; q++) Line(Wet.Line, Pigment.K, 0, .6f, .008f * s, .016f * s, .008f * s, c + V(-.34f * s, q * .21f * s), c + V(0, (q * .21f - .05f) * s), c + V(.34f * s, q * .21f * s)); Line(Wet.Line, Pigment.R, 0, 1, .02f * s, .03f * s, .005f * s, c + V(0, -.44f * s), c + V(.03f * s, -.66f * s), c + V(-.02f * s, -.9f * s));
+            }
+        }
+
+        /// <summary>Oiled paper umbrellas dropped by a beaten line of soldiers.</summary>
+        void Parasol()
+        {
+            int n = r.Range(2, 4); for (int k = 0; k < n; k++)
+            {
+                float s = k == 0 ? .40f : r.Range(.22f, .30f), x = k == 0 ? 0 : (k == 1 ? -.44f : .42f), tilt = r.Range(20f, 60f) * (k == 1 ? -1 : 1), flat = r.Range(.55f, .8f); var c = V(x, s * .75f); Vector2 E(float deg, float d) { var q = Polar(deg, d * s); q.y *= flat; float t = tilt * Mathf.Deg2Rad; return c + V(q.x * Mathf.Cos(t) - q.y * Mathf.Sin(t), q.x * Mathf.Sin(t) + q.y * Mathf.Cos(t)); } var pole = Polar(tilt - 90, s * 1.35f);
+                Line(Wet.Line, Pigment.K, 0, .95f, .02f * s, .035f * s, .03f * s, c, c + pole * .5f, c + pole); int ribs = 12; for (int q = 0; q < ribs; q++) { float a = q * 360f / ribs; Line(Wet.Dry, op.pigment, q % 2 == 0 ? -.05f : -.30f, 1, .05f * s, .17f * s, .24f * s, c, E(a, .5f), E(a, .92f)); } for (int q = 0; q < ribs; q++) Line(Wet.Line, Pigment.K, 0, .8f, .012f * s, .010f * s, .020f * s, c, E(q * 30 + 15, .5f), E(q * 30 + 15, 1.04f));
+                var ring = new Vector2[13]; for (int q = 0; q < 13; q++) ring[q] = E(q * 30, .55f); Line(Wet.Line, Pigment.W, 0, .9f, .03f * s, .04f * s, .03f * s, ring); Dot(Pigment.K, 0, 1, c, .08f * s);
+            }
+        }
+
+        void Koi()
+        {
+            int n = r.Range(2, 4); for (int k = 0; k < n; k++)
+            {
+                float s = k == 0 ? .5f : r.Range(.30f, .38f), a = (k == 0 ? r.Range(-20f, 20f) : r.Range(-60f, 60f)) * Mathf.Deg2Rad, bend = r.Range(-.22f, .22f); var c = V(k == 0 ? -.05f : k == 1 ? .32f : -.36f, k == 0 ? .42f : k == 1 ? .74f : .16f); Vector2 P(float x, float y) { y += bend * (x * x * 2 - .3f); return c + V(x * Mathf.Cos(a) - y * Mathf.Sin(a), x * Mathf.Sin(a) + y * Mathf.Cos(a)) * s; }
+                foreach (int side in new[] { -1, 1 }) { Line(Wet.Dry, op.pigment, .25f, .8f, .02f * s, .09f * s, .01f * s, P(.16f, side * .12f), P(.10f, side * .32f), P(-.06f, side * .44f)); Line(Wet.Dry, op.pigment, .1f, .85f, .03f * s, .09f * s, .01f * s, P(-.56f, 0), P(-.80f, side * .16f), P(-1.04f, side * .30f)); }
+                Line(Wet.Line, Pigment.K, 0, .95f, .05f * s, .20f * s, .05f * s, P(-.62f, 0), P(.02f, 0), P(.60f, 0)); Line(Wet.Line, Pigment.W, 0, 1, .035f * s, .175f * s, .035f * s, P(-.60f, 0), P(.02f, 0), P(.57f, 0)); for (int q = 0; q < 3; q++) { float x = -.34f + q * .32f; Line(Wet.Dry, op.pigment, -.05f, 1, .05f * s, .13f * s, .04f * s, P(x - .11f, .02f), P(x, r.Range(-.05f, .05f)), P(x + .12f, 0)); } foreach (int side in new[] { -1, 1 }) Dot(Pigment.K, 0, 1, P(.47f, side * .055f), .020f * s);
+            }
+            for (int k = 0; k < 3; k++) { float w = r.Range(.3f, .5f), y = r.Range(.05f, .95f); Line(Wet.Line, Pigment.K, 0, .45f, .002f, .007f, .002f, V(-w, y), V(0, y + .02f), V(w, y - .01f)); }
+        }
+
+        /// <summary>The mask of a fallen Oni, half sunk in grass.</summary>
+        void Mask()
+        {
+            foreach (int s in new[] { -1, 1 }) { Line(Wet.Dry, Pigment.K, .05f, 1, .075f, .055f, .006f, V(s * .16f, .66f), V(s * .33f, .84f), V(s * .27f, 1.08f)); Line(Wet.Dry, Pigment.Y, .2f, .9f, .04f, .03f, .003f, V(s * .17f, .68f), V(s * .32f, .84f), V(s * .27f, 1.04f)); }
+            Line(Wet.Line, Pigment.K, 0, 1, .20f, .345f, .17f, V(0, .80f), V(0, .46f), V(0, .10f)); Line(Wet.Dry, op.pigment, -.02f, 1, .18f, .315f, .14f, V(0, .78f), V(0, .46f), V(0, .13f));
+            foreach (int s in new[] { -1, 1 }) { Line(Wet.Dry, Pigment.K, 0, 1, .012f, .042f, .008f, V(s * .05f, .54f), V(s * .15f, .60f), V(s * .28f, .70f)); Line(Wet.Line, Pigment.W, 0, 1, .006f, .045f, .006f, V(s * .06f, .48f), V(s * .15f, .505f), V(s * .24f, .52f)); Dot(Pigment.K, 0, 1, V(s * .13f, .49f), .020f); Line(Wet.Line, Pigment.W, 0, 1, .030f, .020f, .002f, V(s * .13f, .21f), V(s * .15f, .29f), V(s * .13f, .38f)); }
+            Line(Wet.Dry, Pigment.K, 0, 1, .02f, .062f, .02f, V(-.19f, .24f), V(0, .20f), V(.19f, .24f)); Line(Wet.Line, Pigment.K, 0, .9f, .03f, .045f, .02f, V(0, .46f), V(0, .38f), V(0, .33f)); for (int k = 0; k < 13; k++) { float x = (k - 6) * .07f; Line(Wet.Dry, Pigment.G, r.Range(-.4f, .1f), .95f, .010f, .014f, .002f, V(x, -.02f), V(x + r.Range(-.03f, .03f), .10f), V(x + r.Range(-.12f, .12f), r.Range(.16f, .32f))); }
+        }
+
+        /// <summary>A tree in full bloom, for an inkwell brought back.</summary>
+        void Tree()
+        {
+            Ground(); float lean = r.Range(-.12f, .12f); Vector2 a = V(0, 0), b = V(lean, .34f), c = V(lean * 1.6f, .56f); Line(Wet.Dry, Pigment.K, 0, 1, .075f, .050f, .034f, a, b, c); var tips = new List<Vector2>();
+            for (int k = 0; k < 7; k++) { float deg = 90 + (k - 3) * 27 + r.Range(-8f, 8f); var from = Vector2.Lerp(b, c, r.Range(.2f, 1f)); var tip = from + Polar(deg, r.Range(.32f, .50f)); Line(Wet.Dry, Pigment.K, 0, .95f, .026f, .015f, .004f, from, Vector2.Lerp(from, tip, .5f) + V(r.Range(-.04f, .04f), .03f), tip); tips.Add(tip); tips.Add(Vector2.Lerp(from, tip, .62f)); }
+            foreach (var t in tips) { for (int k = 0; k < 3; k++) { var q = t + Polar(r.Range(0f, 360f), r.Range(0f, .07f)); Line(Wet.Wash, op.pigment, r.Range(0f, .45f), .75f, .04f, r.Range(.055f, .085f), .03f, q - V(.055f, 0), q, q + V(.055f, .01f)); } for (int k = 0; k < 7; k++) Dot(op.pigment, r.Range(-.25f, .6f), .95f, t + Polar(r.Range(0f, 360f), r.Range(.02f, .13f)), r.Range(.012f, .026f)); }
+            for (int k = 0; k < 12; k++) Dot(op.pigment, r.Range(0f, .5f), .85f, V(r.Range(-.55f, .55f), r.Range(-.02f, .4f)), r.Range(.008f, .015f));
+        }
+
+        /// <summary>Red leaves where she fell.</summary>
+        void Leaves()
+        {
+            int n = r.Range(9, 14); for (int k = 0; k < n; k++)
+            {
+                float low = k < n * .6f ? 0 : 1, s = r.Range(.055f, .11f), a0 = r.Range(0f, 360f); var c = V(r.Range(-.48f, .48f), low > 0 ? r.Range(.2f, .95f) : r.Range(-.02f, .14f)); for (int q = -2; q <= 2; q++) Line(Wet.Line, Pigment.R, r.Range(-.3f, .15f), 1, .10f * s, .19f * s, .01f * s, c, c + Polar(a0 + q * 40, s * .55f), c + Polar(a0 + q * 40, s * (1.2f - .18f * Mathf.Abs(q)))); Line(Wet.Line, Pigment.K, 0, .8f, .05f * s, .04f * s, .02f * s, c, c + Polar(a0 + 180, s * .4f), c + Polar(a0 + 190, s * .8f));
+            }
         }
 
         void Reeds()

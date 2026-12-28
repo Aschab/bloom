@@ -8,11 +8,12 @@ namespace BloomGame.Core
     [Serializable] public sealed class PaintingKit
     {
         /// <summary>One look of a subject. An image called Peaks_Snow.png is the variant "Snow" of "Peaks" and needs an entry here only to add rules.</summary>
-        [Serializable] public sealed class Variant { public string id = "", tint = ""; public string[] when; public float weight = 1, scale = 1; }
+        [Serializable] public sealed class Variant { public string id = "", tint = "", recipe = ""; public string[] when; public float weight = 1, scale = 1; }
 
         [Serializable] public sealed class Subject
         {
-            public string id, slot = "", grows = "", recipe = "", tint = "", follow = "", foe = "";      // foe: the boss whose defeat brings out this hard part
+            public string id, slot = "", grows = "", recipe = "", tint = "", follow = "", foe = "", from = "";      // foe: the boss whose defeat brings out this hard part. from: a deed that leaves this picture where and when it happened
+            public float least;                                  // deeds smaller than this leave nothing
             public string[] when; public Variant[] variants;
             public float weight = 1, drawn = 1, scale = 1, alpha = 1; public int priority, max = 1; public bool flip = true, sky; public float mist;     // mist: a bank of fog this wide hides its feet
             public bool hard;                                    // stays blank paper until a heavy foe is beaten; the strokes that beat it paint it
@@ -22,7 +23,8 @@ namespace BloomGame.Core
         [Serializable] public sealed class Slot { public string name, only = ""; public float[] x, y, size; public float layer = -1, chance = 1; public bool edge; }
         [Serializable] public sealed class Composition { public string id; public string[] when; public float weight = 1; public float[] ground; public Slot[] slots; }
 
-        public float aspect = 1.7778f; public int strokes = 60, currents = 4, drops = 70; public int[] plants = { 7, 17 };
+        public float aspect = 1.7778f, faithful = 1.35f;      // faithful: how strongly a stroke wants to stay where it was struck
+        public int strokes = 60, currents = 4, drops = 70, captions = 7; public int[] plants = { 7, 17 };
         public Composition[] compositions; public Subject[] subjects;
 
         public static PaintingKit Parse(string json) => JsonUtility.FromJson<PaintingKit>(json);
@@ -59,10 +61,13 @@ namespace BloomGame.Core
         public int part;      // picture: 1, 2 or 3 for a hard part. Stroke: bit mask of the hard parts it may bring out
     }
 
+    /// <summary>A line shown while the timelapse passes a deed. Seconds: when it happened in the battle.</summary>
+    [Serializable] public struct Caption { public string key; public float count, seconds, at; public Vector2 pos; }
+
     /// <summary>A finished composition. Saved whole, so later additions to the kit never change old paintings.</summary>
     [Serializable] public sealed class Painting
     {
-        public int version = 2; public uint seed; public string composition, paper; public float aspect, horizon, covered; public List<PaintOp> ops = new();
+        public int version = 2; public uint seed; public string composition, paper; public float aspect, horizon, covered; public List<PaintOp> ops = new(); public List<Caption> captions = new();
 
         public string ToJson() => JsonUtility.ToJson(this);
         public static Painting FromJson(string s) => JsonUtility.FromJson<Painting>(s);
@@ -70,7 +75,7 @@ namespace BloomGame.Core
         public uint Digest()
         {
             uint h = 2166136261; void I(int v) { h = (h ^ (uint)v) * 16777619; } void F(float v) => I(Mathf.RoundToInt(v * 10000)); void S(string s) { foreach (char c in s ?? "") I(c); I(0); }
-            S(composition); S(paper); foreach (var o in ops) { S(o.subject); S(o.art); S(o.recipe); F(o.pos.x); F(o.pos.y); F(o.size.x); F(o.size.y); foreach (var p in o.path ?? Array.Empty<Vector2>()) { F(p.x); F(p.y); } I(o.flip ? 1 : 2); I((int)o.pigment); I((int)o.tint); F(o.alpha); F(o.layer); F(o.at); F(o.span); I((int)o.seed); I((int)o.stage); I(o.part); } return h;
+            S(composition); S(paper); foreach (var o in ops) { S(o.subject); S(o.art); S(o.recipe); F(o.pos.x); F(o.pos.y); F(o.size.x); F(o.size.y); foreach (var p in o.path ?? Array.Empty<Vector2>()) { F(p.x); F(p.y); } I(o.flip ? 1 : 2); I((int)o.pigment); I((int)o.tint); F(o.alpha); F(o.layer); F(o.at); F(o.span); I((int)o.seed); I((int)o.stage); I(o.part); } foreach (var c in captions) { S(c.key); F(c.count); F(c.at); F(c.pos.x); F(c.pos.y); } return h;
         }
     }
 }

@@ -1,5 +1,5 @@
 {
-  "aspect": 1.7778, "strokes": 60, "currents": 4, "drops": 70, "plants": [7, 17],
+  "aspect": 1.7778, "strokes": 60, "currents": 4, "drops": 70, "captions": 7, "faithful": 1.35, "plants": [7, 17],
   "compositions": [
     { "id": "Lake", "weight": 3, "when": ["chapter<1"], "ground": [0.05, 0.43], "slots": [
       {"name": "moon", "x": [0.4, 0.56], "y": [0.74, 0.83], "size": [0.2, 0.27], "layer": 10},
@@ -55,7 +55,7 @@
   ],
   "subjects": [
     {"id": "Paper"},
-    {"id": "Moon", "slot": "moon", "recipe": "Moon", "tint": "Main", "variants": [{"id": "Full"}, {"id": "Eclipse", "tint": "K", "when": ["perfect>=3", "k>.08"], "weight": 1.5}]},
+    {"id": "Moon", "slot": "moon", "recipe": "Moon", "tint": "Main", "variants": [{"id": "Full", "when": ["minutes>=4", "chapter>0"]}, {"id": "Crescent", "recipe": "Crescent", "when": ["minutes<4 chapter<1"]}, {"id": "Eclipse", "tint": "K", "when": ["counter>=4", "k>.1"], "weight": 1.5}]},
     {"id": "Peaks", "slot": "ridge", "max": 2},
     {"id": "Mist", "slot": "mist", "recipe": "Mist"},
     {"id": "Water", "slot": "water", "recipe": "Water", "follow": "Moon", "flip": false, "tint": "K"},
@@ -68,6 +68,14 @@
     {"id": "Goddess", "slot": "figure", "when": ["goddess>=1"], "priority": 1, "scale": 1.1, "body": true},
     {"id": "Pine", "slot": "frame"},
     {"id": "Seal", "slot": "seal", "recipe": "Seal", "flip": false},
+    {"id": "Tree", "from": "well", "recipe": "Tree", "scale": 1.9, "max": 4},
+    {"id": "Crows", "from": "counter", "recipe": "Crows", "tint": "K", "scale": 1.15, "max": 3, "sky": true},
+    {"id": "Butterflies", "from": "perfect", "recipe": "Butterflies", "scale": 1.25, "max": 3},
+    {"id": "Lanterns", "from": "flow", "recipe": "Lanterns", "scale": 1.2, "max": 2, "sky": true},
+    {"id": "Parasol", "from": "great", "recipe": "Parasol", "tint": "R", "scale": 0.95, "max": 2},
+    {"id": "Koi", "from": "ride", "recipe": "Koi", "scale": 1.1, "max": 2},
+    {"id": "Mask", "from": "oni", "when": ["chapter>0"], "recipe": "Mask", "tint": "R", "scale": 0.8, "max": 2, "flip": false},
+    {"id": "Leaves", "from": "falls", "recipe": "Leaves", "scale": 0.95, "max": 2},
     {"id": "Lily", "grows": "R", "recipe": "Lily", "scale": 1.1},
     {"id": "Bamboo", "grows": "G", "recipe": "Bamboo", "scale": 1.45, "weight": 2},
     {"id": "Reeds", "grows": "GCY", "recipe": "Reeds", "weight": 0.6},

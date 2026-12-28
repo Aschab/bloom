@@ -10,7 +10,7 @@ namespace BloomGame
     public sealed class PaintingScreen
     {
         const float Seconds = 10, Hurry = 1.2f;      // the timelapse takes this long whatever the length of the fight
-        readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; readonly RenderTexture canvas; readonly Text keys, label, note;
+        readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; readonly RenderTexture canvas; readonly Text keys, label, note; readonly Text[] memory = new Text[2]; const float Read = .13f;      // share of the timelapse a caption stays
         Chronicle log; Painting painting; uint seed; bool old; string name = ""; float now, noteT, speed = 1 / Seconds; int heard;
         public bool Open { get; private set; } public bool Again;      // Again: offers another free fight
         public PaintingView View => view;
@@ -20,7 +20,7 @@ namespace BloomGame
             art = a; sfx = s; kit = PaintingKit.Parse(Resources.Load<TextAsset>("Data/Painting").text); view = new PaintingView(a); canvas = PaintingView.Canvas(1920, kit.aspect); var c = new Vector2(.5f, .5f);
             ui.Img(null, c, Vector2.zero, new Vector2(4000, 4000), new Color(.16f, .13f, .17f)); ui.Img(null, c, new Vector2(0, 22), new Vector2(1084, 620), new Color(.70f, .53f, .26f)); ui.Img(null, c, new Vector2(0, 22), new Vector2(1076, 612), Look.Ink);
             var raw = new GameObject("Canvas", typeof(RawImage)).GetComponent<RawImage>(); raw.transform.SetParent(ui.Root, false); raw.texture = canvas; raw.raycastTarget = false; Ui.Place(raw.rectTransform, c, new Vector2(0, 22), new Vector2(1060, 596));
-            keys = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 44), 19, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Normal); label = ui.Txt(new Vector2(.5f, 1), new Vector2(0, -22), 16, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Italic); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 76), 18, TextAnchor.MiddleCenter, new Color(1, .85f, .5f), FontStyle.Bold); ui.Show(false);
+            keys = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 44), 19, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Normal); label = ui.Txt(new Vector2(.5f, 1), new Vector2(0, -22), 16, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Italic); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 76), 18, TextAnchor.MiddleCenter, new Color(1, .85f, .5f), FontStyle.Bold); for (int k = 0; k < memory.Length; k++) memory[k] = ui.Txt(c, Vector2.zero, 21, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); ui.Show(false);
         }
 
         public void Dispose() { view.Dispose(); canvas.Release(); }
@@ -52,7 +52,18 @@ namespace BloomGame
         {
             float before = now; now = Mathf.Min(1.02f, now + dt * speed); int n = 0; foreach (var o in painting.ops) if (o.stage != Stage.Picture && o.at <= now) n++;
             if (n > heard && before < 1) { if (now > .97f) sfx.Play("charge", .7f); else sfx.Play("swing_blue", .30f, .8f, .16f); heard = n; }
-            view.Render(canvas, now);
+            view.Render(canvas, now); Remember();
+        }
+
+        /// <summary>Names a deed beside its picture while the timelapse passes it.</summary>
+        void Remember()
+        {
+            foreach (var m in memory) m.enabled = false; if (now >= 1 || speed > 1.5f / Seconds) return; int n = 0;
+            for (int k = 0; k < painting.captions.Count; k++)
+            {
+                var c = painting.captions[k]; float t = (now - c.at) / Read; if (t < 0 || t > 1) continue; var m = memory[n++ % memory.Length]; m.enabled = true; m.text = $"{(int)c.seconds / 60}:{(int)c.seconds % 60:00}  {Loc.Get(c.key).Replace("{count}", c.count.ToString("0"))}";
+                float half = m.preferredWidth * .5f + 14; var at = new Vector2(Mathf.Clamp((c.pos.x / painting.aspect - .5f) * 1060, half - 530, 530 - half), Mathf.Clamp((c.pos.y - .5f) * 596 + 22 + 16, -240, 294)); m.rectTransform.anchoredPosition = at + Vector2.up * (6 * Mathf.SmoothStep(0, 1, t)); float a = Mathf.Clamp01(t * 8) * Mathf.Clamp01((1 - t) * 5); m.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, a);
+            }
         }
 
         void Say(string s) { note.text = s; noteT = 5; }

@@ -37,7 +37,7 @@ namespace BloomGame.Tests
 
         [Test] public void StrokesCoverTheCanvasAndFitTheTimelapse()
         {
-            foreach (int marks in new[] { 60, 300, 2000 }) { var p = Composer.Compose(Battle(marks), Kit(), Art, 3); Assert.Greater(p.covered, .85f, marks + " strokes"); Assert.IsTrue(p.ops.Where(o => o.stage != Stage.Picture).All(o => o.at >= 0 && o.at + o.span <= 1), marks + " strokes"); }
+            foreach (int marks in new[] { 40, 60, 300, 2000 }) { var p = Composer.Compose(Battle(marks), Kit(), Art, 3); Assert.Greater(p.covered, .97f, marks + " strokes"); Assert.IsTrue(p.ops.Where(o => o.stage != Stage.Picture).All(o => o.at >= 0 && o.at + o.span <= 1), marks + " strokes"); }
         }
 
         [Test] public void OnlyABeatenFoeOpensItsPart()
@@ -47,12 +47,22 @@ namespace BloomGame.Tests
             Assert.IsTrue(Composer.Compose(c, Kit(), Art, 2).ops.Where(o => o.subject == "Stroke").OrderBy(o => o.at).Last().part == 1);
         }
 
+        [Test] public void DeedsArePaintedWhereAndWhenTheyHappened()
+        {
+            var early = Battle(90); early.Deeds.Add(new Deed { Name = "perfect", Tick = 300, Pigment = Pigment.R, Pos = new Vector2(-24, 0), Size = 1 }); early.Deeds.Add(new Deed { Name = "perfect", Tick = 2400, Pigment = Pigment.B, Pos = new Vector2(24, 0), Size = 1 });
+            for (uint seed = 1; seed < 8; seed++)
+            {
+                var p = Composer.Compose(early, Kit(), Art, seed); var at = p.captions.Where(c => c.key == "memory.perfect").ToList(); Assert.AreEqual(2, at.Count, "seed " + seed); Assert.Less(at[0].pos.x, at[1].pos.x, "seed " + seed); Assert.Less(at[0].at, at[1].at, "seed " + seed);
+                foreach (var o in p.ops.Where(o => o.subject == "Butterflies")) Assert.IsTrue(p.ops.Any(s => s.stage == Stage.Stroke && s.pigment == o.pigment && s.path is { Length: 5 } && Mathf.Abs(s.path[2].x - o.pos.x) < .05f), "its own brush paints it");
+            }
+        }
+
         /// <summary>A typo in the data would silently drop a subject from every painting.</summary>
         [Test] public void KitHasNoTypos()
         {
-            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "oni", "general", "serpent", "wolf", "chapter", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
+            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "counter", "great", "flow", "ride", "well", "minutes", "pace", "hour", "month", "oni", "general", "serpent", "wolf", "chapter", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
             var lines = kit.subjects.SelectMany(s => (s.when ?? new string[0]).Concat((s.variants ?? new PaintingKit.Variant[0]).SelectMany(v => v.when ?? new string[0]))).Concat(kit.compositions.SelectMany(c => c.when ?? new string[0]));
-            foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || slots.Contains(s.slot), s.id); }
+            foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || stats.Contains(s.from) || slots.Contains(s.slot), s.id); }
             foreach (var p in "RGBMYCWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);
         }
     }
