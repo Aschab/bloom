@@ -215,7 +215,7 @@ settings.rumble,Vibration,slice
 settings.hints,Dodge hints,slice
 settings.look,Camera speed,slice
 settings.invert,Invert camera up and down,slice
-help.text,"{Red}  Red: wide arcs\n{Green}  Green: gathers and holds the crowd\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge.\n{Goddess}  Goddess. Uses three charges.\n\nPress two different colours in a row to mix them.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
+help.text,"{Red}  Red: wide arcs\n{Green}  Green: gathers and holds the crowd\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nPress two different colours in a row to mix them.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
 aim.arrive,Break through the army,slice
 aim.waves,Hold the inkwell,slice
 aim.left,Left,slice
@@ -238,7 +238,7 @@ learn.mix.text,"Press {Blue}, then {Red}. Two colours in a row make a new one wi
 learn.harmony,Harmony,slice
 learn.harmony.text,"Hit with three different colours: {Red}, {Green}, {Blue}. You earn a white charge.",slice
 learn.white,White strike,slice
-learn.white.text,Hold {White} and press a colour. It spends one white charge on a huge strike.,slice
+learn.white.text,Hold {White} and press a colour. It spends one white charge on a huge strike. Every soldier it beats heals you a little.,slice
 learn.jump,Jump strike,slice
 learn.jump.text,"Press {Jump}, then {Red} while you are in the air.",slice
 learn.dodge,Dodge,slice
@@ -292,3 +292,10 @@ banner.broken,BROKEN,slice
 boss.general,Keeper of the bridge,slice
 boss.serpent,Coils of the river,slice
 boss.wolf,It has swallowed the moon,slice
+report.save,Save a bug report,slice
+report.title,Report saved,slice
+report.text,"The last minute of play is in it, up to the moment you paused.",slice
+report.failed,The report could not be saved. Is the disk full?,slice
+report.open,Open the folder,slice
+report.key,Report saved,slice
+report.auto,Something odd happened. A report was saved.,slice

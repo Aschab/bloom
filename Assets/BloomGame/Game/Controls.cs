@@ -9,7 +9,7 @@ namespace BloomGame
     {
         readonly InputActionMap map = new("Battle");
         readonly InputAction move, look, r, g, b, jump, dodge, white, lt, rt, goddess;
-        public readonly InputAction Pause, Finish, More, Less, Oni, Clear, Back, Again, Save, Fresh, Next, Previous, Confirm, Cancel, Click; readonly InputAction navigate, point; Vector2Int navLast; float navT;
+        public readonly InputAction Pause, Report, Finish, More, Less, Oni, Clear, Back, Again, Save, Fresh, Next, Previous, Confirm, Cancel, Click; readonly InputAction navigate, point; Vector2Int navLast; float navT;
         InputFrame latched;
         bool chord;
 
@@ -29,7 +29,7 @@ namespace BloomGame
             lt = Button("GoddessLeft", "<Gamepad>/leftTrigger"); rt = Button("GoddessRight", "<Gamepad>/rightTrigger");
             goddess = Button("Goddess", "<Keyboard>/f");
             Pause = Button("Pause", "<Gamepad>/start", "<Keyboard>/escape");
-            Finish = Button("Finish", "<Gamepad>/select", "<Keyboard>/tab");
+            Report = Button("Report", "<Keyboard>/f8"); Finish = Button("Finish", "<Gamepad>/select", "<Keyboard>/tab");
             Back = Button("Back", "<Gamepad>/buttonEast", "<Keyboard>/escape"); Again = Button("Again", "<Gamepad>/buttonSouth", "<Keyboard>/space"); Save = Button("Save", "<Gamepad>/buttonWest", "<Keyboard>/enter"); Fresh = Button("Fresh", "<Gamepad>/buttonNorth", "<Keyboard>/n");
             Next = Button("Next", "<Gamepad>/dpad/right", "<Keyboard>/rightArrow"); Previous = Button("Previous", "<Gamepad>/dpad/left", "<Keyboard>/leftArrow");
             More = Button("More", "<Gamepad>/dpad/up", "<Keyboard>/equals"); Less = Button("Less", "<Gamepad>/dpad/down", "<Keyboard>/minus");

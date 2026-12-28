@@ -60,6 +60,7 @@ Shader "BloomGame/Sign"
                     a = smoothstep(w, -w, r - spike) * smoothstep(-w, w, r - hole); float2 q = d * 6 + seed * 13, cell = floor(q); float h = Hash(cell + seed); a = max(a, step(.86, h) * smoothstep(.30, .22, length(frac(q) - .5) * (1 + h)) * step(r, .30 + grow * .62) * step(spike, r) * step(p, .3 + h * .6)); c = lerp(c, 1, .30 * smoothstep(.18, 0, p)); a *= Open(i.ws);
                 }
                 else if (kind < 6.5) { float at = 1 - pow(1 - p, 3), w = (1 - p) * .075 + .008; a = smoothstep(0, .02, w - abs(r - at * .85) - .05 * (Noise(float2(cos(ang) * 4 + seed, sin(ang) * 4 + seed)) - .3)) * (1 - p * p) * Open(i.ws); }      // a body turning into colour
+                else if (kind > 7.5) { float m = r * i.ex.x, e = .075 - abs(m - 1.12), left = p - (ang + 3.14159) / 6.28319; a = smoothstep(-.015, .015, e - .02 * grain) * step(0, left); halo = smoothstep(-.06, -.03, e) * step(-.008, left); float k = max(a, halo); if (k < .01) discard; return float4(lerp(_BloomInk.rgb, float3(1, .98, .92), a), k * i.color.a * Behind(i.ws)); }      // the paper ring of a girl who cannot be hurt
                 else { float w = pow(1 - d.y * d.y, .7) * (1 - p * .7); a = Open(i.ws) * smoothstep(0, .25, w - abs(d.x)) * smoothstep(p - .25, p + .1, Noise(float2(d.x * 8 + seed, d.y * 2 + seed))); }      // a cut or a speed line
 
                 float hot = smoothstep(.72, .92, heat); c = lerp(c, float3(1, .80, .36), hot * (.65 + .35 * sin(_BloomTime * 40)));

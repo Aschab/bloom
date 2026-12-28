@@ -11,7 +11,7 @@ namespace BloomGame
         readonly Image hp, hpLag, ink, hurt, divine; readonly Image[] white = new Image[3], orb = new Image[3], preview = new Image[3]; readonly Image[,] pip = new Image[3, 3]; readonly Image[] harmony = new Image[2];
         readonly Text hits, hitsLabel, kills, stats, banner, note, line, aim, aimSub, bossName; readonly Image bossBack, bossLag, bossHp, bossPoise, shade, plate, notePlate; readonly GameObject corner; readonly Card card; readonly Image[] mark = new Image[6]; readonly Text[] markText = new Text[6]; readonly Text[] glyph = new Text[4];
         readonly Image frame, wound; readonly Image[] cue = new Image[3]; readonly Text[] cueText = new Text[3]; float woundT, focus, cueT;
-        float hitPop, hurtT, bannerT, noteT, lineT, shadeT; int lastCombo; readonly float[] orbPop = new float[3];
+        float mendT, hitPop, hurtT, bannerT, noteT, lineT, shadeT; int lastCombo; readonly float[] orbPop = new float[3];
 
         public Hud(ArtCatalog a)
         {
@@ -59,11 +59,13 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
         /// <summary>Ink closes in from the edges while time is slow.</summary>
         public void Focus(float f) => focus = f;
         public void Milestone() => hitPop = 2.2f;
+        /// <summary>Life comes back: the bar turns gold for a moment.</summary>
+        public void Mend() => mendT = 1;
         public void OrbPop(Pigment p) { if (p is Pigment.R or Pigment.G or Pigment.B) orbPop[(int)p - 1] = 1; }
 
         public void Update(Battle b, Controls c, string stat, float dt)
         {
-            bool pad = c.Gamepad; var h = b.Hero; float f = h.Hp / h.MaxHp; hp.fillAmount = f; hpLag.fillAmount = Mathf.MoveTowards(hpLag.fillAmount, f, dt * .4f);
+            bool pad = c.Gamepad; var h = b.Hero; float f = h.Hp / h.MaxHp; hp.fillAmount = f; mendT = Mathf.MoveTowards(mendT, 0, dt * 2.6f); hp.color = Color.Lerp(Look.Of(Pigment.R), new Color(1, .80f, .36f), mendT); hp.rectTransform.localScale = new Vector3(1, 1 + .22f * mendT, 1); hpLag.fillAmount = Mathf.MoveTowards(hpLag.fillAmount, f, dt * .4f);
             for (int k = 0; k < 3; k++) white[k].enabled = h.White > k;
             float inkLeft = h.Ink / (float)GameData.Ticks(b.Data.Hero.inkMs); ink.rectTransform.localScale = Vector3.one * (h.Ink > 0 ? .55f + .6f * inkLeft : 0);
             divine.fillAmount = h.Divine / (float)GameData.Ticks(b.Data.Hero.goddessMs);

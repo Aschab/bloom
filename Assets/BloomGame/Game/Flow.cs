@@ -18,7 +18,7 @@ namespace BloomGame
 
         void Fresh(Mode m, uint s)
         {
-            mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; lesson = null; strokes.Clear(); signs.Clear(); flock.Clear(); valley.Reset(null);
+            recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; lesson = null; strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
             focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = goodT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f);
         }
 
@@ -47,7 +47,7 @@ namespace BloomGame
         void Pause()
         {
             var p = new Page { Title = Loc.Get("pause.title"), Back = screens.Pop, Rows = { Do("pause.resume", screens.Pop) } }; if (lesson != null) p.Rows.Add(Do("pause.skip", () => { screens.Pop(); lesson.Skip(battle); })); if (mode == Mode.Free) p.Rows.Add(Do("pause.finish", () => { screens.Clear(); FinishFree(); }));
-            if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
+            if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("report.save", Complain)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
         }
 
         // ------------------------------------------------------------ modes
@@ -89,7 +89,7 @@ namespace BloomGame
         {
             if (lesson is { Finished: true }) { Store.Settings.taught = true; Store.SaveSettings(); lesson = null; veil.Through(() => { if (Store.Run is { } r) Chapter_(r); else Chapter_(new RunSave { seed = NextSeed() }); }); return; }
             if (chapter == null) return; run.seconds += dt; run.best = Mathf.Max(run.best, battle.Combo);
-            if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(s.Def.reward, chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); Save(""); hud.Note(Describe(id).Item3); }); return; }
+            if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(s.Def.reward, chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); recorder.Cut(); Save(""); hud.Note(Describe(id).Item3); }); return; }
             if (endT <= 0 || (endT -= dt) > 0) return; painting.Again = false; if (chapter.Finished) { var final = run; Show(() => Finished(final)); painting.Hang(); Store.DropRun(); } else Show(Lost);
         }
 

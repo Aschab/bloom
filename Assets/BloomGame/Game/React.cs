@@ -8,6 +8,10 @@ namespace BloomGame
     {
         static readonly int[] scale = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24 }; int touches, popN; float popT = -9, focusT, focus, impact;
 
+        readonly System.Collections.Generic.Queue<(float at, float hp)> gifts = new();
+        /// <summary>The drops of a white kill reach the girl.</summary>
+        void Receive() { bool any = false; while (gifts.Count > 0 && gifts.Peek().at <= clock) { gifts.Dequeue(); any = true; } if (!any) return; hud.Mend(); hero.Flash(.4f); sfx.Play("heal", .8f, 1, .09f); }
+
         void React(in SimEvent e)
         {
             var h = battle.Hero; float pan = Mathf.Clamp(Vector3.Dot(e.Pos - h.Pos, Cam.transform.right) / 14, -.7f, .7f), far = 1 / (1 + (e.Pos - h.Pos).magnitude * .09f);
@@ -44,6 +48,7 @@ namespace BloomGame
                 case EventKind.Reel: sfx.Play("reel"); rig.Shake(.4f); signs.Splat(e.Pos + Vector3.up * 2.4f, Look.Of(e.Pigment), 3, clock, .45f); fx.Splash(e.Pos + Vector3.up, Vector3.zero, Pigment.K, 40, 1.8f); break;
                 case EventKind.Great: slowT = Mathf.Max(slowT, .22f); hud.Shout(Loc.Get("banner.great").Replace("{count}", e.Count.ToString()), Look.Of(e.Pigment == Pigment.W ? Pigment.Y : e.Pigment)); sfx.Play("great"); rig.Kick(.8f); fx.Petals(e.Pos, 4, e.Pigment, 50); break;
                 case EventKind.Flow: hud.Milestone(); sfx.Play("flow"); flock.Butterflies(h.Pos + Vector3.up, e.Pigment, 10, clock); fx.Petals(h.Pos, 1.5f, e.Pigment, 24); break;
+                case EventKind.Mend: flock.Gifts(e.Pos + Vector3.up, e.Size > 20 ? 8 : 2, clock); gifts.Enqueue((clock + FlockView.GiftTime, e.Size)); break;
                 case EventKind.Jump: hero.OneShot("Jump"); sfx.Play("jump", .7f); break;
                 case EventKind.Land: if (h.Mode != HeroMode.Strike) hero.OneShot("Land"); sfx.Play("land", .6f); break;
                 case EventKind.SurfStart: rig.Kick(.7f); sfx.Play("water"); wake = h.Pos; break;

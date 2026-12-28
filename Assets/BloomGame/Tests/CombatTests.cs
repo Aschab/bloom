@@ -72,6 +72,46 @@ namespace BloomGame.Tests
             var b = Arena(0); for (int k = 0; k < 8; k++) { b.SpawnFile(new Vector3(k - 4, 0, 3), 0, 1); b.Agents[b.Count - 1].Hp = 1; } int n = 0; for (int k = 0; k < 400; k++) { b.Events.Clear(); b.Step(new InputFrame { R = k % 40 == 5, Move = Vector3.zero }); n += b.Events.Count(e => e.Kind == EventKind.Bloom); } Assert.Greater(b.Kills, 3); Assert.AreEqual(b.Kills, n);
         }
 
+        /// <summary>Whatever is pressed, standing means standing on the ground and nothing carries her higher than a jump and a rising stroke.</summary>
+        [Test] public void SheNeverFloatsAway()
+        {
+            float top = 0; var rng = new Rng(11);
+            for (int run = 0; run < 24; run++)
+            {
+                var b = Arena(0); b.Population = 40; b.Peaceful = false;
+                for (int k = 0; k < 900; k++)
+                {
+                    int press = rng.Range(0, 26); if (k % 97 == 0) b.Hero.Ink = 120; if (k % 400 == 0) b.Hero.White = 3; b.Hero.Hp = 1000; b.Events.Clear();
+                    b.Step(new InputFrame { R = press == 0, G = press == 1, B = press == 2, Jump = press is 3 or 4 or 5, Dodge = press == 6, Goddess = press == 7, HoldDodge = k / 40 % 3 == 0, White = k / 90 % 4 == 0, Move = k / 25 % 2 == 0 ? Hero.Dir(k) : Vector3.zero });
+                    Assert.IsFalse(b.Hero.Grounded && b.Hero.Pos.y > 0, $"run {run} tick {k}: stands at {b.Hero.Pos.y:0.0} m, {b.Hero.Mode} {b.Hero.Strike?.id}"); top = Mathf.Max(top, b.Hero.Pos.y);
+                }
+            }
+            Assert.Less(top, 3.2f);
+        }
+
+        [Test] public void CounterInTheAirComesDown()
+        {
+            var b = Arena(1); b.Step(new InputFrame { Jump = true }); for (int k = 0; k < 6; k++) b.Step(default); b.Hero.Ink = 100; b.Step(new InputFrame { G = true }); for (int k = 0; k < 90; k++) b.Step(default); Assert.AreEqual(0, b.Hero.Pos.y);
+        }
+
+        [Test] public void DodgeAndGreenStrokeDoNotStretchAJump()
+        {
+            var b = Arena(1); float top = 0; b.Step(new InputFrame { Jump = true }); b.Step(new InputFrame { Dodge = true }); for (int k = 0; k < 90; k++) { b.Step(new InputFrame { G = k == 18 }); top = Mathf.Max(top, b.Hero.Pos.y); } Assert.Less(top, 3.2f);
+        }
+
+        /// <summary>A bug report is only useful if playing it again gives exactly the same battle.</summary>
+        [Test] public void AReportReplaysExactly()
+        {
+            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json")); var place = ChapterDef.Parse(Load("Valley.json"));
+            foreach (var cleared in new[] { new string[0], new[] { "bridge" }, new[] { "bridge", "west", "east", "river" } })
+            {
+                var b = new Battle(d, 9); var c = new Chapter(place, 9); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && site.Def.kind != "well") b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("tech.mist");
+                for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, G = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, White = p > 20, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); if (k == 900) { b.Hero.Take("wide"); rec.Cut(); } b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
+                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), d, place); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
+                byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(d, place).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), cleared.Length + " places cleared");
+            }
+        }
+
         [Test] public void SameSeedSameBattle()
         {
             float Run() { var b = Arena(0); b.Population = 60; b.Peaceful = false; for (int k = 0; k < 900; k++) b.Step(new InputFrame { R = k % 30 == 0, Move = Hero.Dir(k) }); return b.Agents.Take(b.Count).Sum(a => a.Pos.x + a.Hp) + b.Kills; }

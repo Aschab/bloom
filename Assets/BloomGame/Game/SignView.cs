@@ -7,7 +7,7 @@ namespace BloomGame
     /// <summary>Flat brush marks that speak to the player: who attacks and when, where the counter will go, and the splat of every hit. Everything is one mesh, rebuilt each frame.</summary>
     public sealed class SignView
     {
-        enum Kind { Who, When, Aim, Over, Glint, Splat, Puff, Cut }
+        enum Kind { Who, When, Aim, Over, Glint, Splat, Puff, Cut, Guard }
         struct Dab { public Kind Kind; public Vector3 Pos, Along; public float Born, Dur, W, L, Seed; public Color Color; }
 
         public static readonly Color Danger = new(.80f, .05f, .04f), Leap = new(.93f, .45f, .04f), Mirror = new(.14f, .16f, .66f), Gold = new(1, .74f, .28f);
@@ -28,7 +28,7 @@ namespace BloomGame
 
         public void Draw(Battle b, Camera cam, Vector3 hero, float now, float ahead, float dt)
         {
-            v.Clear(); uv.Clear(); ex.Clear(); col.Clear(); tri.Clear(); var eye = cam.transform; if (b.Hero.Mode != HeroMode.Dead) { Threats(b, eye, hero, ahead); Aim(b, hero, dt); }
+            v.Clear(); uv.Clear(); ex.Clear(); col.Clear(); tri.Clear(); var eye = cam.transform; if (b.Hero.Mode != HeroMode.Dead) { Guard(b, hero, ahead); Threats(b, eye, hero, ahead); Aim(b, hero, dt); }
             foreach (var d in dabs)
             {
                 float p = (now - d.Born) / Mathf.Max(d.Dur, .001f); if (d.Dur <= 0 || p < 0 || p >= 1) continue;
@@ -37,6 +37,12 @@ namespace BloomGame
             }
             mesh.Clear(); if (v.Count == 0) return; mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, ex); mesh.SetColors(col); mesh.SetTriangles(tri, 0);
             Graphics.RenderMesh(new RenderParams(mat) { worldBounds = new Bounds(hero, Vector3.one * 300) }, mesh, 0, Matrix4x4.identity);
+        }
+
+        /// <summary>A paper ring that runs out: until it is gone nothing can hurt her.</summary>
+        void Guard(Battle b, Vector3 hero, float ahead)
+        {
+            int left = b.Hero.Mercy; if (left <= 0) return; float u = Mathf.Clamp01((left - ahead * 60) / GameData.Ticks(b.Data.Hero.mercyMs)); var c = Color.white; c.a = Mathf.Clamp01(left / 8f); Quad(Kind.Guard, new Vector3(hero.x, .08f, hero.z), Vector3.right, Vector3.forward, 1.5f, 1.5f, u, 2, 0, c);
         }
 
         /// <summary>A crescent for every direction an attack comes from, a dab over each attacker, and one ring that closes as the first blow arrives.</summary>

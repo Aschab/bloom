@@ -21,12 +21,12 @@ namespace BloomGame
         {
             Store.Open(); QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; art = ArtCatalog.Load(); Look.Apply(); Cam = Camera.main; string Text(string n) => Resources.Load<TextAsset>("Data/" + n).text;
             data = GameData.Parse(Text("Combat"), Text("Enemies"), Text("Bosses")); place = ChapterDef.Parse(Text("Valley")); seed = (uint)System.DateTime.Now.Ticks | 1;
-            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); hud = new Hud(art); screens = new Screens(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, place);
+            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); hud = new Hud(art); screens = new Screens(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, place); Listen();
             bot = AutoPlay.FromCommandLine(this); if (bot != null) { seed = 20261228; hud.CaptureWith(Cam); screens.CaptureWith(Cam); painting.CaptureWith(Cam); veil.CaptureWith(Cam); }
             if (bot != null) bot.Start(); else Title();
         }
 
-        void OnDestroy() { Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); crowd.Dispose(); flora.Dispose(); flock.Dispose(); strokes.Dispose(); painting.Dispose(); }
+        void OnDestroy() { Application.logMessageReceived -= Hear; Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); crowd.Dispose(); flora.Dispose(); flock.Dispose(); strokes.Dispose(); painting.Dispose(); }
         void OnApplicationFocus(bool on) { if (on || veil == null) return; Controls.Rumble(0, 0); if (bot == null && Playing) Pause(); }
 
         bool Playing => mode != Mode.Title && !screens.Open && !painting.Open && !veil.Busy && introT <= 0;
@@ -38,18 +38,19 @@ namespace BloomGame
             if (painting.Open) Paint(real); else if (screens.Open) screens.Update(controls, real); else if (Playing) { if (controls.Pause.WasPressedThisFrame()) Pause(); else if (mode == Mode.Free) { if (controls.Finish.WasPressedThisFrame()) FinishFree(); Tools(); } }
             bool still = busy || !Playing; if (bot == null) { bool menu = screens.Open || painting.Open; Cursor.lockState = menu ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = menu && !controls.Gamepad; }
             bossView.Roar = introT > 0 ? Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01((2.3f - introT) / 1.9f) * Mathf.PI) * 1.6f) : 0;
-            if (introT > 0) { battle.Boss?.Parade(battle); introT -= real; if (introT <= 1.6f && (controls.Confirm.WasPressedThisFrame() || controls.Click.WasPressedThisFrame())) introT = 0; }
+            if (controls.Report.WasPressedThisFrame() && mode != Mode.Title && Report("saved by the player", "player") != null) hud.Note(Loc.Get("report.key")); Watch();
+            if (introT > 0) { recorder.Cut(); battle.Boss?.Parade(battle); introT -= real; if (introT <= 1.6f && (controls.Confirm.WasPressedThisFrame() || controls.Click.WasPressedThisFrame())) introT = 0; }
             controls.Poll(rig.Yaw); if (still) controls.Take(); bool scene = mode == Mode.Title || introT > 0;
 
             float dt = still && !scene ? 0 : real; freezeSpent = Mathf.Max(0, freezeSpent - dt * .24f); slowT -= dt; slow = Mathf.MoveTowards(slow, slowT > 0 ? .28f : 1, dt * (slowT > 0 ? 30 : 4));
             if (freeze > 0) { float f = Mathf.Min(freeze, dt); freeze -= f; dt -= f; } dt *= slow;
             if (!still && lesson is { Frozen: true }) { var i = bot != null ? bot.Next(battle, rig.Yaw) : controls.Take(); rig.Turn(i.CameraYaw); if (lesson.Offer(ref i)) Step(i); else dt = 0; }
-            clock += dt; if (!still)
+            clock += dt; Receive(); if (!still)
             {
                 acc += dt;
                 while (acc >= Dt)
                 {
-                    acc -= Dt; var i = bot != null ? bot.Next(battle, rig.Yaw) : controls.Take(); if (bot != null && lesson != null) rig.Turn(i.CameraYaw); Step(i);
+                    acc -= Dt; var i = bot != null ? bot.Next(battle, rig.Yaw) : controls.Take(); if (bot != null && (lesson != null || replay != null)) rig.Turn(i.CameraYaw); Step(i);
                     if (lesson is { Frozen: true }) { controls.Take(); acc = 0; } if (freeze > 0 || acc == 0) break;
                 }
                 Follow(real);
@@ -59,8 +60,8 @@ namespace BloomGame
 
         void Step(in InputFrame i)
         {
-            from = battle.Hero.Pos; battle.Events.Clear(); int at = lesson?.At ?? 0; battle.Step(i); if (lesson == null) log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails();
-            if (lesson != null) { lesson.Step(battle); if (lesson.At != at) { goodT = 1.1f; sfx.Play("charge", .8f); } } if (chapter != null) { chapter.Step(battle); foreach (var n in chapter.News) Hear(n); }
+            from = battle.Hero.Pos; battle.Events.Clear(); int at = lesson?.At ?? 0; recorder.Before(battle, chapter, i); battle.Step(i); if (lesson == null) log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails();
+            if (lesson != null) { lesson.Step(battle); if (lesson.At != at) { recorder.Cut(); goodT = 1.1f; sfx.Play("charge", .8f); } } if (chapter != null) { chapter.Step(battle); foreach (var n in chapter.News) Hear(n); } odd ??= recorder.After(battle);
         }
 
         void Draw(float real, float dt, bool still)
@@ -86,7 +87,7 @@ namespace BloomGame
         /// <summary>Test controls for tuning sessions, in free fights only.</summary>
         void Tools()
         {
-            if (controls.More.WasPressedThisFrame()) Set(battle.Population + 50); if (controls.Less.WasPressedThisFrame()) Set(battle.Population - 50);
+            if (controls.More.WasPressedThisFrame() || controls.Less.WasPressedThisFrame() || controls.Oni.WasPressedThisFrame()) recorder.Cut(); if (controls.More.WasPressedThisFrame()) Set(battle.Population + 50); if (controls.Less.WasPressedThisFrame()) Set(battle.Population - 50);
             if (controls.Oni.WasPressedThisFrame()) { battle.SpawnFile(battle.Hero.Pos + Quaternion.Euler(0, rig.Yaw, 0) * Vector3.forward * 14, 3, 1); hud.Note(Loc.Get("note.oni")); }
             if (controls.Clear.WasPressedThisFrame()) { strokes.Clear(); hud.Note(Loc.Get("note.clear")); }
             void Set(int n) { battle.Population = Mathf.Clamp(n, 0, 460); hud.Note(Loc.Get("note.army") + " " + battle.Population); }

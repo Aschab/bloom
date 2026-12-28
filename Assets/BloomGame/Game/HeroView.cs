@@ -106,7 +106,7 @@ namespace BloomGame
             float hover = Mathf.SmoothStep(0, .18f, divine) * (1 + .3f * Mathf.Sin(loop * 2.4f));
             root.SetPositionAndRotation(pos + Vector3.up * hover, Quaternion.Euler(0, yaw, lean));
             divine = Mathf.MoveTowards(divine, h.IsDivine ? 1 : 0, dt * 2.5f); flash = Mathf.Max(0, flash - dt * 6);
-            mat.SetFloat("_Divine", divine); cloth.SetFloat("_Divine", divine); mat.SetColor("_Flash", new Color(1, 1, 1, flash));
+            mat.SetFloat("_Divine", divine); cloth.SetFloat("_Divine", divine); float blank = h.Mercy <= 0 || h.Mode == HeroMode.Dead ? 0 : Mathf.Clamp01(h.Mercy / 10f) * (Store.Settings.flashes ? Mathf.SmoothStep(.12f, .92f, .5f + .5f * Mathf.Sin(loop * 30)) : .6f); var white = new Color(1, 1, 1, Mathf.Max(flash, blank)); mat.SetColor("_Flash", white); cloth.SetColor("_Flash", white);      // after a hit her colours leave and only paper and ink remain
             halo.SetActive(divine > .05f); halo.transform.localScale = Vector3.one * Mathf.SmoothStep(0, 1, divine); halo.transform.rotation = Quaternion.Euler(0, yaw, loop * 18);
             foreach (var s in strands) s.Update(flat, dt, divine);
         }

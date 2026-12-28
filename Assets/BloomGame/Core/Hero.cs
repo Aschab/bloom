@@ -56,7 +56,10 @@ namespace BloomGame.Core
         public int PerfectTicks => GameData.Ticks(r.perfectMs);
         public Vector3 Left => dodgeFrom;      // where the last dodge began
         public bool Dodging => Mode == HeroMode.Dodge && ModeT < GameData.Ticks(r.immuneMs);
-        public bool Immune => immune > 0 || Dodging || (Mode == HeroMode.Strike && Strike.immune);
+        public bool Immune => immune > 0 || Mercy > 0 || Dodging || (Mode == HeroMode.Strike && Strike.immune);
+        /// <summary>Ticks left in which nothing can hurt her after a hit.</summary>
+        public int Mercy { get; private set; }
+        public int Safe => Mathf.Max(immune, Mercy);
 
         public void Step(in InputFrame i, Battle b)
         {
@@ -91,7 +94,7 @@ namespace BloomGame.Core
                 if (lastExpire > 0) lastExpire--;
                 if (harmonyExpire > 0 && --harmonyExpire == 0) h1 = h2 = Pigment.None;
             }
-            if (immune > 0) immune--;
+            if (immune > 0) immune--; if (Mercy > 0) Mercy--;
             if (Ink > 0) Ink--;
             if (Divine > 0 && --Divine == 0) b.Emit(EventKind.Descend, Pigment.W, Pos);
             if (Mode != HeroMode.Dodge && Dodges < r.dodges && ++refill >= GameData.Ticks(r.refillMs)) { Dodges = r.dodges; refill = 0; }
@@ -149,6 +152,9 @@ namespace BloomGame.Core
             }
         }
 
+        /// <summary>Upward speed while a dodge or a stroke holds her in the air. A jump slows down as always; only then does she hang, at floor.</summary>
+        float Hang(float floor) => Mathf.Max(floor, Vel.y - r.gravity / 60);
+
         bool CanDodge() => Mode != HeroMode.Hurt && Dodges > 0 && (Grounded || !airDodge)
             && !(Mode == HeroMode.Strike && Strike.immune && StrikeT < Strike.S + Strike.A) && !(Mode == HeroMode.Dodge && ModeT < 10);
 
@@ -166,7 +172,7 @@ namespace BloomGame.Core
             int n = GameData.Ticks(r.dodgeMs);
             float t = (float)ModeT / n;
             if (WantsStrike && (ModeT > 7 || perfectUsed) && StartStrike((Pigment)want, i, b, false)) return;
-            Vel.y = Grounded ? 0 : Mathf.Max(Vel.y, 0);
+            Vel.y = Grounded ? 0 : Hang(0);
             Move(dodgeDir * (r.dodge * 60 / n * (1.6f - 1.2f * t)), b, false);
             if (ModeT < n) return;
             if (Grounded && i.HoldDodge) { To(HeroMode.Surf); b.Emit(EventKind.SurfStart, LastPigment, Pos, Forward); }
@@ -189,7 +195,7 @@ namespace BloomGame.Core
         {
             StrikeDef d; Pigment shown; bool primary = false;
             if (i.White && White > 0 && Grounded) { White--; d = data.Strikes["W" + c]; shown = Pigment.W; }
-            else if (Ink > 0) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; if (!Grounded) { Pos.y = 0; Grounded = true; } }
+            else if (Ink > 0) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; }
             else if (!Grounded) { if (airStrike) return false; airStrike = true; d = data.Strikes["Air" + c]; shown = Pigments.Mix(LastPigment, c); }
             else
             {
@@ -245,8 +251,8 @@ namespace BloomGame.Core
             var flat = Vector3.zero;
             if (Active) flat = Forward * (move * 60 / d.A);
             else if (StrikeT < d.S) { flat = lunge > 0 ? Forward * (lunge * 60 / (d.S - 1)) : carry; carry *= .85f; }
-            if (!Grounded) Vel.y = d.id == "AirB" ? 0 : Mathf.Max(Vel.y, d.id == "AirG" ? 1.5f : -2f);
-            Move(flat, b, Grounded || StrikeT > d.S + d.A);
+            bool held = !Grounded && StrikeT <= d.S + d.A; if (held) Vel.y = Shown == Pigment.K ? -Pos.y * 60 / Mathf.Max(1, d.S - StrikeT) : d.id == "AirB" ? 0 : Hang(d.id == "AirG" ? 1.5f : -2f);      // a counter from the air dives at its target
+            Move(flat, b, !held);
             if (Active) b.Sweep(this);
 
             int into = StrikeT - d.S - d.A;
@@ -295,21 +301,22 @@ namespace BloomGame.Core
                 return false;
             }
             if (Immune) return false;
-            Hp -= dmg; immune = 27;
+            bool heavy = dmg >= 90; Hp -= dmg; Mercy = GameData.Ticks(heavy ? r.mercyHeavyMs : r.mercyMs);
             var dir = Pos - from; dir.y = 0; dir = dir.sqrMagnitude > .01f ? dir.normalized : -Forward;
             b.Emit(EventKind.HeroHurt, Pigment.None, Pos, dir, size: dmg);
             if (Hp <= 0) { Hp = 0; Vel = Vector3.zero; Divine = 0; To(HeroMode.Dead); b.Emit(EventKind.HeroDead, Pigment.None, Pos); return true; }
-            bool heavy = dmg >= 90;
             if (heavy || (Mode != HeroMode.Strike && Mode != HeroMode.Surf)) { Vel = dir * (heavy ? 13 : 5); To(HeroMode.Hurt); }
             return true;
         }
 
         void Revive(Battle b)
         {
-            Hp = MaxHp; immune = 120; Grounded = true; To(HeroMode.Free); b.Emit(EventKind.HeroRevive, Pigment.W, Pos);
+            Hp = MaxHp; immune = 120; To(HeroMode.Free); b.Emit(EventKind.HeroRevive, Pigment.W, Pos);
         }
 
         public void Heal(float hp) { if (Mode != HeroMode.Dead) Hp = Mathf.Min(MaxHp, Hp + hp); }
+        /// <summary>A soldier painted white gives a little life back when it bursts.</summary>
+        public void Mend(float hp, Vector3 at, Battle b) { if (Mode == HeroMode.Dead || Hp >= MaxHp) return; Heal(hp); b.Emit(EventKind.Mend, Pigment.W, at, size: hp); }
         public void Refresh() { Dodges = r.dodges; refill = 0; }
 
         public void Take(string card) { float before = MaxHp; Build.Take(card); Hp += MaxHp - before; }

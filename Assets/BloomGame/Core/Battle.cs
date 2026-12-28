@@ -93,7 +93,7 @@ namespace BloomGame.Core
                 if (sure || m < d.Range + 4 || shot) Warn(new Threat { From = a.Pos, Left = left, Windup = d.Windup, Agent = k, Sure = sure });
             }
             foreach (var h in Hazards) { int left = h.Lands(me) - h.T; if (h.T >= 0 && left >= 0 && !h.Done) Warn(new Threat { From = h.Shape == Zone.Lane || Boss == null ? h.Pos : Boss.Pos, Left = left, Windup = h.Windup, Agent = -1, Sure = h.Covers(me), Low = h.Low, Mirror = h.Mirror }); }
-            void Warn(Threat t) { Threats.Add(t); if (t.Sure && t.Left == CueTicks) Emit(EventKind.Cue, Pigment.None, t.From, count: t.Low ? 1 : 0); }
+            void Warn(Threat t) { t.Sure &= t.Left >= Hero.Safe; Threats.Add(t); if (t.Sure && t.Left == CueTicks) Emit(EventKind.Cue, Pigment.None, t.From, count: t.Low ? 1 : 0); }
         }
 
         /// <summary>Where a counter goes: to the foe nearest to where the player points, or back at whoever attacked. Gap is how far away that is.</summary>
@@ -289,12 +289,12 @@ namespace BloomGame.Core
         static void Set(ref Agent a, AgentState s) { a.State = s; a.T = 0; }
 
         // ------------------------------------------------------------ enemy brains
-        int attackers, nextShot;
+        int attackers, nextShot; const int Breather = 30;      // after a hit nobody starts an attack until its blow would land on a girl who can be hurt again
         void Assign()
         {
             attackers = 0;
             for (int k = 0; k < Count; k++) if (Agents[k].State == AgentState.Attack && Agents[k].T < Def(Agents[k]).Windup + 4) attackers += Def(Agents[k]).Cost;
-            if (Peaceful || Hero.Mode == HeroMode.Dead || Tick % 8 != 0 || attackers >= Data.Crowd.attackers[Mathf.Min(Stage, 3)]) return;
+            if (Peaceful || Hero.Mode == HeroMode.Dead || Hero.Mercy > Breather || Tick % 8 != 0 || attackers >= Data.Crowd.attackers[Mathf.Min(Stage, 3)]) return;
             int best = -1; float bs = 1e9f;
             for (int k = 0; k < Count; k++)
             {
@@ -335,7 +335,7 @@ namespace BloomGame.Core
                 case AgentState.Down: if (a.T > 32) Set(ref a, AgentState.GetUp); break;
                 case AgentState.GetUp: if (a.T > 40) { a.Poise = d.Poise; Set(ref a, AgentState.Wait); a.Cool = 40; } break;
                 case AgentState.Float:
-                    a.Vel = Vector3.Lerp(a.Vel, Vector3.up * (d.Cost > 1 ? .9f : 1.5f), .09f); a.Pos += a.Vel / 60; if (a.T >= a.Fuse) { Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, a.Tint, a.Pos, a.Vel, count: a.Type, size: d.Scale); } break;
+                    a.Vel = Vector3.Lerp(a.Vel, Vector3.up * (d.Cost > 1 ? .9f : 1.5f), .09f); a.Pos += a.Vel / 60; if (a.T >= a.Fuse) { Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, a.Tint, a.Pos, a.Vel, count: a.Type, size: d.Scale); if (a.Tint == Pigment.W) Hero.Mend(d.Cost > 1 ? Data.Hero.whiteHealGiant : Data.Hero.whiteHeal, a.Pos, this); } break;
             }
 a.Pos = Keep(a.Pos, 8);
         }

@@ -8,7 +8,7 @@ namespace BloomGame
     /// <summary>Butterflies, petals, leaves, fish, birds, dragonflies and fireflies: what beaten soldiers turn into. Flock.shader works out the whole flight, so this only remembers births.</summary>
     public sealed class FlockView
     {
-        enum Kind { Butterfly, Petal, Leaf, Fish, Bird, Dragonfly, Firefly }
+        enum Kind { Butterfly, Petal, Leaf, Fish, Bird, Dragonfly, Firefly, Gift }
         [StructLayout(LayoutKind.Sequential)] struct One { public Vector3 pos; public float yaw; public Vector3 vel; public float birth, life, size, tint, kind; }
 
         const int Max = 1536; readonly One[] all = new One[Max]; readonly GraphicsBuffer buffer = new(GraphicsBuffer.Target.Structured, Max, 48); readonly Mesh mesh = Grid(); readonly Material mat; readonly MaterialPropertyBlock block = new(); static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 700);
@@ -40,10 +40,14 @@ namespace BloomGame
         public void Butterflies(Vector3 at, Pigment p, int n, float now) { for (int k = 0; k < n; k++) Birth(Kind.Butterfly, p, at, Vector3.zero, 1, now); }
         public void Birds(Vector3 at, Pigment p, int n, float now) { for (int k = 0; k < n; k++) Birth(Kind.Bird, p, at, Vector3.zero, 1, now); }
 
+        /// <summary>Drops of light that fly back to the girl: the life a white stroke returns. They arrive after GiftTime.</summary>
+        public void Gifts(Vector3 at, int n, float now) { for (int k = 0; k < n; k++) Birth(Kind.Gift, Pigment.W, at, Vector3.zero, 1, now); }
+        public const float GiftTime = .85f;
+
         void Birth(Kind kind, Pigment p, Vector3 at, Vector3 vel, float big, float now)
         {
-            float a = rng.Range(0f, 6.283f), push = kind switch { Kind.Fish => rng.Range(1.6f, 3f), Kind.Bird => rng.Range(2.5f, 5f), Kind.Petal or Kind.Leaf => rng.Range(2f, 6f), _ => rng.Range(1f, 3.4f) } * Mathf.Lerp(1, big, .5f), life = kind switch { Kind.Fish => rng.Range(.85f, 1.2f), Kind.Bird => rng.Range(1.4f, 2.1f), Kind.Petal or Kind.Leaf => rng.Range(2.6f, 4.4f), _ => rng.Range(2f, 3.6f) };
-            float size = kind switch { Kind.Butterfly => rng.Range(.17f, .31f), Kind.Petal => rng.Range(.07f, .13f), Kind.Leaf => rng.Range(.12f, .20f), Kind.Fish => rng.Range(.34f, .50f), Kind.Bird => rng.Range(.42f, .66f), Kind.Dragonfly => rng.Range(.24f, .34f), _ => rng.Range(.10f, .15f) } * Mathf.Lerp(1, big, .35f);
+            float a = rng.Range(0f, 6.283f), push = kind switch { Kind.Fish => rng.Range(1.6f, 3f), Kind.Gift => rng.Range(3f, 6f), Kind.Bird => rng.Range(2.5f, 5f), Kind.Petal or Kind.Leaf => rng.Range(2f, 6f), _ => rng.Range(1f, 3.4f) } * Mathf.Lerp(1, big, .5f), life = kind switch { Kind.Gift => GiftTime, Kind.Fish => rng.Range(.85f, 1.2f), Kind.Bird => rng.Range(1.4f, 2.1f), Kind.Petal or Kind.Leaf => rng.Range(2.6f, 4.4f), _ => rng.Range(2f, 3.6f) };
+            float size = kind switch { Kind.Butterfly => rng.Range(.17f, .31f), Kind.Petal => rng.Range(.07f, .13f), Kind.Leaf => rng.Range(.12f, .20f), Kind.Fish => rng.Range(.34f, .50f), Kind.Bird => rng.Range(.42f, .66f), Kind.Dragonfly => rng.Range(.24f, .34f), Kind.Gift => rng.Range(.20f, .28f), _ => rng.Range(.10f, .15f) } * Mathf.Lerp(1, big, .35f);
             var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); all[next] = new One { pos = at + dir * .15f + Vector3.up * rng.Range(-.25f, .35f), yaw = a, vel = dir * push + Vector3.up * (kind is Kind.Petal or Kind.Leaf ? rng.Range(1.5f, 4.5f) : rng.Range(.2f, 1.6f)) + vel * .25f, birth = now + rng.Range(0f, .05f), life = life, size = size, tint = (float)p, kind = (float)kind }; next = (next + 1) % Max; dirty = true; until = Mathf.Max(until, now + life + .1f);
         }
 
