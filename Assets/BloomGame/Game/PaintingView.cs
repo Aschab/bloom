@@ -20,7 +20,7 @@ namespace BloomGame
             painting = p; stale = true; sheet = art.Image(p.paper); v.Clear(); uv.Clear(); time.Clear(); col.Clear(); tri.Clear(); batches.Clear();
             batches.Add((0, null, Sheet)); Quad(6, Vector2.zero, new Vector2(p.aspect, 1), false, Vector4.zero, Color.white, 0); batches.Add((tri.Count, null, Picture));
             foreach (var o in p.ops) if (o.stage == Stage.Picture) Place(o, Picture);
-            foreach (var o in p.ops) if (o.stage == Stage.Picture && o.part > 0) Place(o, Hold);
+            bool behind = false; foreach (var o in p.ops) { behind |= o.part > 0; if (o.stage == Stage.Picture && (o.part > 0 || behind && o.art != "")) Place(o, Hold); }      // pictures in front of a hard part cut their shape out of it
             batches.Add((tri.Count, null, Paint)); foreach (var o in p.ops) if (o.stage != Stage.Picture) Place(o, Paint);
             mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, time); mesh.SetColors(col); mesh.subMeshCount = batches.Count;
             for (int k = 0; k < batches.Count; k++) { int a = batches[k].start, b = k + 1 < batches.Count ? batches[k + 1].start : tri.Count; mesh.SetTriangles(tri, a, b - a, k, false); }

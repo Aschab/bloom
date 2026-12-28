@@ -110,7 +110,7 @@ namespace BloomGame.Core
                 p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Art == "" ? Drawn(look) : "", pos = new Vector2(px, y), size = new Vector2(w, h), flip = flip, pigment = tint, tint = tint, alpha = sub.alpha, layer = slot.layer >= 0 ? slot.layer : Depth(y), at = .94f, span = .05f, seed = r.Next(), stage = onTop ? Stage.Top : Stage.Picture, part = part });
                 if (sub.mist > 0) p.ops.Add(new PaintOp { subject = "Mist", art = "", recipe = "Bank", pos = new Vector2(px, y + h * .06f), size = new Vector2(w * sub.mist, h * .42f), alpha = 1, layer = p.ops[^1].layer + .5f, seed = r.Next() });
                 if (slot.name == "figure") girl = new Rect(px - w * .3f, y, w * .6f, h);
-                if (slot.name is "beast" or "moon" or "frame" or "seal") aloft.Add(area);
+                if (onTop) seal = area; if (slot.name is "beast" or "moon" or "frame") aloft.Add(area);
                 if (slot.name is "figure" or "landmark" or "moon" or "frame") Each(area, c => want[c] += slot.name == "figure" ? .5f : .25f);
                 if (slot.layer < 0 || slot.edge) { occupied.Add(new Rect(px - w * .42f, y, w * .84f, h * .85f)); occupiedBase.Add(y); }
             }
@@ -120,15 +120,16 @@ namespace BloomGame.Core
         static string Drawn(in Look l) => l.Variant.recipe != "" ? l.Variant.recipe : l.Subject.recipe;
 
         // ------------------------------------------------------------ what the player did, where and when it was done
-        readonly List<(Mark mark, Rect area)> memories = new(); Rect girl;
+        readonly List<(Mark mark, Rect area)> memories = new(); Rect girl, seal;
 
         /// <summary>Every deed worth remembering leaves its own picture at its place on the battlefield. The brush that did it paints it, at that moment of the timelapse.</summary>
         void Memories()
         {
+            foreach (var d in log.Deeds.Where(q => q.Name == "goddess" && p.ops.Any(o => o.subject == "Goddess")).Take(1)) memories.Add((new Mark { Tick = d.Tick, Pigment = Pigment.Y, Weight = 155 }, girl));      // she appears in gold when the girl became her
             var taken = new List<Rect>(occupied); taken.AddRange(aloft);
             foreach (var sub in kit.subjects)
             {
-                if (sub.from == "" || !PaintingKit.Holds(sub.when, log)) continue; var looks = Looks(sub); if (looks.Count == 0) continue; int n = 0; var r = Stream("memory " + sub.id);
+                if (sub.from == "" || !PaintingKit.Holds(sub.when, log)) continue; var looks = Looks(sub); if (looks.Count == 0) continue; int n = 0; var r = Stream("memory " + sub.id); var same = new List<Vector2>();
                 foreach (var d in log.Deeds.Where(q => q.Name == sub.from && q.Size >= sub.least).OrderByDescending(q => q.Size).ThenBy(q => q.Tick))
                 {
                     if (n >= sub.max) break; var look = Pick(looks, l => l.Weight, ref r); var home = Place(d.Pos); float y = sub.sky ? Mathf.Lerp(comp.ground[1] + .16f, .86f, home.y) : Mathf.Lerp(comp.ground[0], comp.ground[1], home.y * .92f);
@@ -136,10 +137,10 @@ namespace BloomGame.Core
                     for (int k = 0; k < 36 && best > 0; k++)      // where the place is taken: beside it, then smaller, then nearer or further
                     {
                         int side = k % 9; if (k is 9 or 18 or 27) { h *= .84f; w *= .84f; } float up = sub.sky ? 0 : k < 18 ? 0 : k < 27 ? -.07f : .07f; x = Mathf.Clamp(home.x + (side % 2 == 0 ? 1 : -1) * ((side + 1) / 2) * .11f, w * .5f + .02f, kit.aspect - w * .5f - .02f);
-                        var a = new Rect(x - w * .5f, Mathf.Clamp(y + up, .02f, .96f - h), w, h); float cost = girl.Overlaps(a) ? 1 : 0; foreach (var t in taken) cost += Mathf.Max(0, Mathf.Min(a.xMax, t.xMax) - Mathf.Max(a.xMin, t.xMin)) * Mathf.Max(0, Mathf.Min(a.yMax, t.yMax) - Mathf.Max(a.yMin, t.yMin)) / (w * h); if (cost < best) { best = cost; area = a; }
+                        var a = new Rect(x - w * .5f, Mathf.Clamp(y + up, .02f, .96f - h), w, h); float cost = girl.Overlaps(a) || seal.Overlaps(a) ? 1 : 0; foreach (var o in same) cost += .6f * Mathf.Max(0, 1 - (o - a.center).magnitude / .45f); foreach (var t in taken) cost += Mathf.Max(0, Mathf.Min(a.xMax, t.xMax) - Mathf.Max(a.xMin, t.xMin)) * Mathf.Max(0, Mathf.Min(a.yMax, t.yMax) - Mathf.Max(a.yMin, t.yMin)) / (w * h); if (cost < best) { best = cost; area = a; }
                     }
-                    if (area.width == 0) continue; n++; x = area.center.x; (w, h) = (area.width, area.height); taken.Add(area); occupied.Add(area); occupiedBase.Add(area.y); if (sub.sky) aloft.Add(area); var pig = d.Pigment == Pigment.None ? Pigment.K : d.Pigment; var tint = Resolve(look.Variant.tint != "" ? look.Variant.tint : sub.tint);
-                    p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Art == "" ? Drawn(look) : "", pos = new Vector2(x, area.y), size = new Vector2(w, h), flip = sub.flip && r.Value < .5f, pigment = tint == Pigment.None ? pig : tint, tint = tint, alpha = sub.alpha, layer = sub.sky ? 33 : Depth(area.y), seed = r.Next() }); memories.Add((new Mark { Tick = d.Tick, Pigment = pig, Weight = 155 }, area)); Note(d, area);
+                    if (area.width == 0) continue; n++; same.Add(area.center); x = area.center.x; (w, h) = (area.width, area.height); taken.Add(area); occupied.Add(area); occupiedBase.Add(area.y); if (sub.sky) aloft.Add(area); var pig = d.Pigment == Pigment.None ? Pigment.K : d.Pigment; var tint = Resolve(look.Variant.tint != "" ? look.Variant.tint : sub.tint);
+                    p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Art == "" ? Drawn(look) : "", pos = new Vector2(x, area.y), size = new Vector2(w, h), flip = sub.flip && r.Value < .5f, pigment = tint == Pigment.None ? pig : tint, tint = look.Art != "" && tint == Pigment.None ? pig : tint, alpha = sub.alpha, layer = sub.sky ? 33 : Depth(area.y), seed = r.Next() }); memories.Add((new Mark { Tick = d.Tick, Pigment = pig, Weight = 155 }, area)); Note(d, area);
                 }
             }
         }
@@ -150,7 +151,7 @@ namespace BloomGame.Core
         /// <summary>The best moments, far enough apart in the timelapse to be read.</summary>
         void Captions()
         {
-            foreach (var d in log.Deeds) { int k = p.ops.FindIndex(o => o.stage == Stage.Picture && (d.Name == "goddess" ? o.subject == "Goddess" : Story && o.part > 0 && kit.Owner(o.subject)?.foe == d.Name)); if (k >= 0) { var o = p.ops[k]; Note(d, new Rect(o.pos.x - o.size.x * .5f, o.pos.y, o.size.x, o.size.y * .8f)); } }
+            foreach (var d in log.Deeds) { int k = p.ops.FindIndex(o => o.stage == Stage.Picture && (d.Name == "goddess" ? o.subject == "Goddess" : Story && o.part > 0 && kit.Owner(o.subject)?.foe == d.Name)); if (k >= 0) { var o = p.ops[k]; Note(d, new Rect(o.pos.x - o.size.x * .5f, o.pos.y, o.size.x, o.size.y)); } }
             foreach (var (_, c) in notes.OrderByDescending(q => q.worth).ThenBy(q => q.c.at)) if (p.captions.Count < kit.captions && p.captions.All(q => Mathf.Abs(q.at - c.at) > .085f)) p.captions.Add(c); p.captions.Sort((a, b) => a.at.CompareTo(b.at));
         }
 

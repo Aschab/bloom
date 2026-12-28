@@ -53,7 +53,8 @@ namespace BloomGame
         {
             if (paintings == 0) return; var w = System.Diagnostics.Stopwatch.StartNew(); var view = game.Painting.View; void Shot(string n, float now) { var t = view.Capture(1600, now); File.WriteAllBytes($"{dir}/{n}.jpg", t.EncodeToJPG(90)); UnityEngine.Object.Destroy(t); }
             for (uint k = 0; k < paintings; k++) { w.Restart(); var p = game.Painting.Compose(game.Log, 100 + k); double ms = w.Elapsed.TotalMilliseconds; view.Build(p); Debug.Log($"BLOOM painting {k}: {p.composition}, {p.ops.Count} parts, compose {ms:0.0} ms, build {w.Elapsed.TotalMilliseconds - ms:0.0} ms"); Shot($"p{k:00}", 1.01f); if (k == 0) for (int q = 1; q < 6; q++) Shot("t" + q, q * .16f); }
-            game.Painting.Show(game.Log, 100, ""); game.Painting.Advance(100); game.Hud.Show(false); game.Cam.Render(); var old = RenderTexture.active; RenderTexture.active = rt; var s = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); s.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); RenderTexture.active = old; File.WriteAllBytes(dir + "/screen.jpg", s.EncodeToJPG(90));
+            void Screen(string n) { game.Cam.Render(); var old = RenderTexture.active; RenderTexture.active = rt; var s = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); s.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); RenderTexture.active = old; File.WriteAllBytes($"{dir}/{n}.jpg", s.EncodeToJPG(90)); UnityEngine.Object.Destroy(s); }
+            game.Painting.Show(game.Log, 100, ""); game.Hud.Show(false); for (int k = 1; k < 9; k++) { game.Painting.Advance(1.1f); Screen("s" + k); } game.Painting.Advance(100); Screen("screen");
         }
 
         public void AfterFrame()
