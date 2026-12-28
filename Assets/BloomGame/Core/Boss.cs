@@ -42,6 +42,7 @@ namespace BloomGame.Core
         protected Rng rng; protected Hazard main; int at, rest = 50;
 
         public string Id => Def.id;
+        public Vector3 Target => main?.Pos ?? Pos + Hero.Dir(Yaw) * 6;
         public float Share => Hp / Def.hp;
         public bool Attacking => Move != null && T < Move.W + Move.A;
         public bool Resting => Broken > 0 || Move != null && T >= Move.W + Move.A;
@@ -67,6 +68,9 @@ namespace BloomGame.Core
             var p = Pos - Home; p.y = 0; if (p.magnitude > Leash) { p = p.normalized * Leash; Pos.x = Home.x + p.x; Pos.z = Home.z + p.z; }
             Shape(b);
         }
+
+        /// <summary>Keeps the body moving while the world waits during its entrance.</summary>
+        public void Parade(Battle b) { Age++; Shape(b); }
 
         void Begin(Battle b)
         {
@@ -242,9 +246,9 @@ namespace BloomGame.Core
                 case "sweep": if (!Locked) { Face(b, 2.5f); main.Pos = Pos; main.Yaw = Yaw; } Ease(.2f, .5f); break;
                 case "bite":
                     if (!Locked) { Face(b, 3); main.Pos = Pos; main.Yaw = Yaw; from = Pos; to = Pos + Hero.Dir(Yaw) * 8; } if (T >= Move.W && T <= Move.W + 18) Pos = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, (T - Move.W) / 18f)); Ease(T > Move.W - 10 ? 1 : .1f, T < Move.W ? .8f : .7f); break;
-                case "howl": Ease(-1, 0); if (T == Move.W) for (int k = 0; k < 2; k++) b.SpawnFile(b.Hero.Pos + Hero.Dir(Yaw + (k == 0 ? 70 : -70)) * 15, 0, 7); break;
+                case "howl": Ease(-1, 0); if (T == Move.W) for (int k = 0; k < 2; k++) b.SpawnFile(b.Hero.Pos + Hero.Dir(Yaw + (k == 0 ? 70 : -70)) * 15, 0, 12); break;
                 case "lanes": Ease(-.2f, .9f); Face(b, 1); break;
-                case "heart": Ease(1, 1); break;
+                case "heart": Ease(-.8f, 1); break;      // rears its head back and shows the eclipse on its chest
             }
         }
 

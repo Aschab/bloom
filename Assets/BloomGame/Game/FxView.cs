@@ -9,7 +9,7 @@ namespace BloomGame
     public sealed class FxView
     {
         readonly ParticleSystem drops, petals; readonly Material warn, ink; readonly Mesh warnings = new() { name = "Warnings" }, arrow; Rng rng = new(5);
-        readonly List<Vector3> v = new(); readonly List<Vector4> uv = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
+        readonly List<Vector3> v = new(); readonly List<Vector4> uv = new(), ex = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
         struct Shot { public Vector3 A, B; public float T0, Dur; } readonly List<Shot> shots = new();
         public float Amount = 1;
 
@@ -51,9 +51,9 @@ namespace BloomGame
 
         public void Arrow(in SimEvent e, float now) => shots.Add(new Shot { A = e.Pos, B = e.Dir, T0 = now, Dur = e.Count / 60f });
 
-        public void Draw(Battle b, float now, float ahead)
+        public void Draw(Battle b, Chapter chapter, Camera cam, float now, float ahead)
         {
-            v.Clear(); uv.Clear(); col.Clear(); tri.Clear();
+            v.Clear(); uv.Clear(); ex.Clear(); col.Clear(); tri.Clear();
             for (int k = 0; k < b.Count; k++)
             {
                 ref var a = ref b.Agents[k]; if (a.State != AgentState.Attack) continue; var d = b.Data.Enemies[a.Type]; float t = a.T + ahead * 60; if (t > d.Windup + d.Active + (d.Range > 10 ? 10 : 0)) continue;
@@ -62,10 +62,22 @@ namespace BloomGame
                 else if (d.Cost > 1) Quad(a.Pos + f * 2.2f, f, d.Range, d.Range, p, 0, vis);
                 else Quad(a.Pos + f * (d.Range * .5f + .3f), f, .62f, d.Range * .5f, p, 1, vis * .8f);
             }
+            foreach (var h in b.Hazards)
+            {
+                float t = h.T + ahead * 60; if (h.T < 0) continue; float p = Mathf.Clamp01(t / h.Windup), vis = Mathf.Clamp01(t / 12) * (h.Live ? 1 - .7f * h.Strike : 1), flag = h.Mirror ? 2 : h.Low ? 1 : 0; var f = Hero.Dir(h.Yaw);
+                switch (h.Shape)
+                {
+                    case Zone.Lane: Quad(h.Pos + f * (h.Size * .5f), f, h.Width, h.Size * .5f, p, 1, vis, flag); break;
+                    case Zone.Fan: Quad(h.Pos, f, h.Size, h.Size, p, 2, vis, flag, h.Width * .5f * Mathf.Deg2Rad); break;
+                    case Zone.Ring: Quad(h.Pos, Vector3.forward, h.Size + h.Width, h.Size + h.Width, p, 3, vis, flag, h.Reach, h.Width); break;
+                    default: Quad(h.Pos, Vector3.forward, h.Size, h.Size, p, 0, vis, flag); break;
+                }
+            }
+            if (chapter != null) foreach (var s in chapter.Sites) Place(s, b, cam);
             warnings.Clear();
             if (v.Count > 0)
             {
-                warnings.SetVertices(v); warnings.SetUVs(0, uv); warnings.SetColors(col); warnings.SetTriangles(tri, 0);
+                warnings.SetVertices(v); warnings.SetUVs(0, uv); warnings.SetUVs(1, ex); warnings.SetColors(col); warnings.SetTriangles(tri, 0);
                 Graphics.RenderMesh(new RenderParams(warn) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 300) }, warnings, 0, Matrix4x4.identity);
             }
             for (int k = shots.Count - 1; k >= 0; k--)
@@ -76,10 +88,22 @@ namespace BloomGame
             }
         }
 
-        void Quad(Vector3 c, Vector3 f, float w, float l, float progress, float lane, float vis)
+        public static Color Tint(Site s) => s.Pigment != Pigment.None ? Look.Of(s.Pigment) : s.Def.kind switch { "serpent" => Look.Of(Pigment.C), "wolf" => Look.Of(Pigment.Y), _ => Look.Ink };
+
+        /// <summary>A ring on the ground and a tall brush stroke above every place that can be entered.</summary>
+        void Place(Site s, Battle b, Camera cam)
+        {
+            if (b.Boss is { Dead: false } || s.State is SiteState.Hidden or SiteState.Done || s.State == SiteState.Fighting && s.Def.kind != "well") return; var c = Tint(s).linear; float r = s.Def.radius; bool open = s.State != SiteState.Fighting;
+            c.a = open ? 1 : .45f; int from = col.Count; Quad(s.Pos, Vector3.forward, r, r, s.Hold, 4, 1); for (int k = from; k < col.Count; k++) col[k] = c; if (!open) return;
+            var to = s.Pos - cam.transform.position; to.y = 0; float m = to.magnitude; if (m < 4) return; var side = new Vector3(to.z, 0, -to.x) / m * (2.2f + m * .012f); int i = v.Count; c.a = Mathf.Clamp01((m - 14) / 14) * .8f;
+            for (int k = 0; k < 4; k++) { float x = k is 0 or 3 ? -1 : 1, y = k < 2 ? -1 : 1; v.Add(s.Pos + side * x + Vector3.up * ((y + 1) * 21)); uv.Add(new Vector4(x, y, 0, 5)); ex.Add(new Vector4(0, 0, 0, s.Def.x * .37f + s.Def.z)); col.Add(c); }
+            tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i); tri.Add(i + 3); tri.Add(i + 2);
+        }
+
+        void Quad(Vector3 c, Vector3 f, float w, float l, float progress, float shape, float vis, float flag = 0, float extra = 0, float band = 0)
         {
             c.y = .06f; var s = new Vector3(f.z, 0, -f.x); int i = v.Count;
-            for (int k = 0; k < 4; k++) { float x = k is 0 or 3 ? -1 : 1, y = k < 2 ? -1 : 1; v.Add(c + s * (x * w) + f * (y * l)); uv.Add(new Vector4(x, y, progress, lane)); col.Add(new Color(1, 1, 1, vis)); }
+            for (int k = 0; k < 4; k++) { float x = k is 0 or 3 ? -1 : 1, y = k < 2 ? -1 : 1; v.Add(c + s * (x * w) + f * (y * l)); uv.Add(new Vector4(x, y, progress, shape)); ex.Add(new Vector4(w, band > 0 ? band : l, flag, extra)); col.Add(new Color(1, 1, 1, vis)); }
             tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i); tri.Add(i + 3); tri.Add(i + 2);
         }
     }

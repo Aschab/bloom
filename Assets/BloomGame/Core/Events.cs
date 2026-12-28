@@ -24,7 +24,7 @@ namespace BloomGame.Core
         public Pigment Pigment;
         public Vector3 Pos, Dir;
         public float Yaw, Size;
-        public int Count, StrikeId;
+        public int Count, StrikeId, Pulses;
         public string Foe;            // strike hits: a heavy foe or boss among the targets. Boss events: the boss or its move
         public StrikeDef Strike;
     }

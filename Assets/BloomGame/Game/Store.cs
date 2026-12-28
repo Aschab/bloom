@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using BloomGame.Core;
+using UnityEngine;
+
+namespace BloomGame
+{
+    [Serializable] public sealed class Settings { public float sound = .9f, music = .6f, shake = 1, look = 1; public bool flashes = true, rumble = true, invert, taught; }
+
+    /// <summary>A run in progress, written after every cleared place. Reward: a place whose cards are still to be chosen.</summary>
+    [Serializable] public sealed class RunSave { public uint seed; public float hp = 1e9f, seconds; public int white, kills, best; public List<string> cards = new(), cleared = new(); public string chronicle = "", reward = ""; }
+
+    [Serializable] public sealed class Work { public string title, date; [NonSerialized] public string File; }
+
+    /// <summary>Everything kept between sessions: settings, one run, and the gallery. Off during automated runs, so they never touch the player's files.</summary>
+    public static class Store
+    {
+        public static bool Off; public static string Dir; public static Settings Settings = new();
+
+        public static void Open()
+        {
+            var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-bloomdata"); Dir = i >= 0 ? a[i + 1] : Application.persistentDataPath; if (i < 0 && Array.IndexOf(a, "-bloomcapture") >= 0) Off = true;
+            if (!Off) Settings = Read<Settings>("settings.json") ?? new Settings();
+        }
+
+        public static void SaveSettings() => Write("settings.json", JsonUtility.ToJson(Settings, true));
+        public static RunSave Run => Off ? null : Read<RunSave>("run.json");
+        public static void SaveRun(RunSave r) => Write("run.json", JsonUtility.ToJson(r));
+        public static void DropRun() { if (!Off) File.Delete(Path.Combine(Dir, "run.json")); }
+
+        static T Read<T>(string name) where T : class
+        {
+            var p = Path.Combine(Dir, name); if (!File.Exists(p)) return null;
+            try { return JsonUtility.FromJson<T>(File.ReadAllText(p)); } catch (Exception e) { Debug.LogWarning("Could not read " + name + ": " + e.Message); return null; }
+        }
+
+        /// <summary>Writes beside the old file first, so a crash never leaves half a save.</summary>
+        static void Write(string name, string text)
+        {
+            if (Off) return;
+            try { var p = Path.Combine(Dir, name); Directory.CreateDirectory(Path.GetDirectoryName(p)); File.WriteAllText(p + ".new", text); if (File.Exists(p)) File.Delete(p); File.Move(p + ".new", p); } catch (Exception e) { Debug.LogWarning("Could not write " + name + ": " + e.Message); }
+        }
+
+        // ------------------------------------------------------------ gallery: name.json is the painting, name.work its label, name.jpg a preview
+        static string Shelf => Path.Combine(Dir, "Gallery");
+
+        public static void Hang(Painting p, Texture2D preview, string title)
+        {
+            if (Off) return; string n = "Gallery/" + DateTime.Now.ToString("yyyyMMdd_HHmmss"); Write(n + ".json", p.ToJson()); Write(n + ".work", JsonUtility.ToJson(new Work { title = title, date = DateTime.Now.ToString("d MMM yyyy") }));
+            try { File.WriteAllBytes(Path.Combine(Dir, n + ".jpg"), preview.EncodeToJPG(88)); } catch (Exception e) { Debug.LogWarning("Could not write preview: " + e.Message); }
+        }
+
+        public static List<Work> Gallery()
+        {
+            var list = new List<Work>(); if (Off || !Directory.Exists(Shelf)) return list; var files = Directory.GetFiles(Shelf, "*.work"); Array.Sort(files, StringComparer.Ordinal); Array.Reverse(files);
+            foreach (var f in files) if (Read<Work>("Gallery/" + Path.GetFileName(f)) is { } w && File.Exists(Path.ChangeExtension(f, ".json"))) { w.File = Path.ChangeExtension(f, null); list.Add(w); }
+            return list;
+        }
+
+        public static Painting Load(Work w) { try { return Painting.FromJson(File.ReadAllText(w.File + ".json")); } catch (Exception e) { Debug.LogWarning("Could not open painting: " + e.Message); return null; } }
+        public static Texture2D Preview(Work w) { var t = new Texture2D(2, 2); if (File.Exists(w.File + ".jpg")) t.LoadImage(File.ReadAllBytes(w.File + ".jpg")); return t; }
+    }
+}

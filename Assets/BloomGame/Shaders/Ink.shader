@@ -5,6 +5,8 @@ Shader "BloomGame/Ink"
         _Tint("Tint", Color) = (1,1,1,1)
         _Flash("Flash", Color) = (1,1,1,0)
         _Outline("Outline width", Float) = 0.016
+        _Wash("Brushed colour", Color) = (1,1,1,0)
+        _Dissolve("Dissolve", Range(0,1)) = 0
         _Divine("Goddess", Range(0,1)) = 0
         _BoneCount("Bones", Float) = 1
         _Sway("Sway", Float) = 0
@@ -19,7 +21,19 @@ Shader "BloomGame/Ink"
         #pragma target 4.5
         #pragma shader_feature_local _ _CROWD _FLORA
         #include "InkVertex.hlsl"
-        void Dissolve(float amount, float3 ws) { if (amount > 0) clip(Fbm(ws.xz * 5 + ws.y * 6) - amount * .9); }
+        void Dissolve(float amount, float3 ws)
+        {
+            #if !defined(_CROWD) && !defined(_FLORA)
+            if (_BloomHero.w > 0)      // roofs, trees and giants open up when they stand between the camera and the girl
+            {
+                float3 to = _BloomHero.xyz - _WorldSpaceCameraPos, at = ws - _WorldSpaceCameraPos; float len = length(to); to /= len; float along = dot(at, to);
+                bool before = along < len - 1.3 - 4 * (_BloomHero.w - 1);
+                if (before) amount = max(amount, .95 * smoothstep(2.5, 1.5, length(at - to * along) / _BloomHero.w * lerp(1.6, 1, saturate(along / len))));
+                if (before) amount = max(amount, .95 * (1 - smoothstep(3.5, 6.5, length(at))));
+            }
+            #endif
+            if (amount > 0) clip(Fbm(ws.xz * 5 + ws.y * 6) - amount * .9);
+        }
         ENDHLSL
 
         Pass

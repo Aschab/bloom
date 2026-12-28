@@ -12,14 +12,14 @@ namespace BloomGame.Core
 
         [Serializable] public sealed class Subject
         {
-            public string id, slot = "", grows = "", recipe = "", tint = "", follow = "";
+            public string id, slot = "", grows = "", recipe = "", tint = "", follow = "", foe = "";      // foe: the boss whose defeat brings out this hard part
             public string[] when; public Variant[] variants;
             public float weight = 1, drawn = 1, scale = 1, alpha = 1; public int priority, max = 1; public bool flip = true, sky; public float mist;     // mist: a bank of fog this wide hides its feet
             public bool hard;                                    // stays blank paper until a heavy foe is beaten; the strokes that beat it paint it
             public bool body; public int close = 3;     // image import: keep white areas inside the drawing opaque, closing gaps of this many pixels
         }
 
-        [Serializable] public sealed class Slot { public string name; public float[] x, y, size; public float layer = -1, chance = 1; public bool edge; }
+        [Serializable] public sealed class Slot { public string name, only = ""; public float[] x, y, size; public float layer = -1, chance = 1; public bool edge; }
         [Serializable] public sealed class Composition { public string id; public string[] when; public float weight = 1; public float[] ground; public Slot[] slots; }
 
         public float aspect = 1.7778f; public int strokes = 60, currents = 4, drops = 70; public int[] plants = { 7, 17 };

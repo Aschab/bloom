@@ -50,7 +50,7 @@ namespace BloomGame.Tests
         /// <summary>A typo in the data would silently drop a subject from every painting.</summary>
         [Test] public void KitHasNoTypos()
         {
-            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "oni", "general", "serpent", "wolf", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
+            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "oni", "general", "serpent", "wolf", "chapter", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
             var lines = kit.subjects.SelectMany(s => (s.when ?? new string[0]).Concat((s.variants ?? new PaintingKit.Variant[0]).SelectMany(v => v.when ?? new string[0]))).Concat(kit.compositions.SelectMany(c => c.when ?? new string[0]));
             foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || slots.Contains(s.slot), s.id); }
             foreach (var p in "RGBMYCWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);

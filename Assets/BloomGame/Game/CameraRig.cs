@@ -8,11 +8,12 @@ namespace BloomGame
     {
         readonly Camera cam;
         Vector3 focus, vel; float yaw, pitch = 24, dist = 8.5f, crowd, manual, trauma, kick, pitchOffset, seed;
-        public float ShakeScale = 1;
         public float Yaw => yaw;
 
         public CameraRig(Camera c) { cam = c; cam.fieldOfView = 55; }
 
+        /// <summary>Lets an automated player turn the view.</summary>
+        public void Turn(float to) => yaw = to;
         public void Shake(float t) => trauma = Mathf.Min(1, trauma + t);
         public void Kick(float k) => kick = Mathf.Max(kick, k);
 
@@ -30,17 +31,35 @@ namespace BloomGame
             crowd = Mathf.MoveTowards(crowd, near > 20 ? 1 : near < 12 ? 0 : crowd, dt * .9f);
             float e = Mathf.SmoothStep(0, 1, crowd);
             float wantDist = Mathf.Lerp(7.2f, 11.2f, e) + (h.Mode == HeroMode.Surf ? 1.2f : 0), wantPitch = Mathf.Lerp(18, 31, e);
+            if (b.Boss is { Dead: false } boss)
+            {
+                wantDist = boss is General ? 11.5f : boss is Serpent ? 14 : 16.5f; wantPitch = boss is Wolf ? 15 : 21; float off = Mathf.DeltaAngle(yaw, Hero.YawOf(new Vector3(boss.Pos.x - hero.x, 0, boss.Pos.z - hero.z)));      // keep the boss in view unless the player looks elsewhere
+                if (manual <= 0 && Mathf.Abs(off) > 12) yaw += (off - Mathf.Sign(off) * 12) * (1 - Mathf.Exp(-dt * 1.5f));
+            }
             dist = Mathf.Lerp(dist, wantDist, 1 - Mathf.Exp(-dt * 2.6f)); pitch = Mathf.Lerp(pitch, wantPitch, 1 - Mathf.Exp(-dt * 2.2f));
             var goal = hero + Vector3.up * 1.25f; goal.y = hero.y * .55f + 1.25f;
             focus = Vector3.SmoothDamp(focus, goal, ref vel, .075f, 200, Mathf.Max(dt, 1e-4f));
             if ((focus - goal).magnitude > 12) focus = goal;
 
+            Set(dt, h.Mode == HeroMode.Surf ? 8 : 0);
+        }
+
+        /// <summary>A composed shot. The camera glides there and back, because it moves the same state that play uses.</summary>
+        public void Cinema(Vector3 at, float toYaw, float toPitch, float toDist, float speed, float dt)
+        {
+            float k = 1 - Mathf.Exp(-dt * speed); focus = Vector3.Lerp(focus, at, k); yaw = Mathf.LerpAngle(yaw, toYaw, k); pitch = Mathf.Lerp(pitch, toPitch, k); dist = Mathf.Lerp(dist, toDist, k); pitchOffset = Mathf.Lerp(pitchOffset, 0, k); vel = Vector3.zero; Set(dt, 0);
+        }
+
+        public void Cut(Vector3 at, float toYaw, float toPitch, float toDist) { focus = at; yaw = toYaw; pitch = toPitch; dist = toDist; pitchOffset = 0; vel = Vector3.zero; trauma = kick = 0; }
+
+        void Set(float dt, float wide)
+        {
             trauma = Mathf.Max(0, trauma - dt * 2.1f); kick = Mathf.Lerp(kick, 0, 1 - Mathf.Exp(-dt * 9)); seed += dt * 26;
-            float s = trauma * trauma * ShakeScale; var n = new Vector3(Mathf.PerlinNoise(seed, 1) - .5f, Mathf.PerlinNoise(2, seed) - .5f, Mathf.PerlinNoise(seed, seed + 5) - .5f) * s;
-            var rot = Quaternion.Euler(Mathf.Clamp(pitch + pitchOffset, -4, 70), yaw, 0);
+            float s = trauma * trauma; var n = new Vector3(Mathf.PerlinNoise(seed, 1) - .5f, Mathf.PerlinNoise(2, seed) - .5f, Mathf.PerlinNoise(seed, seed + 5) - .5f) * s;
+            n *= Store.Settings.shake; var rot = Quaternion.Euler(Mathf.Clamp(pitch + pitchOffset, -4, 70), yaw, 0);
             var t = cam.transform; var pos = focus - rot * Vector3.forward * (dist - kick * .8f); pos.y = Mathf.Max(pos.y, .35f);
             t.SetPositionAndRotation(pos + rot * n * .9f, rot * Quaternion.Euler(n.y * 7, n.x * 7, n.z * 10));
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 55 + (h.Mode == HeroMode.Surf ? 8 : 0) - kick * 5, 1 - Mathf.Exp(-dt * 8));
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 55 + wide - kick * 5, 1 - Mathf.Exp(-dt * 8));
         }
     }
 }

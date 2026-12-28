@@ -3,9 +3,11 @@
 #include "Common.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
-float4 _Tint, _Flash;
-float _Outline, _Divine, _BoneCount, _Sway;
+float4 _Tint, _Flash, _Wash;
+float _Outline, _Divine, _BoneCount, _Sway, _Dissolve;
 CBUFFER_END
+
+float4 _BloomHero;      // what the camera must see: the girl, or a beaten boss. w is how wide the view opens, 0 for not at all
 
 struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 bone : TEXCOORD1; uint iid : SV_InstanceID; };
 struct Point { float3 ws, n; float3 color; float outline; float4 fx; };          // fx: flash, dissolve, pigment, height
@@ -38,6 +40,7 @@ Point Fetch(Attributes v)
     Flora a = _Instances[v.iid];
     float age = _BloomTime - a.birth, g = saturate(age / .45), grow = 1 - pow(1 - g, 3) + sin(g * 3.14159) * .22;
     if (a.life > 0) grow *= 1 - smoothstep(a.life - .5, a.life, age);
+    if (_BloomHero.w > 0) grow *= lerp(.22, 1, smoothstep(.8, 2.6, distance(a.pos.xz, _BloomHero.xz))) * smoothstep(1.5, 4.5, distance(a.pos, _WorldSpaceCameraPos));      // plants bow around the girl and never cover the lens
     p *= a.scale * grow;
     float w = sin(_BloomTime * 1.7 + a.pos.x * .35 + a.pos.z * .22) + .4 * sin(_BloomTime * 4.1 + a.pos.x);
     p.xz += float2(.07, .03) * w * _Sway * p.y * p.y;
@@ -46,7 +49,8 @@ Point Fetch(Attributes v)
 #else
     o.ws = TransformObjectToWorld(p); o.n = TransformObjectToWorldNormal(n);
 #endif
-    o.color *= _Tint.rgb; o.fx.x = max(o.fx.x, _Flash.a);
+    if (_Wash.a > 0) o.color = lerp(o.color, _Wash.rgb * (.30 + 1.5 * dot(o.color, float3(.3, .5, .2))), _Wash.a);
+    o.color *= _Tint.rgb; o.fx.x = max(o.fx.x, _Flash.a); o.fx.y = max(o.fx.y, _Dissolve);
     return o;
 }
 #endif

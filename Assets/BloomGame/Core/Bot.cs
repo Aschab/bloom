@@ -28,13 +28,38 @@ namespace BloomGame.Core
             return f;
         }
 
+        string held = ""; int since;
+
+        /// <summary>Takes the lessons: waits until the world stops, presses the right thing, then keeps at it.</summary>
+        public InputFrame Learn(Tutorial t, float yaw)
+        {
+            var i = new InputFrame { CameraYaw = yaw }; string id = t.Now.Id; since = t.Frozen || id != held ? 0 : since + 1; if (t.Frozen) held = id; if (held != id) return i; bool On(int every, int at = 0) => since % every == at;
+            switch (id)
+            {
+                case "move": i.Move = Vector3.forward; break;
+                case "look": i.CameraYaw = yaw + (t.Frozen ? 6 : 2); break;
+                case "red": i.R = On(20); break;
+                case "green": i.G = On(20); break;
+                case "blue": i.B = On(20); break;
+                case "mix": i.B = On(60); i.R = On(60, 20); break;
+                case "harmony": i.R = On(60); i.G = On(60, 20); i.B = On(60, 40); break;
+                case "white": i.White = true; i.R = On(60); break;
+                case "jump": i.Jump = On(90); i.R = On(90, 10); break;
+                case "dodge": i.Dodge = t.Frozen; break;
+                case "black": i.R = On(60); break;
+                case "surf": i.Dodge = t.Frozen; i.HoldDodge = true; i.Move = Hero.Dir(since * 3); break;
+                case "goddess": i.Goddess = t.Frozen; i.R = On(30, 20); break;
+            }
+            return i;
+        }
+
         /// <summary>Where the chapter wants the player next, or zero while there is something to fight here.</summary>
         static Vector3 Goal(Battle b, Chapter c, float nearest)
         {
             if (c == null || !c.Arrived) return Vector3.zero; var h = b.Hero; Vector3 To(Site s) { var d = s.Pos - h.Pos; d.y = 0; return d; }
-            if (c.Active is { } a) { if (a.State == SiteState.Waiting) return To(a).magnitude > 3 ? To(a) : Vector3.forward * .01f; return To(a).magnitude > 30 ? To(a) : Vector3.zero; }
+            if (c.Active is { } a) { if (a.State == SiteState.Waiting) return To(a).magnitude > 4 ? To(a) : Vector3.forward * .01f; return To(a).magnitude > 30 ? To(a) : Vector3.zero; }
             Site pick = null; foreach (var s in c.Sites) if (s.State == SiteState.Open && (pick == null || s.Def.kind == "serpent" || pick.Def.kind != "serpent" && To(s).magnitude < To(pick).magnitude)) pick = s; if (pick == null) return Vector3.zero;
-            return To(pick).magnitude > 3 ? To(pick) : Vector3.forward * .01f;
+            return To(pick).magnitude > 4 ? To(pick) : Vector3.forward * .01f;
         }
     }
 }

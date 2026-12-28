@@ -11,7 +11,7 @@ namespace BloomGame.Core
     public sealed class Composer
     {
         const int GX = 32, GY = 18;
-        struct Part { public Rect Area; public bool Flip; }
+        struct Part { public Rect Area; public bool Flip; public string Foe; }
         readonly Chronicle log; readonly PaintingKit kit; readonly ArtInfo[] art; readonly Painting p; readonly Pigment[] rank;
         readonly List<Rect> occupied = new(), aloft = new(); readonly List<float> occupiedBase = new(); readonly List<Part> parts = new(); readonly PaintingKit.Composition comp; readonly bool mirror; readonly uint seed;
         readonly float[] cover = new float[GX * GY], want = new float[GX * GY]; readonly Pigment[] owner = new Pigment[GX * GY]; readonly List<(int tick, float sum)> clock = new(); float[] xs, zs;
@@ -87,13 +87,13 @@ namespace BloomGame.Core
             foreach (var slot in comp.slots)
             {
                 var r = Stream(slot.name + n++); if (r.Value > slot.chance) continue;
-                var fit = kit.subjects.Where(s => s.slot == slot.name && uses.GetValueOrDefault(s.id) < s.max && PaintingKit.Holds(s.when, log) && Looks(s).Count > 0).ToList(); if (fit.Count == 0) continue;
+                var fit = kit.subjects.Where(s => s.slot == slot.name && (slot.only == "" || s.id == slot.only) && uses.GetValueOrDefault(s.id) < s.max && PaintingKit.Holds(s.when, log) && Looks(s).Count > 0).ToList(); if (fit.Count == 0) continue;
                 int top = fit.Max(s => s.priority); var sub = Pick(fit.Where(s => s.priority == top).ToList(), s => s.weight, ref r); var look = Pick(Looks(sub), l => l.Weight, ref r); uses[sub.id] = uses.GetValueOrDefault(sub.id) + 1;
                 float size = r.Range(slot.size[0], slot.size[1]) * sub.scale * look.Variant.scale, x = r.Range(slot.x[0], slot.x[1]), y = r.Range(slot.y[0], slot.y[1]); bool flip = sub.flip && r.Value < .5f;
                 float h = look.Art == "" ? size : size / Mathf.Sqrt(look.Aspect), w = look.Art == "" ? size : h * look.Aspect; if (look.Art == "" && sub.recipe is "Sky" or "Water" or "Mist") w = kit.aspect;
                 if (mirror) x = 1 - x; float px = x * kit.aspect; if (slot.name == "beast") y = Mathf.Min(y, .95f - h); if (slot.edge) { px = mirror ? kit.aspect - w * .5f + .02f : w * .5f - .02f; flip = mirror; } if (sub.follow != "" && where.TryGetValue(sub.follow, out var fx)) px = fx; where[sub.id] = px;
                 var tint = Resolve(look.Variant.tint != "" ? look.Variant.tint : sub.tint);
-                bool onTop = slot.name == "seal"; var area = new Rect(px - w * .5f, y, w, h); int part = sub.hard && parts.Count < 3 ? parts.Count + 1 : 0; if (part > 0) parts.Add(new Part { Area = area, Flip = flip });
+                bool onTop = slot.name == "seal"; var area = new Rect(px - w * .5f, y, w, h); int part = sub.hard && parts.Count < 3 ? parts.Count + 1 : 0; if (part > 0) parts.Add(new Part { Area = area, Flip = flip, Foe = sub.foe });
                 p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Art == "" ? sub.recipe : "", pos = new Vector2(px, y), size = new Vector2(w, h), flip = flip, pigment = tint, tint = tint, alpha = sub.alpha, layer = slot.layer >= 0 ? slot.layer : Depth(y), at = .94f, span = .05f, seed = r.Next(), stage = onTop ? Stage.Top : Stage.Picture, part = part });
                 if (sub.mist > 0) p.ops.Add(new PaintOp { subject = "Mist", art = "", recipe = "Bank", pos = new Vector2(px, y + h * .06f), size = new Vector2(w * sub.mist, h * .42f), alpha = 1, layer = p.ops[^1].layer + .5f, seed = r.Next() });
                 if (slot.name is "beast" or "moon" or "frame") aloft.Add(area);
@@ -180,23 +180,31 @@ namespace BloomGame.Core
         /// </summary>
         void HardParts(List<Mark> left, List<(int, int)> open)
         {
-            var used = new HashSet<int>(); int from = 0;
+            var used = new HashSet<int>(); int from = 0; bool story = parts.Any(q => q.Foe != "" && (log.Deeds.Any(d => d.Name == q.Foe) || log.Marks.Any(m => m.Foe == q.Foe))) || log["chapter"] > 0;      // in a chapter each boss has its own part; in a free fight the giants take turns
             for (int n = 0; n < parts.Count; n++)
             {
-                var foes = log.Deeds.Where(d => d.Name != "goddess").ToList(); bool beaten = n < foes.Count; int until = beaten ? foes[n].Tick : int.MaxValue; var hits = new List<Mark>();
-                for (int k = 0; k < log.Marks.Count; k++) { var m = log.Marks[k]; if (m.Foe != null && m.Tick >= from && m.Tick <= until) { hits.Add(m); used.Add(k); } }
-                if (beaten) { from = until + 1; open.Add((until, 1 << n)); if (hits.Count == 0) hits.Add(new Mark { Tick = until, Pigment = foes[n].Pigment, Weight = 155 }); }
+                string foe = parts[n].Foe; var foes = log.Deeds.Where(d => story ? d.Name == foe : d.Name != "goddess").ToList(); int at = story ? 0 : n; bool beaten = at < foes.Count; int until = beaten ? foes[at].Tick : int.MaxValue; var hits = new List<Mark>(); if (story) from = 0;
+                for (int k = 0; k < log.Marks.Count; k++) { var m = log.Marks[k]; if ((story ? m.Foe == foe : !string.IsNullOrEmpty(m.Foe)) && m.Tick >= from && m.Tick <= until) { hits.Add(m); used.Add(k); } }
+                if (beaten) { from = until + 1; open.Add((until, 1 << n)); if (hits.Count == 0) hits.Add(new Mark { Tick = until, Pigment = foes[at].Pigment, Weight = 155 }); }
                 var a = parts[n].Area; Each(a, c => { if (want[c] < .5f) cover[c] += 3; });      // other strokes keep away, except where the girl stands
                 if (hits.Count == 0) continue;
-                var r = Stream("part" + n); int count = Mathf.Clamp(hits.Count, 7, 20); float share = beaten ? 1 : Mathf.Min(.6f, hits.Count / 14f); int draw = beaten ? count : Mathf.Max(1, Mathf.RoundToInt(count * share)); float step = a.width / count;
+                var r = Stream("part" + n); int count = Mathf.Clamp(hits.Count, 7, 20); float share = beaten ? 1 : Mathf.Min(.6f, hits.Count / 14f); int draw = beaten ? count : Mathf.Max(1, Mathf.RoundToInt(count * share)); float step = a.width / count; hits = Fields(hits, draw);
                 for (int k = 0; k < draw; k++)
                 {
-                    var m = hits[k * hits.Count / draw]; float u = (k + .5f) / count, x = parts[n].Flip ? a.xMin + u * a.width : a.xMax - u * a.width, lean = r.Range(-.5f, .5f) * step, up = k % 2 == 0 ? 1 : -1, tall = a.height * .5f + .035f; var mid = new Vector2(x, a.center.y); var pts = new List<Vector2>();
+                    var m = hits[k]; float u = (k + .5f) / count, x = parts[n].Flip ? a.xMin + u * a.width : a.xMax - u * a.width, lean = r.Range(-.5f, .5f) * step, up = k % 2 == 0 ? 1 : -1, tall = a.height * .5f + .035f; var mid = new Vector2(x, a.center.y); var pts = new List<Vector2>();
                     for (int q = 0; q <= 4; q++) { float v = q / 2f - 1; pts.Add(mid + new Vector2(lean * v + (1 - v * v) * step * .4f * up, tall * v * up)); }
                     Stroke("Brush", m, pts, step * .98f + .02f, When(m.Tick), .03f, 1.2f, 1 << n, ref r);
                 }
             }
             for (int k = 0; k < log.Marks.Count; k++) if (!used.Contains(k)) left.Add(log.Marks[k]);
+        }
+
+        /// <summary>Picks n marks so that a part shows its three strongest colours as broad fields instead of stripes. Within a field the strokes keep their order in time.</summary>
+        static List<Mark> Fields(List<Mark> hits, int n)
+        {
+            var top = hits.GroupBy(m => m.Pigment).Select(g => (list: g.OrderBy(m => m.Tick).ToList(), weight: g.Sum(m => (float)m.Weight))).OrderByDescending(g => g.weight).Take(3).ToList(); float all = top.Sum(g => g.weight); var order = top.OrderBy(g => g.list.Average(m => (float)m.Tick)).ToList(); var pick = new List<Mark>(); float sum = 0;
+            foreach (var g in order) { sum += g.weight; int until = g.list == order[^1].list ? n : Mathf.RoundToInt(n * sum / all), from = pick.Count; for (int k = from; k < until; k++) pick.Add(g.list[(k - from) * g.list.Count / Mathf.Max(1, until - from)]); }
+            return pick;
         }
 
         static List<Vector2> Smooth(List<Vector2> p)

@@ -8,10 +8,13 @@ namespace BloomGame.Core
     public enum NewsKind : byte { Opened, Wave, Boss, Cleared, Done, Reward, Finished, Lost }
 
     [Serializable] public sealed class SiteDef { public string id, kind, reward, pigment = ""; public float x, z, radius; public Vector3 Pos => new(x, 0, z); }
+    [Serializable] public sealed class PropDef { public string id; public float x, z, yaw, s = 1, r; }      // r: blocks the way
     [Serializable] public sealed class CampDef { public float x, z, yaw; public string who; }
     [Serializable] public sealed class ChapterDef
     {
-        public string id; public float halfX, halfZ, startX, startZ; public int wellsNeeded = 2; public int[] population; public string[] arrival, waves; public SiteDef[] sites; public CampDef[] camps;
+        public string id; public float halfX, halfZ, startX, startZ; public int wellsNeeded = 2; public int[] population; public string[] arrival, waves; public SiteDef[] sites; public CampDef[] camps; public PropDef[] props = Array.Empty<PropDef>();
+        /// <summary>Gives a battle the size and obstacles of this place.</summary>
+        public void Shape(Battle b) { b.Half = new Vector2(halfX, halfZ); b.Blocks = Array.ConvertAll(Array.FindAll(props, p => p.r > 0), p => new Vector3(p.x, p.z, p.r)); }
         public static ChapterDef Parse(string json) => JsonUtility.FromJson<ChapterDef>(json);
     }
 
@@ -37,7 +40,7 @@ namespace BloomGame.Core
         /// <summary>Puts a fresh or continued chapter into the battle.</summary>
         public void Enter(Battle b)
         {
-            b.Half = new Vector2(Def.halfX, Def.halfZ); b.Rank = 0; b.Population = 0; var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
+            Def.Shape(b); b.Rank = 0; b.Population = 0; var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
             b.Hero.Pos = last != null ? last.Pos + new Vector3(0, 0, -6) : new Vector3(Def.startX, 0, Def.startZ); Arrived = last != null; for (int k = 0; k < Def.camps.Length; k++) { var c = Def.camps[k]; var at = new Vector3(c.x, 0, c.z); if ((at - b.Hero.Pos).magnitude > 24) b.SpawnBlock(at, c.yaw, c.who, (byte)(20 + k), true); }
             Open(b); Shield = 180;
         }
@@ -80,7 +83,7 @@ namespace BloomGame.Core
         void Begin(Battle b, Site s)
         {
             s.State = SiteState.Fighting; s.Hold = 0;
-            if (s.Def.kind != "well") { b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, RewardSeed(s)); Tell(NewsKind.Boss, s); return; }
+            if (s.Def.kind != "well") { b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, RewardSeed(s)); Tell(NewsKind.Boss, s); return; }
             Wave(b, s);
         }
 
@@ -93,7 +96,7 @@ namespace BloomGame.Core
         void Well(Battle b, Site s)
         {
             s.Left = b.Left(Group(s));
-            if (s.State == SiteState.Fighting) { if (s.Left <= (s.Wave < Def.waves.Length ? 3 : 0)) { if (s.Wave < Def.waves.Length) Wave(b, s); else { s.State = SiteState.Waiting; Shield = 600; Tell(NewsKind.Cleared, s); } } return; }
+            if (s.State == SiteState.Fighting) { if (s.Left <= 3) { if (s.Wave < Def.waves.Length) Wave(b, s); else { s.State = SiteState.Waiting; Shield = 600; Tell(NewsKind.Cleared, s); } } return; }
             if (Hold(b, s, HoldTicks)) Complete(b, s);
         }
 

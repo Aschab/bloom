@@ -65,10 +65,10 @@ def bamboo(m, r):
 
 def wave(m, r):
     """Curled wave crest."""
-    for j, (ox, sc) in enumerate(((0, 1.0), (.34, .62), (-.32, .7))):
-        prof = [(0, 0, .16), (.02, .20, .14), (.10, .38, .10), (.24, .46, .07), (.34, .40, .04), (.35, .31, .006)]
-        m.tube([((ox, y * sc, z * sc), w * sc, .035 * sc + .01, 'x', FOAM if i > 2 else BLUE) for i, (z, y, w) in enumerate(prof)], BLUE, 'x', 7)
-        for k in range(3): m.ball((ox + r.uniform(-.1, .1), (.36 + r.uniform(0, .16)) * sc, (.38 + r.uniform(0, .1)) * sc), .028, FOAM, 'x', 5, 3)
+    for ox, z, sc, face in ((0, 0, 1.0, 1), (-.34, .16, .62, 1), (.36, -.14, .5, -1)):
+        prof = [(-.44, .01, .02), (-.20, .08, .08), (.02, .22, .115), (.18, .36, .10), (.33, .41, .065), (.43, .34, .04), (.41, .24, .008)]
+        m.tube([((ox + x * sc * face, y * sc, z), w * sc, .45 * w * sc + .008, 'x', FOAM if i > 3 else BLUE) for i, (x, y, w) in enumerate(prof)], BLUE, 'x', 8)
+        for k in range(4): m.ball((ox + (.46 + r.uniform(-.1, .1)) * sc * face, (.30 + r.uniform(-.12, .2)) * sc, z + r.uniform(-.05, .05)), .026 * sc + .006, FOAM, 'x', 5, 3)
 
 
 def grass(m, r):

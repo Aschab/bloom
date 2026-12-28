@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using BloomGame.Core;
+using UnityEngine;
+
+namespace BloomGame
+{
+    /// <summary>Moves between title, lessons, chapter and free fights, and keeps the run saved.</summary>
+    public sealed partial class Game
+    {
+        enum Mode { Title, Lessons, Chapter, Free }
+        Mode mode; RunSave run; float introT, goodT, rewardT, endT; Action afterPainting;
+
+        static Row Do(string key, Action go) => new() { Label = () => Loc.Get(key), Go = go };
+        static Row Toggle(string key, Func<bool> get, Action<bool> set) => new() { Label = () => Loc.Get(key), Value = () => Loc.Get(get() ? "common.on" : "common.off"), Adjust = _ => { set(!get()); Store.SaveSettings(); } };
+        static Row Slide(string key, Func<float> get, Action<float> set, float max = 1) => new() { Label = () => Loc.Get(key), Value = () => $"{get() * 100:0}%", Adjust = d => { set(Mathf.Clamp(Mathf.Round((get() + d * .1f) * 10) / 10, 0, max)); Store.SaveSettings(); } };
+
+        void Fresh(Mode m, uint s)
+        {
+            mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); chapter = null; lesson = null; strokes.Clear(); valley.Reset(null);
+            acc = freeze = slowT = introT = goodT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f);
+        }
+
+        // ------------------------------------------------------------ title
+        void Title()
+        {
+            Fresh(Mode.Title, 5); battle.Hero.Pos = from = new Vector3(2.5f, 0, -67); battle.Peaceful = true; battle.SpawnBlock(new Vector3(0, 0, -26), 180, "Ashigaru 150", 1, true, 15); rig.Cut(battle.Hero.Pos + new Vector3(-2.6f, 1.9f, 3), 4, 5, 8.5f); var saved = Store.Run; var p = new Page { Title = Loc.Get("title.game"), Bare = true };
+            if (saved != null) p.Rows.Add(Do("title.continue", () => veil.Through(() => Chapter_(saved))));
+            p.Rows.Add(Do("title.new", () => { if (saved != null) Again(); else Begin(); })); p.Rows.Add(Do("title.learn", () => veil.Through(Lessons))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
+        }
+
+        void Again() => screens.Push(new Page { Title = Loc.Get("new.title"), Text = Loc.Get("new.text"), Back = screens.Pop, Rows = { Do("new.no", screens.Pop), Do("new.yes", Begin) } });
+        void Begin() => veil.Through(() => { Store.DropRun(); if (Store.Settings.taught) Chapter_(new RunSave { seed = NextSeed() }); else Lessons(); });
+        uint NextSeed() => seed = seed * 1664525 + 1013904223;
+
+        void Options()
+        {
+            var s = Store.Settings; screens.Push(new Page
+            {
+                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Do("common.back", screens.Pop) }
+            });
+        }
+
+        void Gallery() => screens.Browse(Store.Gallery(), w => { if (Store.Load(w) is not { } p) return; painting.Again = false; painting.Show(p, w.title); hud.Show(false); afterPainting = null; }, () => { });
+
+        void Pause()
+        {
+            var p = new Page { Title = Loc.Get("pause.title"), Back = screens.Pop, Rows = { Do("pause.resume", screens.Pop) } }; if (lesson != null) p.Rows.Add(Do("pause.skip", () => { screens.Pop(); lesson.Skip(battle); })); if (mode == Mode.Free) p.Rows.Add(Do("pause.finish", () => { screens.Clear(); FinishFree(); }));
+            if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
+        }
+
+        // ------------------------------------------------------------ modes
+        public void Lessons() { Fresh(Mode.Lessons, 11); lesson = new Tutorial(); battle.Peaceful = true; }
+
+        public void Free() { Fresh(Mode.Free, NextSeed()); battle.Hero.Pos = from = wake = new Vector3(0, 0, -26); battle.Population = 150; rig.Cut(from + Vector3.up * 1.25f, 0, 20, 8.5f); }
+
+        void FinishFree() { painting.Again = true; Show(null); }
+
+        /// <summary>Starts or continues a run. Cards are taken again in order, which rebuilds the same build.</summary>
+        public void Chapter_(RunSave r)
+        {
+            Fresh(Mode.Chapter, r.seed + (uint)r.cleared.Count * 97); run = r; foreach (var c in r.cards) battle.Hero.Take(c); chapter = new Chapter(place, r.seed); chapter.Load(r.cleared); battle.Kills = r.kills; if (r.chronicle != "") log = Chronicle.FromJson(r.chronicle); else log.Count("chapter");
+            battle.Hero.Hp = Mathf.Min(r.hp, battle.Hero.MaxHp); battle.Hero.White = r.white; chapter.Enter(battle); if (r.reward != "") { chapter.Rewards.Enqueue(chapter[r.reward]); rewardT = .8f; } from = wake = battle.Hero.Pos; valley.Reset(chapter); rig.Cut(from + Vector3.up * 1.25f, 0, 18, 7.5f); if (r.cleared.Count == 0) { hud.Line("story.start"); Save(""); }
+        }
+
+        void Save(string reward)
+        {
+            run.cards = new List<string>(battle.Build.Taken); run.cleared = new List<string>(chapter.Cleared); run.hp = battle.Hero.Hp; run.white = battle.Hero.White; run.kills = battle.Kills; run.chronicle = log.ToJson(); run.reward = reward; Store.SaveRun(run);
+        }
+
+        // ------------------------------------------------------------ chapter
+        void Hear(in News n)
+        {
+            switch (n.Kind)
+            {
+                case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.meet" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
+                case NewsKind.Opened: if (n.Site.Def.kind == "wolf") sfx.Play("howl", .5f); break;
+                case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {place.waves.Length}"); } break;
+                case NewsKind.Done: if (n.Site.Def.kind == "well") { hud.Banner("banner.well", Look.Of(n.Site.Pigment)); sfx.Play("ascend", .7f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.river"); rewardT = 1.4f; break;
+                case NewsKind.Reward: Save(n.Site.Def.id); hud.Note(Loc.Get("note.saved")); break;
+                case NewsKind.Finished: endT = 2.6f; hud.Line("story.end"); break;
+                case NewsKind.Lost: endT = 1.5f; break;
+            }
+        }
+
+        /// <summary>Things that wait a moment after the event that caused them.</summary>
+        void Follow(float dt)
+        {
+            if (lesson is { Finished: true }) { Store.Settings.taught = true; Store.SaveSettings(); lesson = null; veil.Through(() => { if (Store.Run is { } r) Chapter_(r); else Chapter_(new RunSave { seed = NextSeed() }); }); return; }
+            if (chapter == null) return; run.seconds += dt; run.best = Mathf.Max(run.best, battle.Combo);
+            if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(s.Def.reward, chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); Save(""); hud.Note(Describe(id).Item3); }); return; }
+            if (endT <= 0 || (endT -= dt) > 0) return; painting.Again = false; if (chapter.Finished) { var final = run; Show(() => Finished(final)); painting.Hang(); Store.DropRun(); } else Show(Lost);
+        }
+
+        (Pigment, string, string, string) Describe(string id)
+        {
+            string Name(string key) => Loc.Get(key); if (id.StartsWith("keep.")) return (Pigments.Parse(id[5..]), Name("kind.keep"), Name(id), Name("effect.keep"));
+            if (id.StartsWith("tech.")) { var t = data.Tech(id[5..]); return (t.Pigment, Name("kind.tech"), Name(id), $"{Name("effect." + id)}\n<i>{Name("reward.replaces")} {Name("tech." + battle.Build.Tech[(int)t.Pigment].id)}</i>"); }
+            if (id.StartsWith("evo.")) { var t = data.Tech(id[4..id.LastIndexOf('.')]); return (t.Pigment, $"{Name("kind.evo")}: {Name("tech." + t.id)}", Name(id), Name("effect." + id)); }
+            var c = data.Cards.First(x => x.id == id); var p = c.effect.StartsWith("M_") ? Pigment.M : c.effect.StartsWith("Y_") ? Pigment.Y : c.effect.StartsWith("C_") ? Pigment.C : c.effect.StartsWith("garden") ? Pigment.G : c.effect.StartsWith("surf") ? Pigment.B : c.effect is "white_pct" or "pure_count" ? Pigment.W : c.pool == "masterpiece" ? Pigment.Y : Pigment.None; return (p, Name(c.pool == "masterpiece" ? "kind.masterpiece" : c.rarity == "rare" ? "kind.rare" : "kind.regular"), Name("upgrade." + id), Name("effect." + id));
+        }
+
+        void Lost() => screens.Push(new Page { Title = Loc.Get("lost.title"), Text = Stats(), Rows = { Do("lost.retry", () => veil.Through(() => { if (Store.Run is { } r) Chapter_(r); else Chapter_(new RunSave { seed = NextSeed() }); })), Do("lost.new", Begin), Do("common.title", () => veil.Through(Title)) } });
+        void Finished(RunSave r) => screens.Push(new Page { Title = Loc.Get("done.title"), Text = Stats(), Rows = { Do("done.again", Begin), Do("common.title", () => veil.Through(Title)) } });
+        string Stats() => $"{Loc.Get("done.time")}  <b>{(int)run.seconds / 60}:{(int)run.seconds % 60:00}</b>\n{Loc.Get("done.ko")}  <b>{battle.Kills}</b>\n{Loc.Get("done.best")}  <b>{run.best}</b>\n{Loc.Get("done.cards")}  <b>{string.Join(", ", battle.Build.Taken.Select(c => Describe(c).Item3))}</b>";
+
+        // ------------------------------------------------------------ painting
+        void Show(Action after) { afterPainting = after; painting.Show(log, run != null && mode == Mode.Chapter ? run.seed : seed, Loc.Get(mode == Mode.Free ? "gallery.free" : chapter is { Finished: true } ? "gallery.valley" : "gallery.unfinished")); hud.Show(false); }
+
+        void Paint(float dt)
+        {
+            painting.Update(controls, dt); bool fresh = painting.Again && controls.Fresh.WasPressedThisFrame(); if (!fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
+            painting.Hide(); hud.Show(mode != Mode.Title); var f = afterPainting; afterPainting = null; f?.Invoke(); if (fresh) { int army = battle.Population; Free(); battle.Population = army; }
+        }
+
+        // ------------------------------------------------------------ automated runs
+        public void ShowTitle() => Title();
+        public bool Over => bot != null && chapter is { Finished: true } && painting.Open;
+        int asked;
+
+        /// <summary>Chooses cards for the automated player after leaving them on screen for a moment.</summary>
+        public void Assist(int frame) { if (!screens.Choosing) { asked = frame; return; } if (frame - asked > 70) screens.Take(1); }
+    }
+}

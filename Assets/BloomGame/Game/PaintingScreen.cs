@@ -11,8 +11,8 @@ namespace BloomGame
     {
         const float Seconds = 10, Hurry = 1.2f;      // the timelapse takes this long whatever the length of the fight
         readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; readonly RenderTexture canvas; readonly Text keys, label, note;
-        Chronicle log; Painting painting; uint seed; float now, noteT, speed = 1 / Seconds; int heard;
-        public bool Open { get; private set; }
+        Chronicle log; Painting painting; uint seed; bool old; string name = ""; float now, noteT, speed = 1 / Seconds; int heard;
+        public bool Open { get; private set; } public bool Again;      // Again: offers another free fight
         public PaintingView View => view;
 
         public PaintingScreen(ArtCatalog a, Sfx s)
@@ -27,17 +27,24 @@ namespace BloomGame
         public void CaptureWith(Camera c) => ui.CaptureWith(c);
         public Painting Compose(Chronicle c, uint s) => Composer.Compose(c, kit, art.PaintingList(), s);
 
-        public void Show(Chronicle c, uint s) { log = c; Open = true; ui.Show(true); Arrange(s, 0); }
+        public void Show(Chronicle c, uint s, string title) { log = c; old = false; name = title; Open = true; ui.Show(true); Arrange(s, 0); }
+
+        /// <summary>Replays a painting from the gallery exactly as it was saved.</summary>
+        public void Show(Painting p, string title) { log = null; old = true; name = title; Open = true; ui.Show(true); painting = p; view.Build(p); now = 0; speed = 1 / Seconds; heard = 0; label.text = title; }
+
+        /// <summary>Puts the current painting in the gallery.</summary>
+        public void Hang() { var t = view.Capture(640); Store.Hang(painting, t, name); UnityEngine.Object.Destroy(t); }
+
         public void Hide() { Open = false; ui.Show(false); }
 
-        void Arrange(uint s, float from) { seed = s; painting = Compose(log, s); view.Build(painting); now = from; speed = 1 / Seconds; heard = 0; label.text = $"{painting.composition}   {Loc.Get("painting.arrangement")} {seed % 1000}   {Loc.Get("painting.covered")} {painting.covered * 100:0}%"; }
+        void Arrange(uint s, float from) { seed = s; painting = Compose(log, s); view.Build(painting); now = from; speed = 1 / Seconds; heard = 0; label.text = $"{name}   {painting.composition}   {Loc.Get("painting.arrangement")} {seed % 1000}   {Loc.Get("painting.covered")} {painting.covered * 100:0}%"; }
 
         public void Update(Controls input, float dt)
         {
             bool done = now >= 1; if (input.Again.WasPressedThisFrame()) { if (done) { now = 0; heard = 0; speed = 1 / Seconds; } else speed = Mathf.Max(speed, (1.02f - now) / Hurry); }
-            if (input.Next.WasPressedThisFrame()) Arrange(seed + 1, 1); if (input.Previous.WasPressedThisFrame()) Arrange(seed - 1, 1);
+            if (!old && input.Next.WasPressedThisFrame()) Arrange(seed + 1, 1); if (!old && input.Previous.WasPressedThisFrame()) Arrange(seed - 1, 1);
             if (input.Save.WasPressedThisFrame()) Say(Loc.Get("painting.saved") + " " + Save());
-            Advance(dt); noteT -= dt; note.enabled = noteT > 0; keys.text = (input.Gamepad ? "A  " : "Space  ") + Loc.Get(done ? "painting.again" : "painting.skip") + "      " + Loc.Get(input.Gamepad ? "painting.keys.pad" : "painting.keys.key");
+            Advance(dt); noteT -= dt; note.enabled = noteT > 0; keys.text = (input.Gamepad ? "A  " : "Space  ") + Loc.Get(done ? "painting.again" : "painting.skip") + "      " + (old ? "" : "< >  " + Loc.Get("painting.other") + "      ") + input.Label("Save") + "  " + Loc.Get("painting.save") + "      " + input.Label("Back") + "  " + Loc.Get("common.back") + (Again ? "      " + input.Label("Fresh") + "  " + Loc.Get("painting.fresh") : "");
         }
 
         /// <summary>Moves the timelapse on and redraws it.</summary>

@@ -28,6 +28,7 @@ namespace BloomGame.Core
         public readonly Agent[] Agents = new Agent[Max];
         public int Count, Tick, Kills, Combo, ComboT, Population = 110, Rank = -1;      // Rank: difficulty 0 to 3 set by a chapter, or -1 to follow the kills
         public Vector2 Half = new(116, 98);
+        public Vector3[] Blocks = System.Array.Empty<Vector3>();      // things to walk around: x, z, radius
         public bool Peaceful;
         public Boss Boss;
         public readonly List<Hazard> Hazards = new(16);
@@ -51,7 +52,7 @@ namespace BloomGame.Core
         public int Stage { get { if (Rank >= 0) return Rank; int s = 0; foreach (var k in Data.Crowd.stageKills) if (Kills >= k) s++; return s; } }
 
         public void Emit(EventKind k, Pigment p, Vector3 pos, Vector3 dir = default, Hero h = null, float size = 0, int count = 0, string foe = null) =>
-            Events.Add(new SimEvent { Kind = k, Pigment = p, Pos = pos, Dir = dir, Size = h != null ? h.Reach : size, Count = count, Strike = h?.Strike, StrikeId = h?.StrikeId ?? 0, Yaw = h?.Yaw ?? 0, Foe = foe });
+            Events.Add(new SimEvent { Kind = k, Pigment = p, Pos = pos, Dir = dir, Size = h != null ? h.Reach : size, Count = count, Strike = h?.Strike, StrikeId = h?.StrikeId ?? 0, Yaw = h?.Yaw ?? 0, Pulses = h?.Pulses ?? 1, Foe = foe });
 
         public void Step(in InputFrame i)
         {
@@ -340,7 +341,10 @@ a.Pos = Keep(a.Pos, 8);
 
         // ------------------------------------------------------------ space
         static int G(float v) => Mathf.FloorToInt(v / Cell) & (Grid - 1);
-        public Vector3 Keep(Vector3 p, float extra) { p.x = Mathf.Clamp(p.x, -Half.x - extra, Half.x + extra); p.z = Mathf.Clamp(p.z, -Half.y - extra, Half.y + extra); return p; }
+        public Vector3 Keep(Vector3 p, float extra) { p.x = Mathf.Clamp(p.x, -Half.x - extra, Half.x + extra); p.z = Mathf.Clamp(p.z, -Half.y - extra, Half.y + extra); if (p.y > 4) return p;
+            foreach (var c in Blocks) { float x = p.x - c.x, z = p.z - c.y, m = x * x + z * z; if (m >= c.z * c.z) continue; m = Mathf.Sqrt(m); if (m < .01f) { p.x += c.z; continue; } p.x = c.x + x / m * c.z; p.z = c.y + z / m * c.z; }
+            return p;
+        }
 
         void Hash()
         {
@@ -381,6 +385,9 @@ a.Pos = Keep(a.Pos, 8);
             SpawnFile(at, -1, 12);
             spawnT = alive < Population / 2 ? 0 : 2;
         }
+
+        /// <summary>Makes room for an entrance.</summary>
+        public void ClearAround(Vector3 at, float radius) { for (int k = Count - 1; k >= 0; k--) if (Flat(Agents[k].Pos - at).magnitude < radius) Agents[k] = Agents[--Count]; }
 
         public int Left(int group) { int n = 0; for (int k = 0; k < Count; k++) if (Agents[k].Group == group && Hittable(Agents[k])) n++; return n; }
         public void Wake(int group) { if (group == 0) return; for (int k = 0; k < Count; k++) if (Agents[k].Group == group && Agents[k].Asleep) { Agents[k].Asleep = false; Agents[k].Cool = 20 + (int)(Agents[k].Phase * 90); } }

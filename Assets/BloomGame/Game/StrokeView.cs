@@ -14,7 +14,7 @@ namespace BloomGame
             public float Born, Dur, Fade, Painted, Paint; public Pigment Pigment; public bool Live;
         }
 
-        const int Size = 2048; public const float Half = 58;
+        const int Size = 4096; public const float Half = 118;
         readonly Stroke[] pool = new Stroke[40]; readonly Material mat; readonly RenderTexture paint; readonly CommandBuffer cmd = new() { name = "Bloom paint" }; readonly FloraView flora;
         readonly List<Vector3> v = new(); readonly List<Vector2> uv = new(), data = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
         readonly List<Vector3> bv = new(); readonly List<Vector2> bu = new(), bd = new(); readonly List<Color> bc = new(); readonly List<int> bt = new(); readonly Mesh blots = new() { name = "Blots" };
@@ -94,9 +94,9 @@ namespace BloomGame
         public void Strike(in SimEvent e, float now)
         {
             var d = e.Strike; float reach = e.Size, yaw = e.Yaw, act = d.A / 60f; var c = e.Pos; var p = e.Pigment; bool k = p == Pigment.K, w = p == Pigment.W; float fade = w ? .75f : k ? .55f : .42f;
-            for (int n = 0; n < d.pulses; n++)
+            for (int n = 0; n < e.Pulses; n++)
             {
-                float dur = act / d.pulses, born = now + dur * n, sw = n % 2 == 0 ? d.sweep : -d.sweep;
+                float dur = act / e.Pulses, born = now + dur * n, sw = n % 2 == 0 ? d.sweep : -d.sweep;
                 Open(p, born, dur * (w ? .7f : 1), fade, k ? .75f : 1);
                 switch (d.Shape)
                 {
@@ -133,6 +133,27 @@ namespace BloomGame
             if (e.Dir != Vector3.zero) Wave(e.Pos, Hero.YawOf(e.Dir), e.Size, 1.4f, .4f, 0, .5f, 30);
             else { Arc(e.Pos, yaw, e.Size, 350, 1, .18f, .3f, .5f, .3f); for (int q = 0; q < 6; q++) Ray(e.Pos, yaw + q * 60, .3f, e.Size, .4f, 6, .2f); }
             Close(); Plant(e.Pigment, 7, now, .16f);
+        }
+
+        /// <summary>The ink a boss leaves where its attack lands. Count is the zone shape.</summary>
+        public void Slash(in SimEvent e, float now)
+        {
+            float yaw = Hero.YawOf(e.Dir); Open(Pigment.K, now, .22f, .6f, .8f);
+            switch ((Zone)e.Count)
+            {
+                case Zone.Lane: Wave(e.Pos, yaw, e.Size, 2.1f, .5f, 0, .6f, 30); Wave(e.Pos, yaw, e.Size, .7f, 1.7f, 2, 1.1f, 60); break;
+                case Zone.Fan: Arc(e.Pos, yaw, e.Size, 160, 1, .2f, .5f, .9f, .3f); Arc(e.Pos, yaw, e.Size * .7f, 140, 1, .08f, .9f, .6f, .2f); break;
+                case Zone.Ring: Arc(e.Pos, yaw, e.Size, 355, 1, .10f, .3f, .4f, .3f); break;
+                default: Arc(e.Pos, yaw, e.Size, 352, 1, .15f, .2f, .5f, .4f); for (int q = 0; q < 8; q++) Ray(e.Pos, yaw + q * 45 + rng.Range(-8f, 8f), .6f, e.Size * rng.Range(.8f, 1.05f), .55f, 6, .2f); break;
+            }
+            Close();
+        }
+
+        /// <summary>The last stroke against a boss: one huge flower of colour.</summary>
+        public void Finale(Vector3 at, Pigment p, float now)
+        {
+            for (int n = 0; n < 3; n++) { Open(p, now + n * .13f, .5f, 1.1f, 1); Spiral(at, n * 120, 2, 15 + n * 3, 300, 1.7f, .3f, 1.6f + n); Spiral(at, n * 120 + 180, 2, 14 + n * 3, 300, 1.2f, .4f, 1.2f + n); Close(); Plant(p, 40, now + n * .13f, .5f); }
+            Blot(at, Look.Of(p), 11, .9f); for (int k = 0; k < 14; k++) Blot(at + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(7f, 17f), Look.Of(p), rng.Range(1f, 3.4f));
         }
 
         /// <summary>The wake behind the brush while surfing.</summary>

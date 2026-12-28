@@ -25,6 +25,8 @@ namespace BloomGame.Tests
             }
             Debug.Log($"seed {seed}: {string.Join(", ", when)}; kills {b.Kills}, times hurt {hurt}, cards {string.Join(" ", b.Build.Taken)}"); Assert.IsTrue(c.Finished, string.Join(", ", when) + " stuck at " + (c.Active?.Def.id ?? "nothing") + " " + b.Hero.Pos);
             CollectionAssert.IsSubsetOf(new[] { "general", "serpent", "wolf" }, log.Deeds.Select(d => d.Name));
+            var kit = PaintingKit.Parse(Load("Painting.json")); var art = new[] { "Paper", "Wolf", "Serpent", "Temple", "Girl_Back" }.Select(n => new ArtInfo { Name = n, Aspect = 1.4f }).ToArray(); log.Count("chapter", 1);
+            var p = Composer.Compose(log, kit, art, seed); var open = p.ops.Where(o => o.stage == Stage.Stroke).Aggregate(0, (m, o) => m | o.part); foreach (var o in p.ops.Where(o => o.part > 0 && o.stage == Stage.Picture)) Assert.IsTrue((open & 1 << (o.part - 1)) != 0, o.subject + " was beaten but stays blank"); CollectionAssert.IsSubsetOf(new[] { "Wolf", "Serpent", "Temple" }, p.ops.Where(o => o.part > 0 && o.stage == Stage.Picture).Select(o => o.subject));
         }
 
         [Test] public void EveryCardWorksAndSavesByName()
@@ -44,19 +46,13 @@ namespace BloomGame.Tests
 
         [Test] public void TheTutorialStopsForEveryControlAndEnds()
         {
-            var b = new Battle(Data(), 4) { Population = 0 }; var t = new Tutorial(); var stops = new List<string>(); int step = 0; float yaw = 0; string held = ""; int since = 0;
+            var b = new Battle(Data(), 4) { Population = 0 }; var t = new Tutorial(); var pupil = new Bot(); var stops = new List<string>(); int step = 0; float yaw = 0;
             for (int k = 0; k < 60 * 240 && !t.Finished; k++)
             {
-                var i = new InputFrame { CameraYaw = yaw }; string id = t.Now.Id;
+                var i = pupil.Learn(t, yaw); yaw = i.CameraYaw;
                 if (t.Frozen)
                 {
-                    if (stops.LastOrDefault() != id) stops.Add(id); var wrong = new InputFrame { CameraYaw = yaw }; Assert.IsFalse(t.Offer(ref wrong), id + " let an empty input through");
-                    switch (id) { case "move": i.Move = Vector3.forward; break; case "look": yaw += 6; i.CameraYaw = yaw; break; case "green": i.G = true; break; case "blue": i.B = true; break; case "jump": i.Jump = true; break; case "dodge": i.Dodge = true; break; case "surf": i.Dodge = i.HoldDodge = true; break; case "goddess": i.Goddess = true; break; case "white": i.White = i.R = true; break; default: i.R = true; break; }
-                    if (id == "look" && !t.Offer(ref i)) continue; if (id != "look") Assert.IsTrue(t.Offer(ref i), id); held = id; since = 0;
-                }
-                else
-                {
-                    since++; if (held == id) switch (id) { case "move": i.Move = Vector3.forward; break; case "look": yaw += 2; i.CameraYaw = yaw; break; case "red": i.R = since % 20 == 0; break; case "green": i.G = since % 20 == 0; break; case "blue": i.B = since % 20 == 0; break; case "mix": i.B = since == 20; i.R = since % 60 == 0; break; case "harmony": i.R = since % 60 == 0; i.G = since % 60 == 20; i.B = since % 60 == 40; break; case "jump": i.R = since == 10; i.Jump = since % 90 == 0; if (since % 90 == 10) i.R = true; break; case "surf": i.HoldDodge = true; i.Move = Hero.Dir(since * 3); break; }
+                    string id = t.Now.Id; if (stops.LastOrDefault() != id) stops.Add(id); var wrong = new InputFrame { CameraYaw = yaw }; if (id != "look") Assert.IsFalse(t.Offer(ref wrong), id + " let an empty input through"); Assert.IsTrue(t.Offer(ref i), id);
                 }
                 b.Events.Clear(); b.Step(i); t.Step(b); step++;
             }

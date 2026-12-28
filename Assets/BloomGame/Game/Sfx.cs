@@ -8,7 +8,7 @@ namespace BloomGame
     {
         readonly AudioSource[] voices = new AudioSource[28]; readonly Dictionary<string, SoundGroup> groups = new(); readonly Dictionary<string, float> last = new(); readonly Dictionary<string, (AudioSource src, float want)> loops = new();
         int next; readonly GameObject go;
-        public float Master = .9f;
+        public float Master = .9f, Music = .6f; string track;
 
         public Sfx(ArtCatalog art) { go = new GameObject("Audio"); for (int k = 0; k < voices.Length; k++) { voices[k] = go.AddComponent<AudioSource>(); voices[k].playOnAwake = false; } foreach (var g in art.sounds) groups[g.name] = g; }
 
@@ -29,6 +29,9 @@ namespace BloomGame
             loops[name] = (s.src, volume * groups[name].volume);
         }
 
-        public void Update(float dt) { foreach (var (src, want) in loops.Values) src.volume = Mathf.MoveTowards(src.volume, want * Master, dt * .8f); }
+        public void Update(float dt) { foreach (var (name, (src, want)) in loops) src.volume = Mathf.MoveTowards(src.volume, (name.StartsWith("music.") || name == "drums" ? Music : Master) * want, dt * .8f); }
+
+        /// <summary>Fades to one music track. Empty for silence.</summary>
+        public void Track(string name) { if (track == name) return; if (!string.IsNullOrEmpty(track)) Loop("music." + track, 0); track = name; if (!string.IsNullOrEmpty(name)) Loop("music." + name, 1); }
     }
 }

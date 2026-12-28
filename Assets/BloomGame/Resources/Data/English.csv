@@ -104,7 +104,7 @@ hint.red,Press {action} to sweep the line.,hint
 hint.surf,Hold {action} after dodging to surf.,hint
 hint.black,Dodge just before impact. Strike to release the ink.,hint
 hint.harmony,Land three different colours to earn white.,hint
-reward.choose,Choose a technique,reward
+reward.choose,Choose one,reward
 reward.retain,Keep and strengthen,reward
 reward.bank,Open rewards,reward
 reward.reroll,Reroll,reward
@@ -159,8 +159,6 @@ story.first,Do you remember your first flower?,Dialogue
 story.end,What shall we paint today?,Dialogue
 hud.hitlabel,HITS,hud
 hud.ko,KO,hud
-hud.jump.pad,Y,Jump button
-hud.jump.key,SPACE,Jump key
 banner.perfect,COUNTER,Perfect dodge
 banner.goddess,GODDESS,Transformation
 banner.fallen,UNFINISHED,Defeat
@@ -170,12 +168,8 @@ note.goddess,Three white charges. Become the Goddess.,note
 note.army,Army size,test tool
 note.oni,An Oni arrives,test tool
 note.clear,Fresh paper,test tool
-help.pad,"COMBAT ARENA\n\nB  Red      A  Green      X  Blue      Y  Jump\nRB  Dodge. Keep holding to surf.\nLB + colour  White strike (uses one charge)\nLT + RT  Goddess (three charges)\nLeft stick  Move      Right stick  Camera\n\nChange colour between strikes to mix them.\nHit with three different colours to earn white.\nDodge just before a hit, then strike: black ink.\n\nTEST TOOLS\nD-pad up / down  Army size\nD-pad right  Call an Oni      D-pad left  Fresh paper\n\nView  Finish the painting\nStart  Play / show this page",Controls page. Keep line breaks
-help.key,"COMBAT ARENA\n\nLeft click  Red      Right click  Green      Q  Blue      Space  Jump\nShift  Dodge. Keep holding to surf.\nE + colour  White strike (uses one charge)\nF  Goddess (three charges)\nWASD  Move      Mouse  Camera\n\nChange colour between strikes to mix them.\nHit with three different colours to earn white.\nDodge just before a hit, then strike: black ink.\n\nTEST TOOLS\n+ / -  Army size\nO  Call an Oni      P  Fresh paper\n\nTab  Finish the painting\nEsc  Play / show this page",Controls page. Keep line breaks
 painting.arrangement,arrangement,Painting screen
 painting.saved,Saved to,Painting screen followed by a path
-painting.keys.pad,"X  Save picture      D-pad left / right  Other arrangements      Y  New battle      B  Back to the fight",Painting screen
-painting.keys.key,"Enter  Save picture      Left / Right  Other arrangements      N  New battle      Esc  Back to the fight",Painting screen
 painting.skip,Skip,Painting screen
 painting.again,Watch again,Painting screen
 painting.covered,painted,Painting screen before a percentage
@@ -197,3 +191,89 @@ effect.evo.river.a,A second current follows every blue strike.,Card body
 effect.evo.river.b,Blue strikes are much wider and lift everyone.,Card body
 effect.evo.mist.a,Blue hits give your dodges back.,Card body
 effect.evo.mist.b,Every blue strike bursts again half a second later.,Card body
+title.learn,Learn the brush,slice
+title.free,Free painting,slice
+title.sub,A battle becomes a painting,slice
+common.select,Select,slice
+common.on,On,slice
+common.off,Off,slice
+common.title,Leave to title,slice
+common.gallery,Gallery,slice
+new.title,Begin a new scroll?,slice
+new.text,Your unfinished scroll will be lost.,slice
+new.yes,Begin again,slice
+new.no,Keep my scroll,slice
+pause.title,Paused,slice
+pause.controls,Controls,slice
+pause.painting,See the painting so far,slice
+pause.skip,Skip the lessons,slice
+pause.finish,Finish the painting,slice
+settings.flashes,Damage flash,slice
+settings.rumble,Vibration,slice
+settings.look,Camera speed,slice
+settings.invert,Invert camera up and down,slice
+help.text,"{Red}  Red: wide arcs\n{Green}  Green: gathers and holds the crowd\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge.\n{Goddess}  Goddess. Uses three charges.\n\nPress two different colours in a row to mix them.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then strike: black ink.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
+aim.arrive,Break through the army,slice
+aim.waves,Hold the inkwell,slice
+aim.left,Left,slice
+aim.stand,Stand by the inkwell and let the colour return,slice
+learn.good,Good!,slice
+learn.skip,Menu and skip,slice
+final.text,Press one colour. Press a second one quickly to mix them.,slice
+learn.move,Walk,slice
+learn.move.text,Use {Move} to walk a few steps.,slice
+learn.look,Look around,slice
+learn.look.text,Turn the view with {Look}.,slice
+learn.red,Red,slice
+learn.red.text,{Red} sweeps a wide arc. Land three strikes. The third is the finisher.,slice
+learn.green,Green,slice
+learn.green.text,{Green} pulls the crowd together and holds it. Land three strikes.,slice
+learn.blue,Blue,slice
+learn.blue.text,{Blue} rushes through a line of soldiers. Land three strikes.,slice
+learn.mix,Mix two colours,slice
+learn.mix.text,"Press {Blue}, then {Red}. Two colours in a row make a new one with its own effect.",slice
+learn.harmony,Harmony,slice
+learn.harmony.text,"Hit with three different colours: {Red}, {Green}, {Blue}. You earn a white charge.",slice
+learn.white,White strike,slice
+learn.white.text,Hold {White} and press a colour. It spends one white charge on a huge strike.,slice
+learn.jump,Jump strike,slice
+learn.jump.text,"Press {Jump}, then {Red} while you are in the air.",slice
+learn.dodge,Dodge,slice
+learn.dodge.text,The hit is about to land. Press {Dodge} now!,slice
+learn.black,Black ink,slice
+learn.black.text,That perfect dodge filled your brush with black ink. Press any colour to release it.,slice
+learn.surf,Surf,slice
+learn.surf.text,Press {Dodge} and keep holding it. Steer with {Move} and ride through them.,slice
+learn.goddess,Goddess,slice
+learn.goddess.text,You have three white charges. Press {Goddess} and use everything you learned.,slice
+kind.tech,New technique,slice
+kind.evo,Evolution,slice
+kind.keep,Stronger colour,slice
+kind.regular,Upgrade,slice
+kind.rare,Rare upgrade,slice
+kind.masterpiece,Masterpiece,slice
+keep.R,Deeper Red,slice
+keep.G,Deeper Green,slice
+keep.B,Deeper Blue,slice
+effect.keep,This colour does 15% more damage.,slice
+reward.replaces,Replaces,slice
+lost.title,This part stays open,slice
+lost.retry,Try again from the last place,slice
+lost.new,Begin a new scroll,slice
+done.title,The scroll is finished,slice
+done.again,Paint another,slice
+done.time,Time,slice
+done.ko,Soldiers,slice
+done.best,Longest combo,slice
+done.cards,Cards,slice
+painting.other,Another arrangement,slice
+painting.save,Save picture,slice
+painting.fresh,New battle,slice
+gallery.empty,No paintings yet. Finish a scroll to hang the first one.,slice
+gallery.free,Free painting,slice
+note.saved,Progress saved,slice
+banner.well,COLOUR RETURNS,slice
+banner.broken,BROKEN,slice
+boss.general,Keeper of the bridge,slice
+boss.serpent,Coils of the river,slice
+boss.wolf,It has swallowed the moon,slice

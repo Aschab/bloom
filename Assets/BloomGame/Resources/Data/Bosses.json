@@ -9,7 +9,7 @@
     { "id": "tail", "windup": 950, "active": 300, "recovery": 1400, "damage": 95 },
     { "id": "mirror", "windup": 1200, "active": 1300, "recovery": 2100, "damage": 90 },
     { "id": "coil", "windup": 1300, "active": 1100, "recovery": 2000, "damage": 115 } ] },
-  { "id": "wolf", "hp": 42000, "poise": 3600, "phases": [1, 0.65, 0.3], "patterns": ["paw sweep howl bite", "paw lanes bite heart sweep", "reflection bite reflection heart"], "moves": [
+  { "id": "wolf", "hp": 42000, "poise": 3600, "phases": [1, 0.65, 0.3], "patterns": ["paw sweep howl bite", "paw lanes howl bite heart sweep", "reflection bite howl reflection heart"], "moves": [
     { "id": "paw", "windup": 1100, "active": 250, "recovery": 1700, "damage": 130 },
     { "id": "sweep", "windup": 1050, "active": 350, "recovery": 1500, "damage": 115 },
     { "id": "howl", "windup": 1200, "active": 400, "recovery": 1400, "damage": 0 },

@@ -13,17 +13,17 @@ namespace BloomGame
         sealed class Kind
         {
             public CrowdModel Model; public GraphicsBuffer Instances, Rows; public MaterialPropertyBlock Block; public Gpu[] Data = new Gpu[Battle.Max]; public int Count;
-            public ClipInfo Idle, March, Attack, Stagger, Air, Down, GetUp;
+            public ClipInfo Idle, March, Attack, Stagger, Air, Down, GetUp, Point;
         }
 
-        readonly Kind[] kinds; readonly Material mat; static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 400);
+        readonly Kind[] kinds; readonly Material mat; static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 700);
 
         public CrowdView(ArtCatalog art)
         {
             mat = art.inkCrowd;
             kinds = System.Array.ConvertAll(art.crowd, m =>
             {
-                var k = new Kind { Model = m, Block = new MaterialPropertyBlock(), Idle = m.Clip("Idle"), March = m.Clip("March"), Attack = m.Clip("Attack"), Stagger = m.Clip("Stagger"), Air = m.Clip("Air"), Down = m.Clip("Down"), GetUp = m.Clip("GetUp") };
+                var k = new Kind { Model = m, Block = new MaterialPropertyBlock(), Idle = m.Clip("Idle"), March = m.Clip("March"), Attack = m.Clip("Attack"), Stagger = m.Clip("Stagger"), Air = m.Clip("Air"), Down = m.Clip("Down"), GetUp = m.Clip("GetUp"), Point = m.Clip("Point") };
                 k.Instances = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Battle.Max, 48); k.Rows = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m.rows.Length, 16); k.Rows.SetData(m.rows);
                 k.Block.SetBuffer("_Instances", k.Instances); k.Block.SetBuffer("_BoneRows", k.Rows); k.Block.SetFloat("_BoneCount", m.bones); return k;
             });
@@ -59,12 +59,30 @@ namespace BloomGame
                 }
                 g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB);
             }
+            if (b.Boss is General boss) Lead(boss, time);
             foreach (var k in kinds)
             {
                 if (k.Count == 0) continue;
                 k.Instances.SetData(k.Data, 0, 0, k.Count);
                 Graphics.RenderMeshPrimitives(new RenderParams(mat) { matProps = k.Block, worldBounds = everywhere, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true }, k.Model.mesh, 0, k.Count);
             }
+        }
+
+        /// <summary>The General: the fifth model, posed by its current move.</summary>
+        void Lead(General o, float time)
+        {
+            var k = kinds[4]; ref var g = ref k.Data[k.Count++]; g = default; g.pos = o.Pos; g.yaw = o.Yaw * Mathf.Deg2Rad; g.scale = 1.95f; g.flash = o.Flash / 7f * .3f; g.tint = (float)o.Tint; float b = o.Beat, move = Mathf.Abs(o.Speed); g.frameA = Loop(k.Idle, time); g.frameB = Loop(k.March, time * 1.1f); g.blend = o.Doing == "" ? Mathf.Clamp01(move / 2) : 0; var m = k.Attack.marks;
+            float Swing(float t, float wind, float act, float rest) => t < wind ? m[0] * EaseOut(t / wind) : t < wind + act ? Mathf.Lerp(m[0], m[1], (t - wind) / act) : Mathf.Lerp(m[1], m[2], Mathf.Clamp01((t - wind - act) / rest));
+            if (o.Dead) { g.frameA = Once(k.Down, o.Fallen * .5f); g.dissolve = Mathf.Clamp01((o.Fallen - 40) / 130f); }
+            else if (o.Dying || o.Broken > 0) g.frameA = Once(k.Stagger, 5 + Mathf.Sin(time * 5) * 2);
+            else switch (o.Doing)
+            {
+                case "slash": g.frameA = Once(k.Attack, Swing(o.T, o.Move.W, 8, o.Move.R)); break;
+                case "double": bool back = o.T > o.Move.W + 14; g.frameA = Once(k.Attack, back ? Swing(o.T - o.Move.W - 14, 20, 8, o.Move.R) : Swing(o.T, o.Move.W, 8, 40)); if (back) g.yaw += Mathf.PI * Mathf.Clamp01((o.T - o.Move.W - 14) / 18f); break;
+                case "leap": g.frameA = o.T < o.Move.W - 26 ? Once(k.Attack, m[0] * EaseOut(o.T / (o.Move.W - 26f))) : o.T < o.Move.W - 4 ? Once(k.Attack, m[0]) : Once(k.Attack, Swing(o.T - o.Move.W + 4, 0, 7, o.Move.R)); break;
+                case "order": g.frameA = Once(k.Point, b < 2 ? o.T * .5f : (3 - b) * 15); break;
+            }
+            g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB);
         }
 
         static float EaseOut(float t) => 1 - (1 - t) * (1 - t);

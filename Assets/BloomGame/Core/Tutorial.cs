@@ -14,6 +14,7 @@ namespace BloomGame.Core
         }
 
         public readonly Lesson[] Lessons; public int At { get; private set; } public bool Frozen { get; private set; } public bool Finished { get; private set; }
+        public bool Waiting => wait > 0;      // the short pause after a lesson
         public float Progress { get; private set; } public Lesson Now => Lessons[Mathf.Min(At, Lessons.Length - 1)];
         int wait = 45, t, done; float lookFrom, walked, lastYaw, turned, surfed; bool begun, pressed; Vector3 lastPos;
 
@@ -29,7 +30,7 @@ namespace BloomGame.Core
                 new Lesson { Id = "red", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.R, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.R },
                 new Lesson { Id = "green", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.G, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.G },
                 new Lesson { Id = "blue", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.B, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.B },
-                new Lesson { Id = "mix", Times = 1, Setup = b => Row(b, 16), Ready = Close, Press = i => i.R, Count = (b, e) => Hit(e) && e.Pigment == Pigment.M },
+                new Lesson { Id = "mix", Times = 1, Setup = b => Row(b, 16), Ready = Close, Press = i => i.B, Count = (b, e) => Hit(e) && e.Pigment == Pigment.M },
                 new Lesson { Id = "harmony", Setup = b => { b.Hero.White = 0; Row(b, 24); }, Ready = Close, Press = Any, Count = (b, e) => e.Kind == EventKind.WhiteGained },
                 new Lesson { Id = "white", Setup = b => { b.Hero.White = Mathf.Max(1, b.Hero.White); Row(b, 24); }, Ready = Close, Press = i => i.White && Any(i), Count = (b, e) => e.Kind == EventKind.StrikeActive && e.Pigment == Pigment.W },
                 new Lesson { Id = "jump", Setup = b => Row(b, 16), Ready = Close, Press = i => i.Jump, Count = (b, e) => e.Kind == EventKind.StrikeActive && e.Strike.id.StartsWith("Air") },
