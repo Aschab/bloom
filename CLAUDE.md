@@ -54,6 +54,9 @@ Target 60 fps at 1080p on a mid-range PC and at 1280x800 on Steam Deck. Steam De
 ## Where things are
 - Live tuning: `Assets/BloomGame/Resources/Data/` (`Combat.json`, `Enemies.csv`, `Bosses.json`, `Valley.json` for the chapter, `Painting.json`, `English.csv`). `Share/Data` is only the original proposal.
 - Models and animations: `ArtSource/build.sh` regenerates every FBX from scripts. Then run the menu Bloom > Rebuild art and arena, which bakes crowd animation, materials, `ArtCatalog` and the Arena scene. Never edit `Art/Generated` by hand.
+- Sounds: `Assets/BloomGame/Editor/Sounds.csv` lists every slot. A file in `Share/Audio/` named after a slot (`hit.wav` or `hit_1.wav`) replaces its placeholder on the next rebuild. After changing either, run `python3 Share/Tools/sounds.py` to refresh the user's review page.
+- The user makes 3D models with Tripo (`Share/Models/`, prompts in its README), paintings (`Share/Art/Painting/`, prompts in `Share/Art/PROMPTS.md`), and all music and sounds.
+- `SignView.cs` draws warnings and hit marks around the girl, `FlockView.cs` the creatures beaten soldiers turn into.
 - `Game.cs` is the loop, `Flow.cs` moves between title, lessons, chapter and free fight, `React.cs` answers battle events, `Store.cs` keeps settings, run and gallery, `Screens.cs` draws menus. Automated runs save nothing unless given `-bloomdata <folder>`.
 - `AutoPlay.cs` films and times the game without a player: `Bloom -batchmode -bloomcapture <folder> [-bloomscript RRGB] [-bloomarmy 300] [-bloomticks 900] [-bloomevery 40]`. Look at frames after every visual change. `-bloomevery 6000` renders every frame for timing. Add `-bloommode title|lessons|chapter|free`, and for a chapter `-bloomcleared bridge,west` to start further in.
 - While the user's editor is open, compile, test and build in a synced copy of the project outside this folder.

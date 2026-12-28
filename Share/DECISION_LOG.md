@@ -11,3 +11,8 @@
 Voice overlays mean written lines over action, optional brush and instrument cues, no vocal samples. A run ends on victory, defeat or explicit retirement after play. Three chapters, seven settings, a separate epilogue. Windows x64, offline, Unity 6 LTS URP. Tune numbers in Data. Use LB as an alternate white modifier, preserving hold by default. Transformation has priority over the earlier Sumi concept. Its seal is the ultimate. No competing ultimate input. A boss always resolves into its defining subject. Optional artistic details vary. One required miniboss in the slice.
  
 Difficulty rises mainly through world events. Rank changes never alter recovery frames or guaranteed rewards. Optional events decorate the painting even when missed. Protect the actual first painting for the ending. Archive the final still alongside event data in case a renderer changes.
+
+## After the first playtest of the slice, 2026-12-28
+- Owner: the slice is fun, so production goes all in. Asked for more juice, readable attacks, a directional counter with heavy stagger, and soldiers that float and burst into creatures of their colour. The scroll follows position, time and actions.
+- Owner makes 3D models with Tripo, more paintings, and all music and sounds. Claude cuts, rigs, animates and integrates them.
+- Working calls: a counter aims back at the attacker unless the stick points elsewhere. Dodge hints are on by default. The Umbrella enemy becomes the floating spirit of the concept art when its model arrives.

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** the vertical slice is playable from title to finished painting: lessons, Valley of a Thousand Moons, three bosses, rewards, saves, gallery. The painting is approved. Waiting for the user's first playtest of the slice.
+**Now:** the user played the slice and likes it: "really entertaining", all in. This round answered their notes: readable attacks, directional counter with heavy stagger, visual dodge and counter, floating soldiers that burst into creatures, a scroll made from place, time and deeds. Waiting for them to play it and to send the first model, sounds and paintings.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
@@ -10,17 +10,21 @@
 - Each boss is painted by the brushes that hit it, ends with a chosen final stroke, and opens its part of the painting. Finished paintings hang in the gallery with their timelapse.
 
 ## Checked
-- 26 rule tests pass; a bot finishes the chapter with two seeds.
-- The real game was driven with a simulated controller, silent: every lesson, pause, settings, cards, save and continue, defeat and retry, General and Wolf to their final stroke, results, gallery, painting screen. All pass. Pages were looked at in 1280x800.
-- M4 Pro, 1080p, 4x MSAA, about 200 soldiers: 3 to 4 ms median per frame including the GPU, 11 ms worst. Not measured on a mid-range PC or Steam Deck.
-- Not judged by anyone yet: feel of the bosses, difficulty, length for a human (a bot needs about 5 minutes), sound and music. Tracks were picked by name only.
+- 30 rule tests pass. The real game was driven with a simulated controller, silent: lessons, painting, and a run to the end, 87 checks, none failed.
+- Filmed and looked at: dodge, counter, crowd deaths, General, Serpent, Wolf, short and long scrolls, timelapse captions.
+- M4 Pro, 1920 wide, army of 300: 3.2 ms median per frame, 5.6 ms worst. Not measured on a mid-range PC or Steam Deck.
+- Not judged by anyone yet: feel of the new counter, difficulty now that counters stun, how the new sounds fit.
+
+## Waiting for the user
+- 3D models: `Share/Models/README.md`, girl and brush first. Sounds: `Share/Audio/Review.html`, counter first. Paintings: `Share/Art/PROMPTS.md`.
 
 ## Next
-1. User plays the slice once from the start.
-2. Fix what that shows, then tune difficulty and chapter length.
-3. Optional shrine and grove, technique evolutions.
-4. Time it on Windows and Steam Deck.
-5. Decide the full-game scope from what the slice cost.
+1. Fix what the playtest shows, then tune difficulty. Counters may have made it too easy.
+2. Bring the Tripo girl and brush into the game: cleaning, rig, textures in the ink shader (it reads vertex colours only today), then better combat animation. The owned packs hold no combat animations.
+3. Soldiers, then bosses, then valley, as models arrive. Umbrella becomes the floating spirit.
+4. Optional shrine and grove, technique evolutions, button rebinding.
+5. Time it on Windows and Steam Deck.
+6. Decide the full-game scope.
 
 ## Open risks
 - Long fights leave dense plants and colour; the girl can still be hard to find.

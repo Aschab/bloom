@@ -22,9 +22,34 @@ Claude draws the plants, waves, ripples, birds and brush textures in code. These
 Paper sheet, without the style line, file `Paper`:
 > flat scan of blank handmade washi paper, warm cream colour, fine long fibres, very subtle uneven tone, evenly lit, no shadows, no objects, no text, seamless
 
+## Pictures of what the player did
+New. Each of these appears where and when something happened in the fight. Today they are drawn in code; a picture with the right name replaces the drawing. Any number of versions is welcome: `Crows`, `Crows2`, `Crows_Moon`.
+
+Paint the accent colour in **pure red**. The game changes red to the colour of the brush that did the deed (`Parasol` and `Mask` stay red). Ink stays black.
+
+| File | Appears for | Prompt |
+|---|---|---|
+| `Butterflies` | a perfect dodge | a small swarm of five butterflies of different sizes, red wings with black edges |
+| `Crows` | a counter | a flock of eight black crows taking off to the right, from large to small |
+| `Lanterns` | a combo of 100 or more | six red paper lanterns rising into the air, from large to small, thin tassels |
+| `Parasol` | twelve or more beaten with one stroke | three open red oil-paper umbrellas lying in grass |
+| `Koi` | a long ride on the brush | two koi carp seen from above, red patches, a few thin ripples |
+| `Mask` | an Oni beaten in a chapter | horned demon mask lying half hidden in tall grass, red face |
+| `Tree` | an inkwell restored | one old blossoming tree with a dark twisted trunk, red blossoms, falling petals |
+| `Leaves` | the girl fell and stood up | scattered red maple leaves, some falling, some on the ground |
+
+**The best next five:** `Tree`, `Crows`, `Koi`, `Parasol`, `Lanterns`. They are the largest on the scroll.
+
 ## Adding variations
 All pictures in the table are delivered and in the game. More looks of the same subject make every painting more surprising. Name them after the subject plus anything: `Temple_Snow`, `Torii_Broken`, `Peaks3`, `Pine_Blossom`, `Girl_Seated`, `Wolf_Howling`. Drawn plants accept pictures too: `Lily`, `Bamboo`, `Wave`, `Wisteria`, `Lotus`, `Chrysanthemum`, `Branch`, `Crane`, `Reeds`.
 
-Most useful next: a second figure pose, two more landmarks, a third mountain range, a frame other than the pine (`Pine_...` for now), and a second paper.
+**Most useful next, in order**
+1. The girl, since she is in every scroll: `Girl_Strike` (wide sweeping stroke, seen from behind), `Girl_Leap` (in the air, brush raised), `Girl_Seated` (resting beside her brush), `Goddess2`.
+2. Landmarks: `Temple_Snow`, `Torii_Broken`, `Bridge_Mist`, a pagoda as `Temple_Tall`.
+3. Beasts: `Wolf_Howling`, `Wolf_Lying`, `Serpent3`.
+4. Mountains and frames: `Peaks3`, `Peaks_Waterfall`, `Pine_Blossom`, `Pine_Maple`.
+5. `Paper2`: another sheet, slightly darker or with gold flecks.
+
+**Rules a picture can follow.** Tell me when a picture should appear and I will write it. The scroll knows how long the fight lasted, how fast you were, the hour and month you played, the colours you used, your combo, counters, perfect dodges, falls, time spent surfing and which bosses you beat. For example: `Temple_Snow` in winter, `Peaks_Night` after 10 in the evening, `Girl_Seated` when nothing ever hit you.
 
 **Check before sending.** Is the background truly plain white? Is the shape readable at thumbnail size? Are the hands and the brush correct? For the three girl pictures, use the first good one as the reference image for the others so that she stays the same person.

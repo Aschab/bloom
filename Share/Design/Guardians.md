@@ -10,6 +10,7 @@ Health, timing, damage and move order live in `Assets/BloomGame/Resources/Data/B
 - Warnings on the ground: red means dodge, orange with rolling lines can be jumped, blue is a mirrored attack.
 - General: slash, double slash, leap, order (calls a charge). Serpent: rush, tail, mirrored rush, coil. Wolf: paw, sweep, howl, bite, crossing lanes, reflected claws, and a moment with the heart open.
 - The Wolf howls in every phase and calls two files of 12, so the crowd never runs out.
+- A counter makes any guardian reel: it drops its move, stands open for a little over a second and loses about a fifth of its poise.
 - The final stroke waits for one colour, or two quick ones for a mixture, and falls back on the most used colour.
 - Not built yet: lily pads in the eclipse phase, evolutions from the Serpent's scales.
 
