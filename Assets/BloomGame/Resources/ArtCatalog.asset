@@ -50595,6 +50595,10 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 9ea4f2e8e726e8e4d9f1a7b5a5a993b6, type: 3}
     volume: 1
+  - name: heal
+    clips:
+    - {fileID: 8300000, guid: 0dcf70cd68492a04798bdb8e99f11049, type: 3}
+    volume: 0.35
   - name: great
     clips:
     - {fileID: 8300000, guid: 03af0bd51936aa9439e6af562b9bddd0, type: 3}

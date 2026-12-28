@@ -1,25 +1,28 @@
 # Progress
 
-**Now:** the user played the slice and likes it: "really entertaining", all in. This round answered their notes: readable attacks, directional counter with heavy stagger, visual dodge and counter, floating soldiers that burst into creatures, a scroll made from place, time and deeds. Waiting for them to play it and to send the first model, sounds and paintings.
+**Now:** the user finished the chapter on the third try and finds the difficulty right. This round answers their second playtest: no more floating after a counter, a visible moment of protection after each hit, healing with white, bug reports, a scroll painted from left to right with different endings. Tripo models are being made and brought in.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
 - Title: Continue, Begin a scroll, Learn the brush, Free painting, Gallery, Settings, Quit.
 - 13 lessons, each stops the world until the control is used. They run before the first chapter and can be skipped.
 - Chapter: army, General, two of three inkwells, River Serpent, Moon Devourer. Three cards after each place but the last, saved each time. Defeat allows a retry from the last cleared place.
+- After a hit she is blank paper for a second and cannot be hurt. Soldiers beaten with white give back a little life.
+- Pause menu or F8 saves a bug report: the last minute, replayed exactly with `-bloomreport`. The game saves one itself when something impossible happens.
 - Each boss is painted by the brushes that hit it, ends with a chosen final stroke, and opens its part of the painting. Finished paintings hang in the gallery with their timelapse.
 
 ## Checked
-- 30 rule tests pass. The real game was driven with a simulated controller, silent: lessons, painting, and a run to the end, 87 checks, none failed.
-- Filmed and looked at: dodge, counter, crowd deaths, General, Serpent, Wolf, short and long scrolls, timelapse captions.
-- M4 Pro, 1920 wide, army of 300: 3.2 ms median per frame, 5.6 ms worst. Not measured on a mid-range PC or Steam Deck.
-- Not judged by anyone yet: feel of the new counter, difficulty now that counters stun, how the new sounds fit.
+- 36 rule tests pass, among them: she never floats away in random play, a report replays byte for byte, the scroll runs left to right, winning and falling end differently.
+- The real game was driven with a simulated controller, silent: lessons, painting, a run to the end, and bug reports. None failed. Four reports replayed to the same tick and place.
+- Filmed and looked at: protection, white healing, won, lost, unfinished and free scrolls, timelapse, gallery.
+- M4 Pro, 1920 wide, army of 300: 3.3 ms median per frame. Not measured on a mid-range PC or Steam Deck.
+- Not judged by anyone yet: how long protection should last, how much white heals, pace of the long scroll.
 
 ## Waiting for the user
 - 3D models: `Share/Models/README.md`, girl and brush first. Sounds: `Share/Audio/Review.html`, counter first. Paintings: `Share/Art/PROMPTS.md`.
 
 ## Next
-1. Fix what the playtest shows, then tune difficulty. Counters may have made it too easy.
+1. Fix what the playtest shows, then tune difficulty.
 2. Bring the Tripo girl and brush into the game: cleaning, rig, textures in the ink shader (it reads vertex colours only today), then better combat animation. The owned packs hold no combat animations.
 3. Soldiers, then bosses, then valley, as models arrive. Umbrella becomes the floating spirit.
 4. Optional shrine and grove, technique evolutions, button rebinding.
