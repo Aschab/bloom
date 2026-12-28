@@ -14,7 +14,7 @@ namespace BloomGame.Core
         struct Part { public Rect Area; public string Foe; }
         struct Memory { public Mark Mark; public Rect Area; public float At; }
 
-        readonly Chronicle log; readonly PaintingKit kit; readonly ArtInfo[] art; readonly Painting p; readonly Pigment[] rank; readonly PaintingKit.Composition comp; readonly uint seed;
+        readonly Chronicle log; readonly PaintingKit kit; readonly (ArtInfo Info, PaintingKit.Subject Owner, string Variant)[] art; readonly Painting p; readonly Pigment[] rank; readonly PaintingKit.Composition comp; readonly uint seed;
         readonly bool story, lost, over; readonly float wide, last, end; readonly int GX;      // canvas width, where the battle stops, where the paint stops
         readonly List<Rect> occupied = new(), aloft = new(); readonly List<float> occupiedBase = new(); readonly List<Part> parts = new(); readonly List<Memory> memories = new(); Rect girl, seal;
         readonly float[] cover, want; readonly Pigment[] owner; int[] ticks = System.Array.Empty<int>(); float[] sums, depth;
@@ -23,7 +23,7 @@ namespace BloomGame.Core
 
         Composer(Chronicle c, PaintingKit k, ArtInfo[] a, uint s)
         {
-            log = c; kit = k; art = a; seed = s; log.Weigh(); rank = log.Ranking(); story = log["chapter"] > 0; lost = log["lost"] > 0; bool won = log["won"] > 0; over = !story || lost || won;
+            log = c; kit = k; seed = s; art = a.Select(x => (x, kit.Owner(x.Name))).Where(x => x.Item2 != null).Select(x => (x.x, x.Item2, PaintingKit.VariantOf(x.x.Name, x.Item2))).ToArray(); log.Weigh(); rank = log.Ranking(); story = log["chapter"] > 0; lost = log["lost"] > 0; bool won = log["won"] > 0; over = !story || lost || won;
             var r = Stream("composition"); comp = Pick(kit.compositions.Where(x => PaintingKit.Holds(x.when, log)).ToList(), x => x.weight, ref r); wide = comp.aspect > 0 ? comp.aspect : kit.aspect; GX = Mathf.RoundToInt(wide * GY); cover = new float[GX * GY]; want = new float[GX * GY]; owner = new Pigment[GX * GY];
             float won5 = !story || won ? 1 : Mathf.Clamp01(log.Deeds.Count(d => d.Name is "general" or "well" or "serpent") / 5f); end = wide * Mathf.Lerp(Begun, Full, won5); last = over ? end - Epilogue : end;
             p = new Painting { seed = s, aspect = wide, composition = comp.id, horizon = comp.ground[1] }; Measure(); Slots(); Memories(); Plants(); Brush(); Captions();
@@ -73,19 +73,22 @@ namespace BloomGame.Core
 
         // ------------------------------------------------------------ the hidden picture
         struct Look { public PaintingKit.Subject Subject; public PaintingKit.Variant Variant; public string Art; public float Aspect, Weight; public string Recipe => Art != "" ? "" : Variant.recipe != "" ? Variant.recipe : Subject.recipe; }
+        readonly HashSet<string> shown = new();      // pictures already in this painting
+        Look Choose(PaintingKit.Subject s, ref Rng r) { var l = Pick(Looks(s), x => x.Weight, ref r); if (l.Art != "") shown.Add(l.Art); return l; }
         sealed class Set { public PaintingKit.Slot Slot; public PaintingKit.Subject Sub; public Look Look; public float X, Y, W, H; public bool Flip; public Rng R; }
 
         List<Look> Looks(PaintingKit.Subject s)
         {
-            var list = new List<Look>(); var used = new HashSet<string>();
-            foreach (var a in art)
+            var list = new List<Look>(); var used = new List<string>();
+            foreach (var (a, owner, id) in art)
             {
-                if (kit.Owner(a.Name) != s) continue; string id = a.Name[s.id.Length..].Trim('_', ' ', '-'); var v = s.variants?.FirstOrDefault(x => x.id == id) ?? new PaintingKit.Variant { id = id }; used.Add(id);
-                if (PaintingKit.Holds(v.when, log)) list.Add(new Look { Subject = s, Variant = v, Art = a.Name, Aspect = a.Aspect, Weight = v.weight });
+                if (owner.id != s.id && owner.id != s.shares) continue; var v = s.variants?.FirstOrDefault(x => x.id == id) ?? new PaintingKit.Variant { id = id }; used.Add(id);
+                if (PaintingKit.Holds(v.when, log)) list.Add(new Look { Subject = s, Variant = v, Art = a.Name, Aspect = a.Aspect, Weight = v.weight * (shown.Contains(a.Name) ? .04f : 1) });
             }
-            if (s.recipe == "") return list;
+            for (int k = 0; k < list.Count; k++) { var l = list[k]; l.Weight /= used.Count(u => u == l.Variant.id); list[k] = l; }      // three pictures of one variant share its chance
+            if (s.recipe == "" || list.Count > 0 && s.drawn <= 0) return list;
             var own = s.variants?.Where(v => !used.Contains(v.id)).ToArray(); if (own == null || own.Length == 0) own = new[] { new PaintingKit.Variant() };
-            foreach (var v in own) if (PaintingKit.Holds(v.when, log)) list.Add(new Look { Subject = s, Variant = v, Art = "", Aspect = 1, Weight = v.weight * s.drawn });
+            foreach (var v in own) if (PaintingKit.Holds(v.when, log)) list.Add(new Look { Subject = s, Variant = v, Art = "", Aspect = 1, Weight = v.weight * (list.Count > 0 ? s.drawn : 1) });
             return list;
         }
 
@@ -96,7 +99,7 @@ namespace BloomGame.Core
                 {
                     var r = Stream(slot.name + n++); if (r.Value > slot.chance) continue;
                     var fit = kit.subjects.Where(s => s.slot == slot.name && (slot.only == "" || s.id == slot.only) && uses.GetValueOrDefault(s.id) < s.max && PaintingKit.Holds(s.when, log) && Looks(s).Count > 0).ToList(); if (fit.Count == 0) continue;
-                    int top = fit.Max(s => s.priority); var sub = Pick(fit.Where(s => s.priority == top).ToList(), s => s.weight, ref r); var look = Pick(Looks(sub), l => l.Weight, ref r); uses[sub.id] = uses.GetValueOrDefault(sub.id) + 1; bool drawn = look.Art == "";
+                    int top = fit.Max(s => s.priority); var sub = Pick(fit.Where(s => s.priority == top).ToList(), s => s.weight, ref r); var look = Choose(sub, ref r); uses[sub.id] = uses.GetValueOrDefault(sub.id) + 1; bool drawn = look.Art == "";
                     float size = r.Range(slot.size[0], slot.size[1]) * sub.scale * look.Variant.scale, x = Mathf.Lerp(slot.x[0], slot.x[1], (q + r.Value) / slot.repeat), y = r.Range(slot.y[0], slot.y[1]), h = drawn ? size : size / Mathf.Sqrt(look.Aspect), w = drawn ? size : h * look.Aspect; if (look.Recipe is "Mist" or "Water") w = wide;
                     var set = new Set { Slot = slot, Sub = sub, Look = look, Y = slot.name == "beast" ? Mathf.Min(y, .96f - h) : y, W = w, H = h, Flip = sub.flip && r.Value < .5f, R = r }; string by = slot.follow != "" ? slot.follow : sub.follow; var lead = sets.Find(o => o.Sub.id == by); if (story && sub.hard && !Beaten(sub.foe)) { if (waiting || !Met(sub.foe) && end + w * .9f > wide) continue; waiting = true; }      // beyond the paint only the next guardian waits
                     set.X = slot.end ? end + x : slot.follow != "" ? lead == null ? last - w * .4f + x : lead.X + x : lead != null ? lead.X : x * wide; if (slot.edge) { set.X = x < .5f ? w * .5f - .02f : wide - w * .5f + .02f; set.Flip = x >= .5f; } if (sub.hard) Date(set, sets.Count(o => o.Sub.hard)); sets.Add(set);
@@ -104,6 +107,8 @@ namespace BloomGame.Core
             // Two hard parts never stand in each other: the later one moves on, or the row is pushed back from the end of the paper.
             var hard = sets.Where(o => o.Sub.hard).OrderBy(o => o.X).ToList(); for (int k = 1; k < hard.Count; k++) if (!story || Beaten(hard[k].Sub.foe)) hard[k].X = Mathf.Max(hard[k].X, hard[k - 1].X + Apart(hard[k - 1], hard[k])); float limit = wide - .03f; for (int k = hard.Count - 1; k >= 0; k--) { if (story && !Beaten(hard[k].Sub.foe)) { limit = Mathf.Min(limit, hard[k].X - hard[k].W * .34f); continue; } hard[k].X = Mathf.Min(hard[k].X, limit - hard[k].W * .5f); if (k > 0) limit = hard[k].X - Apart(hard[k - 1], hard[k]) + hard[k - 1].W * .5f; }
             static float Apart(Set a, Set b) => (a.W + b.W) * .5f * .84f;
+            foreach (var gate in sets.Where(o => o.Slot.name == "landmark" && !o.Sub.hard)) foreach (var h in hard.Where(o => o.Slot.name == "landmark"))
+                { float room = (gate.W + h.W) * .5f * .92f, near = gate.X - h.X; if (Mathf.Abs(near) >= room) continue; float before = h.X - room; gate.X = before > gate.W * .4f && (near < 0 || h.X + room > last) ? before : h.X + room; }
             foreach (var set in sets) Hang(set, set.Slot.follow != "" ? sets.Find(o => o.Sub.id == set.Slot.follow) : null);
         }
 
@@ -125,7 +130,7 @@ namespace BloomGame.Core
             if (sub.mist > 0) p.ops.Add(new PaintOp { subject = "Mist", art = "", recipe = "Bank", pos = new Vector2(px, y + h * .06f), size = new Vector2(w * sub.mist, h * .42f), alpha = 1, layer = p.ops[^1].layer + .5f, seed = r.Next() });
             if (slot.name == "figure") girl = new Rect(px - w * .3f, y, w * .6f, h); if (top) seal = area; if (slot.name is "beast" or "moon" or "frame" || slot.end && y > comp.ground[1]) aloft.Add(area); if (sub.brush != "" && !top) memories.Add(new Memory { Mark = new Mark { Pigment = Resolve(sub.brush), Weight = 155 }, Area = Rect.MinMaxRect(Mathf.Max(area.xMin, .02f), Mathf.Max(area.yMin, .02f), Mathf.Min(area.xMax, wide - .02f), Mathf.Min(area.yMax, .98f)), At = Passing(px) });
             if (slot.name is "figure" or "landmark" or "moon" or "frame" or "ending" or "opening") Each(area, c => want[c] += slot.name is "figure" or "ending" ? .5f : .25f);
-            if (!top && (slot.layer < 0 || slot.edge)) { occupied.Add(new Rect(px - w * .42f, y, w * .84f, h * .85f)); occupiedBase.Add(y); }
+            bool low = sub.hard && y < comp.ground[1]; if (!top && (slot.layer < 0 || slot.edge || low)) { occupied.Add(new Rect(px - w * .42f, y, w * .84f, h * .85f)); occupiedBase.Add(low ? 1 : y); }      // nothing grows over a guardian, in front or behind
         }
 
         static bool Giant(Deed d) => d.Name is "oni" or "general" or "serpent" or "wolf";
@@ -137,19 +142,19 @@ namespace BloomGame.Core
             var taken = new List<Rect>(occupied); taken.AddRange(aloft); if (over) taken.Add(new Rect(last, 0, wide - last, comp.ground[1]));
             foreach (var sub in kit.subjects)
             {
-                if (sub.from == "" || !PaintingKit.Holds(sub.when, log)) continue; var looks = Looks(sub); if (looks.Count == 0) continue; int n = 0, max = sub.body ? sub.max : Scaled(sub.max); var r = Stream("memory " + sub.id); var same = new List<Vector2>();
+                if (sub.from == "" || !PaintingKit.Holds(sub.when, log)) continue; var looks = Looks(sub); if (looks.Count == 0) continue; int n = 0, max = sub.figure ? sub.max : Scaled(sub.max); var r = Stream("memory " + sub.id); var same = new List<Vector2>();
                 foreach (var d in log.Deeds.Where(q => q.Name == sub.from && q.Size >= sub.least).OrderByDescending(q => q.Size).ThenBy(q => q.Tick))
                 {
-                    if (n >= max) break; if (lost && d.Name == "falls" && d.Tick >= Final) continue; var look = Pick(looks, l => l.Weight, ref r); var home = Place(d.Tick, d.Pos); float y = sub.sky ? Mathf.Lerp(comp.ground[1] + .16f, .86f, home.y) : Mathf.Lerp(comp.ground[0], comp.ground[1], home.y * .92f);
-                    float h = .22f * sub.scale * look.Variant.scale * (sub.sky ? .9f : sub.body ? 1 : Size(y)) * (.85f + .35f * Mathf.Clamp01(d.Size / 25)) * r.Range(.92f, 1.08f), w = h * (look.Art == "" ? 1.1f : look.Aspect), best = 1.1f; Rect area = default; if (sub.body) y = Mathf.Min(y, comp.ground[0] + .12f);
+                    if (n >= max) break; if (lost && d.Name == "falls" && d.Tick >= Final) continue; var look = Choose(sub, ref r); var home = Place(d.Tick, d.Pos); float y = sub.sky ? Mathf.Lerp(comp.ground[1] + .16f, .86f, home.y) : Mathf.Lerp(comp.ground[0], comp.ground[1], home.y * .92f);
+                    float h = .22f * sub.scale * look.Variant.scale * (sub.sky ? .9f : sub.figure ? 1 : Size(y)) * (.85f + .35f * Mathf.Clamp01(d.Size / 25)) * r.Range(.92f, 1.08f), w = h * (look.Art == "" ? 1.1f : look.Aspect), best = 1.1f; Rect area = default; if (sub.figure) y = Mathf.Min(y, comp.ground[0] + .12f);
                     for (int k = 0; k < 84 && best > .02f; k++)      // where the place is taken: above or below it, then a little earlier or later, then smaller
                     {
                         if (k is 28 or 56) { h *= .84f; w *= .84f; } int up = k % 7, along = k / 7 % 4; float dy = (up % 2 == 0 ? -1 : 1) * ((up + 1) / 2) * .07f, dx = (along % 2 == 0 ? -1 : 1) * ((along + 1) / 2) * .10f, low = sub.sky ? comp.ground[1] + .06f : comp.ground[0] - .02f, high = sub.sky ? .97f - h : comp.ground[1];
                         var a = new Rect(Mathf.Clamp(home.x + dx, w * .5f + .02f, end - w * .5f) - w * .5f, Mathf.Clamp(y + dy, low, Mathf.Max(low, high)), w, h); float cost = Mathf.Abs(dx) * .8f + (girl.Overlaps(a) || seal.Overlaps(a) ? 1 : 0); foreach (var o in same) cost += .6f * Mathf.Max(0, 1 - (o - a.center).magnitude / .5f);
                         foreach (var t in taken) cost += Mathf.Max(0, Mathf.Min(a.xMax, t.xMax) - Mathf.Max(a.xMin, t.xMin)) * Mathf.Max(0, Mathf.Min(a.yMax, t.yMax) - Mathf.Max(a.yMin, t.yMin)) / (w * h); if (cost < best) { best = cost; area = a; }
                     }
-                    if (area.width == 0) continue; n++; same.Add(area.center); taken.Add(area); occupied.Add(area); occupiedBase.Add(area.y); if (sub.sky) aloft.Add(area); var pig = d.Name == "goddess" ? Pigment.Y : d.Pigment == Pigment.None ? Pigment.K : d.Pigment; var tint = Resolve(look.Variant.tint != "" ? look.Variant.tint : sub.tint); if (sub.body) Each(area, c => want[c] += .5f);
-                    p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Recipe, pos = new Vector2(area.center.x, area.y), size = area.size, flip = sub.flip && r.Value < .5f, pigment = tint == Pigment.None ? pig : tint, tint = look.Art != "" && tint == Pigment.None && !sub.body ? pig : tint, alpha = sub.alpha, layer = sub.sky ? 33 : Depth(area.y), seed = r.Next() }); memories.Add(new Memory { Mark = new Mark { Tick = d.Tick, Pigment = pig, Weight = 155 }, Area = area, At = When(d.Tick) }); Note(d, area);
+                    if (area.width == 0) continue; n++; same.Add(area.center); taken.Add(area); occupied.Add(area); occupiedBase.Add(area.y); if (sub.sky) aloft.Add(area); var pig = d.Name == "goddess" ? Pigment.Y : d.Pigment == Pigment.None ? Pigment.K : d.Pigment; var tint = Resolve(look.Variant.tint != "" ? look.Variant.tint : sub.tint); if (sub.figure) Each(area, c => want[c] += .5f);
+                    p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Recipe, pos = new Vector2(area.center.x, area.y), size = area.size, flip = sub.flip && r.Value < .5f, pigment = tint == Pigment.None ? pig : tint, tint = look.Art != "" && tint == Pigment.None && !sub.figure ? pig : tint, alpha = sub.alpha, layer = sub.sky ? 33 : Depth(area.y), seed = r.Next() }); memories.Add(new Memory { Mark = new Mark { Tick = d.Tick, Pigment = pig, Weight = 155 }, Area = area, At = When(d.Tick) }); Note(d, area);
                 }
             }
         }
@@ -286,6 +291,9 @@ namespace BloomGame.Core
             return p.Where((_, i) => i % 3 == 0 || i == p.Count - 1).ToList();
         }
 
+        /// <summary>The red of a picture takes the colour of the brush, unless the kit says otherwise.</summary>
+        Pigment Dye(Look l, PaintingKit.Subject s, Pigment brush) { var t = Resolve(l.Variant.tint != "" ? l.Variant.tint : s.tint); return t == Pigment.None && l.Art != "" ? brush : t; }
+
         // ------------------------------------------------------------ plants grow where the colour is thickest
         void Plants()
         {
@@ -296,17 +304,17 @@ namespace BloomGame.Core
             {
                 if (grown.Count >= most) break; var share = new Rng(seed ^ (uint)(c * 7919 + 13)); var list = Enumerable.Range(1, 8).Where(k => weight[c, k] > 0).ToList(); var pig = (Pigment)Pick(list, k => weight[c, k], ref share);
                 var kinds = kit.subjects.Where(s => s.grows.Contains(pig.ToString()) && PaintingKit.Holds(s.when, log) && Looks(s).Count > 0).ToList(); if (kinds.Count == 0) continue;
-                var sub = Pick(kinds, s => s.weight, ref share); var look = Pick(Looks(sub), l => l.Weight, ref share); var at = spot[c] / sum[c] + new Vector2(share.Range(-.02f, .02f), 0); if (!sub.sky) at.y = Mathf.Lerp(comp.ground[0], comp.ground[1], at.y * .92f);
-                float big = .8f + .5f * Mathf.Clamp01(sum[c] / 900), h = .20f * sub.scale * look.Variant.scale * big * (sub.sky ? .8f : Size(at.y)) * share.Range(.85f, 1.15f), w = h * (look.Art == "" ? 1 : look.Aspect);
-                if (!sub.sky && grown.Any(g => Mathf.Abs(g.x - at.x) < (g.z + h) * .32f && Mathf.Abs(g.y - at.y) < (g.z + h) * .22f)) continue;
-                if (sub.sky)
+                var sub = Pick(kinds, s => s.weight, ref share); var look = Choose(sub, ref share); var at = spot[c] / sum[c] + new Vector2(share.Range(-.02f, .02f), 0); if (!sub.sky && !sub.hang) at.y = Mathf.Lerp(comp.ground[0], comp.ground[1], at.y * .92f);
+                float big = .8f + .5f * Mathf.Clamp01(sum[c] / 900), h = .20f * sub.scale * look.Variant.scale * big * (sub.sky ? .8f : sub.hang ? 1 : Size(at.y)) * share.Range(.85f, 1.15f), w = h * (look.Art == "" ? 1 : look.Aspect);
+                if (!sub.sky && !sub.hang && grown.Any(g => Mathf.Abs(g.x - at.x) < (g.z + h) * .32f && Mathf.Abs(g.y - at.y) < (g.z + h) * .22f)) continue;
+                if (sub.sky || sub.hang)
                 {
-                    bool free = false; float home = at.x; for (int k = 0; k < 8 && !free; k++) { at = new Vector2(Mathf.Clamp(home + share.Range(-.2f, .2f), w * .6f, last), share.Range(.60f, .84f)); var body = new Rect(at.x - w * .6f, at.y, w * 1.2f, h); free = !aloft.Any(a => a.Overlaps(body)); }
+                    bool free = false; float home = at.x; for (int k = 0; k < 8 && !free; k++) { at = new Vector2(Mathf.Clamp(home + share.Range(-.2f, .2f), w * .6f, last), sub.hang ? 1.01f - h : share.Range(.60f, .84f)); var body = new Rect(at.x - w * .6f, at.y, w * 1.2f, h); free = !aloft.Any(a => a.Overlaps(body)); }
                     if (!free) continue; aloft.Add(new Rect(at.x - w * .6f, at.y, w * 1.2f, h));
                 }
                 bool hides = false; for (int k = 0; k < occupied.Count; k++) hides |= at.y < occupiedBase[k] + .02f && occupied[k].Overlaps(new Rect(at.x - w * .4f, at.y, w * .8f, h)); if (hides) continue;
                 grown.Add(new Vector3(at.x, at.y, h));
-                p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Recipe, pos = at, size = new Vector2(w, h), flip = share.Value < .5f, pigment = pig, tint = Resolve(look.Variant.tint), alpha = sub.alpha, layer = sub.sky ? 32 : Depth(at.y), seed = share.Next() });
+                p.ops.Add(new PaintOp { subject = sub.id, art = look.Art, recipe = look.Recipe, pos = at, size = new Vector2(w, h), flip = share.Value < .5f, pigment = pig, tint = Dye(look, sub, pig), alpha = sub.alpha, layer = sub.sky || sub.hang ? 32 : Depth(at.y), seed = share.Next() });
             }
         }
     }

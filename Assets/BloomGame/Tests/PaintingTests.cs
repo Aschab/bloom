@@ -29,6 +29,13 @@ namespace BloomGame.Tests
             Assert.AreEqual(Rest(Art), Rest(more));
         }
 
+        /// <summary>Pictures arrive as Girl_Surf_Ink2 or Temple_Snow_3. Each must follow the rule of its variant, and many pictures of one must not crowd out the others.</summary>
+        [Test] public void NumberedPicturesFollowTheirVariant()
+        {
+            var kit = Kit(); string Of(string n) => PaintingKit.VariantOf(n, kit.Owner(n)); foreach (var (name, id) in new[] { ("Girl_Surf_Ink2", "Surf"), ("Temple_Snow_3", "Snow"), ("Temple_Ink3", ""), ("Temple", ""), ("Serpent3_2", "3"), ("Peaks2", "2"), ("Bamboo_2", "2"), ("Goddess2_3", "2"), ("Wolf_Howling", "Howling") }) Assert.AreEqual(id, Of(name), name);
+            var art = Art.Concat(new[] { "Girl_Leap", "Girl_Leap_2", "Girl_Leap_3", "Girl_Leap_4" }.Select(n => new ArtInfo { Name = n, Aspect = 1 })).ToArray(); int Leaps(Chronicle c) => Enumerable.Range(1, 60).Count(s => Composer.Compose(c, kit, art, (uint)s).ops.Any(o => o.art.StartsWith("Girl_Leap"))); var jumpy = Battle(40); jumpy.Count("jumps", 20); Assert.AreEqual(0, Leaps(Battle(40))); Assert.That(Leaps(jumpy), Is.InRange(8, 45));
+        }
+
         [Test] public void PlayingDecidesWhatIsPainted()
         {
             var c = Battle(60); c.Do("goddess", Pigment.W, Vector3.zero); var p = Composer.Compose(c, Kit(), Art, 2);
@@ -77,7 +84,7 @@ namespace BloomGame.Tests
         /// <summary>A typo in the data would silently drop a subject from every painting.</summary>
         [Test] public void KitHasNoTypos()
         {
-            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "counter", "great", "flow", "ride", "well", "minutes", "pace", "hour", "month", "oni", "general", "serpent", "wolf", "chapter", "won", "lost", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
+            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "counter", "great", "flow", "ride", "well", "minutes", "pace", "hour", "month", "oni", "general", "serpent", "wolf", "chapter", "won", "lost", "jumps", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
             var lines = kit.subjects.SelectMany(s => (s.when ?? new string[0]).Concat((s.variants ?? new PaintingKit.Variant[0]).SelectMany(v => v.when ?? new string[0]))).Concat(kit.compositions.SelectMany(c => c.when ?? new string[0]));
             foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || stats.Contains(s.from) || slots.Contains(s.slot), s.id); }
             foreach (var p in "RGBMYCWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);

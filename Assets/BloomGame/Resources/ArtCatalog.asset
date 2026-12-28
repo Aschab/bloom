@@ -50758,42 +50758,293 @@ MonoBehaviour:
     - {fileID: 8300000, guid: edcde48ddd595467dbf342ba71883259, type: 3}
     volume: 0.7
   paintings:
+  - name: Bamboo
+    aspect: 0.9490196
+  - name: Bamboo_2
+    aspect: 0.82421875
+  - name: Bamboo_3
+    aspect: 0.92941177
+  - name: Branch
+    aspect: 1.9465649
+  - name: Branch_2
+    aspect: 1.9921875
+  - name: Branch_3
+    aspect: 1.7902098
   - name: Bridge
-    image: {fileID: 2800000, guid: 92e736a7a2855471ca75ab95d5b2d27d, type: 3}
     aspect: 3.217742
+  - name: Bridge_Ink1
+    aspect: 3.3898306
+  - name: Bridge_Ink2
+    aspect: 3.4695652
+  - name: Bridge_Ink3
+    aspect: 3.1666667
+  - name: Bridge_Mist
+    aspect: 3.8
+  - name: Bridge_Mist_2
+    aspect: 4.5454545
+  - name: Bridge_Mist_3
+    aspect: 4.113402
+  - name: Butterflies_Ink1
+    aspect: 0.99609375
+  - name: Butterflies_Ink2
+    aspect: 0.94509804
+  - name: Butterflies_Ink3
+    aspect: 1.0079051
+  - name: Chrysanthemum
+    aspect: 0.85882354
+  - name: Chrysanthemum_2
+    aspect: 0.8784314
+  - name: Chrysanthemum_3
+    aspect: 0.85882354
+  - name: Crane
+    aspect: 0.9765625
+  - name: Crane_2
+    aspect: 1.28
+  - name: Crane_3
+    aspect: 0.9607843
+  - name: Crows_Ink1
+    aspect: 1.875
+  - name: Crows_Ink2
+    aspect: 1.8686131
+  - name: Crows_Ink3
+    aspect: 2
   - name: Girl_Back
-    image: {fileID: 2800000, guid: 40dafa7078d624cd6a9020d92aa57ecd, type: 3}
     aspect: 0.6666667
-  - name: Girl_Surf
-    image: {fileID: 2800000, guid: 34c2a96e9f194439a8ff09ee06282c8c, type: 3}
-    aspect: 2.094241
-  - name: Goddess
-    image: {fileID: 2800000, guid: e4b1ddd3617e14dbc8bed4efd27a2bdb, type: 3}
-    aspect: 0.6025
-  - name: Paper
-    image: {fileID: 2800000, guid: fd4dacb4b9a524dcea586fcc60328c01, type: 3}
+  - name: Girl_Back_Ink1
+    aspect: 0.60546875
+  - name: Girl_Back_Ink2
+    aspect: 0.7019608
+  - name: Girl_Back_Ink3
+    aspect: 0.70703125
+  - name: Girl_Leap
+    aspect: 0.85882354
+  - name: Girl_Leap_2
+    aspect: 0.94140625
+  - name: Girl_Leap_3
+    aspect: 0.96484375
+  - name: Girl_Seated
     aspect: 1
+  - name: Girl_Seated_2
+    aspect: 1.0448979
+  - name: Girl_Seated_3
+    aspect: 1.236715
+  - name: Girl_Strike
+    aspect: 0.9411765
+  - name: Girl_Strike_2
+    aspect: 1.0711297
+  - name: Girl_Strike_3
+    aspect: 0.98828125
+  - name: Girl_Surf
+    aspect: 2.0983605
+  - name: Girl_Surf_Ink1
+    aspect: 1.7114094
+  - name: Girl_Surf_Ink2
+    aspect: 1.6037736
+  - name: Girl_Surf_Ink3
+    aspect: 1.7114094
+  - name: Goddess
+    aspect: 0.6015625
+  - name: Goddess2
+    aspect: 0.609375
+  - name: Goddess2_2
+    aspect: 0.6484375
+  - name: Goddess2_3
+    aspect: 0.6328125
+  - name: Goddess_Ink1
+    aspect: 0.60546875
+  - name: Goddess_Ink2
+    aspect: 0.59607846
+  - name: Goddess_Ink3
+    aspect: 0.63529414
+  - name: Koi_Ink1
+    aspect: 0.89411765
+  - name: Koi_Ink2
+    aspect: 1.0159363
+  - name: Koi_Ink3
+    aspect: 1.2878788
+  - name: Lanterns_Ink1
+    aspect: 0.95686275
+  - name: Lanterns_Ink2
+    aspect: 0.98046875
+  - name: Lanterns_Ink3
+    aspect: 0.9411765
+  - name: Leaves_Ink1
+    aspect: 0.953125
+  - name: Leaves_Ink2
+    aspect: 0.94921875
+  - name: Leaves_Ink3
+    aspect: 0.9607843
+  - name: Lily
+    aspect: 0.96484375
+  - name: Lily_2
+    aspect: 0.9296875
+  - name: Lily_3
+    aspect: 0.99215686
+  - name: Lotus
+    aspect: 0.9609375
+  - name: Lotus_2
+    aspect: 0.953125
+  - name: Lotus_3
+    aspect: 1.0158731
+  - name: Mask_Ink1
+    aspect: 1.0897436
+  - name: Mask_Ink2
+    aspect: 1.0756303
+  - name: Mask_Ink3
+    aspect: 1.024
+  - name: Paper
+    aspect: 1
+  - name: Paper2
+    aspect: 1
+  - name: Paper2_2
+    aspect: 1
+  - name: Paper2_3
+    aspect: 1
+  - name: Paper_Ink1
+    aspect: 1
+  - name: Paper_Ink2
+    aspect: 1
+  - name: Paper_Ink3
+    aspect: 1
+  - name: Parasol_Ink1
+    aspect: 1.1797235
+  - name: Parasol_Ink2
+    aspect: 1.4010988
+  - name: Parasol_Ink3
+    aspect: 1.5
   - name: Peaks
-    image: {fileID: 2800000, guid: 041a3a3eb9d9c4df897a50de70929a59, type: 3}
     aspect: 4.9875
   - name: Peaks2
-    image: {fileID: 2800000, guid: a4e8852c00dd74a6ba5db8692ff02000, type: 3}
     aspect: 5.3333335
+  - name: Peaks3
+    aspect: 3.381356
+  - name: Peaks3_2
+    aspect: 3.8461537
+  - name: Peaks3_3
+    aspect: 3.4782608
+  - name: Peaks_Ink1
+    aspect: 4.030303
+  - name: Peaks_Ink2
+    aspect: 4.113402
+  - name: Peaks_Ink3
+    aspect: 4.3010755
+  - name: Peaks_Waterfall
+    aspect: 2.6845639
+  - name: Peaks_Waterfall_2
+    aspect: 2.919708
+  - name: Peaks_Waterfall_3
+    aspect: 2.9124088
   - name: Pine
-    image: {fileID: 2800000, guid: 780013c83e3a747b9b538a9730f2c304, type: 3}
-    aspect: 1.5287356
+    aspect: 1.5329342
+  - name: Pine_Blossom
+    aspect: 0.97265625
+  - name: Pine_Blossom_2
+    aspect: 0.9765625
+  - name: Pine_Blossom_3
+    aspect: 1.0851064
+  - name: Pine_Ink1
+    aspect: 1.0897436
+  - name: Pine_Ink2
+    aspect: 1.5088757
+  - name: Pine_Ink3
+    aspect: 0.94140625
+  - name: Pine_Maple
+    aspect: 1.1327434
+  - name: Pine_Maple_2
+    aspect: 1.314433
+  - name: Pine_Maple_3
+    aspect: 1.0039216
+  - name: Reeds
+    aspect: 1
+  - name: Reeds_2
+    aspect: 1.0756303
+  - name: Reeds_3
+    aspect: 0.88235295
   - name: Serpent
-    image: {fileID: 2800000, guid: 1c68de94c495d46ee917a618ef53a24f, type: 3}
     aspect: 3.3333333
   - name: Serpent2
-    image: {fileID: 2800000, guid: 74cc5c0a608f64b268c307c04633bb0e, type: 3}
     aspect: 3.192
+  - name: Serpent3
+    aspect: 3.1666667
+  - name: Serpent3_2
+    aspect: 3.192
+  - name: Serpent3_3
+    aspect: 3.0227273
+  - name: Serpent_Ink1
+    aspect: 3.192
+  - name: Serpent_Ink2
+    aspect: 2.8368795
+  - name: Serpent_Ink3
+    aspect: 3.6272728
   - name: Temple
-    image: {fileID: 2800000, guid: f9198ef3340a048d5be98cabec60ceb2, type: 3}
-    aspect: 1.064
+    aspect: 1.0666667
+  - name: Temple_Ink1
+    aspect: 1.2028302
+  - name: Temple_Ink2
+    aspect: 1.045082
+  - name: Temple_Ink3
+    aspect: 0.9764706
+  - name: Temple_Snow
+    aspect: 1.02
+  - name: Temple_Snow_2
+    aspect: 1
+  - name: Temple_Snow_3
+    aspect: 1.024
+  - name: Temple_Tall
+    aspect: 0.546875
+  - name: Temple_Tall_2
+    aspect: 0.53333336
+  - name: Temple_Tall_3
+    aspect: 0.5625
   - name: Torii
-    image: {fileID: 2800000, guid: f94e3d29ea539444db00bd440b2979d3, type: 3}
-    aspect: 0.79197997
+    aspect: 0.7890625
+  - name: Torii_Broken
+    aspect: 0.6796875
+  - name: Torii_Broken_2
+    aspect: 0.80078125
+  - name: Torii_Broken_3
+    aspect: 0.71875
+  - name: Torii_Ink1
+    aspect: 0.72156864
+  - name: Torii_Ink2
+    aspect: 0.7607843
+  - name: Torii_Ink3
+    aspect: 0.8
+  - name: Tree_Ink1
+    aspect: 1.007874
+  - name: Tree_Ink2
+    aspect: 1.0199203
+  - name: Tree_Ink3
+    aspect: 1.02
+  - name: Wave
+    aspect: 1.7346939
+  - name: Wave_2
+    aspect: 1.7414966
+  - name: Wave_3
+    aspect: 1.8613138
+  - name: Wisteria
+    aspect: 0.86328125
+  - name: Wisteria_2
+    aspect: 0.87109375
+  - name: Wisteria_3
+    aspect: 0.87890625
   - name: Wolf
-    image: {fileID: 2800000, guid: 00d08bde8695c43928ced4b10aafe16e, type: 3}
     aspect: 2.0461538
+  - name: Wolf_Howling
+    aspect: 1.1804733
+  - name: Wolf_Howling_2
+    aspect: 1.4234875
+  - name: Wolf_Howling_3
+    aspect: 1.3422819
+  - name: Wolf_Ink1
+    aspect: 1.8604652
+  - name: Wolf_Ink2
+    aspect: 1.7937219
+  - name: Wolf_Ink3
+    aspect: 1.7699115
+  - name: Wolf_Lying
+    aspect: 1.8957345
+  - name: Wolf_Lying_2
+    aspect: 1.754386
+  - name: Wolf_Lying_3
+    aspect: 2.3809524

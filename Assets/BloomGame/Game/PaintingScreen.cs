@@ -35,7 +35,7 @@ namespace BloomGame
         /// <summary>Puts the current painting in the gallery.</summary>
         public void Hang() { var t = view.Capture(640); Store.Hang(painting, t, name); UnityEngine.Object.Destroy(t); }
 
-        public void Hide() { Open = false; ui.Show(false); }
+        public void Hide() { Open = false; ui.Show(false); view.Clear(); }
 
         void Load(Painting p)
         {

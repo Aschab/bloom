@@ -10,7 +10,7 @@ namespace BloomGame
     {
         readonly ArtCatalog art; readonly Mesh mesh = new() { name = "Painting", indexFormat = IndexFormat.UInt32 }; readonly CommandBuffer cmd = new() { name = "Bloom painting" }; readonly Brushwork brush = new(); readonly MaterialPropertyBlock block = new();
         readonly List<Vector3> v = new(); readonly List<Vector4> uv = new(), time = new(); readonly List<Color> col = new(); readonly List<int> tri = new(); readonly List<(int start, Texture image, int group)> batches = new();
-        const int Sheet = 0, Picture = 1, Hold = 2, Paint = 3; Painting painting; Texture sheet; RenderTexture picture, hold;
+        const int Sheet = 0, Picture = 1, Shape = 2, Paint = 3; Painting painting; Texture sheet; readonly HashSet<Texture2D> held = new(); RenderTexture picture, hold;
 
         public PaintingView(ArtCatalog a) { art = a; }
         public float Aspect => painting.aspect;
@@ -18,23 +18,29 @@ namespace BloomGame
 
         public void Build(Painting p)
         {
-            painting = p; stale = true; sheet = art.Image(p.paper); v.Clear(); uv.Clear(); time.Clear(); col.Clear(); tri.Clear(); batches.Clear();
+            var before = new List<Texture2D>(held); held.Clear(); painting = p; stale = true; sheet = Hold(p.paper); v.Clear(); uv.Clear(); time.Clear(); col.Clear(); tri.Clear(); batches.Clear();
             batches.Add((0, null, Sheet)); Quad(6, Vector2.zero, new Vector2(p.aspect, 1), false, Vector4.zero, Color.white, 0); batches.Add((tri.Count, null, Picture));
             foreach (var o in p.ops) if (o.stage == Stage.Picture) Place(o, Picture);
-            bool behind = false; foreach (var o in p.ops) { behind |= o.part > 0; if (o.stage == Stage.Picture && (o.part > 0 || behind && o.art != "")) Place(o, Hold); }      // pictures in front of a hard part cut their shape out of it
+            bool behind = false; foreach (var o in p.ops) { behind |= o.part > 0; if (o.stage == Stage.Picture && (o.part > 0 || behind && o.art != "")) Place(o, Shape); }      // pictures in front of a hard part cut their shape out of it
             batches.Add((tri.Count, null, Paint)); foreach (var o in p.ops) if (o.stage != Stage.Picture) Place(o, Paint);
             mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, time); mesh.SetColors(col); mesh.subMeshCount = batches.Count;
             for (int k = 0; k < batches.Count; k++) { int a = batches[k].start, b = k + 1 < batches.Count ? batches[k + 1].start : tri.Count; mesh.SetTriangles(tri, a, b - a, k, false); }
+            foreach (var t in before) if (!held.Contains(t)) Resources.UnloadAsset(t);
         }
+
+        Texture2D Hold(string n) { var t = art.Image(n); if (t) held.Add(t); return t; }
+
+        /// <summary>Lets the pictures go. Build brings them back.</summary>
+        public void Clear() { batches.Clear(); foreach (var t in held) Resources.UnloadAsset(t); held.Clear(); Release(); }
 
         void Place(in PaintOp o, int group)
         {
             var when = o.stage == Stage.Picture ? new Vector4(-1, 0, 0, 0) : new Vector4(o.at, o.at + o.span, 0, 0);
             if (o.art != "")
             {
-                if (!art.Image(o.art)) { Debug.LogWarning("Painting image missing: " + o.art); return; }
-                batches.Add((tri.Count, art.Image(o.art), group)); var c = o.tint == Pigment.None ? Color.white : Look.Of(o.tint).linear; c.a = o.alpha; when.z = o.tint == Pigment.None ? 0 : 1; if (group == Hold) c = new Color(o.part == 1 ? 1 : 0, o.part == 2 ? 1 : 0, o.part == 3 ? 1 : 0, 1);
-                Quad(group == Hold ? 9 : 5, o.pos - new Vector2(o.size.x * .5f, 0), o.pos + new Vector2(o.size.x * .5f, o.size.y), o.flip, when, c, o.seed % 1000); batches.Add((tri.Count, null, group)); return;
+                var image = Hold(o.art); if (!image) { Debug.LogWarning("Painting image missing: " + o.art); return; }
+                batches.Add((tri.Count, image, group)); var c = o.tint == Pigment.None ? Color.white : Look.Of(o.tint).linear; c.a = o.alpha; when.z = o.tint == Pigment.None ? 0 : 1; if (group == Shape) c = new Color(o.part == 1 ? 1 : 0, o.part == 2 ? 1 : 0, o.part == 3 ? 1 : 0, 1);
+                Quad(group == Shape ? 9 : 5, o.pos - new Vector2(o.size.x * .5f, 0), o.pos + new Vector2(o.size.x * .5f, o.size.y), o.flip, when, c, o.seed % 1000); batches.Add((tri.Count, null, group)); return;
             }
             brush.Draw(o); foreach (var s in brush.Out) Add(s, o, when);
         }
@@ -78,7 +84,7 @@ namespace BloomGame
         public void Render(RenderTexture target, float now)
         {
             cmd.Clear();
-            if (!picture || picture.width != target.width || stale) { Release(); picture = Canvas(target.width, painting.aspect); hold = Canvas(target.width, painting.aspect); Draw(picture, Color.clear, 2, g => g == Picture); Draw(hold, Color.clear, 2, g => g == Hold); stale = false; }
+            if (!picture || picture.width != target.width || stale) { Release(); picture = Canvas(target.width, painting.aspect); hold = Canvas(target.width, painting.aspect); Draw(picture, Color.clear, 2, g => g == Picture); Draw(hold, Color.clear, 2, g => g == Shape); stale = false; }
             cmd.SetGlobalTexture("_PaintPicture", picture); cmd.SetGlobalTexture("_PaintHold", hold); Draw(target, Look.Paper, now, g => g is Sheet or Paint); Graphics.ExecuteCommandBuffer(cmd);
         }
         bool stale;

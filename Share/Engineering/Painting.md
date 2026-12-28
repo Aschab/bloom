@@ -22,17 +22,20 @@ Same battle, kit and seed give the same painting. Saving stores the finished com
 ## Adding variation
 Everything in a painting is a **subject** in `Assets/BloomGame/Resources/Data/Painting.json`. A subject has any number of **variants**.
 
-- **New look for a subject:** put a picture on plain white in `Share/Art/Painting/` with a name that starts with the subject, such as `Temple_Snow.png`, `Peaks3.png` or `Lily_White.png`. Run the menu Bloom > Rebuild art and arena. It joins the draw with equal weight. No code, no data.
+- **New look for a subject:** put a picture on plain white in `Share/Art/Painting/` with a name that starts with the subject, such as `Temple_Snow.png`, `Peaks3.png` or `Lily_White.png`. Run the menu Bloom > Rebuild art and arena. It joins the draw. No code, no data. `Temple_Snow_2` and `Temple_Snow_Ink2` are more pictures of the look `Snow`, `Temple_Ink2` of the plain one: they share its rules and its chance, and a picture already on the scroll is avoided.
 - **Rules for that look:** add `{ "id": "Snow", "when": ["b>.3"], "weight": 2, "scale": 1.1, "tint": "C" }` to the subject's `variants`. `tint` recolours the accent colour of an image.
 - **New subject:** add an entry with a `slot` (its place in a composition) or `grows` (the pigments it grows from), then add its picture.
 - **New memory of a deed:** give a subject `from` (`perfect counter great flow ride falls well oni goddess general serpent wolf`), `max`, `least` (smallest size that counts) and `sky` if it flies. A picture's red takes the colour of the brush unless `tint` is set.
 - **New layout:** add a composition: `aspect`, the ground band, and slots with ranges for x (a share of the width), y and size. `repeat` spreads a slot along the scroll, `end` counts x from where the paint stops, `follow` from another subject. Both of those are in canvas heights.
 - **Chapter layouts:** compositions with `"when": ["chapter>0"]` are used after a chapter, and a slot with `only` always holds that subject. A new chapter needs its own layouts with a slot for each guardian.
 - **Trying it quickly:** `Bloom -batchmode -bloomcapture <folder> -bloomreport scroll.json -bloompaint 4` paints a saved battle four times. Every bug report holds a `scroll.json`, and a saved run works too.
-- **New drawn shape:** write a method in `Brushwork.cs` and name it as the subject's `recipe`. Drawn shapes and images can share a subject; `drawn` sets the weight of the drawn one.
+- **New drawn shape:** write a method in `Brushwork.cs` and name it as the subject's `recipe`. A subject with pictures no longer uses its drawing, unless `drawn` gives the drawing a chance.
+- **Borrowed pictures:** `shares` lets a subject also use the pictures of another, such as `Omen` with `Crows`, until it has its own.
 - **New paper:** any `Paper*.png`.
 
-`when` lines are alternatives; the terms inside one line must all hold. Statistics: `kills combo seconds minutes pace hour month goddess perfect counter great flow ride well white hurt falls surf surfing oni general serpent wolf chapter won lost`, and the share of each pigment `r g b m y c w k` (0 to 1). `body: true` keeps white areas inside a picture opaque, for figures and buildings. `mist` hides the feet of something large. Tests catch misspelt statistics and slots.
+`when` lines are alternatives; the terms inside one line must all hold. Statistics: `kills combo seconds minutes pace hour month goddess perfect counter great flow ride well white hurt falls surf surfing oni general serpent wolf chapter won lost jumps`, and the share of each pigment `r g b m y c w k` (0 to 1). `body: true` keeps white areas inside a picture opaque, for figures and buildings. `close` closes gaps in the outline first (cranes need a lot), `hole` keeps wide enclosed white open, such as the inside of a coil. `detail` is the longest side in pixels, 1024 unless it is a guardian, mountains or a bridge. `hang` grows down from the top edge, `figure` is a memory as large as a person. `mist` hides the feet of something large. Tests catch misspelt statistics and slots.
+
+Nothing grows over a guardian. Pictures live in `Resources/Painting` and are loaded when a painting needs them, then let go. Never add them to `ArtCatalog`. The baker cuts only pictures that changed or whose `body`, `close`, `hole` or `detail` changed.
 
 ## Export
 - Preview 960 × 540. A saved PNG has as many pixels as 3840 × 2160 in the shape of the scroll, in sRGB. Export from commands on clean background, no menus. Use tiled rendering with 64 px bleed or greater than maximum brush footprint. Crop bleed, check seams. Async readback in bounded queue, avoid allocations on combat thread.

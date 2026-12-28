@@ -54,7 +54,7 @@ namespace BloomGame.Core
                     case EventKind.Great: Do("great", e.Pigment, e.Pos, e.Count); break;
                     case EventKind.Flow when e.Count >= 100: Do("flow", e.Pigment, e.Pos, e.Count); break;
                     case EventKind.WhiteGained: Count("white"); break;
-                    case EventKind.HeroHurt: Count("hurt"); break;
+                    case EventKind.HeroHurt: Count("hurt"); break; case EventKind.Jump: Count("jumps"); break;
                     case EventKind.HeroDead: Do("falls", Pigment.K, e.Pos); break;
                 }
             bool on = h.Mode == HeroMode.Surf; if (on && !surfing) { run++; rideAt = Surfs.Count; } if (!on && surfing && Surfs.Count - rideAt >= 16) { var mid = Surfs[(rideAt + Surfs.Count) / 2]; Do("ride", mid.Pigment, new Vector3(mid.Pos.x, 0, mid.Pos.y), Mathf.Round((Surfs.Count - rideAt) * 8 / 60f)); } surfing = on;

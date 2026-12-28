@@ -23,7 +23,7 @@ Paper sheet, without the style line, file `Paper`:
 > flat scan of blank handmade washi paper, warm cream colour, fine long fibres, very subtle uneven tone, evenly lit, no shadows, no objects, no text, seamless
 
 ## Pictures of what the player did
-New. Each of these appears where and when something happened in the fight. Today they are drawn in code; a picture with the right name replaces the drawing. Any number of versions is welcome: `Crows`, `Crows2`, `Crows_Moon`.
+All delivered, three of each. They appear where and when something happened in the fight. Any number of versions is welcome: `Crows_Ink4`, `Crows_Moon`.
 
 Paint the accent colour in **pure red**. The game changes red to the colour of the brush that did the deed (`Parasol` and `Mask` stay red). Ink stays black.
 
@@ -38,10 +38,8 @@ Paint the accent colour in **pure red**. The game changes red to the colour of t
 | `Tree` | an inkwell restored | one old blossoming tree with a dark twisted trunk, red blossoms, falling petals |
 | `Leaves` | the girl fell and stood up | scattered red maple leaves, some falling, some on the ground |
 
-**The best next five:** `Tree`, `Crows`, `Koi`, `Parasol`, `Lanterns`. They are the largest on the scroll.
-
 ## Won or fallen
-New. The end of the scroll shows how the run ended. Today it is drawn in code. These two matter most of everything on this page, because the end is where the eye stays. Use a good girl picture as the reference so she stays the same.
+**Still missing: `Fallen` first, then `Victory`.** The end of the scroll shows how the run ended, and it is where the eye stays. `Fallen` is still drawn in code. Without `Victory` a won scroll ends with one of the girl pictures. The other four borrow `Crows`, `Lily`, `Crane` and `Tree`, so they are optional. Use a good girl picture as the reference so she stays the same.
 
 | File | Appears for | Prompt |
 |---|---|---|
@@ -55,15 +53,23 @@ New. The end of the scroll shows how the run ended. Today it is drawn in code. T
 More looks work the same way: `Fallen_Kneeling`, `Fallen_River`, `Victory_Seated`.
 
 ## Adding variations
-All pictures in the table are delivered and in the game. More looks of the same subject make every painting more surprising. Name them after the subject plus anything: `Temple_Snow`, `Torii_Broken`, `Peaks3`, `Pine_Blossom`, `Girl_Seated`, `Wolf_Howling`. Drawn plants accept pictures too: `Lily`, `Bamboo`, `Wave`, `Wisteria`, `Lotus`, `Chrysanthemum`, `Branch`, `Crane`, `Reeds`.
+Expansion 02 is in the game: 145 pictures in all. More looks of the same subject make every painting more surprising. Name them after the subject plus anything, and add `_2`, `_3` for more pictures of the same look: `Temple_Snow_4`, `Wolf_Leaping`, `Wolf_Leaping_2`.
 
-**Most useful next, in order**
-1. The girl, since she is in every scroll: `Girl_Strike` (wide sweeping stroke, seen from behind), `Girl_Leap` (in the air, brush raised), `Girl_Seated` (resting beside her brush), `Goddess2`.
-2. Landmarks: `Temple_Snow`, `Torii_Broken`, `Bridge_Mist`, a pagoda as `Temple_Tall`.
-3. Beasts: `Wolf_Howling`, `Wolf_Lying`, `Serpent3`.
-4. Mountains and frames: `Peaks3`, `Peaks_Waterfall`, `Pine_Blossom`, `Pine_Maple`.
-5. `Paper2`: another sheet, slightly darker or with gold flecks.
+**When the special looks appear**
 
-**Rules a picture can follow.** Tell me when a picture should appear and I will write it. The scroll knows how long the fight lasted, how fast you were, the hour and month you played, the colours you used, your combo, counters, perfect dodges, falls, time spent surfing and which bosses you beat. For example: `Temple_Snow` in winter, `Peaks_Night` after 10 in the evening, `Girl_Seated` when nothing ever hit you.
+| Look | Appears only when |
+|---|---|
+| `Girl_Surf`, `Girl_Strike`, `Girl_Leap`, `Girl_Seated` | more than an eighth of the fight on the brush; a combo of 100; 12 jumps; won without falling |
+| `Goddess2` | five perfect dodges |
+| `Temple_Snow`, `Temple_Tall` | December to February; a fight of eight minutes |
+| `Torii_Broken`, `Bridge_Mist` | hurt 15 times; played from 5 to 9 in the morning |
+| `Pine_Blossom`, `Pine_Maple` | March to May; September to November |
+| `Peaks3`, `Peaks_Waterfall` | played from 17 to 22; a quarter of the paint is blue |
+| `Wolf_Howling`, `Wolf_Lying` | played from 21 to 5; won without falling and hurt fewer than 10 times |
+| `Serpent3`, `Paper2` | surfed 30 times; a combo of 150 |
+
+**Useful next, after `Fallen` and `Victory`:** a night look for the mountains (`Peaks_Night`), then the subjects of the next world once it is chosen.
+
+**Rules a picture can follow.** Tell me when a picture should appear and I will write it. The scroll knows how long the fight lasted, how fast you were, the hour and month you played, the colours you used, your combo, counters, perfect dodges, falls, time spent surfing and which bosses you beat. For example: `Peaks_Night` after 10 in the evening.
 
 **Check before sending.** Is the background truly plain white? Is the shape readable at thumbnail size? Are the hands and the brush correct? For the three girl pictures, use the first good one as the reference image for the others so that she stays the same person.

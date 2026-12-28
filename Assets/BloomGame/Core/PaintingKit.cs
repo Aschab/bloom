@@ -7,17 +7,17 @@ namespace BloomGame.Core
     /// <summary>What can appear in a painting and where. Loaded from Data/Painting.json; see Share/Engineering/Painting.md.</summary>
     [Serializable] public sealed class PaintingKit
     {
-        /// <summary>One look of a subject. An image called Peaks_Snow.png is the variant "Snow" of "Peaks" and needs an entry here only to add rules.</summary>
+        /// <summary>One look of a subject. Images called Peaks_Snow.png and Peaks_Snow_2.png are the variant "Snow" of "Peaks", which needs an entry here only to add rules.</summary>
         [Serializable] public sealed class Variant { public string id = "", tint = "", recipe = ""; public string[] when; public float weight = 1, scale = 1; }
 
         [Serializable] public sealed class Subject
         {
-            public string id, slot = "", grows = "", recipe = "", tint = "", follow = "", foe = "", from = "", brush = "";      // brush: the colour that paints it, for pictures no deed belongs to. foe: the boss whose defeat brings out this hard part. from: a deed that leaves this picture where and when it happened
+            public string id, slot = "", grows = "", recipe = "", tint = "", follow = "", foe = "", from = "", brush = "", shares = "";      // shares: also uses the pictures of this subject.      // brush: the colour that paints it, for pictures no deed belongs to. foe: the boss whose defeat brings out this hard part. from: a deed that leaves this picture where and when it happened
             public float least;                                  // deeds smaller than this leave nothing
             public string[] when; public Variant[] variants;
-            public float weight = 1, drawn = 1, scale = 1, alpha = 1; public int priority, max = 1; public bool flip = true, sky; public float mist;     // mist: a bank of fog this wide hides its feet
+            public float weight = 1, drawn, scale = 1, alpha = 1; public int priority, max = 1; public bool flip = true, sky, hang, figure; public float mist;     // drawn: chance of the coded drawing where pictures exist. hang: grows down from the top edge. figure: a memory as large as a person. mist: a bank of fog this wide hides its feet
             public bool hard;                                    // stays blank paper until a heavy foe is beaten; the strokes that beat it paint it
-            public bool body; public int close = 3;     // image import: keep white areas inside the drawing opaque, closing gaps of this many pixels
+            public bool body; public int close = 3, detail = 1024; public float hole;     // image import: keep white areas inside the drawing opaque, closing gaps of this many pixels. hole: enclosed white wider than this share of the picture is a gap, such as the inside of a coil. detail: longest side in pixels
         }
 
         [Serializable] public sealed class Slot { public string name, only = "", follow = ""; public float[] x, y, size; public float layer = -1, chance = 1; public int repeat = 1; public bool edge, end; }      // x is a share of the scroll; with end it counts from where the paint stops, with follow from that subject, both in canvas heights
@@ -31,6 +31,12 @@ namespace BloomGame.Core
 
         /// <summary>The subject an image belongs to: the longest id its name starts with.</summary>
         public Subject Owner(string image) { Subject best = null; foreach (var s in subjects) if (image.StartsWith(s.id, StringComparison.Ordinal) && (best == null || s.id.Length > best.id.Length)) best = s; return best; }
+
+        /// <summary>The variant an image belongs to: Snow for Temple_Snow and Temple_Snow_2, none for Temple and Temple_Ink3.</summary>
+        public static string VariantOf(string image, Subject owner)
+        {
+            string id = image[owner.id.Length..].Trim('_', ' ', '-'); int cut = id.LastIndexOf('_'); string end = id[(cut + 1)..], number = end.StartsWith("Ink", StringComparison.Ordinal) ? end[3..] : cut >= 0 ? end : ""; return number != "" && int.TryParse(number, out _) ? id[..Mathf.Max(0, cut)] : id;
+        }
 
         /// <summary>True when any line holds. A line is terms that must all hold, such as "kills>=50 surfing>.2".</summary>
         public static bool Holds(string[] when, Chronicle c)
