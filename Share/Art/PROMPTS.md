@@ -40,6 +40,20 @@ Paint the accent colour in **pure red**. The game changes red to the colour of t
 
 **The best next five:** `Tree`, `Crows`, `Koi`, `Parasol`, `Lanterns`. They are the largest on the scroll.
 
+## Won or fallen
+New. The end of the scroll shows how the run ended. Today it is drawn in code. These two matter most of everything on this page, because the end is where the eye stays. Use a good girl picture as the reference so she stays the same.
+
+| File | Appears for | Prompt |
+|---|---|---|
+| `Fallen` | she died | a giant calligraphy brush planted upright in the ground like a sword, tip down in a pool of black ink, a long red ribbon tied to its handle blowing sideways, nobody there, quiet and sad |
+| `Victory` | the chapter is finished | the same woman seen from the front, standing calm, giant brush upright beside her, wind in her hair and red ribbon, faint smile, full body |
+| `Omen` | she died | a flock of black crows circling low, wings spread, one landing |
+| `Mourning` | she died | three red spider lilies, thin stems, one bent and losing petals |
+| `Cranes` | finished | one white crane flying upwards, wings wide, black wing tips, red crown |
+| `Blossom` | finished | cherry tree in full bloom bending in the wind, petals streaming to one side |
+
+More looks work the same way: `Fallen_Kneeling`, `Fallen_River`, `Victory_Seated`.
+
 ## Adding variations
 All pictures in the table are delivered and in the game. More looks of the same subject make every painting more surprising. Name them after the subject plus anything: `Temple_Snow`, `Torii_Broken`, `Peaks3`, `Pine_Blossom`, `Girl_Seated`, `Wolf_Howling`. Drawn plants accept pictures too: `Lily`, `Bamboo`, `Wave`, `Wisteria`, `Lotus`, `Chrysanthemum`, `Branch`, `Crane`, `Reeds`.
 

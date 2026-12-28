@@ -13,6 +13,7 @@ namespace BloomGame
         const int Sheet = 0, Picture = 1, Hold = 2, Paint = 3; Painting painting; Texture sheet; RenderTexture picture, hold;
 
         public PaintingView(ArtCatalog a) { art = a; }
+        public float Aspect => painting.aspect;
         public void Dispose() { Release(); cmd.Release(); Object.Destroy(mesh); }
 
         public void Build(Painting p)
@@ -61,6 +62,8 @@ namespace BloomGame
             tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i); tri.Add(i + 3); tri.Add(i + 2);
         }
 
+        /// <summary>A long scroll gets more width for the same number of pixels.</summary>
+        public static int Wide(int width, float aspect) => Mathf.RoundToInt(width * Mathf.Sqrt(Mathf.Max(1, aspect / 1.7778f)));
         public static RenderTexture Canvas(int width, float aspect) => new(width, Mathf.RoundToInt(width / aspect), 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4, name = "Painting" };
 
         void Release() { if (picture) { picture.Release(); hold.Release(); Object.Destroy(picture); Object.Destroy(hold); picture = hold = null; } }

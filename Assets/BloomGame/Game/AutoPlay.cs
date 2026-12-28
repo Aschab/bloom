@@ -53,7 +53,7 @@ namespace BloomGame
         /// <summary>Saves several arrangements of the battle just played, the timelapse of the first, and the painting screen.</summary>
         void Paint()
         {
-            if (paintings == 0) return; var w = System.Diagnostics.Stopwatch.StartNew(); var view = game.Painting.View; void Shot(string n, float now) { var t = view.Capture(1600, now); File.WriteAllBytes($"{dir}/{n}.jpg", t.EncodeToJPG(90)); UnityEngine.Object.Destroy(t); }
+            if (paintings == 0) return; var w = System.Diagnostics.Stopwatch.StartNew(); var view = game.Painting.View; void Shot(string n, float now) { var t = view.Capture(PaintingView.Wide(1600, view.Aspect), now); File.WriteAllBytes($"{dir}/{n}.jpg", t.EncodeToJPG(90)); UnityEngine.Object.Destroy(t); }
             for (uint k = 0; k < paintings; k++) { w.Restart(); var p = game.Painting.Compose(game.Log, 100 + k); double ms = w.Elapsed.TotalMilliseconds; view.Build(p); Debug.Log($"BLOOM painting {k}: {p.composition}, {p.ops.Count} parts, compose {ms:0.0} ms, build {w.Elapsed.TotalMilliseconds - ms:0.0} ms"); Shot($"p{k:00}", 1.01f); if (k == 0) for (int q = 1; q < 6; q++) Shot("t" + q, q * .16f); }
             void Screen(string n) { game.Cam.Render(); var old = RenderTexture.active; RenderTexture.active = rt; var s = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); s.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); RenderTexture.active = old; File.WriteAllBytes($"{dir}/{n}.jpg", s.EncodeToJPG(90)); UnityEngine.Object.Destroy(s); }
             game.Painting.Show(game.Log, 100, ""); game.Hud.Show(false); for (int k = 1; k < 9; k++) { game.Painting.Advance(1.1f); Screen("s" + k); } game.Painting.Advance(100); Screen("screen");
@@ -68,7 +68,7 @@ namespace BloomGame
                 shots = frame / every; var old = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = old;
                 File.WriteAllBytes($"{dir}/{shots:0000}.jpg", t.EncodeToJPG(88)); UnityEngine.Object.Destroy(t);
             }
-            if (frame >= ticks || game.Over || mode == "painting" || game.Replay is { } r && at >= r.Length) { Paint(); times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\ntick {game.Battle.Tick} at {game.Battle.Hero.Pos.x:0.00};{game.Battle.Hero.Pos.y:0.00};{game.Battle.Hero.Pos.z:0.00}\n"); Application.Quit(); }
+            if (frame >= ticks || game.Over || mode == "painting" && frame > 90 || game.Replay is { } r && at >= r.Length) { Paint(); times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\ntick {game.Battle.Tick} at {game.Battle.Hero.Pos.x:0.00};{game.Battle.Hero.Pos.y:0.00};{game.Battle.Hero.Pos.z:0.00}\n"); Application.Quit(); }
             watch.Restart();
         }
     }

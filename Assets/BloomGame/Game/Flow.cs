@@ -90,7 +90,7 @@ namespace BloomGame
             if (lesson is { Finished: true }) { Store.Settings.taught = true; Store.SaveSettings(); lesson = null; veil.Through(() => { if (Store.Run is { } r) Chapter_(r); else Chapter_(new RunSave { seed = NextSeed() }); }); return; }
             if (chapter == null) return; run.seconds += dt; run.best = Mathf.Max(run.best, battle.Combo);
             if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(s.Def.reward, chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); recorder.Cut(); Save(""); hud.Note(Describe(id).Item3); }); return; }
-            if (endT <= 0 || (endT -= dt) > 0) return; painting.Again = false; if (chapter.Finished) { var final = run; Show(() => Finished(final)); painting.Hang(); Store.DropRun(); } else Show(Lost);
+            if (endT <= 0 || (endT -= dt) > 0) return; painting.Again = false; log.Stats[chapter.Finished ? "won" : "lost"] = 1; if (chapter.Finished) { var final = run; Show(() => Finished(final)); painting.Hang(); Store.DropRun(); } else Show(Lost);
         }
 
         (Pigment, string, string, string) Describe(string id)

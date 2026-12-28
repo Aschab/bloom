@@ -32,7 +32,7 @@ namespace BloomGame.Tests
         [Test] public void PlayingDecidesWhatIsPainted()
         {
             var c = Battle(60); c.Do("goddess", Pigment.W, Vector3.zero); var p = Composer.Compose(c, Kit(), Art, 2);
-            Assert.IsTrue(p.ops.Any(o => o.art == "Goddess")); Assert.IsFalse(p.ops.Any(o => o.subject == "Girl"));
+            Assert.IsTrue(p.ops.Any(o => o.art == "Goddess")); Assert.IsFalse(Composer.Compose(Battle(60), Kit(), Art, 2).ops.Any(o => o.art == "Goddess"));
         }
 
         [Test] public void StrokesCoverTheCanvasAndFitTheTimelapse()
@@ -57,10 +57,27 @@ namespace BloomGame.Tests
             }
         }
 
+        /// <summary>The scroll is read like the battle: what happened later stands further right and is painted later.</summary>
+        [Test] public void TheScrollRunsFromLeftToRight()
+        {
+            foreach (var end in new[] { "", "won", "lost" }) for (uint seed = 1; seed < 5; seed++)
+                {
+                    var c = Battle(200); if (end != "") { c.Count("chapter"); c.Count(end); } var p = Composer.Compose(c, Kit(), Art, seed); var strokes = p.ops.Where(o => o.stage == Stage.Stroke && o.subject == "Stroke").OrderBy(o => o.at).Select(o => o.path.Average(q => q.x)).ToArray(); int fifth = strokes.Length / 5; float before = -1;
+                    for (int k = 0; k < 5; k++) { float x = strokes.Skip(k * fifth).Take(fifth).Average(); Assert.Greater(x, before + .05f, $"{end} seed {seed} part {k}"); before = x; }
+                }
+        }
+
+        [Test] public void WinningAndFallingEndDifferently()
+        {
+            Painting End(string how) { var c = Battle(120); c.Count("chapter"); c.Do("general", Pigment.R, Vector3.zero); if (how == "lost") c.Do("falls", Pigment.K, Vector3.zero); c.Count(how); return Composer.Compose(c, Kit(), Art, 3); } var won = End("won"); var lost = End("lost");
+            Assert.IsTrue(won.ops.Any(o => o.subject == "Girl")); Assert.IsTrue(won.ops.Any(o => o.subject == "Seal")); Assert.IsFalse(lost.ops.Any(o => o.subject is "Girl" or "Seal")); Assert.IsTrue(lost.ops.Any(o => o.subject == "Fallen"));
+            float Reach(Painting p) => p.ops.Where(o => o.subject == "Stroke").Max(o => o.path.Max(q => q.x)) / p.aspect; Assert.Greater(Reach(won), .93f); Assert.Less(Reach(lost), .75f);
+        }
+
         /// <summary>A typo in the data would silently drop a subject from every painting.</summary>
         [Test] public void KitHasNoTypos()
         {
-            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "counter", "great", "flow", "ride", "well", "minutes", "pace", "hour", "month", "oni", "general", "serpent", "wolf", "chapter", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
+            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "counter", "great", "flow", "ride", "well", "minutes", "pace", "hour", "month", "oni", "general", "serpent", "wolf", "chapter", "won", "lost", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
             var lines = kit.subjects.SelectMany(s => (s.when ?? new string[0]).Concat((s.variants ?? new PaintingKit.Variant[0]).SelectMany(v => v.when ?? new string[0]))).Concat(kit.compositions.SelectMany(c => c.when ?? new string[0]));
             foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || stats.Contains(s.from) || slots.Contains(s.slot), s.id); }
             foreach (var p in "RGBMYCWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);

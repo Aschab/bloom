@@ -38,8 +38,8 @@ Shader "BloomGame/Painting"
                 float ink = lerp(saturate(s.a - lum), .05, closed), light = lerp(lum, 1, closed); chroma *= 1 - closed;
                 float air = p.y > _PaintHorizon ? lerp(.52, 1, saturate((p.y - _PaintHorizon) / (1 - _PaintHorizon) * 1.25)) : lerp(.58, 1, saturate((_PaintHorizon - p.y) / _PaintHorizon * 1.2)); if (tone > 1) air = 1;
                 float3 sheet = min(paper * 1.02, 1), base = lerp(sheet, pig * lerp(1.12, .72, streak), saturate(tone * air * lerp(.8, 1.12, streak)));
-                float night = 1 - smoothstep(.01, .05, dot(pig, .333)); float3 dark = lerp(_BloomInk.rgb * .45, pig * .16, .5);
-                float3 c = lerp(base, sheet, light * (1 - chroma)); c = lerp(c, lerp(dark, sheet, night * (1 - smoothstep(.85, 1, s.a)) * .9), ink * (1 - chroma * .6)); c = lerp(c, lerp(s.rgb / max(s.a, .01), pig, .35 * (1 - night)), chroma);
+                float night = 1 - smoothstep(.01, .05, dot(pig, .333)); float3 dark = lerp(_BloomInk.rgb * .45, pig * .16, .5 * (1 - .85 * smoothstep(.45, .85, min(pig.r, min(pig.g, pig.b)))));      // on white paint ink stays black
+                float3 c = lerp(base, sheet, light * (1 - chroma)); c = lerp(c, lerp(dark, sheet, night * (1 - smoothstep(.85, 1, s.a)) * .9), ink * (1 - chroma * .6)); c = lerp(c, lerp(s.rgb / max(s.a, .01), pig, .35 * (1 - night) * (1 - smoothstep(.45, .85, min(pig.r, min(pig.g, pig.b))))), chroma);
                 a *= 1 - closed; return float4(c * a, a);      // an unbeaten hard part takes no paint and stays bare
             }
 

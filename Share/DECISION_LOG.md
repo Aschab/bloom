@@ -16,3 +16,7 @@ Difficulty rises mainly through world events. Rank changes never alter recovery 
 - Owner: the slice is fun, so production goes all in. Asked for more juice, readable attacks, a directional counter with heavy stagger, and soldiers that float and burst into creatures of their colour. The scroll follows position, time and actions.
 - Owner makes 3D models with Tripo, more paintings, and all music and sounds. Claude cuts, rigs, animates and integrates them.
 - Working calls: a counter aims back at the attacker unless the stick points elsewhere. Dodge hints are on by default. The Umbrella enemy becomes the floating spirit of the concept art when its model arrives.
+
+## After the second playtest, 2026-12-28
+- Owner: difficulty is right, it took three tries. White kills heal a little. A moment of protection after each hit, and it must be visible. The scroll is painted from left to right in the order things happened, with different pictures for winning and dying. Models come from Tripo through Blender until its credits end.
+- Working calls: a chapter's scroll grows with progress, so dying early leaves bare paper. The Goddess stands where she appeared and the girl still closes the scroll.
