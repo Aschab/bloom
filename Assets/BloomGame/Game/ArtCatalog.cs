@@ -6,6 +6,7 @@ namespace BloomGame
     [Serializable] public sealed class ClipInfo { public string name; public int start, count; public bool loop; public int[] marks; public AnimationClip clip; }
     [Serializable] public sealed class NamedMesh { public string name; public Mesh mesh; }
     [Serializable] public sealed class SoundGroup { public string name; public AudioClip[] clips; public float volume = 1; }
+    [Serializable] public sealed class PaintImage { public string name; public Texture2D image; public float aspect; }
     [Serializable] public sealed class CrowdModel
     {
         public string name; public Mesh mesh; public int bones; public ClipInfo[] clips; public Vector4[] rows;
@@ -19,11 +20,14 @@ namespace BloomGame
         public ClipInfo[] girlClips;
         public CrowdModel[] crowd;
         public NamedMesh[] props;
-        public Material ink, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky;
+        public Material ink, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting;
         public Texture2D uiBlob, uiBar, uiRing;
         public SoundGroup[] sounds;
+        public PaintImage[] paintings;
 
         public Mesh Prop(string n) => Array.Find(props, p => p.name == n).mesh;
+        public Texture2D Image(string n) => Array.Find(paintings, p => p.name == n)?.image;
+        public Core.ArtInfo[] PaintingList() => Array.ConvertAll(paintings, p => new Core.ArtInfo { Name = p.name, Aspect = p.aspect });
         public static ArtCatalog Load() => Resources.Load<ArtCatalog>("ArtCatalog");
     }
 

@@ -22,4 +22,9 @@ Claude draws the plants, waves, ripples, birds and brush textures in code. These
 Paper sheet, without the style line, file `Paper`:
 > flat scan of blank handmade washi paper, warm cream colour, fine long fibres, very subtle uneven tone, evenly lit, no shadows, no objects, no text, seamless
 
+## Adding variations
+All pictures in the table are delivered and in the game. More looks of the same subject make every painting more surprising. Name them after the subject plus anything: `Temple_Snow`, `Torii_Broken`, `Peaks3`, `Pine_Blossom`, `Girl_Seated`, `Wolf_Howling`. Drawn plants accept pictures too: `Lily`, `Bamboo`, `Wave`, `Wisteria`, `Lotus`, `Chrysanthemum`, `Branch`, `Crane`, `Reeds`.
+
+Most useful next: a second figure pose, two more landmarks, a third mountain range, a frame other than the pine (`Pine_...` for now), and a second paper.
+
 **Check before sending.** Is the background truly plain white? Is the shape readable at thumbnail size? Are the hands and the brush correct? For the three girl pictures, use the first good one as the reference image for the others so that she stays the same person.

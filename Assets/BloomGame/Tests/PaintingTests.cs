@@ -1,0 +1,47 @@
+using System.Linq;
+using BloomGame.Core;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace BloomGame.Tests
+{
+    public class PaintingTests
+    {
+        static readonly ArtInfo[] Art = new[] { "Paper", "Peaks", "Peaks2", "Torii", "Temple", "Girl_Back", "Girl_Surf", "Goddess", "Serpent", "Wolf", "Pine" }.Select(n => new ArtInfo { Name = n, Aspect = 1.5f }).ToArray();
+        static PaintingKit Kit() => PaintingKit.Parse(System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/Painting.json"));
+
+        static Chronicle Battle(int marks)
+        {
+            var c = new Chronicle { Ticks = marks * 30 }; var r = new Rng(5);
+            for (int k = 0; k < marks; k++) c.Marks.Add(new Mark { Tick = k * 30, Pigment = (Pigment)(1 + r.Range(0, 8)), Shape = (Shape)r.Range(0, 4), Pos = new Vector2(r.Range(-30f, 30f), r.Range(-30f, 30f)), Yaw = r.Range(0f, 360f), Reach = 6, Angle = 120, Weight = 155 });
+            for (int k = 0; k < 30; k++) c.Surfs.Add(new Mark { Tick = k * 8, Run = 1, Pigment = Pigment.B, Pos = new Vector2(k, k * .5f), Weight = 40 });
+            return c;
+        }
+
+        [Test] public void SameBattleAndSeedGiveTheSamePainting() => Assert.AreEqual(Composer.Compose(Battle(90), Kit(), Art, 4).Digest(), Composer.Compose(Battle(90), Kit(), Art, 4).Digest());
+        [Test] public void SeedsGiveDifferentPaintings() => Assert.AreEqual(12, Enumerable.Range(1, 12).Select(s => Composer.Compose(Battle(90), Kit(), Art, (uint)s).Digest()).Distinct().Count());
+        [Test] public void SavedPaintingComesBackIdentical() { var p = Composer.Compose(Battle(90), Kit(), Art, 4); Assert.AreEqual(p.Digest(), Painting.FromJson(p.ToJson()).Digest()); }
+        [Test] public void AnEmptyBattleStillMakesAPainting() => Assert.IsTrue(Composer.Compose(new Chronicle(), Kit(), Art, 1).ops.Any(o => o.subject == "Girl"));
+
+        [Test] public void NewVariantLeavesEverythingElseInPlace()
+        {
+            string Rest(ArtInfo[] art) => string.Join("|", Composer.Compose(Battle(90), Kit(), art, 9).ops.Where(o => o.subject != "Torii").Select(o => o.subject + o.art + o.pos + o.seed)); var more = Art.Append(new ArtInfo { Name = "Torii_Snow", Aspect = 1.5f }).ToArray();
+            Assert.AreEqual(Rest(Art), Rest(more));
+        }
+
+        [Test] public void PlayingDecidesWhatIsPainted()
+        {
+            var c = Battle(60); c.Do("goddess", Pigment.W, Vector3.zero); c.Do("oni", Pigment.R, Vector3.zero); var p = Composer.Compose(c, Kit(), Art, 2);
+            Assert.IsTrue(p.ops.Any(o => o.art == "Goddess")); Assert.IsFalse(p.ops.Any(o => o.subject == "Girl")); Assert.IsTrue(p.ops.Any(o => o.subject is "Serpent" or "Wolf"));
+        }
+
+        /// <summary>A typo in the data would silently drop a subject from every painting.</summary>
+        [Test] public void KitHasNoTypos()
+        {
+            var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "oni", "general", "serpent", "wolf", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
+            var lines = kit.subjects.SelectMany(s => (s.when ?? new string[0]).Concat((s.variants ?? new PaintingKit.Variant[0]).SelectMany(v => v.when ?? new string[0]))).Concat(kit.compositions.SelectMany(c => c.when ?? new string[0]));
+            foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || slots.Contains(s.slot), s.id); }
+            foreach (var p in "RGBMYCWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);
+        }
+    }
+}

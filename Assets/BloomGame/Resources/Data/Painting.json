@@ -1,0 +1,78 @@
+{
+  "aspect": 1.7778, "strokes": 32, "currents": 3, "plants": [7, 17],
+  "compositions": [
+    { "id": "Lake", "weight": 3, "ground": [0.05, 0.43], "slots": [
+      { "name": "sky", "x": [0.5, 0.5], "y": [1, 1], "size": [1, 1], "layer": 0 },
+      { "name": "moon", "x": [0.4, 0.56], "y": [0.74, 0.83], "size": [0.2, 0.27], "layer": 10 },
+      { "name": "ridge", "x": [0.3, 0.7], "y": [0.47, 0.5], "size": [0.5, 0.62], "layer": 20 },
+      { "name": "ridge", "x": [0.1, 0.9], "y": [0.43, 0.46], "size": [0.42, 0.54], "layer": 22, "chance": 0.7 },
+      { "name": "beast", "x": [0.66, 0.74], "y": [0.56, 0.64], "size": [0.4, 0.46], "layer": 28 },
+      { "name": "mist", "x": [0.5, 0.5], "y": [0.44, 0.46], "size": [0.16, 0.2], "layer": 34 },
+      { "name": "water", "x": [0.5, 0.5], "y": [0.44, 0.44], "size": [1, 1], "layer": 36 },
+      { "name": "landmark", "x": [0.36, 0.48], "y": [0.33, 0.38], "size": [0.21, 0.27] },
+      { "name": "figure", "x": [0.68, 0.78], "y": [0.06, 0.12], "size": [0.38, 0.44] },
+      { "name": "frame", "x": [0, 0], "y": [0.2, 0.34], "size": [0.62, 0.76], "layer": 86, "edge": true, "chance": 0.75 },
+      { "name": "petals", "x": [0.4, 0.6], "y": [0.5, 0.65], "size": [0.8, 0.8], "layer": 92, "chance": 0.7 },
+      { "name": "seal", "x": [0.955, 0.955], "y": [0.045, 0.045], "size": [0.06, 0.06], "layer": 99 } ] },
+    { "id": "Far shore", "weight": 3, "ground": [0.05, 0.37], "slots": [
+      { "name": "sky", "x": [0.5, 0.5], "y": [1, 1], "size": [1, 1], "layer": 0 },
+      { "name": "moon", "x": [0.24, 0.4], "y": [0.7, 0.8], "size": [0.26, 0.36], "layer": 10 },
+      { "name": "ridge", "x": [0.55, 0.85], "y": [0.4, 0.43], "size": [0.58, 0.7], "layer": 20 },
+      { "name": "beast", "x": [0.56, 0.68], "y": [0.52, 0.62], "size": [0.42, 0.5], "layer": 28 },
+      { "name": "mist", "x": [0.5, 0.5], "y": [0.38, 0.4], "size": [0.14, 0.2], "layer": 34 },
+      { "name": "water", "x": [0.5, 0.5], "y": [0.38, 0.38], "size": [1, 1], "layer": 36 },
+      { "name": "landmark", "x": [0.74, 0.84], "y": [0.26, 0.32], "size": [0.28, 0.35] },
+      { "name": "figure", "x": [0.22, 0.32], "y": [0.05, 0.1], "size": [0.34, 0.4] },
+      { "name": "petals", "x": [0.4, 0.6], "y": [0.5, 0.65], "size": [0.8, 0.8], "layer": 92, "chance": 0.7 },
+      { "name": "seal", "x": [0.955, 0.955], "y": [0.045, 0.045], "size": [0.06, 0.06], "layer": 99 } ] },
+    { "id": "Crossing", "weight": 2, "when": ["kills>=40"], "ground": [0.04, 0.4], "slots": [
+      { "name": "sky", "x": [0.5, 0.5], "y": [1, 1], "size": [1, 1], "layer": 0 },
+      { "name": "moon", "x": [0.46, 0.54], "y": [0.68, 0.74], "size": [0.34, 0.44], "layer": 10 },
+      { "name": "ridge", "x": [0.15, 0.3], "y": [0.42, 0.45], "size": [0.44, 0.52], "layer": 20 },
+      { "name": "ridge", "x": [0.7, 0.85], "y": [0.42, 0.45], "size": [0.44, 0.52], "layer": 21 },
+      { "name": "beast", "x": [0.44, 0.56], "y": [0.7, 0.76], "size": [0.38, 0.44], "layer": 28 },
+      { "name": "mist", "x": [0.5, 0.5], "y": [0.41, 0.43], "size": [0.14, 0.18], "layer": 34 },
+      { "name": "water", "x": [0.5, 0.5], "y": [0.41, 0.41], "size": [1, 1], "layer": 36 },
+      { "name": "landmark", "x": [0.48, 0.52], "y": [0.26, 0.3], "size": [0.38, 0.44] },
+      { "name": "figure", "x": [0.24, 0.32], "y": [0.05, 0.09], "size": [0.28, 0.33] },
+      { "name": "frame", "x": [1, 1], "y": [0.3, 0.4], "size": [0.56, 0.68], "layer": 86, "edge": true, "chance": 0.4 },
+      { "name": "seal", "x": [0.955, 0.955], "y": [0.045, 0.045], "size": [0.06, 0.06], "layer": 99 } ] }
+  ],
+  "subjects": [
+    { "id": "Paper" },
+    { "id": "Sky", "slot": "sky", "recipe": "Sky", "at": 0.02, "flip": false, "variants": [
+      { "id": "Clear" },
+      { "id": "Dawn", "tint": "R", "when": ["r>.25", "m>.2"], "weight": 2 },
+      { "id": "Dusk", "tint": "M", "when": ["m>.12"], "weight": 2 },
+      { "id": "Harvest", "tint": "Y", "when": ["y>.12"], "weight": 2 },
+      { "id": "Jade", "tint": "C", "when": ["c>.12", "g>.25"], "weight": 2 },
+      { "id": "Rain", "tint": "B", "when": ["b>.25"], "weight": 2 },
+      { "id": "Night", "tint": "K", "when": ["k>.08", "falls>=2"], "weight": 3 } ] },
+    { "id": "Moon", "slot": "moon", "recipe": "Moon", "at": 0.05, "tint": "Main", "variants": [
+      { "id": "Main" }, { "id": "Second", "tint": "Second", "weight": 0.6 }, { "id": "Eclipse", "tint": "K", "when": ["perfect>=3", "k>.08"], "weight": 3 } ] },
+    { "id": "Peaks", "slot": "ridge", "max": 2, "at": 0.01, "alpha": 0.85 },
+    { "id": "Mist", "slot": "mist", "recipe": "Mist", "at": 0.05 },
+    { "id": "Water", "slot": "water", "recipe": "Water", "at": 0.04, "follow": "Moon", "flip": false, "variants": [
+      { "id": "Blue", "tint": "B" }, { "id": "Teal", "tint": "C" }, { "id": "Ink", "tint": "K", "weight": 0.6 }, { "id": "Lit", "tint": "Main", "weight": 0.7 } ] },
+    { "id": "Serpent", "slot": "beast", "when": ["serpent>0", "oni>=1"], "body": true },
+    { "id": "Wolf", "slot": "beast", "when": ["wolf>0", "oni>=1"], "body": true, "mist": 1.15 },
+    { "id": "Temple", "slot": "landmark", "when": ["general>0", "kills>=60"], "body": true, "mist": 1.1 },
+    { "id": "Torii", "slot": "landmark" },
+    { "id": "Bridge", "slot": "landmark", "scale": 1.15 },
+    { "id": "Girl", "slot": "figure", "at": 0.88, "body": true, "variants": [
+      { "id": "Back" }, { "id": "Surf", "when": ["surfing>.12"], "weight": 4, "scale": 0.95 } ] },
+    { "id": "Goddess", "slot": "figure", "when": ["goddess>=1"], "priority": 1, "at": 0.88, "scale": 1.1, "body": true },
+    { "id": "Pine", "slot": "frame", "at": 0.03 },
+    { "id": "Petals", "slot": "petals", "recipe": "Petals", "tint": "Main", "at": 0.86 },
+    { "id": "Seal", "slot": "seal", "recipe": "Seal", "at": 0.94, "flip": false },
+    { "id": "Lily", "grows": "R", "recipe": "Lily", "scale": 1.1 },
+    { "id": "Bamboo", "grows": "G", "recipe": "Bamboo", "scale": 1.45, "weight": 2 },
+    { "id": "Reeds", "grows": "GCY", "recipe": "Reeds", "weight": 0.6 },
+    { "id": "Wave", "grows": "B", "recipe": "Wave", "scale": 0.8 },
+    { "id": "Wisteria", "grows": "M", "recipe": "Wisteria", "scale": 1.35 },
+    { "id": "Lotus", "grows": "C", "recipe": "Lotus", "scale": 1.15 },
+    { "id": "Chrysanthemum", "grows": "Y", "recipe": "Chrysanthemum", "scale": 1.1 },
+    { "id": "Branch", "grows": "K", "recipe": "Branch", "scale": 1.3 },
+    { "id": "Crane", "grows": "W", "recipe": "Crane", "scale": 1.15, "sky": true }
+  ]
+}

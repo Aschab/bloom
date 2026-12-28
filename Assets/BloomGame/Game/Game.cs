@@ -7,30 +7,32 @@ namespace BloomGame
     public sealed class Game : MonoBehaviour
     {
         const float Dt = 1 / 60f;
-        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; Sfx sfx; Hud hud; AutoPlay bot;
+        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; Sfx sfx; Hud hud; AutoPlay bot; GameData data; Chronicle log; PaintingScreen painting; uint seed = 20261228;
         float acc, freeze, freezeSpent, slow = 1, slowT, clock, rumble, rumbleT, combat, fps = 60, wakeT; int strikeStop, wounds; Vector3 from, wake; Rng rng = new(3);
         public Battle Battle => battle;
         public Camera Cam { get; private set; }
         public Hud Hud => hud;
+        public Chronicle Log => log;
+        public PaintingScreen Painting => painting;
 
         void Awake()
         {
             QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; art = ArtCatalog.Load(); Look.Apply(); Cam = Camera.main;
-            battle = new Battle(GameData.Parse(Resources.Load<TextAsset>("Data/Combat").text, Resources.Load<TextAsset>("Data/Enemies").text), 20261228);
-            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); sfx = new Sfx(art); hud = new Hud(art);
+            data = GameData.Parse(Resources.Load<TextAsset>("Data/Combat").text, Resources.Load<TextAsset>("Data/Enemies").text); battle = new Battle(data, seed); log = new Chronicle();
+            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); sfx = new Sfx(art); hud = new Hud(art); painting = new PaintingScreen(art, sfx);
             Arena.Build(art, flora); bot = AutoPlay.FromCommandLine(this); hud.HelpOpen = bot == null; from = battle.Hero.Pos;
             if (bot == null) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
         }
 
-        void OnDestroy() { Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); crowd.Dispose(); flora.Dispose(); strokes.Dispose(); }
+        void OnDestroy() { Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); crowd.Dispose(); flora.Dispose(); strokes.Dispose(); painting.Dispose(); }
         void OnApplicationFocus(bool on) { if (!on) { Controls.Rumble(0, 0); if (bot == null && hud != null) hud.HelpOpen = true; } }
 
         void Update()
         {
             float real = bot != null ? Dt : Mathf.Min(Time.unscaledDeltaTime, .05f); fps = Mathf.Lerp(fps, 1 / Mathf.Max(Time.unscaledDeltaTime, .0001f), .05f);
-            if (controls.Pause.WasPressedThisFrame() || controls.Help.WasPressedThisFrame()) hud.HelpOpen = !hud.HelpOpen;
-            bool paused = hud.HelpOpen; if (bot == null) { Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = paused; }
-            Tools();
+            if (painting.Open) Paint(real); else if (controls.Finish.WasPressedThisFrame()) { painting.Show(log, seed); hud.Show(false); } else if (controls.Pause.WasPressedThisFrame()) hud.HelpOpen = !hud.HelpOpen;
+            bool paused = hud.HelpOpen || painting.Open; if (bot == null) { Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = paused; }
+            if (!painting.Open) Tools();
             controls.Poll(rig.Yaw);
             if (paused) { controls.Take(); real = 0; }
 
@@ -41,7 +43,7 @@ namespace BloomGame
             {
                 acc -= Dt; from = battle.Hero.Pos; battle.Events.Clear();
                 battle.Step(bot != null ? bot.Next(battle, rig.Yaw) : controls.Take());
-                foreach (var e in battle.Events) React(e);
+                log.Observe(battle); foreach (var e in battle.Events) React(e);
                 Surfing();
                 if (freeze > 0) break;
             }
@@ -54,6 +56,13 @@ namespace BloomGame
         }
 
         void LateUpdate() => bot?.AfterFrame();
+
+        void Paint(float dt)
+        {
+            painting.Update(controls, dt); bool fresh = controls.Fresh.WasPressedThisFrame(); if (!fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
+            painting.Hide(); hud.Show(true); if (!fresh) return;
+            int army = battle.Population; battle = new Battle(data, ++seed) { Population = army }; log = new Chronicle(); strokes.Clear(); from = battle.Hero.Pos;
+        }
 
         /// <summary>Test controls for tuning sessions.</summary>
         void Tools()
@@ -108,7 +117,7 @@ namespace BloomGame
             }
         }
 
-        void Music(float dt) { int near = 0; for (int k = 0; k < battle.Count; k++) if ((battle.Agents[k].Pos - battle.Hero.Pos).sqrMagnitude < 200) near++; combat = Mathf.MoveTowards(combat, near > 8 ? 1 : 0, dt * .4f); sfx.Loop("wind", 1); sfx.Loop("drums", combat * (hud.HelpOpen ? .4f : 1)); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime)); }
+        void Music(float dt) { int near = 0; for (int k = 0; k < battle.Count; k++) if ((battle.Agents[k].Pos - battle.Hero.Pos).sqrMagnitude < 200) near++; combat = Mathf.MoveTowards(combat, near > 8 ? 1 : 0, dt * .4f); sfx.Loop("wind", 1); sfx.Loop("drums", combat * (hud.HelpOpen || painting.Open ? .3f : 1)); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime)); }
     }
 
     /// <summary>Scenery for the test arena.</summary>

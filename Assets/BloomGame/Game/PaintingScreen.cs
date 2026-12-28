@@ -1,0 +1,60 @@
+using System;
+using System.IO;
+using BloomGame.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace BloomGame
+{
+    /// <summary>Shows a battle as a finished painting: plays the timelapse, saves it, and lets you browse other arrangements of the same battle.</summary>
+    public sealed class PaintingScreen
+    {
+        const float Seconds = 16;
+        readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; readonly RenderTexture canvas; readonly Text keys, label, note;
+        Chronicle log; Painting painting; uint seed; float now, noteT; int heard;
+        public bool Open { get; private set; }
+        public PaintingView View => view;
+
+        public PaintingScreen(ArtCatalog a, Sfx s)
+        {
+            art = a; sfx = s; kit = PaintingKit.Parse(Resources.Load<TextAsset>("Data/Painting").text); view = new PaintingView(a); canvas = PaintingView.Canvas(1920, kit.aspect); var c = new Vector2(.5f, .5f);
+            ui.Img(null, c, Vector2.zero, new Vector2(4000, 4000), new Color(.16f, .13f, .17f)); ui.Img(null, c, new Vector2(0, 22), new Vector2(1084, 620), new Color(.70f, .53f, .26f)); ui.Img(null, c, new Vector2(0, 22), new Vector2(1076, 612), Look.Ink);
+            var raw = new GameObject("Canvas", typeof(RawImage)).GetComponent<RawImage>(); raw.transform.SetParent(ui.Root, false); raw.texture = canvas; raw.raycastTarget = false; Ui.Place(raw.rectTransform, c, new Vector2(0, 22), new Vector2(1060, 596));
+            keys = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 44), 19, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Normal); label = ui.Txt(new Vector2(.5f, 1), new Vector2(0, -22), 16, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Italic); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 76), 18, TextAnchor.MiddleCenter, new Color(1, .85f, .5f), FontStyle.Bold); ui.Show(false);
+        }
+
+        public void Dispose() { view.Dispose(); canvas.Release(); }
+        public void CaptureWith(Camera c) => ui.CaptureWith(c);
+        public Painting Compose(Chronicle c, uint s) => Composer.Compose(c, kit, art.PaintingList(), s);
+
+        public void Show(Chronicle c, uint s) { log = c; Open = true; ui.Show(true); Arrange(s, 0); }
+        public void Hide() { Open = false; ui.Show(false); }
+
+        void Arrange(uint s, float from) { seed = s; painting = Compose(log, s); view.Build(painting); now = from; heard = 0; label.text = $"{painting.composition}   {Loc.Get("painting.arrangement")} {seed % 1000}"; }
+
+        public void Update(Controls input, float dt)
+        {
+            if (input.Again.WasPressedThisFrame()) { now = 0; heard = 0; }
+            if (input.Next.WasPressedThisFrame()) Arrange(seed + 1, 1); if (input.Previous.WasPressedThisFrame()) Arrange(seed - 1, 1);
+            if (input.Save.WasPressedThisFrame()) Say(Loc.Get("painting.saved") + " " + Save());
+            Advance(dt); noteT -= dt; note.enabled = noteT > 0; keys.text = Loc.Get(input.Gamepad ? "painting.keys.pad" : "painting.keys.key");
+        }
+
+        /// <summary>Moves the timelapse on and redraws it.</summary>
+        public void Advance(float dt)
+        {
+            float before = now; now = Mathf.Min(1.02f, now + dt / Seconds); int n = 0; foreach (var o in painting.ops) if (o.at <= now) n++;
+            if (n > heard && before < 1) { if (now > .97f) sfx.Play("charge", .7f); else sfx.Play("swing_blue", .30f, .8f, .16f); heard = n; }
+            view.Render(canvas, now);
+        }
+
+        void Say(string s) { note.text = s; noteT = 5; }
+
+        /// <summary>Writes a 4K picture, and the composition itself so that it can be replayed later exactly as it was.</summary>
+        string Save()
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Bloom"); Directory.CreateDirectory(dir); var name = Path.Combine(dir, "Bloom_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+            var t = view.Capture(3840); File.WriteAllBytes(name + ".png", t.EncodeToPNG()); UnityEngine.Object.Destroy(t); File.WriteAllText(name + ".json", painting.ToJson()); return name + ".png";
+        }
+    }
+}

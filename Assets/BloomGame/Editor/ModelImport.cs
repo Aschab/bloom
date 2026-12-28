@@ -32,8 +32,8 @@ namespace BloomGame.EditorTools
 
         void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/BloomGame/Art/UI/")) return;
-            var t = (TextureImporter)assetImporter; t.textureType = TextureImporterType.Default; t.alphaIsTransparency = true; t.mipmapEnabled = true; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; t.npotScale = TextureImporterNPOTScale.None;
+            bool painting = assetPath.StartsWith(PaintingImport.Folder); if (!painting && !assetPath.StartsWith("Assets/BloomGame/Art/UI/")) return;
+            var t = (TextureImporter)assetImporter; t.textureType = TextureImporterType.Default; t.alphaIsTransparency = true; t.mipmapEnabled = true; t.wrapMode = painting && assetPath.Contains("/Paper") ? TextureWrapMode.Mirror : TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; t.npotScale = TextureImporterNPOTScale.None;
         }
     }
 }

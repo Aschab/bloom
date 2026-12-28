@@ -37920,6 +37920,7 @@ MonoBehaviour:
   petal: {fileID: 2100000, guid: 41810e71066364e81b522f4b2810f052, type: 2}
   warning: {fileID: 2100000, guid: b66e241dea7ab4587bd2782ed1cb39c8, type: 2}
   sky: {fileID: 2100000, guid: 875f34d2cefd74787897b6bac15d8851, type: 2}
+  painting: {fileID: 2100000, guid: db8a3a2c486cc419da8c0d513ceb5ed0, type: 2}
   uiBlob: {fileID: 2800000, guid: e7909a6fed4a84e5aa63809fd0b7fa9c, type: 3}
   uiBar: {fileID: 2800000, guid: fdf687e5ffd0a48d4ade41f3e7e6878f, type: 3}
   uiRing: {fileID: 2800000, guid: 5e7a07cc33db445998a4aa55da14cdd5, type: 3}
@@ -38067,3 +38068,43 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 17c7083576d9b404496e76b4220da97f, type: 3}
     volume: 0.42
+  paintings:
+  - name: Bridge
+    image: {fileID: 2800000, guid: 92e736a7a2855471ca75ab95d5b2d27d, type: 3}
+    aspect: 3.217742
+  - name: Girl_Back
+    image: {fileID: 2800000, guid: 40dafa7078d624cd6a9020d92aa57ecd, type: 3}
+    aspect: 0.6666667
+  - name: Girl_Surf
+    image: {fileID: 2800000, guid: 34c2a96e9f194439a8ff09ee06282c8c, type: 3}
+    aspect: 2.094241
+  - name: Goddess
+    image: {fileID: 2800000, guid: e4b1ddd3617e14dbc8bed4efd27a2bdb, type: 3}
+    aspect: 0.6025
+  - name: Paper
+    image: {fileID: 2800000, guid: fd4dacb4b9a524dcea586fcc60328c01, type: 3}
+    aspect: 1
+  - name: Peaks
+    image: {fileID: 2800000, guid: 041a3a3eb9d9c4df897a50de70929a59, type: 3}
+    aspect: 4.9875
+  - name: Peaks2
+    image: {fileID: 2800000, guid: a4e8852c00dd74a6ba5db8692ff02000, type: 3}
+    aspect: 5.3333335
+  - name: Pine
+    image: {fileID: 2800000, guid: 780013c83e3a747b9b538a9730f2c304, type: 3}
+    aspect: 1.5287356
+  - name: Serpent
+    image: {fileID: 2800000, guid: 1c68de94c495d46ee917a618ef53a24f, type: 3}
+    aspect: 3.3333333
+  - name: Serpent2
+    image: {fileID: 2800000, guid: 74cc5c0a608f64b268c307c04633bb0e, type: 3}
+    aspect: 3.192
+  - name: Temple
+    image: {fileID: 2800000, guid: f9198ef3340a048d5be98cabec60ceb2, type: 3}
+    aspect: 1.064
+  - name: Torii
+    image: {fileID: 2800000, guid: f94e3d29ea539444db00bd440b2979d3, type: 3}
+    aspect: 0.79197997
+  - name: Wolf
+    image: {fileID: 2800000, guid: 00d08bde8695c43928ced4b10aafe16e, type: 3}
+    aspect: 2.0461538

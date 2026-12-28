@@ -28,7 +28,6 @@ namespace BloomGame.Core
         public int Count, Tick, Kills, Combo, ComboT, Population = 110;
         public bool Peaceful;
         public readonly List<SimEvent> Events = new(256);
-        public readonly List<Mark> Marks = new(4096);
         public Rng Rng;
 
         struct Blast { public Vector3 Pos, Dir; public float Radius, Length, Damage; public int At; public Pigment Pigment; }
@@ -86,7 +85,6 @@ namespace BloomGame.Core
         public void StrikeActive(Hero h)
         {
             Emit(EventKind.StrikeActive, h.Shown, h.Pos, h.Forward, h);
-            Marks.Add(new Mark { Tick = Tick, Pigment = h.Shown, Shape = h.Strike.Shape, Pos = new Vector2(h.Pos.x, h.Pos.z), Yaw = h.Yaw, Reach = h.Reach, Weight = (byte)(h.Primary ? 96 : 210) });
             if (h.MixFrom == Pigment.R && h.Base == Pigment.B) blasts.Add(new Blast { Pos = h.Pos, Radius = 4, Damage = h.Damage * .35f, At = Tick + 21, Pigment = Pigment.M });
             if (h.MixFrom == Pigment.B && h.Base == Pigment.R) blasts.Add(new Blast { Pos = h.Pos + h.Forward * 5, Dir = h.Forward, Radius = 1.8f, Length = 9, Damage = h.Damage * .35f, At = Tick + 8, Pigment = Pigment.M });
             if (h.MixFrom == Pigment.G && h.Base == Pigment.R)

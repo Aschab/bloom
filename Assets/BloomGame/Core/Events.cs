@@ -26,15 +26,4 @@ namespace BloomGame.Core
         public int Count, StrikeId;
         public StrikeDef Strike;
     }
-
-    /// <summary>One brush mark. The painting is composed from this log and nothing else.</summary>
-    public struct Mark
-    {
-        public int Tick;
-        public Pigment Pigment;
-        public Shape Shape;
-        public Vector2 Pos;
-        public float Yaw, Reach;
-        public byte Weight;
-    }
 }

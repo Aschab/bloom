@@ -9,7 +9,7 @@ namespace BloomGame
     {
         readonly InputActionMap map = new("Battle");
         readonly InputAction move, look, r, g, b, jump, dodge, white, lt, rt, goddess;
-        public readonly InputAction Pause, Help, More, Less, Oni, Clear;
+        public readonly InputAction Pause, Finish, More, Less, Oni, Clear, Back, Again, Save, Fresh, Next, Previous;
         InputFrame latched;
         bool chord;
 
@@ -29,7 +29,9 @@ namespace BloomGame
             lt = Button("GoddessLeft", "<Gamepad>/leftTrigger"); rt = Button("GoddessRight", "<Gamepad>/rightTrigger");
             goddess = Button("Goddess", "<Keyboard>/f");
             Pause = Button("Pause", "<Gamepad>/start", "<Keyboard>/escape");
-            Help = Button("Help", "<Gamepad>/select", "<Keyboard>/tab");
+            Finish = Button("Finish", "<Gamepad>/select", "<Keyboard>/tab");
+            Back = Button("Back", "<Gamepad>/buttonEast", "<Keyboard>/escape"); Again = Button("Again", "<Gamepad>/buttonSouth", "<Keyboard>/space"); Save = Button("Save", "<Gamepad>/buttonWest", "<Keyboard>/enter"); Fresh = Button("Fresh", "<Gamepad>/buttonNorth", "<Keyboard>/n");
+            Next = Button("Next", "<Gamepad>/dpad/right", "<Keyboard>/rightArrow"); Previous = Button("Previous", "<Gamepad>/dpad/left", "<Keyboard>/leftArrow");
             More = Button("More", "<Gamepad>/dpad/up", "<Keyboard>/equals"); Less = Button("Less", "<Gamepad>/dpad/down", "<Keyboard>/minus");
             Oni = Button("Oni", "<Gamepad>/dpad/right", "<Keyboard>/o"); Clear = Button("Clear", "<Gamepad>/dpad/left", "<Keyboard>/p");
             map.Enable();

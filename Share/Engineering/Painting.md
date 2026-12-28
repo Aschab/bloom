@@ -2,23 +2,25 @@
 ![Panoramic direction](../Art/Valley.png)
 The 3D valley and the gallery painting consume the same events. The gallery is a separate 2D composition. This wide concept shows the intended visual hierarchy. The standalone runtime plate is 16:9.
  
-## Capture contract v1
-Header stores work UUID, run, chapter ordinal, seed (unsigned 32-bit), palette ID, field bounds, art manifest hash, composer version and tick rate. Append ordered immutable events after successful simulation steps. Sort by tick then incrementing sequence. Quantize normalized coordinates to 0–65535 with rounding, origin bottom left. Capture stroke start/end and optional control points in field UV, pigment R G B M C Y W K, shape ID, weight 1–255, seed and subject ID if any. Record one stroke per primary active swing, reduced weight on miss. Surf samples at 4 Hz, simplify within 1% width. Aggregate enemy bursts by cell every 15 ticks. Explicit events for well, subject, moon, seal and end. Ignore pause, camera and dialogue. No per-frame video capture.
- 
-Example event
-```json
-{"seq":42,"tick":910,"kind":"stroke","pigment":"M","shape":"arc","points":[[23000,24000],[29500,27400],[34700,23100]],"weight":164,"seed":105}
-```
- 
-## Deterministic layout
-1. Map XZ to field UV via (x+120)/240, (z+100)/200 clamped. Apply u=0.06+0.88x and v=0.08+0.53z with normalized inputs for ordinary strokes. Store resolved placements in a second command list. Only CPU layout uses random choices. Use documented xorshift32 (13 left,17 right,5 left, unsigned, replace zero with 1) seeded by event seed XOR chapter seed. Stable candidate order and rounded coordinates. Never resample when replaying.
-2. Start with fixed pale ridge behind fog at v=.54–.75, water v=.24–.45, banks below, sky above. Protect sky and reserve at least 25% of surface as quiet paper through authored density masks. Use separate back, wash, plant, landmark and foreground layers. A render texture is a cache, never the source of truth.
-3. Accumulate stroke weight/255 in a 32 × 18 grid by path length, normalize total contribution per stroke. At 2 units in a cell nominate a motif of dominant pigment. Limit one large motif per 3 × 3 neighbourhood. Reduce opacity as 1/(1+cellWeight) for further washes. Combine nearby dashes into ripples. Use retained pressure variation on bristles. Preserve unfilled cells. For sparse input place three pale bank motifs near actual strokes. No score threshold.
-4. Red creates lilies, G bamboo, B current, M wisteria, C lotus, Y chrysanthemums, K branch silhouettes, W cranes. Select the two strongest pigments by chapter weight for large accents. Others remain details in the chapter palette. Place mandatory landmarks before foliage, score eligible authored sockets by squared distance to requested point plus 0.1 per nearby motif. Reject overlaps with expanded landmark bounds. Break ties by socket ID. Remove conflicting low-priority detail before dropping an optional element. Never drop a required subject.
-5. For the river fit eight resampled points to Serpent track. Sort by recorded time, set descending v from .53 to .08, retain horizontal deviations inside [.13,.87]. End at finishing X, minimum 4% width, smooth bends with cubic interpolation. If fewer than four distinct samples use a seeded S curve anchored to last X. Exactly one river. Paint leaf, reed, wave, blossom, lotus, sunlight, ink reflection or ice by finishing pigment. General's temple snaps to dry side. Add a bridge where approach crosses river.
-6. Moon centre uses the player’s last grounded X at lethal resolution local to lake, remapped to .2–.8 at v=.81. Radius .105 of height. Always keep circle round. R blood, G jade, B winter, M blossom, C halo, Y harvest, W pearl, K eclipse. Reflect only on visible water. Update global light in both views. Reserve the right or left bottom margin for one seal. Defeat excludes unrevealed subjects.
-7. Save resolved commands with revealTick, stable order, transform, motif ID, colour, opacity, mask and brush path. Match reveal times to original actions. Reserve major spaces in advance, fade affected washes locally on reveal. No frame-by-frame random layout. Missing old assets fall back to archived still. Require identical command digest for same version and seed. Cross-GPU pixels may differ.
- 
+## How it works now
+`Chronicle` remembers the battle (strokes, surf paths, deeds, statistics). `Composer` turns that, the kit and a seed into a `Painting`: an ordered list of placed things, each with the moment it is painted. `Brushwork` draws subjects that have no image, stroke by stroke. `PaintingView` renders any painting at any size and any moment, so the still, the timelapse and the 4K export share one path.
+
+Same battle, kit and seed give the same painting. Saving stores the finished composition (JSON beside the PNG), so adding art later never changes old paintings. Never rename or delete a shipped image or recipe.
+
+What the player did decides what appears: strokes become water and earth where they were struck, plants grow where a colour is thickest, long surfs become currents, deeds bring landmarks and beasts at the moment they happened, and the figure depends on play style.
+
+## Adding variation
+Everything in a painting is a **subject** in `Assets/BloomGame/Resources/Data/Painting.json`. A subject has any number of **variants**.
+
+- **New look for a subject:** put a picture on plain white in `Share/Art/Painting/` with a name that starts with the subject, such as `Temple_Snow.png`, `Peaks3.png` or `Lily_White.png`. Run the menu Bloom > Rebuild art and arena. It joins the draw with equal weight. No code, no data.
+- **Rules for that look:** add `{ "id": "Snow", "when": ["b>.3"], "weight": 2, "scale": 1.1, "tint": "C" }` to the subject's `variants`. `tint` recolours the accent colour of an image.
+- **New subject:** add an entry with a `slot` (its place in a composition) or `grows` (the pigments it grows from), then add its picture.
+- **New layout:** add a composition: the ground band, and slots with ranges for x, y and size. Every layout can also appear mirrored.
+- **New drawn shape:** write a method in `Brushwork.cs` and name it as the subject's `recipe`. Drawn shapes and images can share a subject; `drawn` sets the weight of the drawn one.
+- **New paper:** any `Paper*.png`.
+
+`when` lines are alternatives; the terms inside one line must all hold. Statistics: `kills combo seconds goddess perfect white hurt falls surf surfing oni general serpent wolf`, and the share of each pigment `r g b m y c w k` (0 to 1). `body: true` keeps white areas inside a picture opaque, for figures and buildings. `mist` hides the feet of something large. Tests catch misspelt statistics and slots.
+
 ## Export
 - Preview 960 × 540. Default gallery still 1920 × 1080, optional 3840 × 2160 PNG in sRGB. Export from commands on clean background, no menus. Use tiled rendering with 64 px bleed or greater than maximum brush footprint. Crop bleed, check seams. Async readback in bounded queue, avoid allocations on combat thread.
 - Adjacent plates stay immutable. Generate matching 6% edge bands on composite only. Share horizon height, slope, pigment and connector type. Use mist to absorb mismatched landscape types. Keep landmarks outside blend. Test two plates before full 11520 × 2160 three-panel strip. Stream rows when over texture limits.

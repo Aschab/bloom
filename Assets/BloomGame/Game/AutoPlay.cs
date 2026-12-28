@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace BloomGame
 {
-    /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n]</summary>
+    /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n] [-bloompaint n]</summary>
     public sealed class AutoPlay
     {
-        readonly Game game; readonly string dir, script; readonly int every, ticks; int tick, at, shots, idle; RenderTexture rt; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
+        readonly Game game; readonly string dir, script; readonly int every, ticks, paintings; int tick, at, shots, idle; RenderTexture rt; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
 
         public static AutoPlay FromCommandLine(Game g)
         {
@@ -18,8 +18,8 @@ namespace BloomGame
         AutoPlay(Game g, string[] a, string d)
         {
             string Arg(string n, string def) { int i = Array.IndexOf(a, n); return i < 0 ? def : a[i + 1]; }
-            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); g.Battle.Population = int.Parse(Arg("-bloomarmy", "150")); Directory.CreateDirectory(dir);
-            int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0; g.Hud.CaptureWith(g.Cam);
+            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); g.Battle.Population = int.Parse(Arg("-bloomarmy", "150")); Directory.CreateDirectory(dir);
+            int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0; g.Hud.CaptureWith(g.Cam); g.Painting.CaptureWith(g.Cam);
         }
 
         public Vector2 Look() => Vector2.zero;
@@ -48,6 +48,14 @@ namespace BloomGame
         }
         bool holding;
 
+        /// <summary>Saves several arrangements of the battle just played, the timelapse of the first, and the painting screen.</summary>
+        void Paint()
+        {
+            if (paintings == 0) return; var w = System.Diagnostics.Stopwatch.StartNew(); var view = game.Painting.View; void Shot(string n, float now) { var t = view.Capture(1600, now); File.WriteAllBytes($"{dir}/{n}.jpg", t.EncodeToJPG(90)); UnityEngine.Object.Destroy(t); }
+            for (uint k = 0; k < paintings; k++) { w.Restart(); var p = game.Painting.Compose(game.Log, 100 + k); double ms = w.Elapsed.TotalMilliseconds; view.Build(p); Debug.Log($"BLOOM painting {k}: {p.composition}, {p.ops.Count} parts, compose {ms:0.0} ms, build {w.Elapsed.TotalMilliseconds - ms:0.0} ms"); Shot($"p{k:00}", 1.01f); if (k == 0) for (int q = 1; q < 6; q++) Shot("t" + q, q * .16f); }
+            game.Painting.Show(game.Log, 100); game.Painting.Advance(100); game.Hud.Show(false); game.Cam.Render(); var old = RenderTexture.active; RenderTexture.active = rt; var s = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); s.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); RenderTexture.active = old; File.WriteAllBytes(dir + "/screen.jpg", s.EncodeToJPG(90));
+        }
+
         public void AfterFrame()
         {
             bool shot = tick >= 100 && tick / every > shots; if (shot || every > 5000) { game.Cam.Render(); if (!shot) { var old = RenderTexture.active; RenderTexture.active = rt; sync.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = old; } }   // the read waits for the GPU, so timings are honest
@@ -57,7 +65,7 @@ namespace BloomGame
                 shots = tick / every; var old = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = old;
                 File.WriteAllBytes($"{dir}/{shots:0000}.jpg", t.EncodeToJPG(88)); UnityEngine.Object.Destroy(t);
             }
-            if (tick >= ticks) { times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\n"); Application.Quit(); }
+            if (tick >= ticks) { Paint(); times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\n"); Application.Quit(); }
             watch.Restart();
         }
     }

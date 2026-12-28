@@ -18,7 +18,7 @@ namespace BloomGame.EditorTools
         [MenuItem("Bloom/Rebuild art and arena")]
         public static void Rebuild()
         {
-            Directory.CreateDirectory(Generated); Directory.CreateDirectory("Assets/BloomGame/Resources"); AssetDatabase.Refresh(); Settings();
+            Directory.CreateDirectory(Generated); Directory.CreateDirectory("Assets/BloomGame/Resources"); PaintingImport.Run(); AssetDatabase.Refresh(); Settings();
             const string path = "Assets/BloomGame/Resources/ArtCatalog.asset";
             var c = AssetDatabase.LoadAssetAtPath<ArtCatalog>(path); if (!c) { c = ScriptableObject.CreateInstance<ArtCatalog>(); AssetDatabase.CreateAsset(c, path); }
             c.girl = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "Girl.fbx"); c.girlClips = Clips("Girl", 0, false);
@@ -26,9 +26,10 @@ namespace BloomGame.EditorTools
             c.props = Directory.GetFiles(Models, "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(n => ModelImport.Read(Models + n + ".fbx") == null).Select(n => new NamedMesh { name = n, mesh = Flatten(n) }).ToArray();
             c.ink = Mat("Ink", "Ink"); c.inkTwoSided = Mat("InkTwoSided", "Ink", m => m.SetFloat("_Cull", 0)); c.inkCrowd = Mat("InkCrowd", "Ink", m => { m.EnableKeyword("_CROWD"); m.SetFloat("_Mode", 1); m.SetFloat("_Outline", .014f); }); c.inkFlora = Mat("InkFlora", "Ink", m => { m.EnableKeyword("_FLORA"); m.SetFloat("_Mode", 2); m.SetFloat("_Cull", 0); });
             c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
-            c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = Sounds();
+            c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = Sounds(); c.painting = Mat("Painting", "Painting");
+            c.paintings = Directory.GetFiles(PaintingImport.Folder, "*.png").OrderBy(f => f, System.StringComparer.Ordinal).Select(f => { var t = AssetDatabase.LoadAssetAtPath<Texture2D>(f); return new PaintImage { name = Path.GetFileNameWithoutExtension(f), image = t, aspect = (float)t.width / t.height }; }).ToArray();
             foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni" }) CheckFacing(n);
-            EditorUtility.SetDirty(c); AssetDatabase.SaveAssets(); Scene(); Debug.Log($"BLOOM rebuilt: {c.girlClips.Length} hero clips, {c.crowd.Length} soldiers, {c.props.Length} props, {c.sounds.Sum(s => s.clips.Length)} sounds");
+            EditorUtility.SetDirty(c); AssetDatabase.SaveAssets(); Scene(); Debug.Log($"BLOOM rebuilt: {c.girlClips.Length} hero clips, {c.crowd.Length} soldiers, {c.props.Length} props, {c.paintings.Length} painting images, {c.sounds.Sum(s => s.clips.Length)} sounds");
         }
 
         /// <summary>Characters must look along +Z with their right hand on +X, or every attack reads backwards.</summary>

@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BloomGame.Core
+{
+    /// <summary>One brush mark on the battlefield, in metres. Surf marks with the same Run form one path.</summary>
+    public struct Mark { public int Tick, Run; public Pigment Pigment; public Shape Shape; public Vector2 Pos; public float Yaw, Reach, Angle; public byte Weight; }
+
+    /// <summary>Something worth a place in the painting: an Oni felled, a boss defeated, a transformation.</summary>
+    public struct Deed { public int Tick; public string Name; public Pigment Pigment; public Vector2 Pos; }
+
+    /// <summary>Remembers a battle for the painter. Paintings are composed from this and nothing else.</summary>
+    public sealed class Chronicle
+    {
+        public readonly List<Mark> Marks = new(4096), Surfs = new(1024);
+        public readonly List<Deed> Deeds = new(64);
+        public readonly Dictionary<string, float> Stats = new();
+        public int Ticks;
+        int strikeId, strikeMark = -1, run; bool surfing;
+
+        public float this[string stat] => Stats.TryGetValue(stat, out var v) ? v : 0;
+        public void Count(string stat, float n = 1) => Stats[stat] = this[stat] + n;
+        static Vector2 Flat(Vector3 v) => new(v.x, v.z);
+
+        public void Do(string name, Pigment p, Vector3 at) { Deeds.Add(new Deed { Tick = Ticks, Name = name, Pigment = p, Pos = Flat(at) }); Count(name); }
+
+        /// <summary>Call once after every battle step.</summary>
+        public void Observe(Battle b)
+        {
+            Ticks = b.Tick; var h = b.Hero;
+            foreach (var e in b.Events)
+                switch (e.Kind)
+                {
+                    case EventKind.StrikeActive:
+                        strikeId = e.StrikeId; strikeMark = Marks.Count;
+                        Marks.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Shape = e.Strike.Shape, Pos = Flat(e.Pos), Yaw = e.Yaw, Reach = e.Size, Angle = e.Strike.angle, Weight = 24 }); break;
+                    case EventKind.StrikeHit when e.StrikeId == strikeId && strikeMark >= 0:
+                        var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.id.EndsWith("3") ? 155 : 96); Marks[strikeMark] = m; break;
+                    case EventKind.Kill: Count("kills"); if (b.Data.Enemies[e.Count].Cost > 1) Do(b.Data.Enemies[e.Count].Id.ToLowerInvariant(), e.Pigment, e.Pos); break;
+                    case EventKind.Ascend: Do("goddess", Pigment.W, e.Pos); break;
+                    case EventKind.PerfectDodge: Count("perfect"); break;
+                    case EventKind.WhiteGained: Count("white"); break;
+                    case EventKind.HeroHurt: Count("hurt"); break;
+                    case EventKind.HeroDead: Count("falls"); break;
+                }
+            bool on = h.Mode == HeroMode.Surf; if (on && !surfing) run++; surfing = on;
+            if (on) { Count("surf", 1 / 60f); if (Ticks % 8 == 0) Surfs.Add(new Mark { Tick = Ticks, Run = run, Pigment = h.LastPigment == Pigment.None ? Pigment.K : h.LastPigment, Pos = Flat(h.Pos), Weight = 40 }); }
+            Stats["combo"] = Mathf.Max(this["combo"], b.Combo); Stats["seconds"] = Ticks / 60f;
+        }
+
+        /// <summary>Adds each pigment's share of the brushwork (r, g, b, m, y, c, w, k) and the share of time spent surfing.</summary>
+        public void Weigh()
+        {
+            float sum = 0; var by = new float[9]; foreach (var m in Marks) { by[(int)m.Pigment] += m.Weight; sum += m.Weight; }
+            for (int k = 1; k < 9; k++) Stats[((Pigment)k).ToString().ToLowerInvariant()] = sum > 0 ? by[k] / sum : 0;
+            Stats["surfing"] = Ticks > 0 ? this["surf"] * 60 / Ticks : 0;
+        }
+
+        /// <summary>Pigments from most to least used.</summary>
+        public Pigment[] Ranking()
+        {
+            var p = new[] { Pigment.R, Pigment.G, Pigment.B, Pigment.M, Pigment.Y, Pigment.C, Pigment.W, Pigment.K };
+            Array.Sort(p, (a, b) => { int c = this[b.ToString().ToLowerInvariant()].CompareTo(this[a.ToString().ToLowerInvariant()]); return c != 0 ? c : a.CompareTo(b); }); return p;
+        }
+    }
+}
