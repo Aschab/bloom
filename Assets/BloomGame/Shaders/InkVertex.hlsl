@@ -1,0 +1,52 @@
+#ifndef BLOOM_INK_VERTEX
+#define BLOOM_INK_VERTEX
+#include "Common.hlsl"
+
+CBUFFER_START(UnityPerMaterial)
+float4 _Tint, _Flash;
+float _Outline, _Divine, _BoneCount, _Sway;
+CBUFFER_END
+
+struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 bone : TEXCOORD1; uint iid : SV_InstanceID; };
+struct Point { float3 ws, n; float3 color; float outline; float4 fx; };          // fx: flash, dissolve, pigment, height
+
+#if defined(_CROWD)
+struct Agent { float3 pos; float yaw, scale, frameA, frameB, blend, flash, dissolve, tint, tumble; };
+StructuredBuffer<Agent> _Instances;
+StructuredBuffer<float4> _BoneRows;
+float3x4 Bone(float frame, float bone) { uint o = ((uint)frame * (uint)_BoneCount + (uint)bone) * 3; return float3x4(_BoneRows[o], _BoneRows[o + 1], _BoneRows[o + 2]); }
+#elif defined(_FLORA)
+struct Flora { float3 pos; float yaw, scale, birth, tint, life; };
+StructuredBuffer<Flora> _Instances;
+#endif
+
+float3 Turn(float3 v, float yaw) { float s, c; sincos(yaw, s, c); return float3(v.x * c + v.z * s, v.y, -v.x * s + v.z * c); }
+
+Point Fetch(Attributes v)
+{
+    Point o; float3 p = v.positionOS, n = v.normalOS;
+    o.color = Linear(v.color.rgb); o.outline = v.color.a; o.fx = 0; o.fx.w = p.y;
+#if defined(_CROWD)
+    Agent a = _Instances[v.iid];
+    float3x4 m = Bone(a.frameA, v.bone.x) * (1 - a.blend) + Bone(a.frameB, v.bone.x) * a.blend;
+    p = mul(m, float4(p, 1)); n = mul((float3x3)m, n);
+    if (a.tumble != 0) { float s, c; sincos(a.tumble, s, c); p.y -= .95; p.yz = float2(p.y * c - p.z * s, p.y * s + p.z * c); p.y += .95; n.yz = float2(n.y * c - n.z * s, n.y * s + n.z * c); }
+    float near = .72 * (1 - smoothstep(2.8, 5.2, distance(a.pos + float3(0, 1, 0), _WorldSpaceCameraPos)));      // never hide the hero behind a soldier
+    o.fx = float4(a.flash, max(a.dissolve, near), a.tint, p.y);
+    o.ws = Turn(p * a.scale, a.yaw) + a.pos; o.n = Turn(n, a.yaw);
+#elif defined(_FLORA)
+    Flora a = _Instances[v.iid];
+    float age = _BloomTime - a.birth, g = saturate(age / .45), grow = 1 - pow(1 - g, 3) + sin(g * 3.14159) * .22;
+    if (a.life > 0) grow *= 1 - smoothstep(a.life - .5, a.life, age);
+    p *= a.scale * grow;
+    float w = sin(_BloomTime * 1.7 + a.pos.x * .35 + a.pos.z * .22) + .4 * sin(_BloomTime * 4.1 + a.pos.x);
+    p.xz += float2(.07, .03) * w * _Sway * p.y * p.y;
+    o.ws = Turn(p, a.yaw) + a.pos; o.n = Turn(n, a.yaw);
+    if (a.tint > .5) { float l = dot(o.color, float3(.3, .5, .2)); o.color = lerp(o.color, _BloomPigments[(uint)a.tint].rgb * (.45 + 1.2 * l), .85); }
+#else
+    o.ws = TransformObjectToWorld(p); o.n = TransformObjectToWorldNormal(n);
+#endif
+    o.color *= _Tint.rgb; o.fx.x = max(o.fx.x, _Flash.a);
+    return o;
+}
+#endif

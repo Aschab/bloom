@@ -1,0 +1,66 @@
+using System;
+using UnityEngine;
+
+namespace BloomGame
+{
+    [Serializable] public sealed class ClipInfo { public string name; public int start, count; public bool loop; public int[] marks; public AnimationClip clip; }
+    [Serializable] public sealed class NamedMesh { public string name; public Mesh mesh; }
+    [Serializable] public sealed class SoundGroup { public string name; public AudioClip[] clips; public float volume = 1; }
+    [Serializable] public sealed class CrowdModel
+    {
+        public string name; public Mesh mesh; public int bones; public ClipInfo[] clips; public Vector4[] rows;
+        public ClipInfo Clip(string n) => Array.Find(clips, c => c.name == n);
+    }
+
+    /// <summary>Everything the game draws or plays, collected by the art baker (menu Bloom/Rebuild).</summary>
+    public sealed class ArtCatalog : ScriptableObject
+    {
+        public GameObject girl;
+        public ClipInfo[] girlClips;
+        public CrowdModel[] crowd;
+        public NamedMesh[] props;
+        public Material ink, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky;
+        public Texture2D uiBlob, uiBar, uiRing;
+        public SoundGroup[] sounds;
+
+        public Mesh Prop(string n) => Array.Find(props, p => p.name == n).mesh;
+        public static ArtCatalog Load() => Resources.Load<ArtCatalog>("ArtCatalog");
+    }
+
+    /// <summary>Palette and fog, shared by every shader.</summary>
+    public static class Look
+    {
+        public static readonly Color Paper = Hex(0xF3E6CA), Ink = Hex(0x25202A);
+        static readonly Color[] pigments = { Ink, Hex(0xCE342C), Hex(0x388458), Hex(0x255DBB), Hex(0xAC4281), Hex(0xE8AD38), Hex(0x39BEBF), Hex(0xFFFBEF), Hex(0x17131C) };
+        public static Color Of(Core.Pigment p) => pigments[(int)p];
+
+        static Color Hex(int h) => new((h >> 16 & 255) / 255f, (h >> 8 & 255) / 255f, (h & 255) / 255f);
+
+        public static void Apply()
+        {
+            Shader.SetGlobalVector("_BloomPaper", Paper.linear);
+            Shader.SetGlobalVector("_BloomInk", Ink.linear);
+            Shader.SetGlobalVector("_BloomFog", new Vector4(22, 105, .93f, 0));
+            Shader.SetGlobalVectorArray("_BloomPigments", Array.ConvertAll(pigments, c => (Vector4)c.linear));
+        }
+    }
+
+    /// <summary>Player-facing text by key. English only for now.</summary>
+    public static class Loc
+    {
+        static System.Collections.Generic.Dictionary<string, string> map;
+        public static string Get(string key)
+        {
+            if (map == null)
+            {
+                map = new();
+                foreach (var line in Resources.Load<TextAsset>("Data/English").text.Split('\n'))
+                {
+                    int a = line.IndexOf(','), b = line.LastIndexOf(','); if (a < 0 || b <= a) continue;
+                    map[line[..a]] = line[(a + 1)..b].Trim('"').Replace("\\n", "\n");
+                }
+            }
+            return map.TryGetValue(key, out var v) ? v : key;
+        }
+    }
+}

@@ -1,0 +1,59 @@
+using System.Linq;
+using BloomGame.Core;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace BloomGame.Tests
+{
+    public class CombatTests
+    {
+        static Battle Arena(int dummies)
+        {
+            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n);
+            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv")), 7) { Population = 0, Peaceful = true };
+            for (int k = 0; k < dummies; k++) { b.SpawnFile(new Vector3(0, 0, 2.5f), 3, 1); b.Agents[k].Hp = 1e6f; b.Agents[k].Poise = 1e6f; }
+            return b;
+        }
+
+        static string Play(Battle b, string keys)
+        {
+            var log = "";
+            foreach (char c in keys)
+            {
+                var i = new InputFrame { R = c == 'R', G = c == 'G', B = c == 'B', Jump = c == 'J' };
+                for (int t = 0; t < 60; t++)
+                {
+                    b.Events.Clear(); b.Step(i); i = default;
+                    foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive) log += e.Strike.id + e.Pigment + " ";
+                    if (b.Hero.Mode == HeroMode.Free && t > 8 && b.Hero.Grounded) break;
+                }
+                for (int k = 0; k < b.Count; k++) b.Agents[k].Pos = b.Hero.Pos + b.Hero.Forward * 2;   // keep the dummy in reach
+            }
+            return log.Trim();
+        }
+
+        [Test] public void ChainsAdvancePerColourAndMix() => Assert.AreEqual("R1R R2R B1M R3M", Play(Arena(1), "RRBR"));
+        [Test] public void MemoryExpires() { var b = Arena(1); Play(b, "R"); for (int k = 0; k < 200; k++) b.Step(default); Assert.AreEqual("R1R", Play(b, "R")); }
+
+        [TestCase("RGBR", 1)] [TestCase("RGBRGB", 2)] [TestCase("RRGB", 1)] [TestCase("RRRGGG", 0)] [TestCase("RGBRGBRGBRGB", 3)]
+        public void HarmonyEarnsWhite(string keys, int white) { var b = Arena(1); Play(b, keys); Assert.AreEqual(white, b.Hero.White); }
+
+        [Test] public void MissesEarnNothing() { var b = Arena(0); Play(b, "RGBRGB"); Assert.AreEqual(0, b.Hero.White); }
+        [Test] public void OneAirStrikePerJump() { var b = Arena(1); var i = new InputFrame { Jump = true }; b.Step(i); for (int k = 0; k < 6; k++) b.Step(default); b.Step(new InputFrame { B = true }); for (int k = 0; k < 20; k++) b.Step(default); int id = b.Hero.StrikeId; b.Step(new InputFrame { B = true }); b.Step(default); Assert.AreEqual(id, b.Hero.StrikeId); }
+
+        [Test] public void PerfectDodgeOnlyEarlyInTheDodge()
+        {
+            foreach (var (ticks, ink) in new[] { (4, true), (12, false) })
+            {
+                var b = Arena(0); b.Step(new InputFrame { Dodge = true }); for (int k = 0; k < ticks; k++) b.Step(default);
+                Assert.IsFalse(b.Hero.TakeHit(50, Vector3.forward, b)); Assert.AreEqual(ink, b.Hero.Ink > 0);
+            }
+        }
+
+        [Test] public void SameSeedSameBattle()
+        {
+            float Run() { var b = Arena(0); b.Population = 60; b.Peaceful = false; for (int k = 0; k < 900; k++) b.Step(new InputFrame { R = k % 30 == 0, Move = Hero.Dir(k) }); return b.Agents.Take(b.Count).Sum(a => a.Pos.x + a.Hp) + b.Kills; }
+            Assert.AreEqual(Run(), Run());
+        }
+    }
+}

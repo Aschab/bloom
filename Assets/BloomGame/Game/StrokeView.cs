@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using BloomGame.Core;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace BloomGame
+{
+    /// <summary>Brush strokes in the air, and the same strokes drying on the ground.</summary>
+    public sealed class StrokeView
+    {
+        sealed class Stroke
+        {
+            public readonly Mesh Mesh = new() { name = "Stroke" }; public readonly MaterialPropertyBlock Block = new(); public readonly List<Vector3> Spine = new();
+            public float Born, Dur, Fade, Painted, Paint; public Pigment Pigment; public bool Live;
+        }
+
+        const int Size = 2048; public const float Half = 58;
+        readonly Stroke[] pool = new Stroke[40]; readonly Material mat; readonly RenderTexture paint; readonly CommandBuffer cmd = new() { name = "Bloom paint" }; readonly FloraView flora;
+        readonly List<Vector3> v = new(); readonly List<Vector2> uv = new(), data = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
+        readonly List<Vector3> bv = new(); readonly List<Vector2> bu = new(), bd = new(); readonly List<Color> bc = new(); readonly List<int> bt = new(); readonly Mesh blots = new() { name = "Blots" };
+        Rng rng = new(99); Stroke cur; bool clear = true;
+        public Texture Painting => paint;
+
+        public StrokeView(ArtCatalog art, FloraView f)
+        {
+            mat = art.stroke; flora = f; for (int k = 0; k < pool.Length; k++) { pool[k] = new Stroke(); pool[k].Mesh.MarkDynamic(); }
+            paint = new RenderTexture(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Ground painting", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; paint.Create();
+            Shader.SetGlobalTexture("_BloomPaint", paint); Shader.SetGlobalVector("_BloomPaintArea", new Vector4(Half, 1f / Size, 0, 0));
+        }
+
+        public void Dispose() { paint.Release(); cmd.Release(); }
+        public void Clear() { clear = true; flora.Clear(); }
+
+        // ------------------------------------------------------------ shapes
+        Stroke Open(Pigment p, float born, float dur, float fade, float paintAmount)
+        {
+            Stroke s = null; foreach (var x in pool) if (!x.Live) { s = x; break; } else if (s == null || x.Born < s.Born) s = x;
+            s.Live = true; s.Pigment = p; s.Born = born; s.Dur = dur; s.Fade = fade; s.Painted = 0; s.Paint = paintAmount; s.Spine.Clear(); v.Clear(); uv.Clear(); data.Clear(); col.Clear(); tri.Clear(); return cur = s;
+        }
+
+        void Close()
+        {
+            var m = cur.Mesh; m.Clear(); m.SetVertices(v); m.SetUVs(0, uv); m.SetUVs(1, data); m.SetColors(col); m.SetTriangles(tri, 0); m.RecalculateBounds(); var b = m.bounds; b.Expand(2); m.bounds = b;
+        }
+
+        delegate (Vector3 at, Vector3 side) Path(float u);
+
+        void Ribbon(int n, float len, Path path, float alpha = 1, bool spine = true)
+        {
+            int i0 = v.Count; float seed = rng.Range(0f, 50f);
+            for (int k = 0; k <= n; k++)
+            {
+                float u = (float)k / n; var (at, side) = path(u);
+                v.Add(at - side); v.Add(at + side); uv.Add(new Vector2(u, 0)); uv.Add(new Vector2(u, 1)); data.Add(new Vector2(len, seed)); data.Add(new Vector2(len, seed)); col.Add(new Color(1, 1, 1, alpha)); col.Add(new Color(1, 1, 1, alpha));
+                if (spine && k % 2 == 1) cur.Spine.Add(new Vector3(at.x, u, at.z));
+                if (k < n) { int i = i0 + k * 2; tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i + 1); tri.Add(i + 2); tri.Add(i + 3); }
+            }
+        }
+
+        static float Swell(float u) => .30f + .70f * Mathf.Sin(Mathf.Pow(Mathf.Clamp01(u), .8f) * Mathf.PI * .86f + .12f);
+        static Vector3 Around(Vector3 c, float yaw, float r, float y) => c + Hero.Dir(yaw) * r + Vector3.up * y;
+
+        void Arc(Vector3 c, float yaw, float reach, float angle, float sweep, float wide, float y0, float y1, float lift)
+        {
+            Ribbon(Mathf.CeilToInt(angle / 7), reach * .75f * angle * Mathf.Deg2Rad, u =>
+            {
+                float a = yaw + sweep * (angle * .5f - angle * u), w = reach * wide * Swell(u), mid = reach - w * 1.02f - .1f; var d = Hero.Dir(a);
+                return (Around(c, a, mid, Mathf.Lerp(y0, y1, u) + Mathf.Sin(u * Mathf.PI) * .25f), d * w + Vector3.up * (w * lift));
+            });
+        }
+
+        void Ray(Vector3 c, float yaw, float from, float to, float w, float wiggle, float y)
+        {
+            float ph = rng.Range(0f, 6f);
+            Ribbon(12, to - from, u => { float r = Mathf.Lerp(from, to, u), a = yaw + Mathf.Sin(u * 5 + ph) * wiggle; return (Around(c, a, r, y + Mathf.Sin(u * Mathf.PI) * .35f), Hero.Dir(a + 90) * (w * (1 - u * .75f)) + Vector3.up * .05f); });
+        }
+
+        void Spiral(Vector3 c, float yaw, float from, float to, float turn, float w, float y0, float y1)
+        {
+            Ribbon(26, Mathf.Abs(turn) * Mathf.Deg2Rad * (from + to) * .5f, u => { float r = Mathf.Lerp(from, to, u), a = yaw + turn * u; return (Around(c, a, r, Mathf.Lerp(y0, y1, u)), Hero.Dir(a) * (w * Swell(u)) + Vector3.up * (w * .25f)); });
+        }
+
+        void Wave(Vector3 c, float yaw, float len, float w, float amp, float phase, float y, float roll)
+        {
+            var f = Hero.Dir(yaw); var s = Hero.Dir(yaw + 90);
+            Ribbon(26, len, u =>
+            {
+                float q = u * len * .55f + phase, r = Mathf.Sin(q * 1.2f) * roll; var side = Quaternion.AngleAxis(r, f) * s;
+                return (c + f * (u * (len + 1) - .8f) + s * (Mathf.Sin(q) * amp) + Vector3.up * (y + Mathf.Abs(Mathf.Sin(q * .9f)) * amp * .9f), side * (w * Swell(u)));
+            });
+        }
+
+        /// <summary>Builds the visible stroke for a strike. Its reach matches the real hit area.</summary>
+        public void Strike(in SimEvent e, float now)
+        {
+            var d = e.Strike; float reach = e.Size, yaw = e.Yaw, act = d.A / 60f; var c = e.Pos; var p = e.Pigment; bool k = p == Pigment.K, w = p == Pigment.W; float fade = w ? .75f : k ? .55f : .42f;
+            for (int n = 0; n < d.pulses; n++)
+            {
+                float dur = act / d.pulses, born = now + dur * n, sw = n % 2 == 0 ? d.sweep : -d.sweep;
+                Open(p, born, dur * (w ? .7f : 1), fade, k ? .75f : 1);
+                switch (d.Shape)
+                {
+                    case Shape.Arc:
+                        if (k) { Arc(c, yaw, reach, d.angle, 1, .10f, .2f, 2.9f, .5f); Arc(c, yaw + 6, reach * .82f, d.angle * .7f, 1, .05f, .5f, 2.4f, .5f); }
+                        else { Arc(c, yaw, reach, d.angle, sw, .24f, n == 0 ? .55f : 1.0f, n == 0 ? .85f : .45f, .22f); Arc(c, yaw - sw * 5, reach * .62f, d.angle * .75f, sw, .10f, .8f, .9f, .1f); }
+                        break;
+                    case Shape.Fan: for (int q = -1; q <= 1; q++) Ray(c, yaw + q * d.angle * .33f, .6f, reach * (q == 0 ? 1.02f : .92f), .75f, 6, .15f); break;
+                    case Shape.Lane:
+                        if (k) for (int q = -1; q <= 1; q++) { int o = q; Ribbon(14, reach, u => (c + Hero.Dir(yaw) * (u * reach) + Hero.Dir(yaw + 90) * (o * .9f * Mathf.Sin(u * 3.1f)) + Vector3.up * (1 + o * .4f), Quaternion.AngleAxis(o * 40, Hero.Dir(yaw)) * Hero.Dir(yaw + 90) * (.42f * Swell(u)))); }
+                        else if (w) { Wave(c, yaw, reach, 2.0f, .9f, 0, .9f, 40); Wave(c, yaw, reach, .8f, 2.3f, 2.4f, 1.4f, 70); Wave(c, yaw, reach, .8f, 2.3f, 5.5f, 1.4f, 70); }
+                        else { Wave(c, yaw, reach, d.width * .46f, .35f, 0, .35f, 24); Wave(c, yaw, reach * .92f, .35f, 1.1f, 1.7f, .8f, 50); }
+                        break;
+                    default:
+                        if (d.Effect == Effect.Pull) { int arms = w ? 5 : 4; for (int q = 0; q < arms; q++) Spiral(c, yaw + q * 360f / arms + n * 40, reach, 1.4f, 170, reach * .085f, .25f, w ? 1.8f : .6f); }
+                        else if (d.Effect == Effect.Root) { for (int q = 0; q < 8; q++) Ray(c, yaw + q * 45 + rng.Range(-8f, 8f), .5f, reach * rng.Range(.82f, 1.02f), k ? .35f : .62f, 9, .12f); Arc(c, yaw, reach * .55f, 355, 1, .12f, .3f, .3f, .1f); }
+                        else if (d.Effect == Effect.Lift) { Spiral(c, yaw, 1, reach, 420, .8f, .2f, .9f); Spiral(c, yaw + 180, 1, reach, 420, .6f, .4f, 1.4f); }
+                        else { Arc(c, yaw, reach, 358, 1, .16f, .3f, .4f, .35f); for (int q = 0; q < 10; q++) Ray(c, yaw + q * 36 + rng.Range(-7f, 7f), .8f, reach * rng.Range(.7f, 1.0f), .5f, 4, .2f); }
+                        break;
+                }
+                Close(); Plant(p, w ? 34 : k ? 0 : d.Shape == Shape.Disc ? 16 : 11, born, dur);
+            }
+        }
+
+        void Plant(Pigment p, int n, float born, float dur)
+        {
+            if (cur.Spine.Count == 0) return;
+            for (int k = 0; k < n; k++) { var q = cur.Spine[rng.Range(0, cur.Spine.Count)]; flora.Grow(p, q, born + q.y * dur + rng.Range(0f, .12f), ref rng); }
+        }
+
+        public void Burst(in SimEvent e, float now)
+        {
+            Open(e.Pigment, now, .16f, .35f, .9f); float yaw = rng.Range(0f, 360f);
+            if (e.Dir != Vector3.zero) Wave(e.Pos, Hero.YawOf(e.Dir), e.Size, 1.4f, .4f, 0, .5f, 30);
+            else { Arc(e.Pos, yaw, e.Size, 350, 1, .18f, .3f, .5f, .3f); for (int q = 0; q < 6; q++) Ray(e.Pos, yaw + q * 60, .3f, e.Size, .4f, 6, .2f); }
+            Close(); Plant(e.Pigment, 7, now, .16f);
+        }
+
+        /// <summary>The wake behind the brush while surfing.</summary>
+        public void Wake(Vector3 a, Vector3 b, Pigment p, float now, float width = 1.15f)
+        {
+            if (p == Pigment.None) p = Pigment.K; var f = b - a; f.y = 0; float len = f.magnitude; if (len < .05f) return; f /= len; var s = new Vector3(f.z, 0, -f.x);
+            Open(p, now, .05f, .55f, .9f); Ribbon(4, len + 1.2f, u => (a + f * (u * (len + 1.2f) - .6f) + Vector3.up * .12f, s * width)); Close();
+            if (rng.Value < .55f) flora.Grow(p, a + s * (rng.Value < .5f ? width : -width), now + .1f, ref rng);
+        }
+
+        public void Blot(Vector3 at, Color c, float size, float alpha = .85f)
+        {
+            int i = bv.Count; var o = new Vector2(rng.Range(0f, 90f), rng.Range(0f, 90f)); c = c.linear; c.a = alpha;
+            for (int k = 0; k < 4; k++) { var q = new Vector2(k is 0 or 3 ? -1 : 1, k < 2 ? -1 : 1); bv.Add(new Vector3(at.x + q.x * size, 0, at.z + q.y * size)); bu.Add(q); bd.Add(o); bc.Add(c); }
+            bt.Add(i); bt.Add(i + 2); bt.Add(i + 1); bt.Add(i); bt.Add(i + 3); bt.Add(i + 2);
+        }
+
+        // ------------------------------------------------------------ per frame
+        public void Draw(float now)
+        {
+            cmd.Clear(); cmd.SetRenderTarget(paint);
+            if (clear) { var p = Look.Paper.linear; p.a = 0; cmd.ClearRenderTarget(false, true, p); clear = false; }
+            if (bv.Count > 0) { blots.Clear(); blots.SetVertices(bv); blots.SetUVs(0, bu); blots.SetUVs(1, bd); blots.SetColors(bc); blots.SetTriangles(bt, 0); cmd.DrawMesh(blots, Matrix4x4.identity, mat, 0, 2); bv.Clear(); bu.Clear(); bd.Clear(); bc.Clear(); bt.Clear(); }
+            foreach (var s in pool)
+            {
+                if (!s.Live || now < s.Born) continue;
+                float t = now - s.Born, reveal = Mathf.Clamp01(t / s.Dur), erode = Mathf.Clamp01((t - s.Dur * .8f) / s.Fade); reveal = 1 - (1 - reveal) * (1 - reveal);
+                var b = s.Block; b.SetFloat("_Pig", (float)s.Pigment); b.SetFloat("_Reveal", reveal);
+                if (s.Painted < 1 && reveal > s.Painted)
+                {
+                    b.SetFloat("_From", s.Painted <= 0 ? -1 : s.Painted); b.SetFloat("_Alpha", s.Paint); cmd.DrawMesh(s.Mesh, Matrix4x4.identity, mat, 0, 1, b); s.Painted = reveal;
+                }
+                if (erode >= 1) { s.Live = false; continue; }
+                b.SetFloat("_Erode", erode); b.SetFloat("_Alpha", 1 - erode * erode);
+                Graphics.RenderMesh(new RenderParams(mat) { matProps = b, worldBounds = s.Mesh.bounds }, s.Mesh, 0, Matrix4x4.identity);
+            }
+            Graphics.ExecuteCommandBuffer(cmd);
+        }
+    }
+}

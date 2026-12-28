@@ -1,0 +1,284 @@
+{
+ "fps": 30,
+ "clips": [
+  {
+   "name": "Idle",
+   "start": 0,
+   "end": 60,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Run",
+   "start": 65,
+   "end": 83,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Sprint",
+   "start": 88,
+   "end": 103,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Surf",
+   "start": 108,
+   "end": 138,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Fall",
+   "start": 143,
+   "end": 163,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Jump",
+   "start": 168,
+   "end": 182,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Land",
+   "start": 187,
+   "end": 195,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Dodge",
+   "start": 200,
+   "end": 211,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Hit",
+   "start": 216,
+   "end": 228,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Death",
+   "start": 233,
+   "end": 278,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "R1",
+   "start": 283,
+   "end": 308,
+   "loop": false,
+   "marks": [
+    6,
+    12,
+    25
+   ]
+  },
+  {
+   "name": "R2",
+   "start": 313,
+   "end": 339,
+   "loop": false,
+   "marks": [
+    5,
+    13,
+    26
+   ]
+  },
+  {
+   "name": "R3",
+   "start": 344,
+   "end": 380,
+   "loop": false,
+   "marks": [
+    7,
+    13,
+    36
+   ]
+  },
+  {
+   "name": "G1",
+   "start": 385,
+   "end": 405,
+   "loop": false,
+   "marks": [
+    4,
+    8,
+    20
+   ]
+  },
+  {
+   "name": "G2",
+   "start": 410,
+   "end": 432,
+   "loop": false,
+   "marks": [
+    5,
+    10,
+    22
+   ]
+  },
+  {
+   "name": "G3",
+   "start": 437,
+   "end": 467,
+   "loop": false,
+   "marks": [
+    6,
+    10,
+    30
+   ]
+  },
+  {
+   "name": "B1",
+   "start": 472,
+   "end": 490,
+   "loop": false,
+   "marks": [
+    3,
+    8,
+    18
+   ]
+  },
+  {
+   "name": "B2",
+   "start": 495,
+   "end": 515,
+   "loop": false,
+   "marks": [
+    4,
+    9,
+    20
+   ]
+  },
+  {
+   "name": "B3",
+   "start": 520,
+   "end": 545,
+   "loop": false,
+   "marks": [
+    4,
+    9,
+    25
+   ]
+  },
+  {
+   "name": "AirR",
+   "start": 550,
+   "end": 578,
+   "loop": false,
+   "marks": [
+    5,
+    12,
+    28
+   ]
+  },
+  {
+   "name": "AirG",
+   "start": 583,
+   "end": 603,
+   "loop": false,
+   "marks": [
+    4,
+    12,
+    20
+   ]
+  },
+  {
+   "name": "AirB",
+   "start": 608,
+   "end": 626,
+   "loop": false,
+   "marks": [
+    3,
+    10,
+    18
+   ]
+  },
+  {
+   "name": "KR",
+   "start": 631,
+   "end": 655,
+   "loop": false,
+   "marks": [
+    3,
+    9,
+    24
+   ]
+  },
+  {
+   "name": "KG",
+   "start": 660,
+   "end": 682,
+   "loop": false,
+   "marks": [
+    3,
+    9,
+    22
+   ]
+  },
+  {
+   "name": "KB",
+   "start": 687,
+   "end": 711,
+   "loop": false,
+   "marks": [
+    3,
+    9,
+    24
+   ]
+  },
+  {
+   "name": "WR",
+   "start": 716,
+   "end": 752,
+   "loop": false,
+   "marks": [
+    5,
+    23,
+    36
+   ]
+  },
+  {
+   "name": "WG",
+   "start": 757,
+   "end": 793,
+   "loop": false,
+   "marks": [
+    5,
+    23,
+    36
+   ]
+  },
+  {
+   "name": "WB",
+   "start": 798,
+   "end": 834,
+   "loop": false,
+   "marks": [
+    5,
+    23,
+    36
+   ]
+  },
+  {
+   "name": "Ascend",
+   "start": 839,
+   "end": 879,
+   "loop": false,
+   "marks": [
+    12,
+    30,
+    40
+   ]
+  }
+ ]
+}

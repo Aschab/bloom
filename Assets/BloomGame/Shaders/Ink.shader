@@ -1,0 +1,109 @@
+Shader "BloomGame/Ink"
+{
+    Properties
+    {
+        _Tint("Tint", Color) = (1,1,1,1)
+        _Flash("Flash", Color) = (1,1,1,0)
+        _Outline("Outline width", Float) = 0.016
+        _Divine("Goddess", Range(0,1)) = 0
+        _BoneCount("Bones", Float) = 1
+        _Sway("Sway", Float) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
+        [KeywordEnum(None, Crowd, Flora)] _Mode("Mode", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
+
+        HLSLINCLUDE
+        #pragma target 4.5
+        #pragma shader_feature_local _ _CROWD _FLORA
+        #include "InkVertex.hlsl"
+        void Dissolve(float amount, float3 ws) { if (amount > 0) clip(Fbm(ws.xz * 5 + ws.y * 6) - amount * .9); }
+        ENDHLSL
+
+        Pass
+        {
+            Name "Ink" Tags { "LightMode"="UniversalForward" } Cull [_Cull]
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; };
+            V Vert(Attributes v) { Point p = Fetch(v); V o; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.cs = TransformWorldToHClip(p.ws); return o; }
+            float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
+            {
+                Dissolve(i.fx.y, i.ws);
+                float3 n = normalize(i.n) * (front ? 1 : -1), view = normalize(_WorldSpaceCameraPos - i.ws), base = i.color;
+                #if !defined(_CROWD) && !defined(_FLORA)
+                float l = dot(base, float3(.3, .55, .15));
+                base = lerp(base, lerp(float3(.05, .06, .16), float3(1, .95, .82), smoothstep(.06, .42, l)), _Divine);
+                #endif
+                Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
+                float wob = Fbm(i.ws.xz * 2.3 + i.ws.y * 2.1) - .5;
+                float lit = dot(n, sun.direction) * .5 + .5; lit = min(lit, .28 + .72 * sun.shadowAttenuation) + wob * .16;
+                float3 col = base * lerp(float3(.44, .41, .52), 1, smoothstep(.45, .53, lit));
+                col = lerp(col, col * 1.12 + .035, smoothstep(.80, .86, lit));
+                col *= .93 + .14 * Noise(i.cs.xy * .55);
+                float rim = pow(1 - saturate(dot(n, view)), 3);
+                col += _Divine * rim * float3(1, .66, .20) * 1.3;
+                float3 flash = i.fx.z > .5 ? _BloomPigments[(uint)i.fx.z].rgb : _Flash.rgb;
+                col = lerp(col, lerp(flash, 1, .35), saturate(i.fx.x));
+                if (i.fx.y > 0) col = lerp(col, flash, saturate(i.fx.y * 2.5));
+                return float4(Aerial(col, i.ws), 1);
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "Outline" Tags { "LightMode"="SRPDefaultUnlit" } Cull Front
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float2 fx : TEXCOORD1; };
+            V Vert(Attributes v)
+            {
+                Point p = Fetch(v); V o; float d = distance(p.ws, _WorldSpaceCameraPos);
+                float w = _Outline * p.outline * clamp(d * .13, .6, 3.2) * (1 + _Divine * 1.4) * (.65 + .7 * Noise(p.ws.xy * 3 + p.ws.z));
+                o.ws = p.ws + normalize(p.n) * w; o.fx = float2(p.fx.y, _Divine); o.cs = TransformWorldToHClip(o.ws); return o;
+            }
+            float4 Frag(V i) : SV_Target { Dissolve(i.fx.x, i.ws); return float4(Aerial(lerp(_BloomInk.rgb, float3(.72, .42, .06), i.fx.y), i.ws), 1); }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "ShadowCaster" Tags { "LightMode"="ShadowCaster" } ColorMask 0 Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+            float3 _LightDirection;
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fx : TEXCOORD1; };
+            V Vert(Attributes v)
+            {
+                Point p = Fetch(v); V o; o.ws = p.ws; o.fx = p.fx.y; o.cs = TransformWorldToHClip(ApplyShadowBias(p.ws, normalize(p.n), _LightDirection));
+                #if UNITY_REVERSED_Z
+                o.cs.z = min(o.cs.z, o.cs.w * UNITY_NEAR_CLIP_VALUE);
+                #else
+                o.cs.z = max(o.cs.z, o.cs.w * UNITY_NEAR_CLIP_VALUE);
+                #endif
+                return o;
+            }
+            float4 Frag(V i) : SV_Target { Dissolve(i.fx, i.ws); return 0; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthOnly" Tags { "LightMode"="DepthOnly" } ColorMask R Cull [_Cull]
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float fx : TEXCOORD1; };
+            V Vert(Attributes v) { Point p = Fetch(v); V o; o.ws = p.ws; o.fx = p.fx.y; o.cs = TransformWorldToHClip(p.ws); return o; }
+            float4 Frag(V i) : SV_Target { Dissolve(i.fx, i.ws); return i.cs.z; }
+            ENDHLSL
+        }
+    }
+}
