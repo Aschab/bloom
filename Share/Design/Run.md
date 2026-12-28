@@ -1,6 +1,9 @@
 # Objectives, builds and memory
 One chapter is one coherent painting. Start with Scarlet Crescent, Awakening Spring and Flowing River. Future runs may choose any discovered base in each colour. Keep equipped items, health and technique tiers across chapter boundaries, heal 30% max HP on transition, clear temporary counters. Only discoveries, cosmetics, story and paintings survive a run.
  
+## In the game now
+One chapter. General, wells and Serpent each offer three cards, chosen with the battle paused. The offer is saved before it is shown, so leaving and returning never rerolls it. Not built yet: Inspiration, replacing cards at a cap, Masterpieces, branching evolutions, difficulty levels.
+
 ## Rewards
 No kill XP. Each objective issues one idempotent reward keyed by run, chapter and objective ID. Bank offers without interrupting combat. Resolve oldest first at player request or before guardian. Freeze simulation while choosing. Save offer IDs before showing. Reopening never rerolls. Use a separate seeded random stream per reward. Draw distinct eligible options without replacement. If fewer than three remain, offer heal 20% or add one white as fallback. No unwanted auto-replacement.
  

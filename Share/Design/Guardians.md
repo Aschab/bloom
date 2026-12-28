@@ -4,6 +4,15 @@ Every listed attack has authored anticipation, active window and recovery in Dat
 ## Guardians and the painting
 Mini-bosses and bosses are the hard parts of the painting. Each owns one: it stays a bare silhouette on the canvas until that guardian is beaten, and the strokes that landed on it paint it, in the colours used. See `../Engineering/Painting.md`.
 
+## In the game now
+Health, timing, damage and move order live in `Assets/BloomGame/Resources/Data/Bosses.json`; each guardian's rules are one class in `Core/Boss.cs`.
+- Guardians arrive as grey ink. Each hit washes the nearest part of the body in the brush's colour, so the player paints them.
+- Warnings on the ground: red means dodge, orange with rolling lines can be jumped, blue is a mirrored attack.
+- General: slash, double slash, leap, order (calls a charge). Serpent: rush, tail, mirrored rush, coil. Wolf: paw, sweep, howl, bite, crossing lanes, reflected claws, and a moment with the heart open.
+- The Wolf howls in every phase and calls two files of 12, so the crowd never runs out.
+- The final stroke waits for one colour, or two quick ones for a mixture, and falls back on the most used colour.
+- Not built yet: lily pads in the eclipse phase, evolutions from the Serpent's scales.
+
 ## River Serpent
 Jade antlers, flowing water mane, moon scale behind the jaw. Patrol a figure eight through (−38,−26), (35,5), (−36,20), (35,−18) at 7 m/s. Engage within 20 m. Ground contact hurts only during signalled attacks. Only head and three marked coils take damage. Deduplicate across volumes. On reaching patrol boundary redirect through player. Sample head at 4 Hz for last 12 s.
 - First half. Ribbon rush locks a 24 × 4 m lane, then head rests at endpoint. Tail sweeps a 120° fan of radius 9. Dodge through the tip or jump. Head remains hittable from ground.

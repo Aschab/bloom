@@ -9,7 +9,7 @@ The finished picture is hidden in the paper from the start, as a faint sketch. *
 
 - **Placing strokes:** the arena seen from above is the canvas. A stroke keeps its shape and direction, starts from where it was struck and moves to where paper is still bare. Colours prefer to gather into fields. The girl is always fully painted.
 - **Any length of fight:** at most `strokes` strokes are used, heaviest first. Few strokes are drawn bigger, and a short fight lays its strokes again until the sheet is covered. The timelapse always lasts 10 seconds, or about 1 when skipped.
-- **Hard parts** (`"hard": true`: Serpent, Wolf, Temple) take no paint until a heavy foe is beaten, so they stay bare silhouettes. The strokes that landed on that foe paint the part, from tail to head, in the colours used. The Oni stands in until General, Serpent and Wolf exist; each boss should then own its part.
+- **Hard parts** (`"hard": true`: Serpent, Wolf, Temple) take no paint until a heavy foe is beaten, so they stay bare silhouettes. The strokes that landed on that foe paint the part, from tail to head, in the colours used. In a chapter each guardian owns one part (`foe`): Serpent, Wolf, and Temple for the General. In a free fight the Oni stands in. A part shows its three strongest colours as broad fields, so the picture stays readable.
 
 Same battle, kit and seed give the same painting. Saving stores the finished composition (JSON beside the PNG), so adding art later never changes old paintings. Never rename or delete a shipped image or recipe.
 
@@ -20,10 +20,11 @@ Everything in a painting is a **subject** in `Assets/BloomGame/Resources/Data/Pa
 - **Rules for that look:** add `{ "id": "Snow", "when": ["b>.3"], "weight": 2, "scale": 1.1, "tint": "C" }` to the subject's `variants`. `tint` recolours the accent colour of an image.
 - **New subject:** add an entry with a `slot` (its place in a composition) or `grows` (the pigments it grows from), then add its picture.
 - **New layout:** add a composition: the ground band, and slots with ranges for x, y and size. Every layout can also appear mirrored.
+- **Chapter layouts:** compositions with `"when": ["chapter>0"]` are used after a chapter, and a slot with `only` always holds that subject. A new chapter needs its own layouts with a slot for each guardian.
 - **New drawn shape:** write a method in `Brushwork.cs` and name it as the subject's `recipe`. Drawn shapes and images can share a subject; `drawn` sets the weight of the drawn one.
 - **New paper:** any `Paper*.png`.
 
-`when` lines are alternatives; the terms inside one line must all hold. Statistics: `kills combo seconds goddess perfect white hurt falls surf surfing oni general serpent wolf`, and the share of each pigment `r g b m y c w k` (0 to 1). `body: true` keeps white areas inside a picture opaque, for figures and buildings. `mist` hides the feet of something large. Tests catch misspelt statistics and slots.
+`when` lines are alternatives; the terms inside one line must all hold. Statistics: `kills combo seconds goddess perfect white hurt falls surf surfing oni general serpent wolf chapter`, and the share of each pigment `r g b m y c w k` (0 to 1). `body: true` keeps white areas inside a picture opaque, for figures and buildings. `mist` hides the feet of something large. Tests catch misspelt statistics and slots.
 
 ## Export
 - Preview 960 × 540. Default gallery still 1920 × 1080, optional 3840 × 2160 PNG in sRGB. Export from commands on clean background, no menus. Use tiled rendering with 64 px bleed or greater than maximum brush footprint. Crop bleed, check seams. Async readback in bounded queue, avoid allocations on combat thread.

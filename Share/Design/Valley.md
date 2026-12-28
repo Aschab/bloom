@@ -2,6 +2,14 @@
 ![Late field](../Art/Play.png)
 World X east, Z north. Build 240 × 200 m around origin. South entrance (0,-88), low unobstructed banks along x ±38. North lake radius 35 centred (0,60). Provide three 12 m approaches to central bridge, two bypasses around each well, one 18 m uninterrupted surf line south to lake. Towers and bamboo fade near camera. Place encounter anchors from Data/Field.json. Show next two required marks on map immediately. Optional subjects appear within 45 m. Return player to last safe anchor if outside boundary for 1 s. Preserve hypothesis of scale until controller runs measure travel.
  
+## In the game now
+Where this section and the brief below differ, this section is right. Layout, waves and population live in `Assets/BloomGame/Resources/Data/Valley.json`.
+- Order: arrival at the south, General at the bridge, any two of three wells (west red, east blue, south green), Serpent at the river as soon as one well is restored, then the Wolf at the lake.
+- A well has five waves. The next wave comes when 3 soldiers are left, and the last one also ends at 3. Then stand in the ring until the colour returns to that part of the land.
+- Every cleared place gives one choice of three cards and saves the run. After a defeat the player may try again from the last cleared place, with cards and strokes kept. This is on purpose more lenient than the brief.
+- Roofs, trees and gates open up when they hide the girl. Plants bow around her.
+- Not built yet: shrine, grove, idle reinforcement files from open wells, "explore or enter" choice before the lake.
+
 ## Objective state machine
 Hidden → available → engaged → resolved → claimed. Entry inside radius starts. Leaving suspends local progress and resets active enemy positions after 20 s without damage. Never reset completed waves or issue duplicate rewards. Once a well is claimed, adjacent forces may threaten it but never revoke it.
  
