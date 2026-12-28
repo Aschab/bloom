@@ -24,6 +24,7 @@ namespace BloomGame.Core
         public Vector3 Pos, Dir;
         public float Yaw, Size;
         public int Count, StrikeId;
+        public int Heavy;             // strike hits: 1 + type of a heavy foe among the targets, 0 for none
         public StrikeDef Strike;
     }
 }

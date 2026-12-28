@@ -31,8 +31,20 @@ namespace BloomGame.Tests
 
         [Test] public void PlayingDecidesWhatIsPainted()
         {
-            var c = Battle(60); c.Do("goddess", Pigment.W, Vector3.zero); c.Do("oni", Pigment.R, Vector3.zero); var p = Composer.Compose(c, Kit(), Art, 2);
-            Assert.IsTrue(p.ops.Any(o => o.art == "Goddess")); Assert.IsFalse(p.ops.Any(o => o.subject == "Girl")); Assert.IsTrue(p.ops.Any(o => o.subject is "Serpent" or "Wolf"));
+            var c = Battle(60); c.Do("goddess", Pigment.W, Vector3.zero); var p = Composer.Compose(c, Kit(), Art, 2);
+            Assert.IsTrue(p.ops.Any(o => o.art == "Goddess")); Assert.IsFalse(p.ops.Any(o => o.subject == "Girl"));
+        }
+
+        [Test] public void StrokesCoverTheCanvasAndFitTheTimelapse()
+        {
+            foreach (int marks in new[] { 60, 300, 2000 }) { var p = Composer.Compose(Battle(marks), Kit(), Art, 3); Assert.Greater(p.covered, .85f, marks + " strokes"); Assert.IsTrue(p.ops.Where(o => o.stage != Stage.Picture).All(o => o.at >= 0 && o.at + o.span <= 1), marks + " strokes"); }
+        }
+
+        [Test] public void OnlyABeatenFoeOpensItsPart()
+        {
+            var c = Battle(60); for (int k = 20; k < 26; k++) { var m = c.Marks[k]; m.Foe = "oni"; c.Marks[k] = m; }
+            Assert.IsFalse(Composer.Compose(c, Kit(), Art, 2).ops.Any(o => o.subject == "Stroke" && o.at > .9f && o.part != 0)); c.Ticks = 26 * 30; c.Do("oni", Pigment.R, Vector3.zero);
+            Assert.IsTrue(Composer.Compose(c, Kit(), Art, 2).ops.Where(o => o.subject == "Stroke").OrderBy(o => o.at).Last().part == 1);
         }
 
         /// <summary>A typo in the data would silently drop a subject from every painting.</summary>

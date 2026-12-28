@@ -98,7 +98,7 @@ namespace BloomGame.Core
         public void Sweep(Hero h)
         {
             var d = h.Strike; float p1 = h.Progress; int pulse = Mathf.Min(d.pulses - 1, (int)(p1 * d.pulses - .0001f));
-            float q = Mathf.Clamp01(p1 * d.pulses - pulse); int id = h.StrikeId * 8 + pulse; int hits = 0;
+            float q = Mathf.Clamp01(p1 * d.pulses - pulse); int id = h.StrikeId * 8 + pulse; int hits = 0, heavy = 0;
             float sweep = pulse % 2 == 0 ? d.sweep : -d.sweep; var f = Hero.Dir(h.StrikeYaw); Vector3 at = Vector3.zero;
             bool air = d.id[0] == 'A';
             for (int k = 0; k < Count; k++)
@@ -119,7 +119,7 @@ namespace BloomGame.Core
                     default: hit = m < h.Reach * Mathf.Sqrt(q) + rad; break;
                 }
                 if (!hit) continue;
-                a.HitId = id; hits++; at += a.Pos;
+                a.HitId = id; hits++; at += a.Pos; if (Def(a).Cost > 1) heavy = a.Type + 1;
                 var dir = d.Shape == Shape.Lane ? Vector3.Lerp(f, Flat(a.Pos - (h.Origin + f * Vector3.Dot(Flat(a.Pos - h.Origin), f))).normalized, .4f) : m > .1f ? to / m : f;
                 Hurt(ref a, h.Damage, d.poise, d.Effect, dir, d.power, h.Shown, h.Pos, breaks: h.Shown == Pigment.K || h.Shown == Pigment.W);
                 if (h.MixFrom == Pigment.G && h.Base == Pigment.B && Def(a).Cost < 2 && a.State != AgentState.Air) { a.Vel = f * 24; a.Drag = 12; }
@@ -129,7 +129,7 @@ namespace BloomGame.Core
             if (hits == 0) return;
             h.HitsThisStrike += hits; Combo += hits; ComboT = 150;
             h.Connected(this);
-            Events.Add(new SimEvent { Kind = EventKind.StrikeHit, Pigment = h.Shown, Pos = at / hits, Dir = f, Count = hits, Strike = d, StrikeId = h.StrikeId, Size = air ? 1 : 0 });
+            Events.Add(new SimEvent { Kind = EventKind.StrikeHit, Pigment = h.Shown, Pos = at / hits, Dir = f, Count = hits, Strike = d, StrikeId = h.StrikeId, Size = air ? 1 : 0, Heavy = heavy });
         }
 
         public void SurfThrough(Hero h)

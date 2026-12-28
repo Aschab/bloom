@@ -3,10 +3,11 @@ using UnityEngine;
 
 namespace BloomGame.Core
 {
-    public enum Wet : byte { Dry, Wash, Line, Mist, Disc }
+    /// <summary>How paint behaves. Reveal and Splash bring out the hidden picture. The numbers match Painting.shader.</summary>
+    public enum Wet : byte { Dry, Wash, Line, Mist, Disc, Reveal = 7, Splash = 8 }
 
-    /// <summary>One movement of the brush. Points are x, y and half width in canvas units. Flat squashes the width vertically, for paint lying on the ground. T0..T1 is its share of the subject's drawing time.</summary>
-    public struct Stroke { public Vector3[] Points; public Wet Kind; public Pigment Pigment; public float Shade, Alpha, T0, T1, Length, Flat; public uint Seed; }
+    /// <summary>One movement of the brush. Points are x, y and half width in canvas units. T0..T1 is its share of the subject's drawing time.</summary>
+    public struct Stroke { public Vector3[] Points; public Wet Kind; public Pigment Pigment; public float Shade, Alpha, T0, T1, Length; public uint Seed; }
 
     /// <summary>
     /// Draws subjects that have no image, stroke by stroke. Local space: the base of the subject is (0,0) and it is about 1 high.
@@ -25,8 +26,8 @@ namespace BloomGame.Core
             op = o; r = new Rng(o.seed); Out.Clear(); sx = sy = o.size.y;
             switch (o.recipe)
             {
-                case "Stroke": Strike(); break; case "Current": Current(); break;
-                case "Sky": Sky(); break; case "Moon": Moon(); break; case "Mist": Mist(); break; case "Bank": Bank(); break; case "Water": Water(); break; case "Petals": Petals(); break; case "Seal": Seal(); break;
+                case "Brush": Along(op.size.y); Spray(); break; case "Fan": Fan(); break; case "Splash": Splash(); break;
+                case "Moon": Moon(); break; case "Mist": Mist(); break; case "Bank": Bank(); break; case "Water": Water(); break; case "Seal": Seal(); break;
                 case "Lily": Lily(); break; case "Bamboo": Bamboo(); break; case "Wave": Wave(); break; case "Wisteria": Wisteria(); break;
                 case "Lotus": Lotus(); break; case "Chrysanthemum": Chrysanthemum(); break; case "Branch": Branch(); break; case "Crane": Crane(); break; case "Reeds": Reeds(); break;
                 default: Debug.LogError("Unknown painting recipe " + o.recipe); break;
@@ -35,10 +36,10 @@ namespace BloomGame.Core
         }
 
         // ------------------------------------------------------------ the brush
-        void Add(Wet kind, Pigment p, float shade, float alpha, Vector3[] points, float flat = 1)
+        void Add(Wet kind, Pigment p, float shade, float alpha, Vector3[] points)
         {
             float len = 0; for (int k = 1; k < points.Length; k++) len += ((Vector2)points[k] - (Vector2)points[k - 1]).magnitude;
-            Out.Add(new Stroke { Points = points, Kind = kind, Pigment = p, Shade = shade, Alpha = alpha * op.alpha, Length = len, Flat = flat, Seed = r.Next() % 1000 });
+            Out.Add(new Stroke { Points = points, Kind = kind, Pigment = p, Shade = shade, Alpha = alpha * op.alpha, Length = len, Seed = r.Next() % 1000 });
         }
 
         Vector2 Canvas(Vector2 q) => op.pos + new Vector2((op.flip ? -q.x : q.x) * sx, q.y * sy);
@@ -59,45 +60,40 @@ namespace BloomGame.Core
         void Dot(Pigment p, float shade, float alpha, Vector2 at, float radius) { var c = Canvas(at); Add(Wet.Disc, p, shade, alpha, new[] { new Vector3(c.x, c.y, radius * sy) }); }
 
         // ------------------------------------------------------------ battle marks
-        void Along(Wet kind, float shade, float alpha, float width, float wobble, float from = 0, float to = 1)
+        void Along(float width)
         {
-            var path = op.path; var o = new Vector3[Mathf.Clamp(path.Length * 4, 8, 160)]; float ph = r.Range(0f, 6f);
+            var path = op.path; var o = new Vector3[Mathf.Clamp(path.Length * 4, 12, 160)];
             for (int k = 0; k < o.Length; k++)
             {
-                float u = Mathf.Lerp(from, to, k / (o.Length - 1f)), f = u * (path.Length - 1); int i = Mathf.Min((int)f, path.Length - 2); float t = f - i; Vector2 a = path[Mathf.Max(0, i - 1)], b = path[i], c = path[i + 1], d = path[Mathf.Min(path.Length - 1, i + 2)];
-                var at = .5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * (t * t) + (3 * b - a - 3 * c + d) * (t * t * t)); var n = (c - b).normalized; at += new Vector2(-n.y, n.x * .42f) * (wobble + Mathf.Sin(u * 9 + ph) * wobble * .25f);
-                o[k] = new Vector3(at.x, at.y, width * (.12f + .88f * Mathf.Sin(Mathf.PI * Mathf.Pow(k / (o.Length - 1f), .75f) * .92f + .1f)));
+                float u = k / (o.Length - 1f), f = u * (path.Length - 1); int i = Mathf.Min((int)f, path.Length - 2); float t = f - i; Vector2 a = path[Mathf.Max(0, i - 1)], b = path[i], c = path[i + 1], d = path[Mathf.Min(path.Length - 1, i + 2)];
+                var at = .5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * (t * t) + (3 * b - a - 3 * c + d) * (t * t * t)); o[k] = new Vector3(at.x, at.y, width * (.45f + .55f * Mathf.Sin(Mathf.PI * Mathf.Pow(u, .7f) * .9f + .15f)));
             }
-            Add(kind, op.pigment, shade, alpha, o, .42f);
+            Add(Wet.Reveal, op.pigment, 0, 1, o);
         }
 
-        void Strike()
+        void Drop(Vector2 at, float radius) => Add(Wet.Splash, op.pigment, 0, 1, new[] { new Vector3(at.x, at.y, radius) });
+
+        /// <summary>Paint thrown off the end of a swing.</summary>
+        void Spray()
         {
-            float w = op.size.y; bool white = op.pigment == Pigment.W; Along(white ? Wet.Mist : Wet.Wash, .2f, .24f, w * 1.6f, 0); Along(Wet.Dry, 0, .92f, w, w * .1f); Along(Wet.Dry, white ? -.2f : -.4f, .6f, w * .10f, -w * .7f, r.Range(0f, .2f), r.Range(.7f, 1f));
-            var end = op.path[^1]; var dir = (end - op.path[^2]).normalized; int n = r.Range(3, 9);      // ink thrown off the end of the swing
-            for (int k = 0; k < n; k++) { float d = r.Range(.2f, 1.6f) * w, a = r.Range(-.7f, .7f); var at = end + new Vector2(dir.x - dir.y * a, (dir.y + dir.x * a) * .5f) * d; Add(Wet.Disc, op.pigment, r.Range(-.4f, .1f), .9f, new[] { new Vector3(at.x, at.y, w * r.Range(.02f, .09f)) }, .6f); }
+            var end = op.path[^1]; var dir = (end - op.path[^2]).normalized; int n = r.Range(2, 7); float w = op.size.y;
+            for (int k = 0; k < n; k++) { float d = r.Range(.3f, 2.4f) * w, a = r.Range(-.6f, .6f); Drop(end + new Vector2(dir.x - dir.y * a, dir.y + dir.x * a) * d, w * r.Range(.05f, .22f)); }
         }
 
-        void Current()
+        void Fan()
         {
-            float w = op.size.y; Along(Wet.Wash, .15f, .45f, w * 1.5f, 0); Along(Wet.Dry, 0, .9f, w, 0);
-            for (int k = -3; k <= 3; k++) Along(Wet.Line, k % 2 == 0 ? .75f : -.4f, .8f, w * r.Range(.025f, .06f), w * .13f * k, r.Range(0f, .3f), r.Range(.6f, 1f));
+            var a = op.path[0]; var v = op.path[^1] - a; var path = op.path; for (int q = -1; q <= 1; q++) { float ang = q * r.Range(20f, 30f) * Mathf.Deg2Rad, l = q == 0 ? 1 : .85f; var d = new Vector2(v.x * Mathf.Cos(ang) - v.y * Mathf.Sin(ang), v.x * Mathf.Sin(ang) + v.y * Mathf.Cos(ang)) * l; op.path = new[] { a + d * .05f, a + d * .4f + new Vector2(-d.y, d.x) * (q * .05f), a + d * .75f, a + d }; Along(op.size.y * .72f); } op.path = path;
         }
+
+        void Splash() { Drop(op.pos, op.size.y); int n = r.Range(3, 7); for (int k = 0; k < n; k++) Drop(op.pos + Polar(r.Range(0f, 360f), op.size.y * r.Range(1f, 2.6f)), op.size.y * r.Range(.12f, .4f)); }
 
         // ------------------------------------------------------------ setting
-        void Sky()
-        {
-            if (op.pigment == Pigment.None) return; sx = op.size.x;
-            for (int k = 0; k < 3; k++) { float y = .02f - k * .10f; Line(Wet.Mist, op.pigment, .05f + k * .1f, .55f - k * .13f, .20f, .24f, .18f, V(-.7f, y + r.Range(-.03f, .03f)), V(-.2f, y + r.Range(-.05f, .02f)), V(.2f, y + r.Range(-.05f, .02f)), V(.7f, y + r.Range(-.03f, .03f))); }
-            for (int k = 0; k < 4; k++) { float x = r.Range(-.45f, .45f), y = r.Range(-.36f, -.08f), l = r.Range(.07f, .2f); Line(Wet.Dry, op.pigment, r.Range(-.1f, .3f), .4f, .002f, r.Range(.008f, .02f), .002f, V(x - l, y), V(x, y + r.Range(-.012f, .018f)), V(x + l, y + r.Range(-.01f, .01f))); }
-        }
-
+        /// <summary>Bare paper inside a loose ring, so that whatever is painted around it makes it shine. An eclipse is the reverse.</summary>
         void Moon()
         {
-            var p = op.pigment == Pigment.None ? Pigment.R : op.pigment; float a0 = r.Range(0f, 360f), dir = r.Value < .5f ? 1 : -1; bool eclipse = p == Pigment.K; var ring = eclipse ? Pigment.R : p;
-            Vector2[] Ring(float rad, float span, float off) { var q = new Vector2[13]; for (int k = 0; k < 13; k++) q[k] = Polar(a0 + off + dir * span * k / 12, rad * (1 + .012f * Mathf.Sin(k))); return q; }
-            Dot(ring, .5f, .22f, V(0, 0), .56f); Dot(p, eclipse ? 0 : .12f, eclipse ? .92f : .62f, V(0, 0), eclipse ? .40f : .45f);
-            Line(Wet.Dry, ring, 0, .95f, .05f, .065f, .012f, Ring(.45f, 345, 0)); Line(Wet.Dry, ring, .25f, .6f, .012f, .02f, .004f, Ring(.53f, 210, 40));
+            float a0 = r.Range(0f, 360f), dir = r.Value < .5f ? 1 : -1; bool eclipse = op.pigment == Pigment.K; Vector2[] Ring(float rad, float span, float off) { var q = new Vector2[13]; for (int k = 0; k < 13; k++) q[k] = Polar(a0 + off + dir * span * k / 12, rad * (1 + .012f * Mathf.Sin(k))); return q; }
+            Dot(Pigment.W, 0, 1, V(0, 0), eclipse ? .52f : .47f); if (eclipse) Dot(Pigment.K, 0, 1, V(.03f, .02f), .42f);
+            Line(Wet.Dry, Pigment.K, 0, eclipse ? .5f : .9f, .02f, .035f, .006f, Ring(.47f, 340, 0)); Line(Wet.Dry, Pigment.K, 0, .5f, .006f, .012f, .002f, Ring(.54f, 200, 40));
         }
 
         void Mist()
@@ -115,19 +111,11 @@ namespace BloomGame.Core
         void Water()
         {
             var p = op.pigment == Pigment.None ? Pigment.K : op.pigment; float mid = op.pos.x; op.pos.x = 0; sx = 1; float a = op.size.x;
-            for (int k = 0; k < 2; k++) Line(Wet.Mist, p, .3f, .34f, .13f, .16f, .13f, V(-.25f, -.12f - k * .24f), V(a * .5f, -.14f - k * .24f), V(a + .25f, -.12f - k * .24f));
             for (int k = 0; k < 46; k++)
             {
                 float v = Mathf.Pow(r.Value, 1.5f), y = -.015f - v * .85f, l = Mathf.Lerp(.05f, .24f, v) * r.Range(.4f, 1.3f), x = r.Range(0f, a), w = Mathf.Lerp(.0016f, .007f, v) * r.Range(.6f, 1.5f);
                 Line(Wet.Dry, r.Value < .2f ? Pigment.W : p, r.Range(-.5f, .2f), .65f, w * .2f, w, w * .2f, V(x - l, y), V(x - l * .3f, y + w * 2), V(x + l * .3f, y - w), V(x + l, y + w));
             }
-            for (int k = 0; k < 7; k++) { float y = -.02f - k * .026f, l = .09f * r.Range(.4f, 1f) * (1 - k * .06f), x = mid + r.Range(-.02f, .02f); Line(Wet.Dry, Pigment.W, 0, .9f, .002f, .009f, .002f, V(x - l, y), V(x, y + .004f), V(x + l, y)); }
-        }
-
-        void Petals()
-        {
-            var p = op.pigment == Pigment.None ? Pigment.R : op.pigment; float lean = r.Range(-.35f, .35f);
-            for (int k = 0; k < 26; k++) { float x = r.Range(-1f, 1f), y = r.Range(-.5f, .5f) + x * lean, a = r.Range(0f, 360f), l = r.Range(.012f, .028f); Line(Wet.Dry, p, r.Range(-.2f, .35f), .9f, .002f, l * .42f, .001f, V(x, y), V(x, y) + Polar(a, l) + V(0, l * .3f), V(x, y) + Polar(a, l * 2)); }
         }
 
         void Seal()

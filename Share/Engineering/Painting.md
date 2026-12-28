@@ -3,11 +3,15 @@
 The 3D valley and the gallery painting consume the same events. The gallery is a separate 2D composition. This wide concept shows the intended visual hierarchy. The standalone runtime plate is 16:9.
  
 ## How it works now
-`Chronicle` remembers the battle (strokes, surf paths, deeds, statistics). `Composer` turns that, the kit and a seed into a `Painting`: an ordered list of placed things, each with the moment it is painted. `Brushwork` draws subjects that have no image, stroke by stroke. `PaintingView` renders any painting at any size and any moment, so the still, the timelapse and the 4K export share one path.
+The finished picture is hidden in the paper from the start, as a faint sketch. **Only the player's strokes bring it out.** Each stroke covers part of the canvas with its colour and bristles; ink drawings show dark inside it, pale shapes stay bare paper, and black paint reverses the two. Where no stroke went, there is no picture.
+
+`Chronicle` remembers the battle (strokes, surf paths, fallen soldiers, deeds, statistics). `Composer` turns that, the kit and a seed into a `Painting`: the hidden picture, then the strokes in the order they were struck, then the seal. `Brushwork` draws strokes and subjects that have no image. `PaintingView` renders any painting at any size and moment, so the still, the timelapse and the 4K export share one path.
+
+- **Placing strokes:** the arena seen from above is the canvas. A stroke keeps its shape and direction, starts from where it was struck and moves to where paper is still bare. Colours prefer to gather into fields. The girl is always fully painted.
+- **Any length of fight:** at most `strokes` strokes are used, heaviest first. Few strokes are drawn bigger, and a short fight lays its strokes again until the sheet is covered. The timelapse always lasts 10 seconds, or about 1 when skipped.
+- **Hard parts** (`"hard": true`: Serpent, Wolf, Temple) take no paint until a heavy foe is beaten, so they stay bare silhouettes. The strokes that landed on that foe paint the part, from tail to head, in the colours used. The Oni stands in until General, Serpent and Wolf exist; each boss should then own its part.
 
 Same battle, kit and seed give the same painting. Saving stores the finished composition (JSON beside the PNG), so adding art later never changes old paintings. Never rename or delete a shipped image or recipe.
-
-What the player did decides what appears: strokes become water and earth where they were struck, plants grow where a colour is thickest, long surfs become currents, deeds bring landmarks and beasts at the moment they happened, and the figure depends on play style.
 
 ## Adding variation
 Everything in a painting is a **subject** in `Assets/BloomGame/Resources/Data/Painting.json`. A subject has any number of **variants**.

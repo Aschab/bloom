@@ -30,8 +30,9 @@ namespace BloomGame
         void Update()
         {
             float real = bot != null ? Dt : Mathf.Min(Time.unscaledDeltaTime, .05f); fps = Mathf.Lerp(fps, 1 / Mathf.Max(Time.unscaledDeltaTime, .0001f), .05f);
-            if (painting.Open) Paint(real); else if (controls.Finish.WasPressedThisFrame()) { painting.Show(log, seed); hud.Show(false); } else if (controls.Pause.WasPressedThisFrame()) hud.HelpOpen = !hud.HelpOpen;
-            bool paused = hud.HelpOpen || painting.Open; if (bot == null) { Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = paused; }
+            bool viewing = painting.Open;      // the press that closes a painting must not also swing the brush
+            if (viewing) Paint(real); else if (controls.Finish.WasPressedThisFrame()) { painting.Show(log, seed); hud.Show(false); } else if (controls.Pause.WasPressedThisFrame()) hud.HelpOpen = !hud.HelpOpen;
+            bool paused = hud.HelpOpen || viewing || painting.Open; if (bot == null) { Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = paused; }
             if (!painting.Open) Tools();
             controls.Poll(rig.Yaw);
             if (paused) { controls.Take(); real = 0; }

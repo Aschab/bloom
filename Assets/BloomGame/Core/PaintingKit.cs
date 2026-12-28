@@ -14,14 +14,15 @@ namespace BloomGame.Core
         {
             public string id, slot = "", grows = "", recipe = "", tint = "", follow = "";
             public string[] when; public Variant[] variants;
-            public float weight = 1, drawn = 1, scale = 1, alpha = 1, at = -1; public int priority, max = 1; public bool flip = true, sky; public float mist;     // mist: a bank of fog this wide hides its feet
+            public float weight = 1, drawn = 1, scale = 1, alpha = 1; public int priority, max = 1; public bool flip = true, sky; public float mist;     // mist: a bank of fog this wide hides its feet
+            public bool hard;                                    // stays blank paper until a heavy foe is beaten; the strokes that beat it paint it
             public bool body; public int close = 3;     // image import: keep white areas inside the drawing opaque, closing gaps of this many pixels
         }
 
         [Serializable] public sealed class Slot { public string name; public float[] x, y, size; public float layer = -1, chance = 1; public bool edge; }
         [Serializable] public sealed class Composition { public string id; public string[] when; public float weight = 1; public float[] ground; public Slot[] slots; }
 
-        public float aspect = 1.7778f; public int strokes = 32, currents = 3; public int[] plants = { 7, 17 };
+        public float aspect = 1.7778f; public int strokes = 60, currents = 4, drops = 70; public int[] plants = { 7, 17 };
         public Composition[] compositions; public Subject[] subjects;
 
         public static PaintingKit Parse(string json) => JsonUtility.FromJson<PaintingKit>(json);
@@ -48,16 +49,20 @@ namespace BloomGame.Core
 
     public struct ArtInfo { public string Name; public float Aspect; }
 
+    /// <summary>The picture waits in the paper; strokes bring it out; the seal goes on top.</summary>
+    public enum Stage : byte { Picture, Stroke, Top }
+
     /// <summary>One resolved thing in a painting. Units: the canvas is 1 high and `aspect` wide, origin bottom left.</summary>
     [Serializable] public struct PaintOp
     {
-        public string subject, art, recipe; public Vector2 pos, size; public Vector2[] path; public bool flip; public Pigment pigment, tint; public float alpha, layer, at, span; public uint seed;
+        public string subject, art, recipe; public Vector2 pos, size; public Vector2[] path; public bool flip; public Pigment pigment, tint; public float alpha, layer, at, span; public uint seed; public Stage stage;
+        public int part;      // picture: 1, 2 or 3 for a hard part. Stroke: bit mask of the hard parts it may bring out
     }
 
     /// <summary>A finished composition. Saved whole, so later additions to the kit never change old paintings.</summary>
     [Serializable] public sealed class Painting
     {
-        public int version = 1; public uint seed; public string composition, paper; public float aspect; public List<PaintOp> ops = new();
+        public int version = 2; public uint seed; public string composition, paper; public float aspect, horizon, covered; public List<PaintOp> ops = new();
 
         public string ToJson() => JsonUtility.ToJson(this);
         public static Painting FromJson(string s) => JsonUtility.FromJson<Painting>(s);
@@ -65,7 +70,7 @@ namespace BloomGame.Core
         public uint Digest()
         {
             uint h = 2166136261; void I(int v) { h = (h ^ (uint)v) * 16777619; } void F(float v) => I(Mathf.RoundToInt(v * 10000)); void S(string s) { foreach (char c in s ?? "") I(c); I(0); }
-            S(composition); S(paper); foreach (var o in ops) { S(o.subject); S(o.art); S(o.recipe); F(o.pos.x); F(o.pos.y); F(o.size.x); F(o.size.y); foreach (var p in o.path ?? Array.Empty<Vector2>()) { F(p.x); F(p.y); } I(o.flip ? 1 : 2); I((int)o.pigment); I((int)o.tint); F(o.alpha); F(o.layer); F(o.at); F(o.span); I((int)o.seed); } return h;
+            S(composition); S(paper); foreach (var o in ops) { S(o.subject); S(o.art); S(o.recipe); F(o.pos.x); F(o.pos.y); F(o.size.x); F(o.size.y); foreach (var p in o.path ?? Array.Empty<Vector2>()) { F(p.x); F(p.y); } I(o.flip ? 1 : 2); I((int)o.pigment); I((int)o.tint); F(o.alpha); F(o.layer); F(o.at); F(o.span); I((int)o.seed); I((int)o.stage); I(o.part); } return h;
         }
     }
 }

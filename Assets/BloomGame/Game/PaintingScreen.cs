@@ -9,9 +9,9 @@ namespace BloomGame
     /// <summary>Shows a battle as a finished painting: plays the timelapse, saves it, and lets you browse other arrangements of the same battle.</summary>
     public sealed class PaintingScreen
     {
-        const float Seconds = 16;
+        const float Seconds = 10, Hurry = 1.2f;      // the timelapse takes this long whatever the length of the fight
         readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; readonly RenderTexture canvas; readonly Text keys, label, note;
-        Chronicle log; Painting painting; uint seed; float now, noteT; int heard;
+        Chronicle log; Painting painting; uint seed; float now, noteT, speed = 1 / Seconds; int heard;
         public bool Open { get; private set; }
         public PaintingView View => view;
 
@@ -30,20 +30,20 @@ namespace BloomGame
         public void Show(Chronicle c, uint s) { log = c; Open = true; ui.Show(true); Arrange(s, 0); }
         public void Hide() { Open = false; ui.Show(false); }
 
-        void Arrange(uint s, float from) { seed = s; painting = Compose(log, s); view.Build(painting); now = from; heard = 0; label.text = $"{painting.composition}   {Loc.Get("painting.arrangement")} {seed % 1000}"; }
+        void Arrange(uint s, float from) { seed = s; painting = Compose(log, s); view.Build(painting); now = from; speed = 1 / Seconds; heard = 0; label.text = $"{painting.composition}   {Loc.Get("painting.arrangement")} {seed % 1000}   {Loc.Get("painting.covered")} {painting.covered * 100:0}%"; }
 
         public void Update(Controls input, float dt)
         {
-            if (input.Again.WasPressedThisFrame()) { now = 0; heard = 0; }
+            bool done = now >= 1; if (input.Again.WasPressedThisFrame()) { if (done) { now = 0; heard = 0; speed = 1 / Seconds; } else speed = Mathf.Max(speed, (1.02f - now) / Hurry); }
             if (input.Next.WasPressedThisFrame()) Arrange(seed + 1, 1); if (input.Previous.WasPressedThisFrame()) Arrange(seed - 1, 1);
             if (input.Save.WasPressedThisFrame()) Say(Loc.Get("painting.saved") + " " + Save());
-            Advance(dt); noteT -= dt; note.enabled = noteT > 0; keys.text = Loc.Get(input.Gamepad ? "painting.keys.pad" : "painting.keys.key");
+            Advance(dt); noteT -= dt; note.enabled = noteT > 0; keys.text = (input.Gamepad ? "A  " : "Space  ") + Loc.Get(done ? "painting.again" : "painting.skip") + "      " + Loc.Get(input.Gamepad ? "painting.keys.pad" : "painting.keys.key");
         }
 
         /// <summary>Moves the timelapse on and redraws it.</summary>
         public void Advance(float dt)
         {
-            float before = now; now = Mathf.Min(1.02f, now + dt / Seconds); int n = 0; foreach (var o in painting.ops) if (o.at <= now) n++;
+            float before = now; now = Mathf.Min(1.02f, now + dt * speed); int n = 0; foreach (var o in painting.ops) if (o.stage != Stage.Picture && o.at <= now) n++;
             if (n > heard && before < 1) { if (now > .97f) sfx.Play("charge", .7f); else sfx.Play("swing_blue", .30f, .8f, .16f); heard = n; }
             view.Render(canvas, now);
         }
