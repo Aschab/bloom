@@ -2,6 +2,7 @@ Shader "BloomGame/Ink"
 {
     Properties
     {
+        [NoScaleOffset] _Paint("Paint over the vertex colours", 2D) = "white" {}
         _Tint("Tint", Color) = (1,1,1,1)
         _Flash("Flash", Color) = (1,1,1,0)
         _Outline("Outline width", Float) = 0.016
@@ -46,12 +47,18 @@ Shader "BloomGame/Ink"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; };
-            V Vert(Attributes v) { Point p = Fetch(v); V o; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.cs = TransformWorldToHClip(p.ws); return o; }
+            TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; float2 uv : TEXCOORD5; };
+            V Vert(Attributes v) { Point p = Fetch(v); V o; o.uv = v.uv; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.cs = TransformWorldToHClip(p.ws); return o; }
             float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Dissolve(i.fx.y, i.ws);
                 float3 n = normalize(i.n) * (front ? 1 : -1), view = normalize(_WorldSpaceCameraPos - i.ws), base = i.color;
+                #if !defined(_CROWD) && !defined(_FLORA)
+                base *= SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv).rgb;
+                #endif
+                if (_Wash.a > 0) base = lerp(base, _Wash.rgb * (.30 + 1.5 * dot(base, float3(.3, .5, .2))), _Wash.a);
+                base *= _Tint.rgb;
                 #if !defined(_CROWD) && !defined(_FLORA)
                 float l = dot(base, float3(.3, .55, .15));
                 base = lerp(base, lerp(float3(.05, .06, .16), float3(1, .95, .82), smoothstep(.06, .42, l)), _Divine);

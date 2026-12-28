@@ -4,21 +4,21 @@
   {
    "name": "Idle",
    "start": 0,
-   "end": 30,
+   "end": 40,
    "loop": true,
    "marks": []
   },
   {
    "name": "March",
-   "start": 35,
-   "end": 55,
+   "start": 45,
+   "end": 75,
    "loop": true,
    "marks": []
   },
   {
    "name": "Attack",
-   "start": 60,
-   "end": 108,
+   "start": 80,
+   "end": 128,
    "loop": false,
    "marks": [
     20,
@@ -28,29 +28,29 @@
   },
   {
    "name": "Stagger",
-   "start": 113,
-   "end": 131,
+   "start": 133,
+   "end": 151,
    "loop": false,
    "marks": []
   },
   {
    "name": "Air",
-   "start": 136,
-   "end": 152,
+   "start": 156,
+   "end": 172,
    "loop": true,
    "marks": []
   },
   {
    "name": "Down",
-   "start": 157,
-   "end": 159,
+   "start": 177,
+   "end": 179,
    "loop": false,
    "marks": []
   },
   {
    "name": "GetUp",
-   "start": 164,
-   "end": 184,
+   "start": 184,
+   "end": 204,
    "loop": false,
    "marks": []
   }

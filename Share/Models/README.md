@@ -1,5 +1,11 @@
 # 3D models to make in Tripo
-In order of how much each one improves the game. **Start with 1 and 2.** Send those before making the rest, so we can check that the whole path works in the game.
+In order of how much each one improves the game.
+
+**State.** 16 models were generated (the girl twice) before the Tripo credits ran out.
+- **In the game:** Girl, Brush (our own bristles), Ashigaru, Spear, Umbrella, Oni, Crow, CrowWing (Tripo made a whole crow, we use its two wings), General, Katana.
+- **Good, waiting for a use:** Goddess, Fan, Wolf (plain, without the hollow in the chest; ours stays for now).
+- **Please make again:** `Club` (came out as a plank), `Bow` (came out as a crossbow), `SerpentHead` (beautiful, but the mouth is shut and it must open to warn of the rush: ask for a **wide open mouth**, looking straight ahead, full mane).
+- **Still to make, best first:** Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw, then the valley in part 6.
 
 ## How to work
 1. **Pictures give better results than words.** The concept art is already cut into views in `Reference/`. They are small, so first ask your image AI to redraw them large and clean with the *picture prompt*, using our view as the reference image.

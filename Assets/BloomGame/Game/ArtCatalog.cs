@@ -20,7 +20,7 @@ namespace BloomGame
         public ClipInfo[] girlClips;
         public CrowdModel[] crowd;
         public NamedMesh[] props;
-        public Material ink, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock;
+        public Material ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock;
         public Texture2D uiBlob, uiBar, uiRing;
         public SoundGroup[] sounds;
         public PaintImage[] paintings;

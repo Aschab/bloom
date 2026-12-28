@@ -28,7 +28,7 @@ Each open well sends one file of 12 from 35+ m every 45 s towards closest contes
 ## Agent rules
 Seek formation slot → wait facing player → reserve token → telegraph → strike → recover → release. Release immediately on stagger, loss of target or despawn. Round robin favour visible close threats. At most one offscreen attacker with 1.2 s directional warning. No behind-camera instant damage. CSV defines base stats. Hit once per strike. 
 - Ashigaru advance shoulder to shoulder. Straight 1.2 m wide stab, sidestep on recovery.
-- Parasol blocks 80% in frontal 120° until poise breaks. Lift rim before bash. Flank or use black.
+- Parasol is a one-eyed umbrella spirit that floats, stares and dives. It blocks 80% in frontal 120° until poise breaks. Lift rim before bash. Flank or use black.
 - Tengu backpedal to 12 m. Ground marker fixed 0.4 s before arrow. Land within melee reach for recovery.
 - Oni raises club for 4 m circular impact. Immune to displacement, vulnerable after miss.
 - General opens fan to direct a line charge, then advances through a 120° slash. Alternate every recovery. At half HP flank with two six-person files once. Defeat restores the bridge and grants a brush modifier. No tactics block a single-colour clear.

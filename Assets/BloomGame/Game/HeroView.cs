@@ -21,9 +21,9 @@ namespace BloomGame
         public HeroView(ArtCatalog a)
         {
             art = a; var go = Object.Instantiate(a.girl); go.name = "Girl"; root = go.transform;
-            mat = new Material(a.ink); cloth = new Material(a.inkTwoSided);
+            mat = new Material(a.inkGirl); cloth = new Material(a.inkTwoSided);
             foreach (var r in go.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = mat; if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = true; }
-            mat.SetFloat("_Keep", 1); cloth.SetFloat("_Keep", 1); body = go.GetComponentsInChildren<Renderer>(); ghostMat = new Material(a.ink); ghostMat.SetFloat("_Keep", 1); ghostMat.SetShaderPassEnabled("SRPDefaultUnlit", false); ghostMat.SetShaderPassEnabled("ShadowCaster", false);
+            mat.SetFloat("_Keep", 1); cloth.SetFloat("_Keep", 1); body = go.GetComponentsInChildren<Renderer>(); ghostMat = new Material(a.inkGirl); ghostMat.SetFloat("_Keep", 1); ghostMat.SetShaderPassEnabled("SRPDefaultUnlit", false); ghostMat.SetShaderPassEnabled("ShadowCaster", false);
             for (int k = 0; k < ghosts.Length; k++) ghosts[k] = new Ghost { Meshes = System.Array.ConvertAll(body, r => r is SkinnedMeshRenderer ? new Mesh { name = "Ghost" } : r.GetComponent<MeshFilter>().sharedMesh), At = new Matrix4x4[body.Length] };
             head = Find("Head"); hips = Find("Hips"); Brush = Find("Weapon");
             var an = go.GetComponent<Animator>(); if (!an) an = go.AddComponent<Animator>(); an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -33,11 +33,12 @@ namespace BloomGame
             AnimationPlayableOutput.Create(graph, "out", an).SetSourcePlayable(mixer); graph.Play();
             Play("Idle", 0, 1000); graph.Evaluate();
 
+            // the bones look along -Z: behind her is +Z here
             var red = new Color(.81f, .20f, .15f); var hair = new Color(.11f, .10f, .125f);
-            foreach (float x in new[] { -.03f, .03f }) strands.Add(new Strand(head, new Vector3(x, .18f, -.13f), 12, .115f, .055f, red, .35f, cloth, x * 40));
-            foreach (float x in new[] { -.03f, 0, .03f }) strands.Add(new Strand(head, new Vector3(x, .19f, -.12f), 7, .072f, .085f, hair, 1.1f, cloth, x * 60));
-            foreach (float x in new[] { -.05f, .05f }) strands.Add(new Strand(hips, new Vector3(x, .14f, -.15f), 6, .09f, .06f, red, .8f, cloth, x * 30));
-            halo = new GameObject("Halo", typeof(MeshFilter), typeof(MeshRenderer)); halo.transform.SetParent(head, false); halo.transform.localPosition = new Vector3(0, .16f, -.16f);
+            foreach (float x in new[] { -.03f, .03f }) strands.Add(new Strand(head, new Vector3(x, .185f, .135f), 12, .115f, .055f, red, .35f, cloth, x * 40));
+            foreach (float x in new[] { -.03f, 0, .03f }) strands.Add(new Strand(head, new Vector3(x, .20f, .125f), 7, .072f, .085f, hair, 1.1f, cloth, x * 60));
+            foreach (float x in new[] { -.05f, .05f }) strands.Add(new Strand(hips, new Vector3(x, .19f, .095f), 6, .09f, .06f, red, .8f, cloth, x * 30));
+            halo = new GameObject("Halo", typeof(MeshFilter), typeof(MeshRenderer)); halo.transform.SetParent(head, false); halo.transform.localPosition = new Vector3(0, .16f, .16f);
             halo.GetComponent<MeshFilter>().sharedMesh = Halo(); var hm = new Material(a.inkTwoSided); hm.SetColor("_Flash", new Color(1, .80f, .38f, .85f)); hm.SetFloat("_Outline", .004f); halo.GetComponent<MeshRenderer>().sharedMaterial = hm; halo.SetActive(false);
 
             Transform Find(string n) { foreach (var t in go.GetComponentsInChildren<Transform>()) if (t.name == n) return t; return root; }
@@ -139,7 +140,7 @@ namespace BloomGame
         public void Update(Vector3 vel, float dt, float divine)
         {
             var a = anchor.TransformPoint(offset); time += dt;
-            if (!init || (a - p[0]).magnitude > 3) { init = true; for (int k = 0; k < p.Length; k++) p[k] = q[k] = a - anchor.forward * (k * seg * .5f) + Vector3.down * (k * seg * .6f); }
+            if (!init || (a - p[0]).magnitude > 3) { init = true; for (int k = 0; k < p.Length; k++) p[k] = q[k] = a + anchor.forward * (k * seg * .5f) + Vector3.down * (k * seg * .6f); }
             int steps = Mathf.Clamp(Mathf.CeilToInt(dt * 90), 1, 4); float h = dt / steps;
             for (int s = 0; s < steps && dt > 0; s++)
             {

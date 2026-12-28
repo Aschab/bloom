@@ -9,7 +9,7 @@ CBUFFER_END
 
 float4 _BloomHero;      // what the camera must see: the girl, or a beaten boss. w is how wide the view opens, 0 for not at all
 
-struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 bone : TEXCOORD1; uint iid : SV_InstanceID; };
+struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float2 bone : TEXCOORD1; uint iid : SV_InstanceID; };
 struct Point { float3 ws, n; float3 color; float outline; float4 fx; float3 mood; };          // fx: flash, dissolve, pigment, height. mood: about to strike, dazed, filling with colour
 
 #if defined(_CROWD)
@@ -49,8 +49,7 @@ Point Fetch(Attributes v)
 #else
     o.ws = TransformObjectToWorld(p); o.n = TransformObjectToWorldNormal(n);
 #endif
-    if (_Wash.a > 0) o.color = lerp(o.color, _Wash.rgb * (.30 + 1.5 * dot(o.color, float3(.3, .5, .2))), _Wash.a);
-    o.color *= _Tint.rgb; o.fx.x = max(o.fx.x, _Flash.a); o.fx.y = max(o.fx.y, _Dissolve);
+    o.fx.x = max(o.fx.x, _Flash.a); o.fx.y = max(o.fx.y, _Dissolve);
     return o;
 }
 #endif
