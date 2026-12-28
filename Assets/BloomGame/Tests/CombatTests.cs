@@ -50,6 +50,28 @@ namespace BloomGame.Tests
             }
         }
 
+        /// <summary>Straight dodge away from the only soldier, then a counter with the stick held towards stick, or not at all.</summary>
+        static Battle Countered(Vector3 attacker, Vector3 other, Vector3 stick)
+        {
+            var b = Arena(0); b.Hero.Pos = Vector3.zero; foreach (var p in new[] { attacker, other }) { b.SpawnFile(p, 0, 1); b.Agents[b.Count - 1].Pos = p; b.Agents[b.Count - 1].Hp = 1e6f; } b.Step(new InputFrame { Dodge = true }); b.Hero.TakeHit(50, attacker, b); b.Step(new InputFrame { R = true, Move = stick }); return b;
+        }
+
+        [Test] public void CounterGoesBackAtTheAttackerOrWhereThePlayerPoints()
+        {
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(90, Countered(Vector3.right * 6, Vector3.left * 6, Vector3.zero).Hero.Yaw)), 25); Assert.Less(Mathf.Abs(Mathf.DeltaAngle(-90, Countered(Vector3.right * 6, Vector3.left * 6, Vector3.left).Hero.Yaw)), 25);
+        }
+
+        [Test] public void CounterStunsAndNobodyAttacksUntilItEnds()
+        {
+            var b = Countered(Vector3.right * 6, Vector3.right * 7, Vector3.zero); bool hit = false; for (int k = 0; k < 40; k++) { b.Events.Clear(); b.Step(default); hit |= b.Events.Any(e => e.Kind == EventKind.CounterHit); } Assert.IsTrue(hit); b.Peaceful = false;
+            for (int k = 0; k < 60; k++) { b.Step(default); for (int n = 0; n < b.Count; n++) if (b.Agents[n].Daze > 0) Assert.AreNotEqual(AgentState.Attack, b.Agents[n].State); } Assert.IsTrue(b.Agents.Take(b.Count).All(a => a.Daze > 0));
+        }
+
+        [Test] public void EveryBeatenSoldierBurstsOnce()
+        {
+            var b = Arena(0); for (int k = 0; k < 8; k++) { b.SpawnFile(new Vector3(k - 4, 0, 3), 0, 1); b.Agents[b.Count - 1].Hp = 1; } int n = 0; for (int k = 0; k < 400; k++) { b.Events.Clear(); b.Step(new InputFrame { R = k % 40 == 5, Move = Vector3.zero }); n += b.Events.Count(e => e.Kind == EventKind.Bloom); } Assert.Greater(b.Kills, 3); Assert.AreEqual(b.Kills, n);
+        }
+
         [Test] public void SameSeedSameBattle()
         {
             float Run() { var b = Arena(0); b.Population = 60; b.Peaceful = false; for (int k = 0; k < 900; k++) b.Step(new InputFrame { R = k % 30 == 0, Move = Hero.Dir(k) }); return b.Agents.Take(b.Count).Sum(a => a.Pos.x + a.Hp) + b.Kills; }

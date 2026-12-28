@@ -18,7 +18,7 @@ namespace BloomGame.EditorTools
         [MenuItem("Bloom/Rebuild art and arena")]
         public static void Rebuild()
         {
-            Directory.CreateDirectory(Generated); Directory.CreateDirectory("Assets/BloomGame/Resources"); PaintingImport.Run(); AssetDatabase.Refresh(); Settings();
+            Directory.CreateDirectory(Generated); Directory.CreateDirectory("Assets/BloomGame/Resources"); PaintingImport.Run(); SoundImport.Copy(); AssetDatabase.Refresh(); Settings();
             const string path = "Assets/BloomGame/Resources/ArtCatalog.asset";
             var c = AssetDatabase.LoadAssetAtPath<ArtCatalog>(path); if (!c) { c = ScriptableObject.CreateInstance<ArtCatalog>(); AssetDatabase.CreateAsset(c, path); }
             c.girl = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "Girl.fbx"); c.girlClips = Clips("Girl", 0, false);
@@ -26,7 +26,7 @@ namespace BloomGame.EditorTools
             c.props = Directory.GetFiles(Models, "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(n => ModelImport.Read(Models + n + ".fbx") == null).Select(n => new NamedMesh { name = n, mesh = Flatten(n) }).ToArray();
             c.ink = Mat("Ink", "Ink"); c.inkTwoSided = Mat("InkTwoSided", "Ink", m => m.SetFloat("_Cull", 0)); c.inkCrowd = Mat("InkCrowd", "Ink", m => { m.EnableKeyword("_CROWD"); m.SetFloat("_Mode", 1); m.SetFloat("_Outline", .014f); }); c.inkFlora = Mat("InkFlora", "Ink", m => { m.EnableKeyword("_FLORA"); m.SetFloat("_Mode", 2); m.SetFloat("_Cull", 0); });
             c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
-            c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = Sounds(); c.painting = Mat("Painting", "Painting");
+            c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = SoundImport.Groups(); c.painting = Mat("Painting", "Painting"); c.sign = Mat("Sign", "Sign"); c.flock = Mat("Flock", "Flock");
             c.paintings = Directory.GetFiles(PaintingImport.Folder, "*.png").OrderBy(f => f, System.StringComparer.Ordinal).Select(f => { var t = AssetDatabase.LoadAssetAtPath<Texture2D>(f); return new PaintImage { name = Path.GetFileNameWithoutExtension(f), image = t, aspect = (float)t.width / t.height }; }).ToArray();
             foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni", "General" }) CheckFacing(n);
             EditorUtility.SetDirty(c); AssetDatabase.SaveAssets(); Scene(); Debug.Log($"BLOOM rebuilt: {c.girlClips.Length} hero clips, {c.crowd.Length} soldiers, {c.props.Length} props, {c.paintings.Length} painting images, {c.sounds.Sum(s => s.clips.Length)} sounds");
@@ -89,28 +89,6 @@ namespace BloomGame.EditorTools
         {
             string p = Generated + name + ".mat"; var s = Shader.Find("BloomGame/" + shader); var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(s); AssetDatabase.CreateAsset(m, p); }
             m.shader = s; set?.Invoke(m); EditorUtility.SetDirty(m); return m;
-        }
-
-        /// <summary>Music streams from disk; the pack's own settings would hold every track uncompressed in memory.</summary>
-        static void Stream()
-        {
-            foreach (var f in Directory.GetFiles("Assets/ThirdParty/UltimateGameMusic", "*.wav")) { var i = (AudioImporter)AssetImporter.GetAtPath(f); var s = i.defaultSampleSettings; if (s.loadType == AudioClipLoadType.Streaming) continue; s.loadType = AudioClipLoadType.Streaming; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = .6f; i.defaultSampleSettings = s; i.SaveAndReimport(); }
-        }
-
-        static SoundGroup[] Sounds()
-        {
-            Stream();
-            var clips = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/ThirdParty" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
-            SoundGroup G(string name, float vol, params string[] starts) => new() { name = name, volume = vol, clips = clips.Where(c => starts.Any(c.name.StartsWith)).ToArray() };
-            return new[]
-            {
-                G("swing_red", .8f, "WHOOSH_Air_Slow"), G("swing_green", .75f, "WHOOSH_Air_Fast_Wind"), G("swing_blue", .7f, "WHOOSH_Air_Very_Fast"), G("swing_big", 1, "WHOOSH_Wide_Deep", "WHOOSH_Deep_Smooth"), G("dodge", .8f, "WHOOSH_Air_Super_Fast"), G("enemy", .6f, "WHOOSH_Short"),
-                G("hit", .55f, "IMPACT_Punch_0"), G("hit_big", .75f, "IMPACT_Punch_1", "IMPACT_Generic_14", "IMPACT_Generic_15"), G("body", .5f, "IMPACT_Generic_03", "IMPACT_Generic_08"), G("splat", .6f, "GORE_"), G("water", .5f, "IMPACT_Water_Whoosh"), G("slam", .9f, "IMPACT_Stone_Deep", "IMPACT_Stone_On_Stone"), G("blast", .8f, "IMPACT_Generic_17", "IMPACT_Water_Thump"),
-                G("block", .8f, "IMPACT_Wood"), G("hurt", .9f, "IMPACT_Punch_16"), G("fallen", .7f, "MUSIC_EFFECT_Orchestral"), G("perfect", .7f, "MUSIC_EFFECT_Bell_Voice_Positive_05"), G("charge", .6f, "MUSIC_EFFECT_Bell_Voice_Positive_08"), G("ascend", 1, "MAGIC_SPELL_Attacking"), G("white", .7f, "MAGIC_SPELL_Dark"),
-                G("jump", .7f, "FABRIC_Flap"), G("land", .7f, "IMPACT_Generic_Soft"), G("arrow", .6f, "BOW_"), G("surf", .55f, "SWIM_"), G("wind", .5f, "AMBIENCE_"), G("drums", .42f, "Combat Drums"),
-                G("roar_general", .8f, "MONSTER_Effort"), G("roar_serpent", 1, "ANIMAL_Dragon"), G("roar_wolf", .9f, "ANIMAL_Tiger"), G("howl", 1, "ANIMAL_Wolf_Howl"), G("wolf_end", 1, "ANIMAL_Wolf_Death"), G("ui_move", .35f, "BUTTON_Click_Organic"), G("ui_go", .5f, "BOOK_Turn"), G("ui_back", .4f, "BUTTON_Deep"),
-                G("music.title", .7f, "Calm Ambient"), G("music.valley", .55f, "Surface Exploration"), G("music.painting", .7f, "Very Sparse"), G("music.general", .6f, "Boss Battle 3"), G("music.serpent", .6f, "Boss Battle 1"), G("music.wolf", .7f, "Epic Combat")
-            };
         }
 
         static void Settings()

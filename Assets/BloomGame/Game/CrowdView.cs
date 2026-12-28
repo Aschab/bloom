@@ -8,7 +8,7 @@ namespace BloomGame
     /// <summary>Draws every soldier with one call per type. Poses come from bone tables sampled on the GPU.</summary>
     public sealed class CrowdView
     {
-        [StructLayout(LayoutKind.Sequential)] struct Gpu { public Vector3 pos; public float yaw, scale, frameA, frameB, blend, flash, dissolve, tint, tumble; }
+        [StructLayout(LayoutKind.Sequential)] struct Gpu { public Vector3 pos; public float yaw, scale, frameA, frameB, blend, flash, dissolve, tint, tumble, threat, daze, fill, spare; }
 
         sealed class Kind
         {
@@ -16,7 +16,7 @@ namespace BloomGame
             public ClipInfo Idle, March, Attack, Stagger, Air, Down, GetUp, Point;
         }
 
-        readonly Kind[] kinds; readonly Material mat; static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 700);
+        readonly Kind[] kinds; readonly Material mat; readonly float[] heat = new float[Battle.Max]; static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 700);
 
         public CrowdView(ArtCatalog art)
         {
@@ -24,7 +24,7 @@ namespace BloomGame
             kinds = System.Array.ConvertAll(art.crowd, m =>
             {
                 var k = new Kind { Model = m, Block = new MaterialPropertyBlock(), Idle = m.Clip("Idle"), March = m.Clip("March"), Attack = m.Clip("Attack"), Stagger = m.Clip("Stagger"), Air = m.Clip("Air"), Down = m.Clip("Down"), GetUp = m.Clip("GetUp"), Point = m.Clip("Point") };
-                k.Instances = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Battle.Max, 48); k.Rows = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m.rows.Length, 16); k.Rows.SetData(m.rows);
+                k.Instances = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Battle.Max, 64); k.Rows = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m.rows.Length, 16); k.Rows.SetData(m.rows);
                 k.Block.SetBuffer("_Instances", k.Instances); k.Block.SetBuffer("_BoneRows", k.Rows); k.Block.SetFloat("_BoneCount", m.bones); return k;
             });
         }
@@ -36,13 +36,13 @@ namespace BloomGame
 
         public void Draw(Battle b, float time, float ahead)
         {
-            foreach (var k in kinds) k.Count = 0;
+            foreach (var k in kinds) k.Count = 0; System.Array.Clear(heat, 0, heat.Length); foreach (var t in b.Threats) if (t.Agent >= 0) heat[t.Agent] = t.Sure ? .35f + .65f * t.Progress : .22f * t.Progress;
             for (int n = 0; n < b.Count; n++)
             {
-                ref var a = ref b.Agents[n]; var k = kinds[a.Type]; var d = b.Data.Enemies[a.Type]; ref var g = ref k.Data[k.Count++];
-                bool moving = a.State is AgentState.March or AgentState.Wait or AgentState.Air || a.Drag > 0;
+                ref var a = ref b.Agents[n]; if (a.State == AgentState.Dead) continue; var k = kinds[a.Type]; var d = b.Data.Enemies[a.Type]; ref var g = ref k.Data[k.Count++];
+                bool moving = a.State is AgentState.March or AgentState.Wait or AgentState.Air or AgentState.Float || a.Drag > 0;
                 g.pos = moving && a.Root == 0 ? a.Pos + a.Vel * ahead : a.Pos; if (g.pos.y < 0) g.pos.y = 0;
-                g.yaw = a.Yaw * Mathf.Deg2Rad; g.scale = d.Scale * (.95f + .1f * a.Phase); g.flash = a.Flash / 8f * .9f; g.tint = (float)a.Tint; g.dissolve = 0; g.tumble = 0; g.blend = 0;
+                g.yaw = a.Yaw * Mathf.Deg2Rad; g.scale = d.Scale * (.95f + .1f * a.Phase); g.flash = a.Flash / 8f * .9f; g.tint = (float)a.Tint; g.dissolve = 0; g.tumble = 0; g.blend = 0; g.threat = heat[n]; g.daze = Mathf.Clamp01(a.Daze / 26f); g.fill = 0;
                 float t = a.T + ahead * 60, own = time + a.Phase * 7;
                 switch (a.State)
                 {
@@ -51,11 +51,12 @@ namespace BloomGame
                     case AgentState.Attack:
                         var m = k.Attack.marks; float f = t < d.Windup ? m[0] * EaseOut(t / d.Windup) : t < d.Windup + d.Active * .5f ? Mathf.Lerp(m[0], m[1], (t - d.Windup) / (d.Active * .5f)) : Mathf.Lerp(m[1], m[2], (t - d.Windup - d.Active * .5f) / (d.Recovery + d.Active * .5f));
                         g.frameA = Once(k.Attack, f); g.frameB = Loop(k.March, own); g.blend = Mathf.Clamp01(1 - t / 6); break;
-                    case AgentState.Stagger: g.frameA = Once(k.Stagger, a.Root > 0 ? 4 + Mathf.Sin(time * 40 + a.Phase * 9) : t * .5f); break;
+                    case AgentState.Stagger: g.frameA = Once(k.Stagger, a.Root > 0 ? 4 + Mathf.Sin(time * 40 + a.Phase * 9) : a.Daze > 0 && t > 10 ? 6 + Mathf.Sin(time * 4.2f + a.Phase * 9) * 3 : t * .5f); break;
                     case AgentState.Air: g.frameA = Loop(k.Air, own * 1.6f); g.tumble = -Mathf.Min(t * .10f, 3.4f) * (a.Phase > .35f ? 1 : -.6f); break;
                     case AgentState.Down: g.frameA = Once(k.Down, 0); break;
                     case AgentState.GetUp: g.frameA = Once(k.GetUp, t * .5f); break;
-                    case AgentState.Dead: g.frameA = Once(k.Down, 0); g.dissolve = Mathf.Clamp01(t / 46); break;
+                    case AgentState.Float:
+                        float u = Mathf.Clamp01(t / a.Fuse); g.frameA = Loop(k.Air, own * .5f); g.tumble = -(2.2f + u * 1.3f) * (a.Phase > .35f ? 1 : -.6f); g.fill = .12f + .88f * u; g.scale *= 1 + .16f * Mathf.Sin(u * u * 9) * u + .10f * u * u * u; break;
                 }
                 g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB);
             }
@@ -74,7 +75,7 @@ namespace BloomGame
             var k = kinds[4]; ref var g = ref k.Data[k.Count++]; g = default; g.pos = o.Pos; g.yaw = o.Yaw * Mathf.Deg2Rad; g.scale = 1.95f; g.flash = o.Flash / 7f * .3f; g.tint = (float)o.Tint; float b = o.Beat, move = Mathf.Abs(o.Speed); g.frameA = Loop(k.Idle, time); g.frameB = Loop(k.March, time * 1.1f); g.blend = o.Doing == "" ? Mathf.Clamp01(move / 2) : 0; var m = k.Attack.marks;
             float Swing(float t, float wind, float act, float rest) => t < wind ? m[0] * EaseOut(t / wind) : t < wind + act ? Mathf.Lerp(m[0], m[1], (t - wind) / act) : Mathf.Lerp(m[1], m[2], Mathf.Clamp01((t - wind - act) / rest));
             if (o.Dead) { g.frameA = Once(k.Down, o.Fallen * .5f); g.dissolve = Mathf.Clamp01((o.Fallen - 40) / 130f); }
-            else if (o.Dying || o.Broken > 0) g.frameA = Once(k.Stagger, 5 + Mathf.Sin(time * 5) * 2);
+            else if (o.Dying || o.Stunned) g.frameA = Once(k.Stagger, 5 + Mathf.Sin(time * 5) * 2);
             else switch (o.Doing)
             {
                 case "slash": g.frameA = Once(k.Attack, Swing(o.T, o.Move.W, 8, o.Move.R)); break;

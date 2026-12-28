@@ -15,6 +15,12 @@ namespace BloomGame.Core
         public float Reach => EndSize > 0 ? Mathf.Lerp(Size, EndSize, Strike) : Size;
         public bool Live => T >= Windup && T < Windup + Active;
 
+        /// <summary>The tick at which this reaches a spot. Lanes travel and rings close, so that is later than the first strike.</summary>
+        public int Lands(Vector3 p)
+        {
+            var d = p - Pos; d.y = 0; float u = Shape == Zone.Lane ? (Vector3.Dot(d, Hero.Dir(Yaw)) / Size - .1f) / 1.6f : Shape == Zone.Ring && EndSize > 0 ? (d.magnitude - Size) / (EndSize - Size) : 0; return Windup + (int)(Mathf.Clamp01(u) * Active);
+        }
+
         /// <summary>Whether this spot is in danger once the attack lands, ignoring how far it has travelled.</summary>
         public bool Covers(Vector3 p) { int t = T; T = Windup + Active / 2; bool on = Hits(p); T = t; return on; }
 
@@ -32,12 +38,12 @@ namespace BloomGame.Core
     }
 
     [Serializable] public sealed class MoveDef { public string id; public float windup, active, recovery, damage; [NonSerialized] public int W, A, R; }
-    [Serializable] public sealed class BossDef { public string id; public float hp, poise; public float[] phases; public string[] patterns; public MoveDef[] moves; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); }
+    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise; public float[] phases; public string[] patterns; public MoveDef[] moves; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); }
 
     /// <summary>One boss: walks through its pattern, telegraphs, strikes, rests. Subclasses only decide where it stands and what each move does.</summary>
     public abstract class Boss
     {
-        public readonly BossDef Def; public float Hp, Poise, Yaw; public Vector3 Pos, Home; public int Phase, T, Age, Flash, HitId, Broken, Fallen; public MoveDef Move; public bool Dying, Dead; public Pigment Tint = Pigment.K;
+        public readonly BossDef Def; public float Hp, Poise, Yaw; public Vector3 Pos, Home; public int Phase, T, Age, Flash, HitId, Broken, Reeling, Fallen; public MoveDef Move; public bool Dying, Dead; public Pigment Tint = Pigment.K;
         public readonly List<Vector4> Body = new(10);      // everything a brush can touch: x, y, z, radius
         protected Rng rng; protected Hazard main; int at, rest = 50;
 
@@ -45,8 +51,9 @@ namespace BloomGame.Core
         public Vector3 Target => main?.Pos ?? Pos + Hero.Dir(Yaw) * 6;
         public float Share => Hp / Def.hp;
         public bool Attacking => Move != null && T < Move.W + Move.A;
-        public bool Resting => Broken > 0 || Move != null && T >= Move.W + Move.A;
-        public string Doing => Broken > 0 ? "broken" : Move?.id ?? "";
+        public bool Stunned => Broken > 0 || Reeling > 0;
+        public bool Resting => Stunned || Move != null && T >= Move.W + Move.A;
+        public string Doing => Stunned ? "broken" : Move?.id ?? "";
         /// <summary>0..1 through the wind-up, 1..2 through the strike, 2..3 through the recovery.</summary>
         public float Beat => Move == null ? 0 : T < Move.W ? (float)T / Move.W : T < Move.W + Move.A ? 1 + (T - Move.W) / (float)Move.A : 2 + (T - Move.W - Move.A) / (float)Mathf.Max(1, Move.R);
         protected virtual float Leash => 26;
@@ -60,6 +67,7 @@ namespace BloomGame.Core
             Age++; if (Flash > 0) Flash--;
             if (Dead) { Fallen++; Shape(b); return; }
             if (Broken > 0) { if (--Broken == 0) { Poise = Def.poise; Finish(20); } Rest(b); }
+            else if (Reeling > 0) { if (--Reeling == 0) Finish(24); Rest(b); }
             else if (Move == null) { Stalk(b); if (--rest <= 0 && b.Hero.Mode != HeroMode.Dead && Ready(b)) Begin(b); }
             else
             {
@@ -86,10 +94,21 @@ namespace BloomGame.Core
 
         public void Hurt(Battle b, float dmg, float poise, Pigment tint)
         {
-            if (Dying || Dead) return; float k = Broken > 0 ? 1.35f : Weak; Hp -= dmg * k; Flash = 7; Tint = tint; b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: dmg * k);
-            if (Broken == 0) { Poise -= poise; if (Poise <= 0) { Broken = 190; Move = null; main = null; b.Hazards.Clear(); b.Emit(EventKind.BossBreak, tint, Pos, foe: Id); } }
+            if (Dying || Dead) return; float k = Broken > 0 ? 1.35f : Reeling > 0 ? 1.2f : Weak; Hp -= dmg * k; Flash = 7; Tint = tint; b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: dmg * k);
+            Wear(b, poise, tint);
             if (Hp <= 0) { Hp = 0; Dying = true; b.Hazards.Clear(); b.Emit(EventKind.FinalOffer, tint, Pos, foe: Id); return; }
             if (Phase + 1 < Def.phases.Length && Share < Def.phases[Phase + 1]) { Phase++; at = 0; b.Hazards.Clear(); if (Broken == 0) Finish(70); b.Emit(EventKind.BossPhase, tint, Pos, foe: Id, count: Phase); }
+        }
+
+        void Wear(Battle b, float poise, Pigment tint)
+        {
+            if (Broken > 0) return; Poise -= poise; if (Poise > 0) return; Broken = 190; Reeling = 0; Move = null; main = null; b.Hazards.Clear(); b.Emit(EventKind.BossBreak, tint, Pos, foe: Id);
+        }
+
+        /// <summary>A counter throws the boss out of whatever it was doing.</summary>
+        public void Reel(Battle b, Pigment tint)
+        {
+            if (Dying || Dead || Broken > 0) return; Reeling = GameData.Ticks(Def.reelMs); Move = null; main = null; b.Hazards.Clear(); Flash = 7; b.Emit(EventKind.Reel, tint, Pos, foe: Id); Wear(b, Def.poise * Def.reelPoise, tint);
         }
 
         protected virtual float Weak => Attacking ? .8f : 1;
@@ -114,7 +133,7 @@ namespace BloomGame.Core
         protected override bool Ready(Battle b) => ToHero(b).magnitude < 13;
         protected override void Stalk(Battle b)
         {
-            Face(b, 5); var d = ToHero(b); float gap = d.magnitude - 5; Speed = Mathf.Lerp(Speed, d.magnitude > 30 ? 0 : Mathf.Clamp(gap, -2, 5), .1f); Pos += Hero.Dir(Yaw) * (Speed / 60);
+            Pos.y = 0; Face(b, 5); var d = ToHero(b); float gap = d.magnitude - 5; Speed = Mathf.Lerp(Speed, d.magnitude > 30 ? 0 : Mathf.Clamp(gap, -2, 5), .1f); Pos += Hero.Dir(Yaw) * (Speed / 60);
         }
 
         protected override void Open(Battle b, string move)
@@ -137,6 +156,7 @@ namespace BloomGame.Core
             if (move == "order" && T == Move.W - 14) b.SpawnFile(Pos + Hero.Dir(Yaw + 180) * 4 + Hero.Dir(Yaw + 90) * 2, 0, 10);
         }
 
+        protected override void Rest(Battle b) => Pos.y = Mathf.MoveTowards(Pos.y, 0, .3f);
         protected override void Shape(Battle b) { Body.Clear(); Body.Add(new Vector4(Pos.x, Pos.y + 1.2f, Pos.z, 1.3f)); }
     }
 

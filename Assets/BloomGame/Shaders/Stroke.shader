@@ -44,7 +44,8 @@ Shader "BloomGame/Stroke"
                 float3 c = Body(s, i.uv.y, foam);
                 float head = exp(-(_Reveal - i.uv.x) * i.uv.z * .9) * (1 - _Erode);
                 if (_Pig != 8) c = lerp(c, 1, head * .28); else c += head * .3;
-                return float4(Aerial(c, i.ws), a * _Alpha * i.color.a);
+                if (_BloomFocus.y > 0) return float4(.80, .02, .015, a * _Alpha * i.color.a);      // the only colour in a counter's black and white frame
+                return float4(Aerial(c, i.ws, 1), a * _Alpha * i.color.a);
             }
             ENDHLSL
         }

@@ -6,6 +6,8 @@ namespace BloomGame
     /// <summary>Sound, light, shake and ink for everything the rules report.</summary>
     public sealed partial class Game
     {
+        static readonly int[] scale = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24 }; int touches, popN; float popT = -9, focusT, focus, impact;
+
         void React(in SimEvent e)
         {
             var h = battle.Hero; float pan = Mathf.Clamp(Vector3.Dot(e.Pos - h.Pos, Cam.transform.right) / 14, -.7f, .7f), far = 1 / (1 + (e.Pos - h.Pos).magnitude * .09f);
@@ -19,16 +21,29 @@ namespace BloomGame
                     bool big = e.Strike.stop >= 65; if (strikeStop < 3) { Stop(e.Strike.stop * (strikeStop == 0 ? .6f : .2f)); strikeStop++; }
                     sfx.Play(big ? "hit_big" : "hit", .75f + Mathf.Min(e.Count, 10) * .03f, 1, .055f); sfx.Play("splat", .5f, 1, .07f); rig.Shake(e.Strike.shake * (big ? .9f : .5f)); if (big) rig.Kick(.6f);
                     Rumble(big ? .8f : .3f, big ? .7f : .35f, big ? .18f : .08f); fx.Splash(e.Pos, e.Dir, e.Pigment, Mathf.Min(6 + e.Count * 3, 42), big ? 1.25f : .9f); break;
-                case EventKind.Kill:
-                    fx.Splash(e.Pos, e.Dir, e.Pigment, 5, 1); strokes.Blot(e.Pos + e.Dir * rng.Range(.4f, 1.8f), Color.Lerp(Look.Of(e.Pigment), Look.Ink, rng.Value < .35f ? .75f : .1f), rng.Range(.55f, 1.35f)); if (e.Count == 3) { sfx.Play("slam"); rig.Shake(.5f); Stop(90); strokes.Blot(e.Pos, Look.Of(e.Pigment), 3.4f); fx.Petals(e.Pos, 2, e.Pigment, 40); } break;
+                case EventKind.Touch: if (touches++ < 14) { signs.Splat(e.Pos + new Vector3(rng.Range(-.3f, .3f), 1.05f * e.Size + rng.Range(-.3f, .4f), rng.Range(-.3f, .3f)), Look.Of(e.Pigment), rng.Range(.75f, 1.25f) * Mathf.Sqrt(e.Size), clock); fx.Splash(e.Pos, e.Dir, e.Pigment, 2, .9f); } break;
+                case EventKind.Kill: strokes.Blot(e.Pos + e.Dir * rng.Range(.4f, 1.8f), Color.Lerp(Look.Of(e.Pigment), Look.Ink, rng.Value < .35f ? .75f : .1f), rng.Range(.45f, 1)); if (e.Count == 3) { sfx.Play("slam"); rig.Shake(.5f); Stop(90); } break;
+                case EventKind.Bloom:      // a beaten soldier becomes a splash and living things in the colour that beat it; a note climbs with each one
+                    var mid = e.Pos + Vector3.up * (.95f * e.Size); var floor = new Vector3(e.Pos.x, 0, e.Pos.z); flock.Release(mid, e.Dir, e.Pigment, e.Size, clock); signs.Puff(mid, Look.Of(e.Pigment), 1.15f * e.Size, clock); signs.Splat(mid, Look.Of(e.Pigment), 1.5f * e.Size, clock, .34f); fx.Splash(e.Pos + Vector3.up * (.3f * e.Size), Vector3.zero, e.Pigment, e.Size > 1.4f ? 40 : 5, .8f * e.Size); fx.Petals(mid, .3f, e.Pigment, e.Size > 1.4f ? 40 : 3);
+                    strokes.Blot(floor, Look.Of(e.Pigment), rng.Range(.7f, 1.5f) * e.Size); if (rng.Value < .3f) flora.Grow(e.Pigment, floor, clock + .1f, ref rng); popN = clock - popT > .9f ? 0 : popN + 1; if (clock - popT > .028f) { popT = clock; sfx.Play("pop", .75f * far + .15f, Mathf.Pow(2, scale[Mathf.Min(popN, scale.Length - 1) - (popN >= scale.Length ? popN % 4 : 0)] / 12f), .025f, pan, true); }
+                    if (e.Size > 1.4f) { sfx.Play("blast"); rig.Shake(.3f); } break;
                 case EventKind.BodyHit: sfx.Play("body", .6f * far, 1, .07f, pan); fx.Splash(e.Pos, Vector3.zero, e.Pigment, 3, .6f); break;
                 case EventKind.GuardBlock: sfx.Play("block", .8f * far, 1, .07f, pan); break;
                 case EventKind.Blast: strokes.Burst(e, clock); fx.Petals(e.Pos, 2.5f, e.Pigment, 14); fx.Splash(e.Pos, e.Dir, e.Pigment, 18, 1.1f); sfx.Play("blast", .8f, 1, .08f); rig.Shake(.22f); break;
-                case EventKind.HeroHurt: hud.Hurt(); hero.Flash(1); sfx.Play("hurt"); rig.Shake(e.Size > 90 ? .8f : .4f); Stop(e.Size > 90 ? 90 : 40); Rumble(.9f, .4f, .2f); fx.Splash(e.Pos, e.Dir, Pigment.R, 10, .8f); wounds++; break;
+                case EventKind.HeroHurt: hud.Hurt(Mathf.DeltaAngle(rig.Yaw, Hero.YawOf(-e.Dir))); hero.Flash(1); sfx.Play("hurt"); rig.Shake(e.Size > 90 ? .8f : .4f); Stop(e.Size > 90 ? 90 : 40); Rumble(.9f, .4f, .2f); fx.Splash(e.Pos, e.Dir, Pigment.R, 10, .8f); wounds++; break;
                 case EventKind.HeroDead: slowT = .6f; hud.Banner("banner.fallen", Look.Ink); sfx.Play("fallen"); if (chapter != null) hud.Line("story.loss"); break;
                 case EventKind.HeroRevive: hud.Banner("banner.again", Look.Of(Pigment.R)); hero.Flash(1); fx.Petals(e.Pos, 2, Pigment.R, 50); break;
                 case EventKind.Dodge: sfx.Play("dodge", .8f); fx.Splash(e.Pos, -e.Dir, e.Pigment, 6, .5f); break;
-                case EventKind.PerfectDodge: slowT = .38f; hud.Banner("banner.perfect", Look.Ink); sfx.Play("perfect"); hero.Flash(.8f); rig.Kick(.8f); Rumble(.2f, .9f, .15f); strokes.Blot(e.Pos, Look.Of(Pigment.K), 2.2f, .7f); break;
+                case EventKind.Cue: float high = battle.Boss is { Dead: false } bo && (e.Pos - bo.Pos).sqrMagnitude < 1 ? 3.1f : 1.9f; signs.Glint(e.Pos + (h.Pos - e.Pos).normalized * .5f + Vector3.up * high, high * .55f, clock); sfx.Play("cue", .8f, 1, .07f, pan); break;
+                case EventKind.PerfectDodge:      // the blow cuts only the ink she leaves behind; the world loses its colour and waits
+                    slowT = focusT = .55f; hud.Banner("banner.perfect", Look.Ink); sfx.Play("perfect"); rig.Kick(.9f); Rumble(.2f, .9f, .15f); hero.Trace(Look.Of(Pigment.K), clock, .60f, e.Pos); strokes.Blot(e.Pos, Look.Of(Pigment.K), 1.8f, .7f); var chest = e.Pos + Vector3.up * 1.05f; var slant = Vector3.Cross(e.Dir, Vector3.up) + Vector3.up * .55f; signs.Cut(chest - slant * 1.7f, chest + slant * 1.7f, .10f, Look.Of(Pigment.W), clock, .22f); signs.Splat(chest, Look.Of(Pigment.K), 2.1f, clock, .4f); signs.Puff(chest, Look.Of(Pigment.K), 2.6f, clock, .5f); flock.Butterflies(chest, Pigment.K, 7, clock + .05f); break;
+                case EventKind.Counter: slowT = 0; slow = 1; focusT = .30f; hero.Trace(Look.Of(Pigment.K), clock, .35f); sfx.Play("counter"); rig.Kick(.7f); Rumble(.3f, .6f, .1f); if (e.Size > 1) for (int n = -2; n <= 2; n++) { var a = e.Pos + Vector3.Cross(Vector3.up, e.Dir) * (n * .45f) + Vector3.up * (1 + .35f * (n % 2)); signs.Cut(a - e.Dir * .5f, a + e.Dir * (e.Size + 1.5f), .09f, Look.Of(Pigment.K), clock, .26f); } break;
+                case EventKind.CounterHit:
+                    if (Store.Settings.flashes) impact = .055f; slowT = .20f; focusT = .28f; Stop(150, .28f); rig.Shake(.85f); rig.Kick(1.7f); Rumble(1, 1, .28f); hud.Banner("banner.counter", Look.Of(Pigment.R)); sfx.Play("counter_hit"); sfx.Play("slam", .8f); sfx.Play("birds", .8f); var hub = e.Pos + Vector3.up * 1.1f; var across = Vector3.Cross(e.Dir, Vector3.up) + Vector3.up * .35f;
+                    signs.Cut(hub - across * 6, hub + across * 6, .17f, Look.Of(Pigment.K), clock, .34f); signs.Splat(hub, Look.Of(Pigment.K), 3.6f, clock, .42f); signs.Splat(hub, Look.Of(h.Base), 2.5f, clock + .05f, .38f); signs.Puff(hub, Look.Of(Pigment.K), 5.5f, clock, .45f); fx.Splash(e.Pos, e.Dir, Pigment.K, 46, 1.9f); strokes.Blot(e.Pos, Look.Of(Pigment.K), 2.8f); flock.Birds(hub, Pigment.K, 5, clock); flock.Butterflies(hub, h.Base, 6, clock); break;
+                case EventKind.Reel: sfx.Play("reel"); rig.Shake(.4f); signs.Splat(e.Pos + Vector3.up * 2.4f, Look.Of(e.Pigment), 3, clock, .45f); fx.Splash(e.Pos + Vector3.up, Vector3.zero, Pigment.K, 40, 1.8f); break;
+                case EventKind.Great: slowT = Mathf.Max(slowT, .22f); hud.Shout(Loc.Get("banner.great").Replace("{count}", e.Count.ToString()), Look.Of(e.Pigment == Pigment.W ? Pigment.Y : e.Pigment)); sfx.Play("great"); rig.Kick(.8f); fx.Petals(e.Pos, 4, e.Pigment, 50); break;
+                case EventKind.Flow: hud.Milestone(); sfx.Play("flow"); flock.Butterflies(h.Pos + Vector3.up, e.Pigment, 10, clock); fx.Petals(h.Pos, 1.5f, e.Pigment, 24); break;
                 case EventKind.Jump: hero.OneShot("Jump"); sfx.Play("jump", .7f); break;
                 case EventKind.Land: if (h.Mode != HeroMode.Strike) hero.OneShot("Land"); sfx.Play("land", .6f); break;
                 case EventKind.SurfStart: rig.Kick(.7f); sfx.Play("water"); wake = h.Pos; break;
@@ -45,10 +60,10 @@ namespace BloomGame
                 case EventKind.HazardHit:
                     strokes.Slash(e, clock); float weight = Mathf.Clamp01(e.Size / 12) * far; sfx.Play("slam", .5f + weight, 1, .08f, pan); rig.Shake(.25f + .55f * weight); Rumble(.7f * weight, .3f * weight, .15f); bool lane = e.Count == (int)Zone.Lane;
                     for (int n = 0; n < 4; n++) fx.Splash(e.Pos + (lane ? e.Dir * (e.Size * (n + .5f) / 4) : Hero.Dir(n * 90) * (e.Size * .5f)), Vector3.zero, battle.Boss is General ? Pigment.K : Pigment.B, 12, 1.3f); break;
-                case EventKind.BossHit: bossView.Paint(h.Pos + h.Forward * 2.5f, e.Pigment); break;
+                case EventKind.BossHit: bossView.Paint(h.Pos + h.Forward * 2.5f, e.Pigment); var blow = h.Pos + h.Forward * 2.6f + Vector3.up * rng.Range(1, 2.2f); signs.Splat(blow, Look.Of(e.Pigment), rng.Range(1.5f, 2.2f), clock, .28f); fx.Splash(blow, -h.Forward, e.Pigment, 8, 1.1f); break;
                 case EventKind.BossBreak: hud.Banner("banner.broken", Look.Of(Pigment.Y)); slowT = .5f; Stop(110, .2f); sfx.Play("blast"); rig.Shake(.8f); rig.Kick(1); Rumble(1, .8f, .3f); fx.Splash(e.Pos + Vector3.up, Vector3.zero, e.Pigment, 60, 1.8f); fx.Petals(e.Pos, 4, e.Pigment, 60); break;
                 case EventKind.BossPhase: slowT = .4f; sfx.Play(battle.Boss is Wolf ? "howl" : battle.Boss is Serpent ? "roar_serpent" : "roar_general"); rig.Shake(.7f); strokes.Blot(e.Pos, Look.Of(e.Pigment), 7, .7f); fx.Petals(e.Pos, 6, e.Pigment, 70); break;
-                case EventKind.FinalOffer: slowT = .3f; sfx.Play("perfect"); Rumble(.4f, .4f, .4f); break;
+                case EventKind.FinalOffer: slowT = .3f; sfx.Play("final"); Rumble(.4f, .4f, .4f); break;
                 case EventKind.FinalStroke: slowT = 1.1f; Stop(130, .3f); sfx.Play("white"); sfx.Play("ascend"); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f); strokes.Finale(new Vector3(e.Pos.x, 0, e.Pos.z), e.Pigment, clock); fx.Petals(e.Pos + Vector3.up * 2, 7, e.Pigment, 220); fx.Splash(e.Pos + Vector3.up * 2, Vector3.zero, e.Pigment, 90, 2.4f); break;
             }
         }

@@ -12,11 +12,11 @@ namespace BloomGame
 
         public Sfx(ArtCatalog art) { go = new GameObject("Audio"); for (int k = 0; k < voices.Length; k++) { voices[k] = go.AddComponent<AudioSource>(); voices[k].playOnAwake = false; } foreach (var g in art.sounds) groups[g.name] = g; }
 
-        public void Play(string name, float volume = 1, float pitch = 1, float gap = .05f, float pan = 0)
+        public void Play(string name, float volume = 1, float pitch = 1, float gap = .05f, float pan = 0, bool exact = false)
         {
             if (!groups.TryGetValue(name, out var g) || g.clips.Length == 0) return;
             float t = Time.unscaledTime; if (last.TryGetValue(name, out var l) && t - l < gap) return; last[name] = t;
-            var v = voices[next]; next = (next + 1) % voices.Length; v.clip = g.clips[Random.Range(0, g.clips.Length)]; v.volume = g.volume * volume * Master; v.pitch = pitch * Random.Range(.94f, 1.06f); v.panStereo = pan; v.Play();
+            var v = voices[next]; next = (next + 1) % voices.Length; v.clip = g.clips[Random.Range(0, g.clips.Length)]; v.volume = g.volume * volume * Master; v.pitch = exact ? pitch : pitch * Random.Range(.94f, 1.06f); v.panStereo = pan; v.Play();
         }
 
         public void Loop(string name, float volume)

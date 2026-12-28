@@ -102,7 +102,7 @@ hud.rank,Inspiration,hud
 hud.final,Choose the final stroke,hud
 hint.red,Press {action} to sweep the line.,hint
 hint.surf,Hold {action} after dodging to surf.,hint
-hint.black,Dodge just before impact. Strike to release the ink.,hint
+hint.black,Dodge just before impact. Point and strike to counter.,hint
 hint.harmony,Land three different colours to earn white.,hint
 reward.choose,Choose one,reward
 reward.retain,Keep and strengthen,reward
@@ -159,7 +159,9 @@ story.first,Do you remember your first flower?,Dialogue
 story.end,What shall we paint today?,Dialogue
 hud.hitlabel,HITS,hud
 hud.ko,KO,hud
-banner.perfect,COUNTER,Perfect dodge
+banner.perfect,PERFECT,Perfect dodge
+banner.counter,COUNTER,The black strike after a perfect dodge
+banner.great,{count} IN ONE STROKE,Many enemies beaten at once
 banner.goddess,GODDESS,Transformation
 banner.fallen,UNFINISHED,Defeat
 banner.again,BEGIN AGAIN,Return after defeat
@@ -210,9 +212,10 @@ pause.skip,Skip the lessons,slice
 pause.finish,Finish the painting,slice
 settings.flashes,Damage flash,slice
 settings.rumble,Vibration,slice
+settings.hints,Dodge hints,slice
 settings.look,Camera speed,slice
 settings.invert,Invert camera up and down,slice
-help.text,"{Red}  Red: wide arcs\n{Green}  Green: gathers and holds the crowd\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge.\n{Goddess}  Goddess. Uses three charges.\n\nPress two different colours in a row to mix them.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then strike: black ink.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
+help.text,"{Red}  Red: wide arcs\n{Green}  Green: gathers and holds the crowd\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge.\n{Goddess}  Goddess. Uses three charges.\n\nPress two different colours in a row to mix them.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
 aim.arrive,Break through the army,slice
 aim.waves,Hold the inkwell,slice
 aim.left,Left,slice
@@ -240,8 +243,8 @@ learn.jump,Jump strike,slice
 learn.jump.text,"Press {Jump}, then {Red} while you are in the air.",slice
 learn.dodge,Dodge,slice
 learn.dodge.text,The hit is about to land. Press {Dodge} now!,slice
-learn.black,Black ink,slice
-learn.black.text,That perfect dodge filled your brush with black ink. Press any colour to release it.,slice
+learn.black,Counter,slice
+learn.black.text,Your brush is full of black ink. Point at an enemy with {Move} and press any colour to counter.,slice
 learn.surf,Surf,slice
 learn.surf.text,Press {Dodge} and keep holding it. Steer with {Move} and ride through them.,slice
 learn.goddess,Goddess,slice
@@ -267,6 +270,18 @@ done.ko,Soldiers,slice
 done.best,Longest combo,slice
 done.cards,Cards,slice
 painting.other,Another arrangement,slice
+memory.perfect,Perfect dodge,Caption in the timelapse
+memory.counter,Counter,Caption in the timelapse
+memory.great,{count} in one stroke,Caption in the timelapse
+memory.flow,{count} hits in a row,Caption in the timelapse
+memory.ride,{count} seconds on the brush,Caption in the timelapse
+memory.oni,An Oni fell here,Caption in the timelapse
+memory.falls,She fell and stood up,Caption in the timelapse
+memory.well,The colour came back,Caption in the timelapse
+memory.goddess,Goddess,Caption in the timelapse
+memory.general,The General,Caption in the timelapse
+memory.serpent,The River Serpent,Caption in the timelapse
+memory.wolf,The Moon Devourer,Caption in the timelapse
 painting.save,Save picture,slice
 painting.fresh,New battle,slice
 gallery.empty,No paintings yet. Finish a scroll to hang the first one.,slice

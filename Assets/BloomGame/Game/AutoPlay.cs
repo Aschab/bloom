@@ -34,7 +34,7 @@ namespace BloomGame
             }
         }
 
-        /// <summary>Script letters: R G B strike, J jump, D dodge, S surf for a second, W white modifier for the next strike, F goddess, . wait. Without a script it plays on its own.</summary>
+        /// <summary>Script letters: R G B strike, J jump, D dodge, S surf for a second, W white modifier for the next strike, F goddess, K black ink, P waits for an attack and dodges it, . wait. Without a script it plays on its own.</summary>
         public InputFrame Next(Battle b, float yaw)
         {
             tick++; if (game.Lesson != null) return player.Learn(game.Lesson, yaw); if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (script.Length == 0) return player.Next(b, yaw);
@@ -43,7 +43,7 @@ namespace BloomGame
             if (idle > 0) { idle--; f.HoldDodge = holding; if (holding) f.Move = Hero.Dir(h.Yaw + 28); return f; }
             holding = false; if (h.Mode is not (HeroMode.Free or HeroMode.Strike) || (h.Mode == HeroMode.Strike && h.StrikeT < h.Strike.S + h.Strike.A)) return f;
             char c = script[at++ % script.Length]; if (c == 'W') { f.White = true; h.White = 3; c = script[at++ % script.Length]; }
-            switch (c) { case 'R': f.R = true; break; case 'G': f.G = true; break; case 'B': f.B = true; break; case 'J': f.Jump = true; idle = 12; return f; case 'D': f.Dodge = true; idle = 20; return f; case 'S': f.Dodge = f.HoldDodge = holding = true; idle = 80; return f; case 'F': h.White = 3; f.Goddess = true; idle = 40; return f; case 'K': h.Ink = 60; return f; default: idle = 20; return f; }
+            switch (c) { case 'R': f.R = true; break; case 'G': f.G = true; break; case 'B': f.B = true; break; case 'J': f.Jump = true; idle = 12; return f; case 'D': f.Dodge = true; idle = 20; return f; case 'S': f.Dodge = f.HoldDodge = holding = true; idle = 80; return f; case 'F': h.White = 3; f.Goddess = true; idle = 40; return f; case 'K': h.Ink = 160; h.Rival = h.Pos + near; h.RivalIsBoss = false; idle = 22; return f; case 'P': foreach (var t in b.Threats) if (t.Sure && t.Left is > 0 and < 7) { f.Dodge = true; idle = 26; return f; } at--; f.Move = default; return f; default: idle = 20; return f; }
             idle = 14; return f;
         }
         bool holding;

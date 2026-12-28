@@ -1,0 +1,50 @@
+slot;volume;order;placeholder;when;feel
+perfect;0.8;1;MAGIC_SPELL_Snappy_Distancing;You dodge at the last moment and time slows down;A held breath: one bright strike, then the world goes under water. Must cut through a crowd. 0.5 to 1 s
+counter;0.9;1;SWORD_Hit_Sword_Hard_RR10;You release the black ink and dash at the enemy;A blade drawn and a heavy brush swing in one gesture. Starts at once, no fade in. 0.3 to 0.6 s
+counter_hit;1;1;IMPACT_Metal_Cling_Deep;The counter lands: black and white frame, everyone nearby is stunned;The biggest hit of normal play. Deep drum, ink bursting, a short metal ring. 0.6 to 1.2 s
+cue;0.5;1;SWORD_Hit_Sword_RR2,SWORD_Hit_Sword_RR9;An enemy weapon glints: press dodge now (a quarter of a second before the hit);Short and high, a clear "ting" that never tires. It plays very often. Under 0.2 s
+hit;0.55;2;IMPACT_Punch_0;The brush hits soldiers (the most heard sound of the game);A wet brush slapping paper with some weight. Soft top end. 4 to 6 variations. 0.1 to 0.2 s
+hit_big;0.75;2;IMPACT_Punch_1,IMPACT_Generic_14,IMPACT_Generic_15;The third strike of a colour lands;Same family as hit, deeper and wider. 3 or 4 variations. 0.2 to 0.4 s
+pop;0.55;2;NOTIFICATION_Pop_02,NOTIFICATION_Pop_10;A beaten soldier bursts into butterflies, petals or fish;A drop of water or a soft pluck, on one clean note (C). The game plays it higher with every soldier, up a five note scale. 0.1 to 0.3 s
+swing_red;0.8;2;WHOOSH_Air_Slow;Red strike, wide arc;A big wet brush through air, slow and heavy. 3 variations. 0.3 s
+swing_green;0.75;2;WHOOSH_Air_Fast_Wind;Green strike, pulls the crowd in;Leaves and wind being gathered inwards. 3 variations. 0.3 s
+swing_blue;0.7;2;WHOOSH_Air_Very_Fast;Blue strike, dashes through a line;Quick water, like a small wave. 3 variations. 0.2 s
+swing_big;1;2;WHOOSH_Wide_Deep,WHOOSH_Deep_Smooth;White and black strikes begin;Very wide and deep. The air itself moves. 0.5 s
+dodge;0.8;2;WHOOSH_Air_Super_Fast;Every dodge;Cloth and air, light, short. 3 variations. 0.15 s
+hurt;0.9;2;IMPACT_Punch_16;The girl is hit;Clearly different from every hit you give: dull, close, a little painful. 0.3 s
+charge;0.6;3;MUSIC_EFFECT_Bell_Voice_Positive_08;A white charge is earned, a lesson is finished;A small temple bell that rises. 0.8 s
+white;0.7;3;MAGIC_SPELL_Dark;A white strike goes off;Gold and light: a choir or bowl that opens up. 1 s
+ascend;1;3;MAGIC_SPELL_Attacking;She becomes the Goddess, an inkwell is restored;The most beautiful sound of the game. 2 to 3 s
+great;0.6;3;MUSIC_EFFECT_Solo_Harp_Positive_07;Twelve or more beaten with one stroke;A short proud phrase of koto or harp. 1 s
+flow;0.5;3;MUSIC_EFFECT_Solo_Harp_Positive_14;The combo reaches 50, 100, 200...;A lighter version of great. 0.8 s
+splat;0.6;3;GORE_;Ink splashing when soldiers are hit (plays under hit);Thick ink on paper, never gore. 4 variations. 0.2 s
+water;0.5;3;IMPACT_Water_Whoosh;Blue and cyan strikes, start of surfing;A small wave breaking. 0.4 s
+blast;0.8;3;IMPACT_Generic_17,IMPACT_Water_Thump;Colour explosions and area effects;A bag of pigment bursting. 0.5 s
+slam;0.9;3;IMPACT_Stone_Deep,IMPACT_Stone_On_Stone;Giants and bosses hit the ground, jump strike;Stone and a big drum. 0.6 s
+body;0.5;4;IMPACT_Generic_03,IMPACT_Generic_08;A thrown soldier knocks others over;Soft and hollow, like a straw doll. 0.2 s
+block;0.8;4;IMPACT_Wood;A parasol soldier blocks;Oiled paper and bamboo. Says "break this guard". 0.2 s
+reel;0.8;4;SWORD_Hit_Armor_Hard_RR10;A counter throws a boss out of its attack;Armour cracking. 0.6 s
+enemy;0.6;4;WHOOSH_Short;A soldier strikes;A thin spear through air. Quiet. 0.15 s
+arrow;0.6;4;BOW_;An archer lets go;A bowstring, dry. 0.3 s
+birds;0.4;4;WING_FLAP_Bird_Flock;Black birds fly out of a counter;A few wings leaving at once. 0.6 s
+jump;0.7;4;FABRIC_Flap;Jump;Sleeves catching air. 0.2 s
+land;0.7;4;IMPACT_Generic_Soft;Landing;Straw sandals on paper. 0.15 s
+surf;0.55;4;SWIM_;Surfing on the brush, looped;Continuous running water, must loop without a click. 4 to 10 s
+fallen;0.7;4;MUSIC_EFFECT_Orchestral;She falls;Sad but kind: the painting stays open. 2 s
+final;0.7;4;MUSIC_EFFECT_Bell_Voice_Positive_05;A boss kneels and you choose the last colour;Suspense, everything waits for you. 1 to 2 s
+roar_general;0.8;5;MONSTER_Effort;The General attacks;A masked samurai's shout. 3 variations. 0.6 s
+roar_serpent;1;5;ANIMAL_Dragon;The River Serpent attacks or enters;A river that growls. 3 variations. 1 s
+roar_wolf;0.9;5;ANIMAL_Tiger;The Moon Devourer attacks;Huge, low, close to the microphone. 3 variations. 1 s
+howl;1;5;ANIMAL_Wolf_Howl;The wolf enters, changes phase or howls a ring;A long howl over a lake at night. 3 s
+wolf_end;1;5;ANIMAL_Wolf_Death;The wolf is painted;Relief, not pain: it lets go of the moon. 2 s
+ui_move;0.35;5;BUTTON_Click_Organic;Moving in a menu;A finger on paper. Very quiet. 0.05 s
+ui_go;0.5;5;BOOK_Turn;Confirm;A page or a scroll. 0.3 s
+ui_back;0.4;5;BUTTON_Deep;Back;The same, lower. 0.2 s
+wind;0.5;5;AMBIENCE_;Always, under everything, looped;Air over a wide valley, a few birds. 20 to 60 s
+drums;0.42;3;Combat Drums;Added on top of the valley music when many enemies are near, looped;Taiko only, same tempo and key as music.valley so both can play together. 30 to 60 s
+music.valley;0.55;3;Surface Exploration;Walking and fighting in the valley, looped;Curious and warm, room for the drums. 2 to 3 min
+music.general;0.6;4;Boss Battle 3;The General, looped;A duel with respect. Shakuhachi and taiko. 1.5 to 2 min
+music.serpent;0.6;4;Boss Battle 1;The River Serpent, looped;Flowing and dangerous. 1.5 to 2 min
+music.wolf;0.7;4;Epic Combat;The Moon Devourer, looped;The peak of the chapter: huge, sad and beautiful. 2 to 3 min
+music.title;0.7;4;Calm Ambient;Title screen, looped;The main theme. One melody people can hum. 1 to 2 min
+music.painting;0.7;4;Very Sparse;Your painting is drawn and shown, looped;The main theme, alone on one instrument. The first 10 s matter most: they play under the timelapse. 1 to 2 min

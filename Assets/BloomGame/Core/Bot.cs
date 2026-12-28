@@ -14,10 +14,9 @@ namespace BloomGame.Core
             for (int k = 0; k < b.Count; k++)
             {
                 ref var a = ref b.Agents[k]; if (!Battle.Hittable(a)) continue; var d = a.Pos - h.Pos; d.y = 0; float w = d.sqrMagnitude * (c?.Active is { Def: { kind: "well" } } && a.Group == 0 ? 6 : 1); if (w < best) { best = w; near = d; }
-                var e = b.Def(a); if (a.State == AgentState.Attack && a.T > e.Windup - 6 && a.T <= e.Windup && d.sqrMagnitude < 40) threat = true;
             }
             if (b.Boss is { Dead: false } boss) { best = 1e9f; foreach (var p in boss.Body) { var d = (Vector3)p - h.Pos; d.y = 0; float m = Mathf.Max(0, d.magnitude - p.w); if (m * m < best) { best = m * m; near = d; } } }
-            foreach (var z in b.Hazards) if (z.T > z.Windup - 6 && z.T <= z.Windup + 1 && z.Covers(h.Pos)) threat = true;
+            foreach (var t in b.Threats) if (t.Sure && t.Left is > 0 and < 6) threat = true;
             var goal = Goal(b, c, best); if (goal != Vector3.zero) near = goal;
             if (goal != Vector3.zero || best > 9) f.Move = near.normalized; if (tick < 60) return f;
             if (h.White >= 3 && h.Divine == 0 && tick % 200 < 20) f.Goddess = true;

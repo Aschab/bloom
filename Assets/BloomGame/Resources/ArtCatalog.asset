@@ -50501,10 +50501,52 @@ MonoBehaviour:
   warning: {fileID: 2100000, guid: b66e241dea7ab4587bd2782ed1cb39c8, type: 2}
   sky: {fileID: 2100000, guid: 875f34d2cefd74787897b6bac15d8851, type: 2}
   painting: {fileID: 2100000, guid: db8a3a2c486cc419da8c0d513ceb5ed0, type: 2}
+  sign: {fileID: 2100000, guid: 659584ccab86e4b7a8534052d2107ac3, type: 2}
+  flock: {fileID: 2100000, guid: 7a0a8045d7b5d4fb195c460d1d6d1b0e, type: 2}
   uiBlob: {fileID: 2800000, guid: e7909a6fed4a84e5aa63809fd0b7fa9c, type: 3}
   uiBar: {fileID: 2800000, guid: fdf687e5ffd0a48d4ade41f3e7e6878f, type: 3}
   uiRing: {fileID: 2800000, guid: 5e7a07cc33db445998a4aa55da14cdd5, type: 3}
   sounds:
+  - name: perfect
+    clips:
+    - {fileID: 8300000, guid: 6cceb3d7693ba594a9f6066b0cf38b0d, type: 3}
+    volume: 0.8
+  - name: counter
+    clips:
+    - {fileID: 8300000, guid: fbf11e428ccade448817bed9200efbf0, type: 3}
+    volume: 0.9
+  - name: counter_hit
+    clips:
+    - {fileID: 8300000, guid: 65ce98957994a0d4783287e799023e6c, type: 3}
+    volume: 1
+  - name: cue
+    clips:
+    - {fileID: 8300000, guid: a8bb10c5b243aa0469a46b0be049329c, type: 3}
+    - {fileID: 8300000, guid: 02eb676060d152a4c947f7f59c2742c0, type: 3}
+    volume: 0.5
+  - name: hit
+    clips:
+    - {fileID: 8300000, guid: 0fa388113251251409753109e55f1486, type: 3}
+    - {fileID: 8300000, guid: f4724a730bec6b847bb772b5c9bfe307, type: 3}
+    - {fileID: 8300000, guid: defc80bb8aa88ef47a11b08bcb27e6ef, type: 3}
+    - {fileID: 8300000, guid: 1bfd4d55466a0b74db67b0624c578a84, type: 3}
+    - {fileID: 8300000, guid: 8d5e47a80eda8864ea2117941af7352c, type: 3}
+    volume: 0.55
+  - name: hit_big
+    clips:
+    - {fileID: 8300000, guid: 280040a692d9c8a4f8d9933092408cf0, type: 3}
+    - {fileID: 8300000, guid: 80697af7158f2fa4ea08d0c52ba9f12d, type: 3}
+    - {fileID: 8300000, guid: 8a0eedf7d914bc748a8ee5ecf7c9acd0, type: 3}
+    - {fileID: 8300000, guid: 4c49142e3b5ecaa4f984396404ae1b52, type: 3}
+    - {fileID: 8300000, guid: 8ac8e48a19ef00046b59c42d19e12b61, type: 3}
+    - {fileID: 8300000, guid: b27663002e978104a8f98a5473e1c8dc, type: 3}
+    - {fileID: 8300000, guid: 2875772526f8cfe46bdba18002db2768, type: 3}
+    volume: 0.75
+  - name: pop
+    clips:
+    - {fileID: 8300000, guid: d5d5f071c40565644a13be5c921c9509, type: 3}
+    - {fileID: 8300000, guid: f707c69ec70821243a477ab6570e00f4, type: 3}
+    volume: 0.55
   - name: swing_red
     clips:
     - {fileID: 8300000, guid: d3c598914439a5a4f8f1e4ccc1ffb2d1, type: 3}
@@ -50537,33 +50579,29 @@ MonoBehaviour:
     - {fileID: 8300000, guid: e6b2a5fc2aa49ce47a945e3d7bc93a60, type: 3}
     - {fileID: 8300000, guid: 13efcb7de4eb710438cb958974848dd4, type: 3}
     volume: 0.8
-  - name: enemy
+  - name: hurt
     clips:
-    - {fileID: 8300000, guid: 77a858e26345486478fcf667cbd5918a, type: 3}
-    - {fileID: 8300000, guid: 858e1d133c0b3044299eddb5e0f59214, type: 3}
-    volume: 0.6
-  - name: hit
-    clips:
-    - {fileID: 8300000, guid: 0fa388113251251409753109e55f1486, type: 3}
-    - {fileID: 8300000, guid: f4724a730bec6b847bb772b5c9bfe307, type: 3}
-    - {fileID: 8300000, guid: defc80bb8aa88ef47a11b08bcb27e6ef, type: 3}
-    - {fileID: 8300000, guid: 1bfd4d55466a0b74db67b0624c578a84, type: 3}
-    - {fileID: 8300000, guid: 8d5e47a80eda8864ea2117941af7352c, type: 3}
-    volume: 0.55
-  - name: hit_big
-    clips:
-    - {fileID: 8300000, guid: 280040a692d9c8a4f8d9933092408cf0, type: 3}
-    - {fileID: 8300000, guid: 80697af7158f2fa4ea08d0c52ba9f12d, type: 3}
-    - {fileID: 8300000, guid: 8a0eedf7d914bc748a8ee5ecf7c9acd0, type: 3}
-    - {fileID: 8300000, guid: 4c49142e3b5ecaa4f984396404ae1b52, type: 3}
-    - {fileID: 8300000, guid: 8ac8e48a19ef00046b59c42d19e12b61, type: 3}
-    - {fileID: 8300000, guid: b27663002e978104a8f98a5473e1c8dc, type: 3}
     - {fileID: 8300000, guid: 2875772526f8cfe46bdba18002db2768, type: 3}
-    volume: 0.75
-  - name: body
+    volume: 0.9
+  - name: charge
     clips:
-    - {fileID: 8300000, guid: 7362c01edc11d6347a75bd2eeb5d4c17, type: 3}
-    - {fileID: 8300000, guid: 03525ab8d735fb04ea1fd82f36682d2e, type: 3}
+    - {fileID: 8300000, guid: 0dcf70cd68492a04798bdb8e99f11049, type: 3}
+    volume: 0.6
+  - name: white
+    clips:
+    - {fileID: 8300000, guid: 0a5bf93e8c85de643a87089bc4b1a1aa, type: 3}
+    volume: 0.7
+  - name: ascend
+    clips:
+    - {fileID: 8300000, guid: 9ea4f2e8e726e8e4d9f1a7b5a5a993b6, type: 3}
+    volume: 1
+  - name: great
+    clips:
+    - {fileID: 8300000, guid: 03af0bd51936aa9439e6af562b9bddd0, type: 3}
+    volume: 0.6
+  - name: flow
+    clips:
+    - {fileID: 8300000, guid: 4f978c90123c9484ebec974da172fddd, type: 3}
     volume: 0.5
   - name: splat
     clips:
@@ -50581,46 +50619,44 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 3ff47bbcf28a4e143b989dba2d3ffb3a, type: 3}
     - {fileID: 8300000, guid: bd765aa2f73942444a9271382ec904d2, type: 3}
     volume: 0.5
-  - name: slam
-    clips:
-    - {fileID: 8300000, guid: 1cf575c2e7809c748a9994b7aa618f7e, type: 3}
-    - {fileID: 8300000, guid: 7cf717d448fefdf45a48ac0d0e937499, type: 3}
-    volume: 0.9
   - name: blast
     clips:
     - {fileID: 8300000, guid: 16a91aacb4a2ce749ab62e6160c92a8e, type: 3}
     - {fileID: 8300000, guid: ab063c2a152bb7c45b2e3ed7d810fac5, type: 3}
     volume: 0.8
+  - name: slam
+    clips:
+    - {fileID: 8300000, guid: 1cf575c2e7809c748a9994b7aa618f7e, type: 3}
+    - {fileID: 8300000, guid: 7cf717d448fefdf45a48ac0d0e937499, type: 3}
+    volume: 0.9
+  - name: body
+    clips:
+    - {fileID: 8300000, guid: 7362c01edc11d6347a75bd2eeb5d4c17, type: 3}
+    - {fileID: 8300000, guid: 03525ab8d735fb04ea1fd82f36682d2e, type: 3}
+    volume: 0.5
   - name: block
     clips:
     - {fileID: 8300000, guid: 89129398b57a64c4986ea8a1049db2e8, type: 3}
     - {fileID: 8300000, guid: 4b242e2cf1b6b2b4281d0a82175fc426, type: 3}
     - {fileID: 8300000, guid: e14973dc4a752684b8d49bca146117ac, type: 3}
     volume: 0.8
-  - name: hurt
+  - name: reel
     clips:
-    - {fileID: 8300000, guid: 2875772526f8cfe46bdba18002db2768, type: 3}
-    volume: 0.9
-  - name: fallen
+    - {fileID: 8300000, guid: 61204d0f5526a9c42ae657da8970563a, type: 3}
+    volume: 0.8
+  - name: enemy
     clips:
-    - {fileID: 8300000, guid: 7653deff0da046444958851d46a1bcf3, type: 3}
-    volume: 0.7
-  - name: perfect
-    clips:
-    - {fileID: 8300000, guid: af716ad4324120045ab4e75158be2458, type: 3}
-    volume: 0.7
-  - name: charge
-    clips:
-    - {fileID: 8300000, guid: 0dcf70cd68492a04798bdb8e99f11049, type: 3}
+    - {fileID: 8300000, guid: 77a858e26345486478fcf667cbd5918a, type: 3}
+    - {fileID: 8300000, guid: 858e1d133c0b3044299eddb5e0f59214, type: 3}
     volume: 0.6
-  - name: ascend
+  - name: arrow
     clips:
-    - {fileID: 8300000, guid: 9ea4f2e8e726e8e4d9f1a7b5a5a993b6, type: 3}
-    volume: 1
-  - name: white
+    - {fileID: 8300000, guid: 16021114b5e455449ad4606efedc25e1, type: 3}
+    volume: 0.6
+  - name: birds
     clips:
-    - {fileID: 8300000, guid: 0a5bf93e8c85de643a87089bc4b1a1aa, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: 415e1f9e5d73b8843b5a848ffe885be6, type: 3}
+    volume: 0.4
   - name: jump
     clips:
     - {fileID: 8300000, guid: 1477295c3ee70f543bba6a11ed709b1f, type: 3}
@@ -50632,22 +50668,18 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 3054ada6e2d73834786ea39b2eddbb15, type: 3}
     volume: 0.7
-  - name: arrow
-    clips:
-    - {fileID: 8300000, guid: 16021114b5e455449ad4606efedc25e1, type: 3}
-    volume: 0.6
   - name: surf
     clips:
     - {fileID: 8300000, guid: 08815d1ee3a4be241885d6bd2d3b1714, type: 3}
     volume: 0.55
-  - name: wind
+  - name: fallen
     clips:
-    - {fileID: 8300000, guid: 7f8d6aa05b1d53d45b77433921ea50da, type: 3}
-    volume: 0.5
-  - name: drums
+    - {fileID: 8300000, guid: 7653deff0da046444958851d46a1bcf3, type: 3}
+    volume: 0.7
+  - name: final
     clips:
-    - {fileID: 8300000, guid: 17c7083576d9b404496e76b4220da97f, type: 3}
-    volume: 0.42
+    - {fileID: 8300000, guid: af716ad4324120045ab4e75158be2458, type: 3}
+    volume: 0.7
   - name: roar_general
     clips:
     - {fileID: 8300000, guid: c3ae120f0a160a94e8e9cf5dee490e29, type: 3}
@@ -50689,18 +50721,18 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 012c7ae101b88df4d8ce2f71b79c6e00, type: 3}
     volume: 0.4
-  - name: music.title
+  - name: wind
     clips:
-    - {fileID: 8300000, guid: e9156d43e64284d2fb5c520f7019fac6, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: 7f8d6aa05b1d53d45b77433921ea50da, type: 3}
+    volume: 0.5
+  - name: drums
+    clips:
+    - {fileID: 8300000, guid: 17c7083576d9b404496e76b4220da97f, type: 3}
+    volume: 0.42
   - name: music.valley
     clips:
     - {fileID: 8300000, guid: 9f25952fe0e4045d9a6f83e45a1c426d, type: 3}
     volume: 0.55
-  - name: music.painting
-    clips:
-    - {fileID: 8300000, guid: edcde48ddd595467dbf342ba71883259, type: 3}
-    volume: 0.7
   - name: music.general
     clips:
     - {fileID: 8300000, guid: 08f96ee784d4e4d5eb4a4e8323e784f6, type: 3}
@@ -50712,6 +50744,14 @@ MonoBehaviour:
   - name: music.wolf
     clips:
     - {fileID: 8300000, guid: e9b1b43ad22a242ee8fa8d72bc9aa7bd, type: 3}
+    volume: 0.7
+  - name: music.title
+    clips:
+    - {fileID: 8300000, guid: e9156d43e64284d2fb5c520f7019fac6, type: 3}
+    volume: 0.7
+  - name: music.painting
+    clips:
+    - {fileID: 8300000, guid: edcde48ddd595467dbf342ba71883259, type: 3}
     volume: 0.7
   paintings:
   - name: Bridge

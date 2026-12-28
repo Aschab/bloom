@@ -11,6 +11,8 @@ namespace BloomGame
     {
         readonly Transform root, head, hips; readonly ArtCatalog art; readonly Dictionary<string, int> index = new();
         PlayableGraph graph; AnimationMixerPlayable mixer; readonly AnimationClipPlayable[] clips; readonly float[] weight;
+        sealed class Ghost { public Mesh[] Meshes; public Matrix4x4[] At; public readonly MaterialPropertyBlock Block = new(); public Color Color; public float Born = -10, Dur; }
+        readonly Ghost[] ghosts = new Ghost[10]; readonly Renderer[] body; readonly Material ghostMat; int nextGhost;
         readonly Material mat, cloth; readonly List<Strand> strands = new(); readonly GameObject halo;
         float loop, divine, flash, ground, lean, fade; int current = -1; string oneShot; float oneShotT;
         public Vector3 Position => root.position;
@@ -21,6 +23,8 @@ namespace BloomGame
             art = a; var go = Object.Instantiate(a.girl); go.name = "Girl"; root = go.transform;
             mat = new Material(a.ink); cloth = new Material(a.inkTwoSided);
             foreach (var r in go.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = mat; if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = true; }
+            mat.SetFloat("_Keep", 1); cloth.SetFloat("_Keep", 1); body = go.GetComponentsInChildren<Renderer>(); ghostMat = new Material(a.ink); ghostMat.SetFloat("_Keep", 1); ghostMat.SetShaderPassEnabled("SRPDefaultUnlit", false); ghostMat.SetShaderPassEnabled("ShadowCaster", false);
+            for (int k = 0; k < ghosts.Length; k++) ghosts[k] = new Ghost { Meshes = System.Array.ConvertAll(body, r => r is SkinnedMeshRenderer ? new Mesh { name = "Ghost" } : r.GetComponent<MeshFilter>().sharedMesh), At = new Matrix4x4[body.Length] };
             head = Find("Head"); hips = Find("Hips"); Brush = Find("Weapon");
             var an = go.GetComponent<Animator>(); if (!an) an = go.AddComponent<Animator>(); an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create("Girl"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
@@ -40,6 +44,23 @@ namespace BloomGame
         }
 
         public void Dispose() { graph.Destroy(); foreach (var s in strands) s.Dispose(); }
+
+        /// <summary>Leaves the girl's shape behind in ink. At: where, when that is not where she stands.</summary>
+        public void Trace(Color c, float now, float dur, Vector3? at = null)
+        {
+            var g = ghosts[nextGhost]; nextGhost = (nextGhost + 1) % ghosts.Length; g.Color = c.linear; g.Born = now; g.Dur = dur; var shift = Matrix4x4.Translate((at ?? root.position) - root.position);
+            for (int k = 0; k < body.Length; k++) { if (body[k] is SkinnedMeshRenderer s) s.BakeMesh(g.Meshes[k], true); g.At[k] = shift * body[k].transform.localToWorldMatrix; }
+        }
+
+        public void DrawGhosts(float now)
+        {
+            foreach (var g in ghosts)
+            {
+                float u = (now - g.Born) / Mathf.Max(g.Dur, .01f); if (u < 0 || u >= 1) continue; var c = g.Color; c.a = 1; g.Block.SetColor("_Wash", c); c.a = 0; g.Block.SetColor("_Flash", c); g.Block.SetFloat("_Dissolve", Mathf.Lerp(.30f, 1, u * u));
+                for (int k = 0; k < g.At.Length; k++) Graphics.RenderMesh(new RenderParams(ghostMat) { matProps = g.Block, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, worldBounds = new Bounds(g.At[k].GetPosition(), Vector3.one * 6) }, g.Meshes[k], 0, g.At[k]);
+            }
+        }
+
         public void Flash(float f) => flash = Mathf.Max(flash, f);
         public void OneShot(string clip) { oneShot = clip; oneShotT = 0; }
 

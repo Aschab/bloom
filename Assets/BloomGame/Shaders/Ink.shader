@@ -10,6 +10,7 @@ Shader "BloomGame/Ink"
         _Divine("Goddess", Range(0,1)) = 0
         _BoneCount("Bones", Float) = 1
         _Sway("Sway", Float) = 0
+        _Keep("Keeps its colour", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         [KeywordEnum(None, Crowd, Flora)] _Mode("Mode", Float) = 0
     }
@@ -45,8 +46,8 @@ Shader "BloomGame/Ink"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; };
-            V Vert(Attributes v) { Point p = Fetch(v); V o; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.cs = TransformWorldToHClip(p.ws); return o; }
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; };
+            V Vert(Attributes v) { Point p = Fetch(v); V o; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.cs = TransformWorldToHClip(p.ws); return o; }
             float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Dissolve(i.fx.y, i.ws);
@@ -54,6 +55,11 @@ Shader "BloomGame/Ink"
                 #if !defined(_CROWD) && !defined(_FLORA)
                 float l = dot(base, float3(.3, .55, .15));
                 base = lerp(base, lerp(float3(.05, .06, .16), float3(1, .95, .82), smoothstep(.06, .42, l)), _Divine);
+                #endif
+                #if defined(_CROWD)
+                float own = dot(base, float3(.3, .55, .15)), stain = Fbm(i.ws.xz * 3 + i.ws.y * 2.4);
+                base = lerp(base, _BloomPaper.rgb * (.62 + 1.6 * own), smoothstep(0, .35, i.mood.y * 1.35 - stain) * .92);      // a counter knocks the ink out of them
+                base = lerp(base, _BloomPigments[(uint)i.fx.z].rgb * (.75 + 1.8 * own) + i.mood.z * i.mood.z * .10, smoothstep(.10, -.06, i.fx.w * .5 + (stain - .5) * .5 - i.mood.z * 1.5) * step(.001, i.mood.z));      // the brush's colour rises through a beaten soldier
                 #endif
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float wob = Fbm(i.ws.xz * 2.3 + i.ws.y * 2.1) - .5;
@@ -63,10 +69,11 @@ Shader "BloomGame/Ink"
                 col *= .93 + .14 * Noise(i.cs.xy * .55);
                 float rim = pow(1 - saturate(dot(n, view)), 3);
                 col += _Divine * rim * float3(1, .66, .20) * 1.3;
+                col = lerp(col, float3(.95, .09, .04), i.mood.x * (.16 + .75 * rim + .10 * sin(_BloomTime * 22) * step(.7, i.mood.x)));
                 float3 flash = i.fx.z > .5 ? _BloomPigments[(uint)i.fx.z].rgb : _Flash.rgb;
                 col = lerp(col, lerp(flash, 1, .35), saturate(i.fx.x));
                 if (i.fx.y > 0) col = lerp(col, flash, saturate(i.fx.y * 2.5));
-                return float4(Aerial(col, i.ws), 1);
+                return float4(Aerial(col, i.ws, max(_Keep, max(i.mood.x > 0, i.mood.z > 0))), 1);
             }
             ENDHLSL
         }
@@ -76,14 +83,14 @@ Shader "BloomGame/Ink"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float2 fx : TEXCOORD1; };
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 fx : TEXCOORD1; };
             V Vert(Attributes v)
             {
                 Point p = Fetch(v); V o; float d = distance(p.ws, _WorldSpaceCameraPos);
-                float w = _Outline * p.outline * clamp(d * .13, .6, 3.2) * (1 + _Divine * 1.4) * (.65 + .7 * Noise(p.ws.xy * 3 + p.ws.z));
-                o.ws = p.ws + normalize(p.n) * w; o.fx = float2(p.fx.y, _Divine); o.cs = TransformWorldToHClip(o.ws); return o;
+                float w = _Outline * p.outline * clamp(d * .13, .6, 3.2) * (1 + _Divine * 1.4) * (1 + 2.6 * p.mood.x) * (.65 + .7 * Noise(p.ws.xy * 3 + p.ws.z));
+                o.ws = p.ws + normalize(p.n) * w; o.fx = float3(p.fx.y, _Divine, p.mood.x); o.cs = TransformWorldToHClip(o.ws); return o;
             }
-            float4 Frag(V i) : SV_Target { Dissolve(i.fx.x, i.ws); return float4(Aerial(lerp(_BloomInk.rgb, float3(.72, .42, .06), i.fx.y), i.ws), 1); }
+            float4 Frag(V i) : SV_Target { Dissolve(i.fx.x, i.ws); return float4(Aerial(lerp(lerp(_BloomInk.rgb, float3(.72, .42, .06), i.fx.y), lerp(float3(.90, .05, .03), float3(1, .72, .30), smoothstep(.80, 1, i.fx.z)), saturate(i.fx.z * 3)), i.ws, max(_Keep, i.fx.z > 0)), 1); }
             ENDHLSL
         }
         Pass

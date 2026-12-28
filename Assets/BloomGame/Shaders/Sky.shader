@@ -28,7 +28,7 @@ Shader "BloomGame/Sky"
                     c = lerp(c, float3(.03, .02, .035), smoothstep(.0975, .0945, a) * _Eclipse); c += (ring * float3(1, .55, .16) + glow * float3(.30, .10, .04) * step(.095, a)) * _Eclipse;
                 }
                 c *= .97 + .05 * Noise(i.cs.xy * .6);
-                return float4(c, 1);
+                return float4(Drain(c, 0), 1);
             }
             ENDHLSL
         }

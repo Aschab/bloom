@@ -30,6 +30,7 @@ Material:
     - _Cull: 0
     - _Dissolve: 0
     - _Divine: 0
+    - _Keep: 0
     - _Mode: 0
     - _Outline: 0.016
     - _Sway: 0

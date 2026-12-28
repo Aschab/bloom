@@ -50,7 +50,7 @@ namespace BloomGame
                 Put(link[k], "SerpentBody", P(k), rot, size);
                 if (k is 3 or 9) foreach (int x in Sides) Put(k == 3 ? x < 0 ? "c0" : "c1" : x < 0 ? "c2" : "c3", "SerpentClaw", P(k) + rot * new Vector3(x * .85f, -.35f, 0) * size, rot * Quaternion.Euler(Mathf.Sin(time * 3.4f + k + x) * 24, 0, x * 24), size);
             }
-            var h = s.Spine[0]; float beat = s.Beat, open = s.Broken > 0 ? 10 + Mathf.Sin(time * 5) * 5 : Roar > 0 ? 7 + 30 * Roar : s.Doing is "rush" or "mirror" ? beat < 1 ? 30 * beat : beat < 2 ? 34 : 8 : 7 + Mathf.Sin(time * 2) * 4, rear = s.Doing is "rush" or "mirror" && beat < 1 ? Mathf.Sin(beat * Mathf.PI) : Roar * 1.6f;
+            var h = s.Spine[0]; float beat = s.Beat, open = s.Stunned ? 10 + Mathf.Sin(time * 5) * 5 : Roar > 0 ? 7 + 30 * Roar : s.Doing is "rush" or "mirror" ? beat < 1 ? 30 * beat : beat < 2 ? 34 : 8 : 7 + Mathf.Sin(time * 2) * 4, rear = s.Doing is "rush" or "mirror" && beat < 1 ? Mathf.Sin(beat * Mathf.PI) : Roar * 1.6f;
             var at = new Vector3(h.x, h.y + .75f + rear * .9f, h.z); var look = Quaternion.Euler(s.Low * 14 - rear * 16 + Mathf.Sin(time * 1.9f) * 3, h.w, Mathf.Sin(time * 1.3f) * 4);
             Put("head", "SerpentHead", at, look, 1.12f); Put("jaw", "SerpentJaw", at + look * new Vector3(0, -.30f, 1.25f) * 1.12f, look * Quaternion.Euler(open, 0, 0), 1.12f);
         }

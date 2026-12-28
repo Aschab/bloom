@@ -28,6 +28,9 @@ namespace BloomGame.Core
         public float MaxHp => r.hp + Build.MaxHp;
         public Pigment MixFrom;
 
+        // counter: after a perfect dodge the next strike is black and goes where the player points, or back at the attacker
+        public Vector3 Rival; public bool RivalIsBoss; public float CounterYaw; public int KillsThisStrike; public bool Countering => Mode == HeroMode.Strike && Shown == Pigment.K; float lunge;
+
         readonly HeroRules r;
         readonly GameData data;
         readonly int[] step = new int[4], stepExpire = new int[4];
@@ -49,13 +52,15 @@ namespace BloomGame.Core
         public bool Active => Mode == HeroMode.Strike && StrikeT >= Strike.S && StrikeT < Strike.S + Strike.A;
         public float Progress => Strike == null ? 0 : Mathf.Clamp01((StrikeT - Strike.S + 1f) / Strike.A);
         /// <summary>Where attacks look for her. Early in a dodge that is the spot she just left, so a well-timed dodge always counts.</summary>
-        public Vector3 Shadow => Mode == HeroMode.Dodge && ModeT <= GameData.Ticks(r.perfectMs) && !perfectUsed ? dodgeFrom : Pos;
+        public Vector3 Shadow => Mode == HeroMode.Dodge && ModeT <= PerfectTicks && !perfectUsed ? dodgeFrom : Pos;
+        public int PerfectTicks => GameData.Ticks(r.perfectMs);
+        public Vector3 Left => dodgeFrom;      // where the last dodge began
         public bool Dodging => Mode == HeroMode.Dodge && ModeT < GameData.Ticks(r.immuneMs);
         public bool Immune => immune > 0 || Dodging || (Mode == HeroMode.Strike && Strike.immune);
 
         public void Step(in InputFrame i, Battle b)
         {
-            Tick(i, b);
+            Tick(i, b); if (Ink > 0) CounterYaw = b.CounterAim(this, i.Move, out _);
             if (Mode == HeroMode.Dead) { Move(Vector3.zero, b); if (++ModeT > 150 && b.Rank < 0) Revive(b); return; }
             Buffer(i);
 
@@ -160,7 +165,7 @@ namespace BloomGame.Core
         {
             int n = GameData.Ticks(r.dodgeMs);
             float t = (float)ModeT / n;
-            if (WantsStrike && ModeT > 7 && StartStrike((Pigment)want, i, b, false)) return;
+            if (WantsStrike && (ModeT > 7 || perfectUsed) && StartStrike((Pigment)want, i, b, false)) return;
             Vel.y = Grounded ? 0 : Mathf.Max(Vel.y, 0);
             Move(dodgeDir * (r.dodge * 60 / n * (1.6f - 1.2f * t)), b, false);
             if (ModeT < n) return;
@@ -197,7 +202,7 @@ namespace BloomGame.Core
 
         void Begin(StrikeDef d, Pigment c, Pigment shown, bool primary, in InputFrame i, Battle b, bool surfed = false)
         {
-            Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; StrikeT = 0; HitsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
+            Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; StrikeT = 0; HitsThisStrike = KillsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
             MixFrom = shown is Pigment.M or Pigment.Y or Pigment.C ? last : Pigment.None;
             StrikeId = b.NextId();
             Finisher = primary && d == Build.Tech[(int)c].Chain[2]; Evo = primary ? Build.For(c, d) : null; float grow = IsDivine ? r.goddessReach : 1;
@@ -208,7 +213,8 @@ namespace BloomGame.Core
             Poise = d.poise * Build.Poise * (Evo?.poise ?? 1); Pulses = Evo is { pulses: > 0 } ? Evo.pulses : d.pulses; Effect = Evo != null && Evo.effect != "" ? (Effect)System.Enum.Parse(typeof(Effect), Evo.effect, true) : d.Effect;
             if (primary && Build.Ghost > 0) ghost = ++primaries % Build.Ghost == 0;
             Yaw = b.Aim(Pos, i.Move.sqrMagnitude > .06f ? YawOf(i.Move) : Yaw, i.Move.sqrMagnitude > .06f ? 16 : 70, Reach + 1.5f);
-            carry = new Vector3(Vel.x, 0, Vel.z) * .25f;
+            carry = new Vector3(Vel.x, 0, Vel.z) * .25f; lunge = 0;
+            if (shown == Pigment.K) { Yaw = b.CounterAim(this, i.Move, out float gap); lunge = Mathf.Clamp(gap - Reach * .4f, 0, r.counterDash); immune = Mathf.Max(immune, d.S + d.A + 12); b.Emit(EventKind.Counter, c, Pos, Forward, size: lunge); }
             To(HeroMode.Strike);
             b.Emit(EventKind.StrikeStart, shown, Pos, Forward, this);
         }
@@ -238,13 +244,13 @@ namespace BloomGame.Core
             float move = d.move + (Surfed ? 3 : 0);
             var flat = Vector3.zero;
             if (Active) flat = Forward * (move * 60 / d.A);
-            else if (StrikeT < d.S) { flat = carry; carry *= .85f; }
+            else if (StrikeT < d.S) { flat = lunge > 0 ? Forward * (lunge * 60 / (d.S - 1)) : carry; carry *= .85f; }
             if (!Grounded) Vel.y = d.id == "AirB" ? 0 : Mathf.Max(Vel.y, d.id == "AirG" ? 1.5f : -2f);
             Move(flat, b, Grounded || StrikeT > d.S + d.A);
             if (Active) b.Sweep(this);
 
             int into = StrikeT - d.S - d.A;
-            if (into < 0) return;
+            if (into < 0) return; if (into == 0 && KillsThisStrike >= 12) b.Emit(EventKind.Great, Shown, Pos + Forward * 2, count: KillsThisStrike);
             if (ghost && into == 0) { ghost = false; StrikeT = d.S - 1; StrikeId = b.NextId(); Primary = false; b.Emit(EventKind.Echo, Shown, Pos, Forward, this); return; }
             if (into >= d.R) { To(HeroMode.Free); return; }
             if (into < d.R * (1 - r.cancel)) return;
@@ -278,13 +284,14 @@ namespace BloomGame.Core
         public Pigment HarmonyB => h2;
 
         // ------------------------------------------------------------ being hit
-        public bool TakeHit(float dmg, Vector3 from, Battle b)
+        /// <summary>From is where the blow lands from, foe who struck it when that is somewhere else.</summary>
+        public bool TakeHit(float dmg, Vector3 from, Battle b, Vector3? foe = null)
         {
             if (Mode == HeroMode.Dead) return false;
-            if (Mode == HeroMode.Dodge && ModeT <= GameData.Ticks(r.perfectMs) && !perfectUsed)
+            if (Mode == HeroMode.Dodge && ModeT <= PerfectTicks && !perfectUsed)
             {
-                perfectUsed = true; Evaded = b.Tick; Ink = GameData.Ticks(r.inkMs + Build.InkMs);
-                b.Emit(EventKind.PerfectDodge, Pigment.K, Pos, (from - Pos).normalized);
+                perfectUsed = true; Evaded = b.Tick; Rival = foe ?? from; RivalIsBoss = foe != null; immune = 34; Ink = GameData.Ticks(r.inkMs + Build.InkMs); CounterYaw = YawOf(Rival - Pos);
+                b.Emit(EventKind.PerfectDodge, Pigment.K, dodgeFrom, (Rival - Pos).normalized);
                 return false;
             }
             if (Immune) return false;

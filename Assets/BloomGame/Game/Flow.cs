@@ -18,8 +18,8 @@ namespace BloomGame
 
         void Fresh(Mode m, uint s)
         {
-            mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); chapter = null; lesson = null; strokes.Clear(); valley.Reset(null);
-            acc = freeze = slowT = introT = goodT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f);
+            mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; lesson = null; strokes.Clear(); signs.Clear(); flock.Clear(); valley.Reset(null);
+            focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = goodT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f);
         }
 
         // ------------------------------------------------------------ title
@@ -38,7 +38,7 @@ namespace BloomGame
         {
             var s = Store.Settings; screens.Push(new Page
             {
-                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Do("common.back", screens.Pop) }
+                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.hints", () => s.hints, v => s.hints = v), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Do("common.back", screens.Pop) }
             });
         }
 
@@ -77,7 +77,7 @@ namespace BloomGame
                 case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.meet" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
                 case NewsKind.Opened: if (n.Site.Def.kind == "wolf") sfx.Play("howl", .5f); break;
                 case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {place.waves.Length}"); } break;
-                case NewsKind.Done: if (n.Site.Def.kind == "well") { hud.Banner("banner.well", Look.Of(n.Site.Pigment)); sfx.Play("ascend", .7f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.river"); rewardT = 1.4f; break;
+                case NewsKind.Done: if (n.Site.Def.kind == "well") { log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); sfx.Play("ascend", .7f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.river"); rewardT = 1.4f; break;
                 case NewsKind.Reward: Save(n.Site.Def.id); hud.Note(Loc.Get("note.saved")); break;
                 case NewsKind.Finished: endT = 2.6f; hud.Line("story.end"); break;
                 case NewsKind.Lost: endT = 1.5f; break;

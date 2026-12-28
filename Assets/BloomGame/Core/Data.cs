@@ -9,10 +9,10 @@ namespace BloomGame.Core
     {
         public float hp, run, sprint, sprintMs, accel, brake, turn, jump, gravity, dodge, dodgeMs, immuneMs, perfectMs, refillMs;
         public int dodges, whiteMax;
-        public float surf, surfTurn, surfHit, inkMs, memoryMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, cancel;
+        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, cancel;
     }
 
-    [Serializable] public sealed class CrowdRules { public int[] attackers, archerMs, stageKills; public float bodyHit, rankHp, rankDamage; }
+    [Serializable] public sealed class CrowdRules { public int[] attackers, archerMs, stageKills; public float bodyHit, rankHp, rankDamage, dazeMs, dazeHeavyMs, dazeNearMs, dazeReach, dazeDamage; }      // daze: what a counter does to everyone it hits, to giants, and to those standing near
         /// <summary>A base technique: three strikes of one colour.</summary>
     [Serializable] public sealed class TechDef { public string id, pigment; public string[] strikes; [NonSerialized] public Pigment Pigment; [NonSerialized] public StrikeDef[] Chain; }
 

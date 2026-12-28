@@ -1,15 +1,15 @@
 { "bosses": [
-  { "id": "general", "hp": 9000, "poise": 1500, "phases": [1, 0.5], "patterns": ["slash leap order", "double order leap slash"], "moves": [
+  { "id": "general", "hp": 9000, "poise": 1500, "reelMs": 1300, "reelPoise": 0.22, "phases": [1, 0.5], "patterns": ["slash leap order", "double order leap slash"], "moves": [
     { "id": "slash", "windup": 800, "active": 200, "recovery": 1000, "damage": 85 },
     { "id": "double", "windup": 800, "active": 800, "recovery": 1100, "damage": 80 },
     { "id": "leap", "windup": 1000, "active": 160, "recovery": 1300, "damage": 100 },
     { "id": "order", "windup": 900, "active": 560, "recovery": 700, "damage": 60 } ] },
-  { "id": "serpent", "hp": 20000, "poise": 2400, "phases": [1, 0.5], "patterns": ["rush tail", "mirror coil tail"], "moves": [
+  { "id": "serpent", "hp": 20000, "poise": 2400, "reelMs": 1200, "reelPoise": 0.22, "phases": [1, 0.5], "patterns": ["rush tail", "mirror coil tail"], "moves": [
     { "id": "rush", "windup": 1050, "active": 600, "recovery": 2000, "damage": 110 },
     { "id": "tail", "windup": 950, "active": 300, "recovery": 1400, "damage": 95 },
     { "id": "mirror", "windup": 1200, "active": 1300, "recovery": 2100, "damage": 90 },
     { "id": "coil", "windup": 1300, "active": 1100, "recovery": 2000, "damage": 115 } ] },
-  { "id": "wolf", "hp": 42000, "poise": 3600, "phases": [1, 0.65, 0.3], "patterns": ["paw sweep howl bite", "paw lanes howl bite heart sweep", "reflection bite howl reflection heart"], "moves": [
+  { "id": "wolf", "hp": 42000, "poise": 3600, "reelMs": 1100, "reelPoise": 0.2, "phases": [1, 0.65, 0.3], "patterns": ["paw sweep howl bite", "paw lanes howl bite heart sweep", "reflection bite howl reflection heart"], "moves": [
     { "id": "paw", "windup": 1100, "active": 250, "recovery": 1700, "damage": 130 },
     { "id": "sweep", "windup": 1050, "active": 350, "recovery": 1500, "damage": 115 },
     { "id": "howl", "windup": 1200, "active": 400, "recovery": 1400, "damage": 0 },
