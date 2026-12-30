@@ -46,6 +46,13 @@ namespace BloomGame.Core
         byte Group(Site s) => (byte)(200 + Array.IndexOf(Sites, s));
         public uint RewardSeed(Site s) { uint h = (Plan.Seed + (uint)Def.Index * 7919) * 2654435761; foreach (char c in s.Def.id) h = (h ^ c) * 16777619; return h; }
 
+        /// <summary>The pool of cards a finished place offers. A chapter can keep one for the quest that opens the way to its guardian.</summary>
+        public string Reward(Site s)
+        {
+            if (s.Def.reward != "" || s.Def.kind != Def.quest) return s.Def.reward; int n = 0;
+            foreach (var id in Cleared) if (this[id] is { } c && c.Def.kind == Def.quest && ++n == Def.needed) return c == s ? Def.reward : ""; return "";
+        }
+
         /// <summary>Puts a fresh or continued chapter into the battle.</summary>
         public void Enter(Battle b)
         {
@@ -139,7 +146,7 @@ namespace BloomGame.Core
                 case "scroll": break;
                 default: h.Heal(s.Canvas ? h.MaxHp * .08f : h.MaxHp * .3f + b.Build.Mend); if (s != Gate) b.Harvest += Def.questInk; Shield = Mathf.Max(Shield, s.Canvas ? 150 : 420); break;
             }
-            if (s == Gate) { Finished = true; int next = Def.Index + 2; if (next <= 3) b.Emit(EventKind.Learn, next == 2 ? Pigment.O : Pigment.M, h.Pos, count: next); Tell(NewsKind.Finished, s); } if (s.Def.reward != "") Rewards.Enqueue(s); Tell(NewsKind.Reward, s); Rank(b); Open(b);
+            if (s == Gate) { Finished = true; int next = Def.Index + 2; if (next <= 3) b.Emit(EventKind.Learn, next == 2 ? Pigment.O : Pigment.M, h.Pos, count: next); Tell(NewsKind.Finished, s); } if (Reward(s) != "") Rewards.Enqueue(s); Tell(NewsKind.Reward, s); Rank(b); Open(b);
         }
     }
 }

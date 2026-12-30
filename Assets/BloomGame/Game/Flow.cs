@@ -89,7 +89,7 @@ namespace BloomGame
                 case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {chapter.Def.waves.Length}"); } break;
                 case NewsKind.Done: if (n.Site.Def.kind == "well") { log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); sfx.Play("ascend", .7f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.after"); else if (n.Site.Find) Found(n.Site); else if (n.Site.Canvas) Blossomed(n.Site); rewardT = 1.4f; break;
                 case NewsKind.Painted: Painted(n); break;
-                case NewsKind.Reward: Save(n.Site.Def.reward == "" ? "" : n.Site.Def.id); hud.Note(Loc.Get("note.saved")); break;
+                case NewsKind.Reward: Save(chapter.Reward(n.Site) == "" ? "" : n.Site.Def.id); hud.Note(Loc.Get("note.saved")); break;
                 case NewsKind.Finished: endT = 2.6f; if (Last) hud.Line("story.end"); break;
                 case NewsKind.Lost: endT = 1.5f; if (battle.Boss is { Dead: false } by) { Store.Profile.falls.Add(by.Id); Store.SaveProfile(); } break;
             }
@@ -127,7 +127,7 @@ namespace BloomGame
         void Follow(float dt)
         {
             if (chapter == null) return; run.seconds += dt; run.best = Mathf.Max(run.best, battle.Combo);
-            if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(s.Def.reward, chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); recorder.Cut(); Save(""); hud.Note(Describe(id).Item3); }); return; }
+            if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(chapter.Reward(s), chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); recorder.Cut(); Save(""); hud.Note(Describe(id).Item3); }); return; }
             if (endT <= 0 || (endT -= dt) > 0) return; if (chapter.Finished && !Last) { Onward(); return; } painting.Again = false; log.Stats[chapter.Finished ? "won" : "lost"] = 1; if (chapter.Finished) { var final = run; Store.Profile.chapters++; Show(() => Wheel(() => Finished(final))); painting.Hang(); Store.DropRun(); } else Show(Lost);
         }
 

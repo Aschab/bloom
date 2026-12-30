@@ -27,7 +27,7 @@ namespace BloomGame.Tests
             {
                 b.Events.Clear(); yaw = Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f); b.Step(bot.Next(b, yaw, c)); log.Observe(b); c.Step(b); most = Mathf.Max(most, b.Count); foreach (var e in b.Events) { if (e.Kind == EventKind.HeroHurt) hurt++; if (e.Kind == EventKind.Learn) learned = e.Count; }
                 foreach (var n in c.News) if (n.Kind is NewsKind.Done or NewsKind.Boss) when.Add($"{n.Site.Def.id}.{n.Kind} {t / 3600}:{t / 60 % 60:00}");
-                while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); var o = b.Build.Offer(s.Def.reward, c.RewardSeed(s)); Assert.AreEqual(3, o.Distinct().Count()); b.Hero.Take(o[t % 3]); }
+                while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); var o = b.Build.Offer(c.Reward(s), c.RewardSeed(s)); Assert.AreEqual(3, o.Distinct().Count()); b.Hero.Take(o[t % 3]); }
                 b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400);      // this checks the course of the chapter, not the difficulty
             }
             Debug.Log($"{c.Def.id} {seed}: {string.Join(", ", when)}; kills {b.Kills}, times hurt {hurt}, ink {b.Harvest:0}, most soldiers {most}"); Assert.IsTrue(c.Finished, string.Join(", ", when) + " stuck at " + (c.Active?.Def.id ?? "nothing") + " " + b.Hero.Pos);
@@ -80,7 +80,7 @@ namespace BloomGame.Tests
                     if (t.Reading) { stops.Add(t.Tip ?? t.Now.Id); Assert.IsFalse(t.Offer(new InputFrame { R = true, Dodge = true }), "the card closed by itself"); t.Read(); Assert.IsFalse(t.Reading); continue; }
                     var i = pupil.Learn(t, b, yaw, c); yaw = i.CameraYaw == yaw ? Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f) : i.CameraYaw; i.CameraYaw = yaw;
                     if (t.Holding) { Assert.IsFalse(t.Offer(new InputFrame { CameraYaw = yaw }), t.Now.Id + " let an empty input through"); if (!t.Offer(i)) continue; }
-                    b.Events.Clear(); b.Step(i); c.Step(b); t.Step(b, c); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); b.Hero.Take(b.Build.Offer(s.Def.reward, c.RewardSeed(s))[0]); }
+                    b.Events.Clear(); b.Step(i); c.Step(b); t.Step(b, c); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); b.Hero.Take(b.Build.Offer(c.Reward(s), c.RewardSeed(s))[0]); }
                 }
                 CollectionAssert.AllItemsAreUnique(stops.Skip(from), "a card opened twice in one chapter"); from = stops.Count;
             }
