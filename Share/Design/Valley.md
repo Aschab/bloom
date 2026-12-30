@@ -7,7 +7,7 @@ Where this section and the brief below differ, this section is right. Layout, wa
 - Order: arrival at the south, General at the bridge, any two of three wells (west red, east blue, south green), Serpent at the river as soon as one well is restored, then the Wolf at the lake.
 - A well has five waves. The next wave comes when 3 soldiers are left, and the last one also ends at 3. Then stand in the ring until the colour returns to that part of the land.
 - Every cleared place gives one choice of three cards and saves the run. After a defeat the player may try again from the last cleared place, with cards and strokes kept. This is on purpose more lenient than the brief.
-- Roofs, trees and gates open up when they hide the girl. Plants bow around her.
+- Roofs, trees and gates open up when they hide Sumi. Plants bow around her.
 - Not built yet: shrine, grove, idle reinforcement files from open wells, "explore or enter" choice before the lake.
 
 ## Objective state machine

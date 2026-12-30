@@ -39,7 +39,7 @@ Paint the accent colour in **pure red**. The game changes red to the colour of t
 | `Leaves` | the girl fell and stood up | scattered red maple leaves, some falling, some on the ground |
 
 ## Won or fallen
-**Still missing: `Fallen` first, then `Victory`.** The end of the scroll shows how the run ended, and it is where the eye stays. `Fallen` is still drawn in code. Without `Victory` a won scroll ends with one of the girl pictures. The other four borrow `Crows`, `Lily`, `Crane` and `Tree`, so they are optional. Use a good girl picture as the reference so she stays the same.
+`Fallen` and `Victory` are in the game, three of each. The other four borrow `Crows`, `Lily`, `Crane` and `Tree`, so they are optional. Use a good picture of Sumi as the reference so she stays the same.
 
 | File | Appears for | Prompt |
 |---|---|---|
@@ -68,7 +68,7 @@ Expansion 02 is in the game: 145 pictures in all. More looks of the same subject
 | `Wolf_Howling`, `Wolf_Lying` | played from 21 to 5; won without falling and hurt fewer than 10 times |
 | `Serpent3`, `Paper2` | surfed 30 times; a combo of 150 |
 
-**Useful next, after `Fallen` and `Victory`:** a night look for the mountains (`Peaks_Night`), then the subjects of the next world once it is chosen.
+**Useful next:** a night look for the mountains (`Peaks_Night`), then the subjects of the next world once it is chosen.
 
 **Rules a picture can follow.** Tell me when a picture should appear and I will write it. The scroll knows how long the fight lasted, how fast you were, the hour and month you played, the colours you used, your combo, counters, perfect dodges, falls, time spent surfing and which bosses you beat. For example: `Peaks_Night` after 10 in the evening.
 

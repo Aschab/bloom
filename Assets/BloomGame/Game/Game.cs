@@ -8,7 +8,7 @@ namespace BloomGame
     {
         const float Dt = 1 / 60f;
         ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; Sfx sfx; Hud hud; Screens screens; Veil veil; AutoPlay bot; GameData data; ChapterDef place; Chronicle log; PaintingScreen painting; uint seed;
-        Chapter chapter; Tutorial lesson; float acc, freeze, freezeSpent, slow = 1, slowT, clock, rumble, rumbleT, combat, fps = 60, wakeT; int strikeStop, wounds; Vector3 from, wake; Rng rng = new(3);
+        Chapter chapter; Tutorial lesson; float acc, freeze, freezeSpent, slow = 1, slowT, clock, rumble, rumbleT, combat, breath, fps = 60, wakeT; int strikeStop, wounds; Vector3 from, wake; Rng rng = new(3);
         public Battle Battle => battle;
         public Chapter Chapter => chapter;
         public Tutorial Lesson => lesson;
@@ -111,8 +111,8 @@ namespace BloomGame
         void Music(float dt)
         {
             int near = 0; for (int k = 0; k < battle.Count; k++) if (!battle.Agents[k].Asleep && (battle.Agents[k].Pos - battle.Hero.Pos).sqrMagnitude < 200) near++; bool boss = battle.Boss is { Dead: false }, rest = painting.Open || mode == Mode.Title;
-            combat = Mathf.MoveTowards(combat, near > 8 && !boss && !rest ? 1 : 0, dt * .4f); sfx.Music = Store.Settings.music * (screens.Open && !rest ? .45f : 1); sfx.Master = Store.Settings.sound; sfx.Loop("wind", 1); sfx.Loop("drums", combat);
-            sfx.Track(painting.Open ? "painting" : mode == Mode.Title ? "title" : boss ? battle.Boss.Id : "valley"); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
+            combat = Mathf.MoveTowards(combat, near > 8 && !boss && !rest ? 1 : 0, dt * .4f); breath = battle.Hero.Mode == HeroMode.Free && battle.Hero.Grounded && battle.Hero.Vel.sqrMagnitude > 30 && Playing ? breath + dt : 0; sfx.Music = Store.Settings.music * (screens.Open && !rest ? .45f : 1); sfx.Master = Store.Settings.sound; sfx.Loop("wind", 1); sfx.Loop("voice_run", breath > 1 ? battle.Hero.Vel.sqrMagnitude > 85 ? 1 : .6f : 0);
+            sfx.Track(painting.Open || mode == Mode.Title ? "title" : boss ? battle.Boss.Id : "valley", painting.Open ? 0 : mode == Mode.Title || boss ? 1 : .12f + .88f * combat); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
         }
     }
 }

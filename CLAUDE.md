@@ -1,6 +1,6 @@
 # BLOOM
 
-Third-person ink-painting musou roguelite. The girl fights crowds with a giant brush; what the player does in battle becomes a unique painting and timelapse. Goal: a polished, replayable commercial release on Steam for Windows, macOS and Steam Deck.
+Third-person ink-painting musou roguelite. Sumi fights crowds with a giant brush; what the player does in battle becomes a unique painting and timelapse. Goal: a polished, replayable commercial release on Steam for Windows, macOS and Steam Deck.
 
 **Team.** Claude writes all code and most assets. The user owns design direction, taste and playtesting.
 

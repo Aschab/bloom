@@ -1,0 +1,35 @@
+#!/bin/bash
+# Makes game sounds out of the user's recordings: ink sounds, Sumi's voice, and two layers of every song that play in step.
+# Usage: Share/Tools/mix.sh [effects|music]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg.
+cd "$(dirname "$0")/../Audio" || exit 1; N=New/Effects; Q="ffmpeg -y -loglevel error"
+SPLAT="$N/Ink_Splat.wav"; SWISH="$N/Ink_Swish.wav"
+pitch() { echo "aresample=48000,asetrate=48000*$1,aresample=48000"; }      # higher is also shorter, as with a tape
+
+effects() {
+  # a drop falls into the brush: ink is drawn in, then two drops land, each higher
+  k=1; for p in 1 1.12; do $Q -i $SWISH -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 0.72*$p),areverse,volume=1.5[a];[1]$(pitch 1.25*$p),adelay=430|430,volume=.9[b];[2]$(pitch 1.9*$p),adelay=590|590,volume=.55[c];[a][b][c]amix=3:duration=longest:normalize=0,aecho=.8:.5:60|110:.18|.10,volume=7dB,alimiter=limit=.89[o]" -map "[o]" -ac 1 charge_$k.wav; k=$((k+1)); done
+  # small drops sinking into paper, played several times in a row
+  k=1; for p in 1.7 2.0 2.35 2.7; do $Q -i $SPLAT -i $SWISH -filter_complex "[0]$(pitch $p),lowpass=6500,volume=.9[a];[1]$(pitch 1.9),adelay=20|20,volume=.45[b];[a][b]amix=2:duration=longest:normalize=0,aecho=.8:.4:45:.15,volume=5dB,alimiter=limit=.8[o]" -map "[o]" -ac 1 heal_$k.wav; k=$((k+1)); done
+  # a white stroke: a very wide wet brush, then a bucket of ink
+  $Q -i $SWISH -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 0.5),volume=2.2[a];[1]$(pitch 0.55),adelay=260|260,volume=1.2[b];[2]$(pitch 0.8),adelay=380|380,volume=.7[c];[a][b][c]amix=3:duration=longest:normalize=0,aecho=.8:.6:90|170:.28|.16,alimiter=limit=.89[o]" -map "[o]" -ac 1 white_1.wav
+  k=1; for p in .86 1 1.17 1.34; do $Q -i $SPLAT -af "$(pitch $p)" -ac 1 splat_$k.wav; k=$((k+1)); done
+  k=1; for p in .8 1 1.2; do $Q -i $SWISH -af "$(pitch $p),volume=4dB,alimiter=limit=.9" -ac 1 swish_$k.wav; k=$((k+1)); done
+  # she is hit: ink on cloth, dull and close, under her voice
+  $Q -i $SPLAT -af "$(pitch 0.62),lowpass=2600,volume=3dB,alimiter=limit=.9" -ac 1 hurt_1.wav; $Q -i $SPLAT -af "$(pitch 0.7),lowpass=2300,volume=3dB,alimiter=limit=.9" -ac 1 hurt_2.wav
+  k=1; for f in Attack_01 Attack_02; do for p in 1 .955 1.05; do $Q -i $N/Sumi/$f.wav -af "$(pitch $p)" -ac 1 voice_attack_$k.wav; k=$((k+1)); done; done
+  k=1; for p in 1 .96 1.05; do $Q -i $N/Sumi/Hit_Light.wav -af "$(pitch $p),volume=2dB,alimiter=limit=.9" -ac 1 voice_hit_$k.wav; k=$((k+1)); done
+  cp $N/Sumi/Hit_Heavy.wav voice_hurt_1.wav; $Q -i $N/Sumi/Hit_Heavy.wav -af "$(pitch .95)" -ac 1 voice_hurt_2.wav
+  k=1; for p in 1 1.05; do $Q -i $N/Sumi/Jump.wav -af "$(pitch $p),volume=2dB" -ac 1 voice_jump_$k.wav; k=$((k+1)); done
+  # her breath while running: the ends are blended so that the loop has no seam
+  $Q -i $N/Sumi/Run_Loop.wav -filter_complex "[0]asplit[a][b];[a]atrim=start=0:end=0.12,asetpts=PTS-STARTPTS[h];[b]atrim=start=0.12,asetpts=PTS-STARTPTS[t];[t][h]acrossfade=d=0.12:c1=tri:c2=tri,volume=8dB,alimiter=limit=.9[o]" -map "[o]" -ac 1 voice_run.wav
+}
+
+# song <folder> <slot>: melody, chords and voices in music.<slot>, drums, bass and brass in music.<slot>.beat. Together they are the song as it was written.
+song() {
+  a=(); b=(); while IFS= read -r f; do case "$f" in *Drums*|*Bass*|*Percussion*|*Brass*) b+=(-i "$f");; *) a+=(-i "$f");; esac; done < <(ls New/"$1"*Stems*/*.mp3)
+  $Q "${a[@]}" -filter_complex "amix=inputs=$((${#a[@]}/2)):normalize=0,volume=-2.5dB,alimiter=limit=.95" -ar 48000 -c:a libmp3lame -b:a 256k "music.$2.mp3" &
+  $Q "${b[@]}" -filter_complex "amix=inputs=$((${#b[@]}/2)):normalize=0,volume=-2.5dB,alimiter=limit=.95" -ar 48000 -c:a libmp3lame -b:a 256k "music.$2.beat.mp3" &
+}
+music() { song "Empty Wind" title; song "Flower Dance" valley; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; wait; }
+
+case "$1" in effects) effects;; music) music;; *) effects; music;; esac

@@ -139,7 +139,7 @@ settings.bind,Change controls,settings
 settings.contrast,High contrast,settings
 settings.difficulty,Difficulty,settings
 name.general,The General,name
-name.girl,Painted Girl,name
+name.girl,Sumi,name
 name.goddess,Goddess,name
 name.wolf,The Moon Devourer,name
 name.serpent,River Serpent,name
@@ -276,9 +276,9 @@ memory.great,{count} in one stroke,Caption in the timelapse
 memory.flow,{count} hits in a row,Caption in the timelapse
 memory.ride,{count} seconds on the brush,Caption in the timelapse
 memory.oni,An Oni fell here,Caption in the timelapse
-memory.falls,She fell and stood up,Caption in the timelapse
+memory.falls,Sumi fell and stood up,Caption in the timelapse
 memory.well,The colour came back,Caption in the timelapse
-memory.end,She fell here,Caption at the end of a lost scroll
+memory.end,Sumi fell here,Caption at the end of a lost scroll
 memory.goddess,Goddess,Caption in the timelapse
 memory.general,The General,Caption in the timelapse
 memory.serpent,The River Serpent,Caption in the timelapse

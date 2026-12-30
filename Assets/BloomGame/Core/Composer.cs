@@ -180,8 +180,8 @@ namespace BloomGame.Core
         void Brush()
         {
             var left = new List<Mark>(log.Marks.Count); var open = new List<(int tick, int bit)>(); HardParts(left, open); int Mask(float at) => open.Where(o => When(o.tick) <= at + .001f).Sum(o => o.bit);
-            var r = Stream("strokes"); int most = Scaled(kit.strokes); if (left.Count > most) left = left.Select((m, i) => (m, i)).OrderByDescending(x => x.m.Weight).ThenBy(x => Hash(x.i)).Take(most).OrderBy(x => x.i).Select(x => x.m).ToList();
-            float bold = Mathf.Clamp(Mathf.Sqrt(2.3f * last / Mathf.Max(.01f, left.Sum(m => .0165f * Mathf.Clamp(m.Reach / 6, .75f, 1.4f) * (m.Weight < 60 ? .7f : 1)))), 1, 2.2f);      // few strokes are big strokes: the sheet is always covered about twice
+            var r = Stream("strokes"); int most = Scaled(kit.strokes); if (left.Count > most) left = left.Select((m, i) => (m, i)).OrderByDescending(x => x.m.Weight + 6 * Crowd(x.m)).ThenBy(x => Hash(x.i)).Take(most).OrderBy(x => x.i).Select(x => x.m).ToList();
+            float bold = Mathf.Clamp(Mathf.Sqrt(2.3f * last / Mathf.Max(.01f, left.Sum(m => .0165f * Mathf.Clamp(m.Reach / 6, .75f, 1.4f) * Long(m) * Wide(m)))), .8f, 2.2f);      // few strokes are big strokes: the sheet is always covered about twice
             foreach (var run in log.Surfs.GroupBy(s => s.Run).Where(g => g.Count() >= 5).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).Take(Scaled(kit.currents)))      // a ride is one long current. Its bends come from the path, its length from the time spent
             {
                 var pts = Smooth(run.Select(s => s.Pos).ToList()); if (pts.Count < 3) continue; var f = run.First(); float mid = X(f.Tick), span = Mathf.Clamp(run.Count() * .012f, .3f, .9f), low = pts.Min(q => q.y), high = Mathf.Max(pts.Max(q => q.y), low + 1), y = Y(f.Tick, f.Pos.y); float left0 = Mathf.Clamp(mid - span * .4f, .03f, Mathf.Max(.03f, last - span));
@@ -211,7 +211,7 @@ namespace BloomGame.Core
 
             void Lay(Mark m, Pigment pig, Vector2 at, float when)
             {
-                float big = Mathf.Lerp(.62f, 1.3f, r.Value), len = .27f * bold * big * Mathf.Clamp(m.Reach / 6, .75f, 1.4f) * r.Range(.85f, 1.15f), thick = .036f * bold * big * (m.Weight < 60 ? .7f : 1) * r.Range(.85f, 1.2f); at += new Vector2(r.Range(-.02f, .02f), r.Range(-.02f, .02f)); Vector2 On(Vector2 from, float yaw, float d) { var f = Hero.Dir(yaw); return from + new Vector2(f.x, f.z) * d; } var pts = new List<Vector2>(); string recipe = "Brush";
+                float len = .27f * bold * Long(m) * Mathf.Clamp(m.Reach / 6, .75f, 1.4f) * r.Range(.88f, 1.14f), thick = .036f * bold * Wide(m) * r.Range(.88f, 1.14f); at += new Vector2(r.Range(-.02f, .02f), r.Range(-.02f, .02f)); Vector2 On(Vector2 from, float yaw, float d) { var f = Hero.Dir(yaw); return from + new Vector2(f.x, f.z) * d; } var pts = new List<Vector2>(); string recipe = "Brush";
                 switch (m.Shape)
                 {
                     case Shape.Arc: float span = Mathf.Clamp(m.Angle, 80, 230), rad = len / (span * Mathf.Deg2Rad), side = r.Value < .5f ? 1 : -1; var hub = On(at, m.Yaw, -rad * .8f); for (int k = 0; k <= 8; k++) pts.Add(On(hub, m.Yaw + side * span * (.5f - k / 8f), rad)); break;
@@ -222,6 +222,13 @@ namespace BloomGame.Core
                 if (recipe == "Brush" && pts[0].x > pts[^1].x) pts.Reverse(); Stroke(recipe, pig, pts, thick, when, .022f, m.Weight < 60 ? .68f : m.Weight > 150 ? 1 : .88f, Mask(when), ref r);      // the hand moves with the scroll
             }
         }
+
+        /// <summary>How many a stroke struck, 0 to 250. Scrolls from before this was remembered count as a handful.</summary>
+        static int Crowd(Mark m) => m.Hits > 0 || m.Weight < 60 ? m.Hits : 5;
+        /// <summary>A stroke that hit nothing is a dry flick, one through a crowd crosses the paper. 30 or more give the largest.</summary>
+        static float Much(Mark m) => Mathf.Clamp01(Mathf.Log(1 + Crowd(m)) / Mathf.Log(31));
+        static float Long(Mark m) => Mathf.Lerp(.42f, 1.75f, Mathf.Pow(Much(m), 1.2f));
+        static float Wide(Mark m) => Mathf.Lerp(.34f, 1.38f, Mathf.Pow(Much(m), 1.35f));
 
         /// <summary>Before she falls the colours run out and only ink is left.</summary>
         Pigment Fading(Mark m, ref Rng r) => lost && r.Value < Mathf.InverseLerp(.72f, 1, Share(m.Tick)) ? Pigment.K : m.Pigment;

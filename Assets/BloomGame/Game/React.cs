@@ -17,7 +17,7 @@ namespace BloomGame
             var h = battle.Hero; float pan = Mathf.Clamp(Vector3.Dot(e.Pos - h.Pos, Cam.transform.right) / 14, -.7f, .7f), far = 1 / (1 + (e.Pos - h.Pos).magnitude * .09f);
             switch (e.Kind)
             {
-                case EventKind.StrikeStart: strikeStop = 0; hud.OrbPop(h.Base); sfx.Play(e.Pigment is Pigment.W or Pigment.K ? "swing_big" : h.Base == Pigment.R ? "swing_red" : h.Base == Pigment.G ? "swing_green" : "swing_blue", 1, h.Base == Pigment.R ? .92f : 1); break;
+                case EventKind.StrikeStart: strikeStop = 0; sfx.Play("swish"); if (h.Finisher || e.Pigment is Pigment.W or Pigment.K) sfx.Say("voice_attack", 1, .5f); else if (rng.Value < .3f) sfx.Say("voice_attack", .7f, 1.2f); hud.OrbPop(h.Base); sfx.Play(e.Pigment is Pigment.W or Pigment.K ? "swing_big" : h.Base == Pigment.R ? "swing_red" : h.Base == Pigment.G ? "swing_green" : "swing_blue", 1, h.Base == Pigment.R ? .92f : 1); break;
                 case EventKind.StrikeActive:
                     strokes.Strike(e, clock); fx.Petals(e.Pos + e.Dir * (e.Size * .5f), e.Size * .55f, e.Pigment == Pigment.K ? Pigment.K : e.Pigment, e.Pigment == Pigment.W ? 60 : 9);
                     if (h.Base == Pigment.B || e.Pigment is Pigment.B or Pigment.C) sfx.Play("water", .8f); if (e.Pigment == Pigment.W) { sfx.Play("white"); rig.Kick(1); rig.Shake(.35f); } if (e.Strike.id is "AirR" or "R3" or "G3" or "WR") rig.Shake(e.Strike.shake); if (e.Strike.id == "AirR") sfx.Play("slam"); break;
@@ -34,7 +34,7 @@ namespace BloomGame
                 case EventKind.BodyHit: sfx.Play("body", .6f * far, 1, .07f, pan); fx.Splash(e.Pos, Vector3.zero, e.Pigment, 3, .6f); break;
                 case EventKind.GuardBlock: sfx.Play("block", .8f * far, 1, .07f, pan); break;
                 case EventKind.Blast: strokes.Burst(e, clock); fx.Petals(e.Pos, 2.5f, e.Pigment, 14); fx.Splash(e.Pos, e.Dir, e.Pigment, 18, 1.1f); sfx.Play("blast", .8f, 1, .08f); rig.Shake(.22f); break;
-                case EventKind.HeroHurt: hud.Hurt(Mathf.DeltaAngle(rig.Yaw, Hero.YawOf(-e.Dir))); hero.Flash(1); sfx.Play("hurt"); rig.Shake(e.Size > 90 ? .8f : .4f); Stop(e.Size > 90 ? 90 : 40); Rumble(.9f, .4f, .2f); fx.Splash(e.Pos, e.Dir, Pigment.R, 10, .8f); wounds++; break;
+                case EventKind.HeroHurt: hud.Hurt(Mathf.DeltaAngle(rig.Yaw, Hero.YawOf(-e.Dir))); hero.Flash(1); sfx.Play("hurt"); sfx.Say(e.Size >= 90 ? "voice_hurt" : "voice_hit", 1, .2f, true); rig.Shake(e.Size > 90 ? .8f : .4f); Stop(e.Size > 90 ? 90 : 40); Rumble(.9f, .4f, .2f); fx.Splash(e.Pos, e.Dir, Pigment.R, 10, .8f); wounds++; break;
                 case EventKind.HeroDead: slowT = .6f; hud.Banner("banner.fallen", Look.Ink); sfx.Play("fallen"); if (chapter != null) hud.Line("story.loss"); break;
                 case EventKind.HeroRevive: hud.Banner("banner.again", Look.Of(Pigment.R)); hero.Flash(1); fx.Petals(e.Pos, 2, Pigment.R, 50); break;
                 case EventKind.Dodge: sfx.Play("dodge", .8f); fx.Splash(e.Pos, -e.Dir, e.Pigment, 6, .5f); break;
@@ -49,7 +49,7 @@ namespace BloomGame
                 case EventKind.Great: slowT = Mathf.Max(slowT, .22f); hud.Shout(Loc.Get("banner.great").Replace("{count}", e.Count.ToString()), Look.Of(e.Pigment == Pigment.W ? Pigment.Y : e.Pigment)); sfx.Play("great"); rig.Kick(.8f); fx.Petals(e.Pos, 4, e.Pigment, 50); break;
                 case EventKind.Flow: hud.Milestone(); sfx.Play("flow"); flock.Butterflies(h.Pos + Vector3.up, e.Pigment, 10, clock); fx.Petals(h.Pos, 1.5f, e.Pigment, 24); break;
                 case EventKind.Mend: flock.Gifts(e.Pos + Vector3.up, e.Size > 20 ? 8 : 2, clock); gifts.Enqueue((clock + FlockView.GiftTime, e.Size)); break;
-                case EventKind.Jump: hero.OneShot("Jump"); sfx.Play("jump", .7f); break;
+                case EventKind.Jump: hero.OneShot("Jump"); sfx.Play("jump", .7f); sfx.Say("voice_jump", 1, .3f); break;
                 case EventKind.Land: if (h.Mode != HeroMode.Strike) hero.OneShot("Land"); sfx.Play("land", .6f); break;
                 case EventKind.SurfStart: rig.Kick(.7f); sfx.Play("water"); wake = h.Pos; break;
                 case EventKind.SurfHit: sfx.Play("hit", .6f, 1.1f, .05f); sfx.Play("water", .5f, 1.1f, .1f); rig.Shake(.16f); Rumble(.25f, .3f, .07f); fx.Splash(e.Pos + e.Dir, e.Dir, e.Pigment, 10, 1); break;

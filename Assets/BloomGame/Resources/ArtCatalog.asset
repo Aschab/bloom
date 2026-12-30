@@ -51722,24 +51722,29 @@ MonoBehaviour:
     volume: 0.8
   - name: hurt
     clips:
-    - {fileID: 8300000, guid: 2875772526f8cfe46bdba18002db2768, type: 3}
-    volume: 0.9
+    - {fileID: 8300000, guid: 6924862e56bcb4065be53aa1b9418143, type: 3}
+    - {fileID: 8300000, guid: 907b106d42c7d45ea94e0f662131b992, type: 3}
+    volume: 0.8
   - name: charge
     clips:
-    - {fileID: 8300000, guid: 0dcf70cd68492a04798bdb8e99f11049, type: 3}
-    volume: 0.6
+    - {fileID: 8300000, guid: 08a7445232a8e4d0b962b2ab361ac9ca, type: 3}
+    - {fileID: 8300000, guid: 1c3d81fa54e56432982a17b655be705b, type: 3}
+    volume: 0.8
   - name: white
     clips:
-    - {fileID: 8300000, guid: 0a5bf93e8c85de643a87089bc4b1a1aa, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: b75ea968e19ca4a63ac8261363361ea8, type: 3}
+    volume: 0.9
   - name: ascend
     clips:
     - {fileID: 8300000, guid: 9ea4f2e8e726e8e4d9f1a7b5a5a993b6, type: 3}
     volume: 1
   - name: heal
     clips:
-    - {fileID: 8300000, guid: 0dcf70cd68492a04798bdb8e99f11049, type: 3}
-    volume: 0.35
+    - {fileID: 8300000, guid: b409636ae494647e2b55599e18c30021, type: 3}
+    - {fileID: 8300000, guid: f579553ef7e914e3f9c298a52d9eefd1, type: 3}
+    - {fileID: 8300000, guid: 9f381b5cddb0549efafb886af8d8d816, type: 3}
+    - {fileID: 8300000, guid: c41b596a66bdd481a910c55364ec3191, type: 3}
+    volume: 0.45
   - name: great
     clips:
     - {fileID: 8300000, guid: 03af0bd51936aa9439e6af562b9bddd0, type: 3}
@@ -51750,10 +51755,10 @@ MonoBehaviour:
     volume: 0.5
   - name: splat
     clips:
-    - {fileID: 8300000, guid: 98b156f1481931545b95411a0702a9fc, type: 3}
-    - {fileID: 8300000, guid: 585b2a5358299d34b8f2c0bc57362023, type: 3}
-    - {fileID: 8300000, guid: 9293bb2d3960c8a4c8adb423a15a126b, type: 3}
-    - {fileID: 8300000, guid: 58ffbec24b6b6a644a433835b00c7836, type: 3}
+    - {fileID: 8300000, guid: e94b1c6ad8cb547209a0daceb4f2da2f, type: 3}
+    - {fileID: 8300000, guid: 0374cd309af134f249125b9068e5f357, type: 3}
+    - {fileID: 8300000, guid: 3116280fbe6a247689ee5e7d22326027, type: 3}
+    - {fileID: 8300000, guid: 74f95fcdd73c6496ebf56f47f4c57550, type: 3}
     volume: 0.6
   - name: water
     clips:
@@ -51870,34 +51875,81 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 7f8d6aa05b1d53d45b77433921ea50da, type: 3}
     volume: 0.5
-  - name: drums
+  - name: swish
     clips:
-    - {fileID: 8300000, guid: 17c7083576d9b404496e76b4220da97f, type: 3}
-    volume: 0.42
-  - name: music.valley
+    - {fileID: 8300000, guid: 1a93b93db036645959eb1fa4fe4f7e53, type: 3}
+    - {fileID: 8300000, guid: e5854a955a9b94ae1a51c679e91cf153, type: 3}
+    - {fileID: 8300000, guid: a432c6e182deb4ce0937c6433e9b8cf0, type: 3}
+    volume: 0.35
+  - name: voice_attack
     clips:
-    - {fileID: 8300000, guid: 9f25952fe0e4045d9a6f83e45a1c426d, type: 3}
-    volume: 0.55
-  - name: music.general
-    clips:
-    - {fileID: 8300000, guid: 08f96ee784d4e4d5eb4a4e8323e784f6, type: 3}
+    - {fileID: 8300000, guid: f47429af90e3f4e3c814cc87865bc5a9, type: 3}
+    - {fileID: 8300000, guid: 0349f60d251b9448e80ef5e300355fa0, type: 3}
+    - {fileID: 8300000, guid: 04bc9be26c5674392a3e70fe4cea94d3, type: 3}
+    - {fileID: 8300000, guid: d6069af3f59bd42889bf60443a8750dd, type: 3}
+    - {fileID: 8300000, guid: bf06c104b3c3e462c8d56b6045c0a9c7, type: 3}
+    - {fileID: 8300000, guid: b226313dfb36240328c7b01931e8ad9f, type: 3}
     volume: 0.6
-  - name: music.serpent
+  - name: voice_hit
     clips:
-    - {fileID: 8300000, guid: ffd19692cf158406c90fba087bd2d747, type: 3}
-    volume: 0.6
-  - name: music.wolf
+    - {fileID: 8300000, guid: 3fd31f5cb68e345969f032f29317b5c5, type: 3}
+    - {fileID: 8300000, guid: 4ac3bb0570ba84bfeac8f9f477802338, type: 3}
+    - {fileID: 8300000, guid: c480ada7853724bf1aad33ca1abd1a15, type: 3}
+    volume: 0.75
+  - name: voice_hurt
     clips:
-    - {fileID: 8300000, guid: e9b1b43ad22a242ee8fa8d72bc9aa7bd, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: c052176486bbc48cf88eff16701542b6, type: 3}
+    - {fileID: 8300000, guid: 02cbfaaea0ab44825a84f42055043f7c, type: 3}
+    volume: 0.85
+  - name: voice_jump
+    clips:
+    - {fileID: 8300000, guid: 6966b86461dd048d9a081b45e0329725, type: 3}
+    - {fileID: 8300000, guid: 0ac918b21f64941849d25ec97af0bc56, type: 3}
+    volume: 0.5
+  - name: voice_run
+    clips:
+    - {fileID: 8300000, guid: f683186b2f8274bd399d54c79ad58ce0, type: 3}
+    volume: 0.35
   - name: music.title
     clips:
-    - {fileID: 8300000, guid: e9156d43e64284d2fb5c520f7019fac6, type: 3}
-    volume: 0.7
-  - name: music.painting
+    - {fileID: 8300000, guid: 1cf3f8acfec5c4f4583ff051f6b4dbc3, type: 3}
+    volume: 0.75
+  - name: music.title.beat
     clips:
-    - {fileID: 8300000, guid: edcde48ddd595467dbf342ba71883259, type: 3}
-    volume: 0.7
+    - {fileID: 8300000, guid: 027eb7b6f7d7344329c42f3c0797b46a, type: 3}
+    volume: 0.75
+  - name: music.valley
+    clips:
+    - {fileID: 8300000, guid: 0d4326fa244244a2facddd10a39b1bdf, type: 3}
+    volume: 0.75
+  - name: music.valley.beat
+    clips:
+    - {fileID: 8300000, guid: cf5c284a706bb440ca8feb3cd24e3b51, type: 3}
+    volume: 0.75
+  - name: music.general
+    clips:
+    - {fileID: 8300000, guid: e8483d1a593b34c9797142af4cbf8698, type: 3}
+    volume: 0.75
+  - name: music.general.beat
+    clips:
+    - {fileID: 8300000, guid: 56b489956ffa8428d82e87c5849d08c5, type: 3}
+    volume: 0.75
+  - name: music.serpent
+    clips:
+    - {fileID: 8300000, guid: 5979e8095b24f4d60a0cd76b08e9a880, type: 3}
+    volume: 0.75
+  - name: music.serpent.beat
+    clips:
+    - {fileID: 8300000, guid: 280abdb82b0ec42e293b6e16f0ed504b, type: 3}
+    volume: 0.75
+  - name: music.wolf
+    clips:
+    - {fileID: 8300000, guid: 002462f6d8a1a459d83430c5e1f33552, type: 3}
+    volume: 0.75
+  - name: music.wolf.beat
+    clips:
+    - {fileID: 8300000, guid: 815ddf30f134b4fe1baebb9245a608be, type: 3}
+    volume: 0.75
   paintings:
   - name: Bamboo
     aspect: 0.9490196
@@ -51949,6 +52001,12 @@ MonoBehaviour:
     aspect: 1.8686131
   - name: Crows_Ink3
     aspect: 2
+  - name: Fallen
+    aspect: 0.6640625
+  - name: Fallen_2
+    aspect: 0.6313726
+  - name: Fallen_3
+    aspect: 0.6784314
   - name: Girl_Back
     aspect: 0.6666667
   - name: Girl_Back_Ink1
@@ -52157,6 +52215,12 @@ MonoBehaviour:
     aspect: 1.0199203
   - name: Tree_Ink3
     aspect: 1.02
+  - name: Victory
+    aspect: 0.6117647
+  - name: Victory_2
+    aspect: 0.5390625
+  - name: Victory_3
+    aspect: 0.54296875
   - name: Wave
     aspect: 1.7346939
   - name: Wave_2
