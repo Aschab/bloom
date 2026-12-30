@@ -13,7 +13,7 @@ namespace BloomGame
     public sealed class Screens
     {
         const int Max = 9, Cards = 3, Shelf = 6;
-        readonly Ui ui = new("Screens", 3); readonly Sfx sfx; readonly Image dim, wash, panel, border, bar; readonly Text title, text, foot; readonly Text[] label = new Text[Max], value = new Text[Max]; readonly Stack<Page> pages = new(); readonly Vector2 mid = new(.5f, .5f), left = new(0, .5f);
+        readonly Ui ui = new("Screens", 3); readonly Sfx sfx; readonly Butterfly tabi; readonly Image dim, wash, panel, border, bar; readonly Text title, text, foot; readonly Text[] label = new Text[Max], value = new Text[Max]; readonly Stack<Page> pages = new(); readonly Vector2 mid = new(.5f, .5f), left = new(0, .5f);
         sealed class Card { public Image Back, Edge, Blob; public RawImage Picture; public Text Kind, Name, Body; }
         readonly Card[] cards = new Card[Shelf]; string[] offer; Action<string> chosen; Func<string, (Pigment, string, string, string)> describe; List<Work> works; readonly List<Texture2D> previews = new(); Action<Work> watch; Action leave; int at, first; float wait, shown;
 
@@ -30,8 +30,12 @@ namespace BloomGame
                 var c = cards[k] = new Card { Edge = ui.Img(null, mid, Vector2.zero, Vector2.one, Look.Ink), Back = ui.Img(null, mid, Vector2.zero, Vector2.one, Look.Paper), Blob = ui.Img(a.uiBlob, mid, Vector2.zero, Vector2.one, Color.white) }; var ring = c.Blob.gameObject.AddComponent<Outline>(); ring.effectColor = Look.Ink; ring.effectDistance = Vector2.one * 2.5f; c.Picture = new GameObject("Preview", typeof(RawImage)).GetComponent<RawImage>(); c.Picture.transform.SetParent(ui.Root, false); c.Picture.raycastTarget = false;
                 c.Kind = ui.Txt(mid, Vector2.zero, 19, TextAnchor.MiddleCenter, Look.Of(Pigment.R), FontStyle.BoldAndItalic); c.Kind.GetComponent<Outline>().enabled = false; c.Name = ui.Para(mid, Vector2.zero, new Vector2(270, 70), 27, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold); c.Body = ui.Para(mid, Vector2.zero, new Vector2(268, 150), 22, TextAnchor.UpperCenter, Look.Ink);
             }
-            Layout();
+            tabi = new Butterfly(a, ui, sfx); Layout();
         }
+
+        public void Dispose() => tabi.Dispose();
+        /// <summary>Tabi flutters to the selected card.</summary>
+        public void Fly(float dt) { if (offer != null) tabi.Update(new Vector2((at - 1) * 340 + 96, 212), dt); else tabi.Hide(); }
 
         static Texture2D Fade() { var t = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; for (int k = 0; k < 64; k++) { float u = k / 63f; t.SetPixel(k, 0, new Color(1, 1, 1, .94f * (1 - Mathf.SmoothStep(0, 1, Mathf.Clamp01((u - .45f) / .55f))))); } t.Apply(); return t; }
 
@@ -43,6 +47,7 @@ namespace BloomGame
         /// <summary>Asks for one of three cards. Describe turns a card id into its colour, kind, name and text.</summary>
         public void Choose(string[] ids, Func<string, (Pigment, string, string, string)> d, Action<string> done) { offer = ids; describe = d; chosen = done; at = 1; wait = .35f; shown = 0; Layout(); }
 
+        public void Point(int card) { at = card; Layout(); }
         public void Take(int card) { var id = offer[card]; var f = chosen; offer = null; Layout(); f(id); }
 
         public void Browse(List<Work> list, Action<Work> open, Action back) { Close(); works = list; watch = open; leave = back; at = first = 0; shown = 0; Fetch(); Layout(); }

@@ -7,13 +7,14 @@ namespace BloomGame
     public sealed partial class Game : MonoBehaviour
     {
         const float Dt = 1 / 60f;
-        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; Sfx sfx; Hud hud; Screens screens; Veil veil; AutoPlay bot; GameData data; ChapterDef place; Chronicle log; PaintingScreen painting; uint seed;
+        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; Tabi tabi; Sfx sfx; Hud hud; Screens screens; Veil veil; AutoPlay bot; GameData data; ChapterDef place; Chronicle log; PaintingScreen painting; uint seed;
         Chapter chapter; Tutorial lesson; float acc, freeze, freezeSpent, slow = 1, slowT, clock, rumble, rumbleT, combat, breath, fps = 60, wakeT; int strikeStop, wounds; Vector3 from, wake; Rng rng = new(3);
         public Battle Battle => battle;
         public Chapter Chapter => chapter;
         public Tutorial Lesson => lesson;
         public Camera Cam { get; private set; }
         public Hud Hud => hud;
+        public Tabi Tabi => tabi;
         public Chronicle Log => log;
         public PaintingScreen Painting => painting;
 
@@ -21,12 +22,12 @@ namespace BloomGame
         {
             Store.Open(); QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; art = ArtCatalog.Load(); Look.Apply(); Cam = Camera.main; string Text(string n) => Resources.Load<TextAsset>("Data/" + n).text;
             data = GameData.Parse(Text("Combat"), Text("Enemies"), Text("Bosses")); place = ChapterDef.Parse(Text("Valley")); seed = (uint)System.DateTime.Now.Ticks | 1;
-            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); hud = new Hud(art); screens = new Screens(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, place); Listen();
+            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); hud = new Hud(art); screens = new Screens(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, place); tabi = new Tabi(art, sfx, fx, signs); Listen();
             bot = AutoPlay.FromCommandLine(this); if (bot != null) { seed = 20261228; hud.CaptureWith(Cam); screens.CaptureWith(Cam); painting.CaptureWith(Cam); veil.CaptureWith(Cam); }
             if (bot != null) bot.Start(); else Title();
         }
 
-        void OnDestroy() { Application.logMessageReceived -= Hear; Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); crowd.Dispose(); flora.Dispose(); flock.Dispose(); strokes.Dispose(); painting.Dispose(); }
+        void OnDestroy() { Application.logMessageReceived -= Hear; Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); crowd.Dispose(); flora.Dispose(); flock.Dispose(); strokes.Dispose(); painting.Dispose(); screens.Dispose(); }
         void OnApplicationFocus(bool on) { if (on || veil == null) return; Controls.Rumble(0, 0); if (bot == null && Playing) Pause(); }
 
         bool Playing => mode != Mode.Title && !screens.Open && !painting.Open && !veil.Busy && introT <= 0;
@@ -69,7 +70,7 @@ namespace BloomGame
             float u = Mathf.Clamp01(acc / Dt), ahead = (u - 1) * Dt; var pos = Vector3.Lerp(from, battle.Hero.Pos, u); if (still) { pos = battle.Hero.Pos; ahead = 0; } Shader.SetGlobalFloat("_BloomTime", clock); Shader.SetGlobalVector("_BloomHero", battle.Boss is { Dying: true, Dead: false } last ? new Vector4(last.Pos.x, 2.5f, last.Pos.z, 2.6f) : new Vector4(pos.x, pos.y + 1.1f, pos.z, mode != Mode.Title && introT <= 0 ? 1 : 0));
             focusT -= still ? 0 : real; focus = Mathf.MoveTowards(focus, still ? 0 : focusT > 0 ? 1 : battle.Hero.Ink > 0 ? .34f : 0, real * (focusT > 0 ? 12 : 2.6f)); impact -= real; Shader.SetGlobalVector("_BloomFocus", new Vector4(focus, impact > 0 ? 1 : 0, 0, 0)); rig.Tense = Mathf.SmoothStep(0, 1, (focus - .34f) / .66f); hud.Focus(rig.Tense);
             hero.Update(battle.Hero, pos, dt); hero.DrawGhosts(clock); Film(pos, real, still); crowd.Draw(battle, clock, ahead); bossView.Draw(battle.Boss, battle.Hero.Pos, clock, dt); valley.Update(chapter, battle.Boss, clock, dt); flora.Draw(); strokes.Draw(clock); fx.Draw(battle, chapter, Cam, clock, ahead); signs.Draw(battle, Cam, pos, clock, ahead, real); flock.Draw(clock);
-            hud.WhiteHeld = battle.Hero.White > 0 && bot == null && controls.WhiteHeld; hud.Update(battle, controls, mode == Mode.Free ? $"{fps:0} fps   {battle.Count} / {battle.Population}" : "", still ? 0 : real); hud.Prompt(battle, controls, Cam, pos, Playing && lesson is not { Frozen: true }, real); goodT -= real;
+            screens.Fly(real); if (still) dt = 0; tabi.Update(battle, introT > 0 ? null : chapter, pos, Cam, mode == Mode.Title ? real : dt); hud.WhiteHeld = battle.Hero.White > 0 && bot == null && controls.WhiteHeld; hud.Update(battle, controls, mode == Mode.Free ? $"{fps:0} fps   {battle.Count} / {battle.Population}" : "", still ? 0 : real); hud.Prompt(battle, controls, Cam, pos, Playing && lesson is not { Frozen: true }, real); goodT -= real;
             hud.Guide(introT > 0 ? null : chapter, battle, Cam); if (battle.Boss is { Dying: true, Dead: false }) hud.Final(battle, controls); else hud.Teach(lesson, controls, goodT > 0 && lesson is { At: > 0, Frozen: false }, real);
             Music(real); rumbleT -= real; if (rumbleT <= 0 && rumble > 0) { rumble = 0; Controls.Rumble(0, 0); }
         }

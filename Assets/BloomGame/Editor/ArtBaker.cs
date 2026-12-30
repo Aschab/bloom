@@ -23,9 +23,9 @@ namespace BloomGame.EditorTools
             var c = AssetDatabase.LoadAssetAtPath<ArtCatalog>(path); if (!c) { c = ScriptableObject.CreateInstance<ArtCatalog>(); AssetDatabase.CreateAsset(c, path); }
             c.girl = AssetDatabase.LoadAssetAtPath<GameObject>(Models + "Girl.fbx"); c.girlClips = Clips("Girl", 0, false);
             c.crowd = new[] { "Ashigaru", "Parasol", "Tengu", "Oni", "General" }.Select(Bake).ToArray();
-            c.props = Directory.GetFiles(Models, "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(n => ModelImport.Read(Models + n + ".fbx") == null).Select(n => new NamedMesh { name = n, mesh = Flatten(n) }).ToArray();
+            c.props = Directory.GetFiles(Models, "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(n => ModelImport.Read(Models + n + ".fbx") == null && !n.StartsWith("Tabi")).Select(n => new NamedMesh { name = n, mesh = Flatten(n) }).ToArray();
             c.ink = Mat("Ink", "Ink"); c.inkGirl = Mat("InkGirl", "Ink", m => m.SetTexture("_Paint", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + "Girl.jpg"))); c.inkTwoSided = Mat("InkTwoSided", "Ink", m => m.SetFloat("_Cull", 0)); c.inkCrowd = Mat("InkCrowd", "Ink", m => { m.EnableKeyword("_CROWD"); m.SetFloat("_Mode", 1); m.SetFloat("_Outline", .014f); }); c.inkFlora = Mat("InkFlora", "Ink", m => { m.EnableKeyword("_FLORA"); m.SetFloat("_Mode", 2); m.SetFloat("_Cull", 0); });
-            c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
+            c.tabi = System.Enum.GetNames(typeof(TabiForm)).Select(Fold).ToArray(); c.paper = Mat("Paper", "Paper"); c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
             c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = SoundImport.Groups(); c.painting = Mat("Painting", "Painting"); c.sign = Mat("Sign", "Sign"); c.flock = Mat("Flock", "Flock");
             c.paintings = Directory.GetFiles(PaintingImport.Folder, "*.png").OrderBy(f => f, System.StringComparer.Ordinal).Select(f => { ((TextureImporter)AssetImporter.GetAtPath(f)).GetSourceTextureWidthAndHeight(out int w, out int h); return new PaintImage { name = Path.GetFileNameWithoutExtension(f), aspect = (float)w / h }; }).ToArray();
             foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni", "General" }) CheckFacing(n);
@@ -71,6 +71,17 @@ namespace BloomGame.EditorTools
                 }
             }
             model.rows = rows.ToArray(); Object.DestroyImmediate(go); return model;
+        }
+
+        /// <summary>A form of Tabi: the mesh, its paint and the hinges between its facets. The outline needs normals that ignore the cuts between them.</summary>
+        static PaperForm Fold(string name)
+        {
+            var f = JsonUtility.FromJson<PaperForm>(File.ReadAllText(Models + "Tabi" + name + ".folds.json")); f.name = name; f.paint = AssetDatabase.LoadAssetAtPath<Texture2D>(Models + "Tabi" + name + ".jpg"); var m = Object.Instantiate(Flatten("Tabi" + name)); var v = m.vertices; var n = m.normals; var facet = m.uv2; var whole = new Dictionary<Vector3Int, Vector3>();
+            // the axis change on import may turn a model round: take the arrangement in which every facet lies where its hinge table says
+            float Off(float sx, float sz) { var mid = new Vector3[f.facets.Length]; var many = new int[mid.Length]; for (int k = 0; k < v.Length; k++) { mid[(int)facet[k].x] += new Vector3(v[k].x * sx, v[k].y, v[k].z * sz); many[(int)facet[k].x]++; } float off = 0; for (int k = 0; k < mid.Length; k++) off += (mid[k] / Mathf.Max(1, many[k]) - f.facets[k].mid).magnitude; return off / mid.Length; }
+            float asIs = Off(1, 1), round = Off(-1, -1); if (round < asIs) { for (int k = 0; k < v.Length; k++) { v[k] = new Vector3(-v[k].x, v[k].y, -v[k].z); n[k] = new Vector3(-n[k].x, n[k].y, -n[k].z); } m.vertices = v; m.normals = n; m.RecalculateBounds(); }
+            if (Mathf.Min(asIs, round) > .06f) Debug.LogError($"BLOOM Tabi {name}: hinges and mesh disagree, as is {asIs:0.000}, round {round:0.000}, mirrored {Off(-1, 1):0.000} {Off(1, -1):0.000}, facets {facet.Min(q => q.x)}..{facet.Max(q => q.x)} of {f.facets.Length}, box {m.bounds}");
+            Vector3Int Key(Vector3 p) => Vector3Int.RoundToInt(p * 2000); for (int k = 0; k < v.Length; k++) { whole.TryGetValue(Key(v[k]), out var s); whole[Key(v[k])] = s + n[k]; } m.SetUVs(2, v.Select(p => whole[Key(p)].normalized).ToList()); f.mesh = Save(m, "Tabi" + name); return f;
         }
 
         static Mesh Flatten(string name)

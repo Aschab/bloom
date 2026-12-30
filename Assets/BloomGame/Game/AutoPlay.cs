@@ -31,6 +31,8 @@ namespace BloomGame
                 case "report": game.Open(report); break;
                 case "painting": game.Recall(report); break;
                 case "lessons": game.Lessons(); break;
+                case "cards": var q = new RunSave { seed = seed, reward = "bridge" }; q.cleared.Add("bridge"); game.Chapter_(q); break;
+                case "tabi": game.Free(); game.Battle.Population = 0; break;
                 case "chapter": var r = new RunSave { seed = seed }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); r.cards.AddRange(cards.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
                 default: game.Free(); game.Battle.Population = army; break;
             }
@@ -39,6 +41,7 @@ namespace BloomGame
         /// <summary>Script letters: R Y B strike, J jump, D dodge, S surf for a second, W white modifier for the next strike, F goddess, K black ink, P waits for an attack and dodges it, . wait. Without a script it plays on its own.</summary>
         public InputFrame Next(Battle b, float yaw)
         {
+            if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
             tick++; if (game.Replay is { } r) return at < r.Length ? r[at++] : default; if (game.Lesson != null) return player.Learn(game.Lesson, yaw); if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (script.Length == 0) return player.Next(b, yaw);
             var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; var near = Vector3.zero; float best = 1e9f; for (int k = 0; k < b.Count; k++) { var d = b.Agents[k].Pos - h.Pos; d.y = 0; if (Battle.Hittable(b.Agents[k]) && d.sqrMagnitude < best) { best = d.sqrMagnitude; near = d; } }
             if (best > 16) f.Move = near.normalized; if (tick < 100) return f;

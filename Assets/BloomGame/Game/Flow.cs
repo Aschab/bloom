@@ -19,7 +19,7 @@ namespace BloomGame
         void Fresh(Mode m, uint s)
         {
             recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; lesson = null; strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
-            focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = goodT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f);
+            focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = goodT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f); tabi.Reset();
         }
 
         // ------------------------------------------------------------ title
@@ -119,6 +119,6 @@ namespace BloomGame
         int asked;
 
         /// <summary>Chooses cards for the automated player after leaving them on screen for a moment.</summary>
-        public void Assist(int frame) { if (!screens.Choosing) { asked = frame; return; } if (frame - asked > 70) screens.Take(1); }
+        public void Assist(int frame) { if (!screens.Choosing) { asked = frame; return; } if (frame - asked == 60) screens.Point(2); if (frame - asked > 130) screens.Take(2); }
     }
 }

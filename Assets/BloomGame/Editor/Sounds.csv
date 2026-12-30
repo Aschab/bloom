@@ -48,6 +48,8 @@ voice_hit;0.75;1;FABRIC_Flap;Sumi is hit;Short and startled. 3 variations. 0.4 s
 voice_hurt;0.85;1;FABRIC_Flap;Sumi is hit hard;Real pain, not a scream. 2 variations. 0.7 s
 voice_jump;0.5;2;FABRIC_Flap;Sumi jumps;A light push of breath. 2 variations. 0.3 s
 voice_run;0.35;2;FABRIC_Flap;Sumi runs for more than a second, looped;Her breath, close and calm. Must loop without a click. 4 to 10 s
+tabi_fold;0.6;2;PAPER;Tabi folds into another shape;Crisp paper: quick folds, a tiny flutter at the end. 0.6 to 0.8 s. 3 variations
+tabi_warn;0.5;2;NOTIFICATION_Glass_05;Tabi the crane sees an attack coming;A small bright call, friendly, never louder than the attack itself. 0.2 to 0.4 s
 music.title;0.75;3;Calm Ambient;Title screen, looped;Empty Wind. The whole song: voices, melody and chords
 music.title.beat;0.75;3;Calm Ambient;The same song: drums, bass, percussion and brass;Same length as music.title, starts in the same instant
 music.valley;0.75;3;Surface Exploration;Walking and fighting in the valley, looped;Flower Dance. The melody plays always: voices, melody and chords

@@ -306,7 +306,7 @@ def export(name, objs, clips=None):
     print('EXPORTED', name, sum(len(o.data.polygons) for o in objs if o.type == 'MESH'), 'faces')
 
 
-def preview(path, shots, target=(0, .95, 0), dist=4.2, yaw=205, pitch=12, size=260, cols=8):
+def preview(path, shots, target=(0, .95, 0), dist=4.2, yaw=205, pitch=12, size=260, cols=8, colour='VERTEX'):
     """shots: list of frames (or None for the current one). Writes one contact sheet."""
     import subprocess, tempfile, glob
     sc = bpy.context.scene
@@ -314,7 +314,7 @@ def preview(path, shots, target=(0, .95, 0), dist=4.2, yaw=205, pitch=12, size=2
     d = -aim(yaw, -pitch); cam.location = B(target) + d * dist
     cam.rotation_euler = (B(target) - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = 50
     sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading
-    sh.light = 'STUDIO'; sh.color_type = 'VERTEX'; sh.show_object_outline = True; sh.show_cavity = True
+    sh.light = 'STUDIO'; sh.color_type = colour; sh.show_object_outline = True; sh.show_cavity = True
     sc.render.resolution_x = sc.render.resolution_y = size
     sc.world = sc.world or bpy.data.worlds.new('W'); sc.world.color = (.75, .68, .55)
     sc.view_settings.view_transform = 'Standard'
