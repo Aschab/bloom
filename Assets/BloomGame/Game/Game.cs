@@ -62,13 +62,13 @@ namespace BloomGame
         void Step(in InputFrame i)
         {
             from = battle.Hero.Pos; battle.Events.Clear(); recorder.Before(battle, chapter, i); battle.Step(i); log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails();
-            if (chapter != null) { chapter.Step(battle); foreach (var n in chapter.News) Hear(n); } if (teacher != null) Teach(); odd ??= recorder.After(battle);
+            if (chapter != null) { int told = battle.Events.Count; chapter.Step(battle); for (int k = told; k < battle.Events.Count; k++) React(battle.Events[k]); foreach (var n in chapter.News) Hear(n); } if (teacher != null) Teach(); odd ??= recorder.After(battle);
         }
 
         string spoken;
         void Teach()
         {
-            if (teacher.Step(battle, chapter)) recorder.Cut(); if (teacher.News) { teacher.News = false; if (teacher.Learned != null) sfx.Play("charge", .8f); Store.SaveProfile(); }
+            if (teacher.Step(battle, chapter)) recorder.Cut(); if (teacher.News) { teacher.News = false; if (teacher.Learned != null) sfx.Play("learned"); Store.SaveProfile(); }
             string now = teacher.Tip ?? teacher.Now?.Id; if (now != null && now != spoken) sfx.Play("tabi_warn", .5f, 1.3f); spoken = now;
         }
 

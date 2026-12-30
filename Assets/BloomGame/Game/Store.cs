@@ -22,6 +22,7 @@ namespace BloomGame
         {
             var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-bloomdata"); Dir = i >= 0 ? a[i + 1] : Application.persistentDataPath; if (i < 0 && Array.IndexOf(a, "-bloomcapture") >= 0) Off = true;
             if (!Off) Settings = Read<Settings>("settings.json") ?? new Settings(); if (!Off) Profile = Read<Profile>("profile.json") ?? new Profile();
+            Profile.tier = Mathf.Max(Profile.tier, Profile.chapters > 0 || Profile.known.Contains("third") ? 3 : Profile.known.Contains("mix") ? 2 : 1);      // builds before the three maps never wrote down the colours a player had learned
         }
 
         public static void SaveSettings() => Write("settings.json", JsonUtility.ToJson(Settings, true));

@@ -6,8 +6,12 @@ SPLAT="$N/Ink_Splat.wav"; SWISH="$N/Ink_Swish.wav"
 pitch() { echo "aresample=48000,asetrate=48000*$1,aresample=48000"; }      # higher is also shorter, as with a tape
 
 effects() {
-  # a drop falls into the brush: ink is drawn in, then two drops land, each higher
-  k=1; for p in 1 1.12; do $Q -i $SWISH -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 0.72*$p),areverse,volume=1.5[a];[1]$(pitch 1.25*$p),adelay=430|430,volume=.9[b];[2]$(pitch 1.9*$p),adelay=590|590,volume=.55[c];[a][b][c]amix=3:duration=longest:normalize=0,aecho=.8:.5:60|110:.18|.10,volume=7dB,alimiter=limit=.89[o]" -map "[o]" -ac 1 charge_$k.wav; k=$((k+1)); done
+  # a white charge is ready: one drop, there at once and gone before the next stroke lands
+  k=1; for p in 1 1.09; do $Q -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 2.1*$p),highpass=260,volume=.9[a];[1]$(pitch 3.2*$p),adelay=55|55,volume=.55[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=out:st=0.10:d=0.12,atrim=end=0.22,volume=2dB,alimiter=limit=.8[o]" -map "[o]" -ac 1 charge_$k.wav; k=$((k+1)); done
+  # a lesson is done: a seal pressed on paper
+  $Q -i $SPLAT -i $SWISH -filter_complex "[0]$(pitch 0.8),lowpass=1500,volume=1.5[a];[1]$(pitch 2.6),highpass=1200,adelay=70|70,volume=.5[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=out:st=0.22:d=0.16,atrim=end=0.38,alimiter=limit=.8[o]" -map "[o]" -ac 1 learned_1.wav
+  # the Goddess leaves: the white stroke runs back into the brush
+  $Q -i $SWISH -i $SPLAT -filter_complex "[0]$(pitch 0.62),areverse,volume=1.8[a];[1]$(pitch 0.7),adelay=900|900,volume=.7[b];[a][b]amix=2:duration=longest:normalize=0,aecho=.8:.5:90|170:.2|.1,volume=2dB,alimiter=limit=.85[o]" -map "[o]" -ac 1 descend_1.wav
   # small drops sinking into paper, played several times in a row
   k=1; for p in 1.7 2.0 2.35 2.7; do $Q -i $SPLAT -i $SWISH -filter_complex "[0]$(pitch $p),lowpass=6500,volume=.9[a];[1]$(pitch 1.9),adelay=20|20,volume=.45[b];[a][b]amix=2:duration=longest:normalize=0,aecho=.8:.4:45:.15,volume=5dB,alimiter=limit=.8[o]" -map "[o]" -ac 1 heal_$k.wav; k=$((k+1)); done
   # a white stroke: a very wide wet brush, then a bucket of ink

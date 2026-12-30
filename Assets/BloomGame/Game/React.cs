@@ -58,7 +58,7 @@ namespace BloomGame
                 case EventKind.SurfHit: sfx.Play("hit", .6f, 1.1f, .05f); sfx.Play("water", .5f, 1.1f, .1f); rig.Shake(.16f); Rumble(.25f, .3f, .07f); fx.Splash(e.Pos + e.Dir, e.Dir, e.Pigment, 10, 1); break;
                 case EventKind.WhiteGained: sfx.Play("charge"); hud.Note(Loc.Get(h.White >= 3 ? "note.goddess" : "note.white")); hero.Flash(.5f); fx.Petals(e.Pos, 1, Pigment.W, 14); break;
                 case EventKind.Ascend: slowT = .45f; hud.Banner("banner.goddess", new Color(.62f, .42f, .10f)); sfx.Play("ascend"); rig.Kick(1.3f); fx.Petals(e.Pos, 3, Pigment.W, 90); break;
-                case EventKind.Descend: hero.Flash(1); fx.Petals(e.Pos, 2.5f, Pigment.W, 60); sfx.Play("charge", .8f, .7f); break;
+                case EventKind.Descend: hero.Flash(1); fx.Petals(e.Pos, 2.5f, Pigment.W, 60); sfx.Play("descend"); break;
                 case EventKind.EnemyStrike: if (e.Size > 2) { sfx.Play("slam", far); rig.Shake(.35f * far); fx.Splash(e.Pos, Vector3.zero, Pigment.K, 26, 1.1f); strokes.Blot(e.Pos, Look.Ink, 2.6f, .5f); } else sfx.Play("enemy", .5f * far, 1, .08f, pan); break;
                 case EventKind.Arrow: fx.Arrow(e, clock); sfx.Play("arrow", .7f * far, 1, .05f, pan); break;
                 case EventKind.Echo: strokes.Strike(e, clock); break;
@@ -89,7 +89,7 @@ namespace BloomGame
                 case "harden": sfx.Play("block", .9f, .7f); hud.Note(Loc.Get("part.harden")); return;
                 case "claws": case "legs": case "eyes": case "tail": case "back": sfx.Play("flow", .6f, 1.1f); fx.Petals(up, 3, e.Pigment, 24); hud.Note(Loc.Get("part." + e.Foe)); return;
                 case "wall": sfx.Play("blast"); rig.Shake(.5f); rig.Kick(.6f); fx.Splash(e.Pos + Vector3.up * 1.4f, (e.Pos - battle.Hero.Pos).normalized, e.Pigment, 46, 1.5f); strokes.Blot(e.Pos, c, 2.2f, .7f); hud.Note(Loc.Get("part.wall")); return;
-                case "rush": if (battle.Boss is Serpent s) for (int k = 0; k < Serpent.Links; k++) { var at = (Vector3)s.Spine[k]; fx.Splash(at + Vector3.up * .8f, Vector3.zero, e.Pigment, 14, 1.4f); strokes.Blot(new Vector3(at.x, 0, at.z), c, 1.4f, .7f); } break;
+                case "rush": if (battle.Boss is Serpent s) for (int k = 0; k < Serpent.Links; k += 2) { var at = (Vector3)s.Spine[k]; fx.Splash(at + Vector3.up * .8f, Vector3.zero, e.Pigment, 14, 1.4f); strokes.Blot(new Vector3(at.x, 0, at.z), c, 1.4f, .7f); } break;
                 case "shake": sfx.Play("roar_wolf"); for (int k = 0; k < 12; k++) { var way = Hero.Dir(k * 30); fx.Splash(e.Pos + way * 2 + Vector3.up * 2.6f, way, e.Pigment, 16, 2); strokes.Blot(e.Pos + way * rng.Range(4f, 9f), c, rng.Range(.8f, 2), .7f); } break;
                 case "sequence": case "heart": fx.Petals(up, 6, e.Pigment, 90); break;
             }

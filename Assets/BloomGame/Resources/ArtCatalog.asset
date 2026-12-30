@@ -54621,7 +54621,15 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 08a7445232a8e4d0b962b2ab361ac9ca, type: 3}
     - {fileID: 8300000, guid: 1c3d81fa54e56432982a17b655be705b, type: 3}
-    volume: 0.8
+    volume: 0.45
+  - name: learned
+    clips:
+    - {fileID: 8300000, guid: f1304ec8bdf894a00bcaac791199af2b, type: 3}
+    volume: 0.5
+  - name: descend
+    clips:
+    - {fileID: 8300000, guid: b3681aa284b4d4670b71b2b8b5a875f6, type: 3}
+    volume: 0.6
   - name: white
     clips:
     - {fileID: 8300000, guid: b75ea968e19ca4a63ac8261363361ea8, type: 3}

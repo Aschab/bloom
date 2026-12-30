@@ -295,7 +295,7 @@ def export(name, objs, clips=None):
     for o in objs: o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     roots = [o for o in objs if o.parent is None]
-    for o in roots: o.rotation_euler.z += math.pi      # Unity's axis baking turns models round; ArtBaker checks the result
+    for o in roots: o.rotation_mode = 'XYZ'; o.rotation_euler.z += math.pi      # Unity's axis baking turns models round; imported glTF objects ignore euler angles until told otherwise
     bpy.ops.export_scene.fbx(filepath=f'{MODELS}/{name}.fbx', use_selection=True, object_types={'ARMATURE', 'MESH'},
         apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y', mesh_smooth_type='FACE', colors_type='SRGB',
         add_leaf_bones=False, bake_anim=clips is not None, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False,

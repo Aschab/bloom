@@ -265,12 +265,14 @@ namespace BloomGame.Core
     /// </summary>
     public sealed class Serpent : Boss
     {
-        public const int Links = 15; const float Step = .4f, Gap = 1.42f; readonly List<Vector3> trail = new(80); Vector3 from, to; float turn = 1, lift = 1.6f;
+        public const int Links = 32; const float Step = .4f, Gap = 1.36f; const int Trail = 108; public static readonly float[] Girth = new float[Links], Along = new float[Links];      // how thick each link is, and how far behind the head it follows
+        static Serpent() { for (int k = 0; k < Links; k++) { Girth[k] = k < 9 ? Mathf.Lerp(1.06f, 1.28f, k / 8f) : Mathf.Lerp(1.28f, .56f, Mathf.Pow((k - 9f) / (Links - 10), 1.35f)); if (k > 0) Along[k] = Along[k - 1] + Gap * Mathf.Min(1.1f, (Girth[k] + Girth[k - 1]) * .5f); } }
+        readonly List<Vector3> trail = new(Trail + 12); Vector3 from, to; float turn = 1, lift = 1.6f;
         public readonly Vector4[] Spine = new Vector4[Links];       // x, y, z, yaw. 0 is the head
         public float Low;                                           // 1 when the head rests on the ground
         public Pigment Scale; readonly float[] habit = new float[Pigments.Count]; const float Used = 3.7f; int fade; Vector3 middle; static readonly Pigment[] tones = { Pigment.R, Pigment.Y, Pigment.B, Pigment.O, Pigment.G, Pigment.P };
 
-        public Serpent(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; for (int k = 0; k < 70; k++) trail.Add(home + new Vector3(Mathf.Sin(k * .16f) * 3, 0, k * Step)); }
+        public Serpent(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; for (int k = 0; k < Trail; k++) trail.Add(home + new Vector3(Mathf.Sin(k * .13f) * 4, 0, k * Step * .82f)); }
         protected override float Leash => 34;
         protected override bool Ready(Battle b) => ToHero(b).magnitude < 22;
         protected override float Weak => Move?.id == "spiral" && T > Move.W ? 1.3f : base.Weak;
@@ -331,13 +333,13 @@ namespace BloomGame.Core
 
         protected override void Shape(Battle b)
         {
-            var flat = new Vector3(Pos.x, 0, Pos.z); while ((flat - trail[0]).magnitude > Step) trail.Insert(0, trail[0] + (flat - trail[0]).normalized * Step); if (trail.Count > 90) trail.RemoveRange(80, trail.Count - 80);
+            var flat = new Vector3(Pos.x, 0, Pos.z); while ((flat - trail[0]).magnitude > Step) trail.Insert(0, trail[0] + (flat - trail[0]).normalized * Step); if (trail.Count > Trail + 10) trail.RemoveRange(Trail, trail.Count - Trail);
             lift = Mathf.Lerp(lift, Mathf.Lerp(2.1f, .75f, Low), .12f); Pos.y = 0; Body.Clear();
             for (int k = 0; k < Links; k++)
             {
-                float f = k * Gap / Step; int i = Mathf.Min((int)f, trail.Count - 2); var p = Vector3.Lerp(trail[i], trail[i + 1], f - i); if (k == 0) p = flat; var ahead = i > 1 ? trail[i - 2] : flat; var dir = k == 0 ? Hero.Dir(Yaw) : ahead - trail[Mathf.Min(i + 2, trail.Count - 1)];
+                float f = Along[k] / Step; int i = Mathf.Min((int)f, trail.Count - 2); var p = Vector3.Lerp(trail[i], trail[i + 1], f - i); if (k == 0) p = flat; var ahead = i > 1 ? trail[i - 2] : flat; var dir = k == 0 ? Hero.Dir(Yaw) : ahead - trail[Mathf.Min(i + 2, trail.Count - 1)];
                 float y = k == 0 ? lift : Mathf.Lerp(.35f + 1.15f * Mathf.Sin(Age * .06f - k * .75f), .45f, Low * .7f); if (k == 1) y = Mathf.Lerp(y, lift, .65f); if (Dead) y -= Fallen * .02f;
-                Spine[k] = new Vector4(p.x, y, p.z, dir.sqrMagnitude > .001f ? Hero.YawOf(dir) : Yaw); if (k == 0) { var n = p + Hero.Dir(Yaw) * 1.6f; Body.Add(new Vector4(n.x, y, n.z, 1.9f)); } else if (k % 2 == 0 && k < 13) Body.Add(new Vector4(p.x, Mathf.Max(.4f, y), p.z, 1.15f));
+                Spine[k] = new Vector4(p.x, y, p.z, dir.sqrMagnitude > .001f ? Hero.YawOf(dir) : Yaw); if (k == 0) { var n = p + Hero.Dir(Yaw) * 1.6f; Body.Add(new Vector4(n.x, y, n.z, 1.9f)); } else if (k % 2 == 0 && k < Links - 4) Body.Add(new Vector4(p.x, Mathf.Max(.4f, y), p.z, Girth[k]));
             }
         }
     }

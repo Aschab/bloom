@@ -28,7 +28,7 @@ namespace BloomGame.EditorTools
             c.tabi = System.Enum.GetNames(typeof(TabiForm)).Select(Fold).ToArray(); c.paper = Mat("Paper", "Paper"); c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
             c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = SoundImport.Groups(); c.painting = Mat("Painting", "Painting"); c.sign = Mat("Sign", "Sign"); c.flock = Mat("Flock", "Flock");
             c.paintings = Directory.GetFiles(PaintingImport.Folder, "*.png").OrderBy(f => f, System.StringComparer.Ordinal).Select(f => { ((TextureImporter)AssetImporter.GetAtPath(f)).GetSourceTextureWidthAndHeight(out int w, out int h); return new PaintImage { name = Path.GetFileNameWithoutExtension(f), aspect = (float)w / h }; }).ToArray();
-            foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni", "General" }) CheckFacing(n);
+            foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni", "General" }) CheckFacing(n); foreach (var n in new[] { "SerpentHead", "SerpentJaw", "WolfHead", "WolfJaw" }) if (c.props.First(p => p.name == n).mesh.bounds.center.z <= 0) Debug.LogError($"BLOOM {n} faces the wrong way: {c.props.First(p => p.name == n).mesh.bounds}");
             EditorUtility.SetDirty(c); AssetDatabase.SaveAssets(); Scene(); Debug.Log($"BLOOM rebuilt: {c.girlClips.Length} hero clips, {c.crowd.Length} soldiers, {c.props.Length} props, {c.paintings.Length} painting images, {c.sounds.Sum(s => s.clips.Length)} sounds");
         }
 

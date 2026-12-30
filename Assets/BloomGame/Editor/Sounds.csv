@@ -12,7 +12,9 @@ swing_blue;0.7;2;WHOOSH_Air_Very_Fast;Blue strike, dashes through a line;Quick w
 swing_big;1;2;WHOOSH_Wide_Deep,WHOOSH_Deep_Smooth;White and black strikes begin;Very wide and deep. The air itself moves. 0.5 s
 dodge;0.8;2;WHOOSH_Air_Super_Fast;Every dodge;Cloth and air, light, short. 3 variations. 0.15 s
 hurt;0.8;2;IMPACT_Punch_16;Sumi is hit (under her voice);Ink thrown on cloth: dull, close. 0.4 s
-charge;0.8;1;MUSIC_EFFECT_Bell_Voice_Positive_08;A white charge is earned, a lesson is finished;Ink is drawn into the brush, then two drops land, each higher. 0.8 s
+charge;0.45;1;NOTIFICATION_Pop_02;A white charge is earned;One small drop, there at once and gone before the next stroke. It plays in the middle of combos and must never interrupt. 0.2 s
+learned;0.5;2;NOTIFICATION_Pop_02;A lesson from Tabi is done;A seal pressed on paper: short, dry, satisfied. 0.4 s
+descend;0.6;3;MUSIC_EFFECT_Bell_Voice_Positive_08;The Goddess leaves Sumi;The white stroke runs back into the brush. 1 s
 white;0.9;3;MAGIC_SPELL_Dark;A white strike goes off;A very wide wet brush, then a bucket of ink. 1 s
 ascend;1;3;MAGIC_SPELL_Attacking;She becomes the Goddess, an inkwell is restored;The most beautiful sound of the game. 2 to 3 s
 heal;0.45;1;MUSIC_EFFECT_Bell_Voice_Positive_08;White ink from beaten soldiers reaches Sumi and heals her;Small drops sinking into paper. Plays several times in a row. 0.3 s
