@@ -18,30 +18,19 @@ namespace BloomGame
         public void Dispose() => buffer.Release();
         public void Clear() { System.Array.Clear(all, 0, Max); for (int k = 0; k < Max; k++) all[k].birth = -1000; dirty = true; }
 
-        /// <summary>One soldier's worth. Every pigment sets its own creatures free; Big is for giants.</summary>
+        /// <summary>Now and then something alive leaves with the ink. Big is for giants.</summary>
         public void Release(Vector3 at, Vector3 vel, Pigment p, float big, float now)
         {
-            int n = big > 1.4f ? 5 : 1;
-            for (int k = 0; k < n; k++)
-                switch (p)
-                {
-                    case Pigment.R: Add(Kind.Butterfly, 1); Add(Kind.Petal, 3); break;
-                    case Pigment.G: Add(Kind.Leaf, 3); if (rng.Value < .6f) Add(Kind.Butterfly, 1); break;
-                    case Pigment.B: Add(Kind.Fish, 1); if (rng.Value < .7f) Add(Kind.Butterfly, 1); break;
-                    case Pigment.M: Add(Kind.Butterfly, 2); Add(Kind.Petal, 1); break;
-                    case Pigment.Y: Add(Kind.Firefly, 3); Add(Kind.Butterfly, 1); break;
-                    case Pigment.C: Add(Kind.Dragonfly, 1); Add(Kind.Firefly, 1); if (rng.Value < .4f) Add(Kind.Fish, 1); break;
-                    case Pigment.W: Add(Kind.Bird, 1); Add(Kind.Petal, 2); break;
-                    default: Add(Kind.Bird, 1); if (rng.Value < .5f) Add(Kind.Butterfly, 1); break;
-                }
-            void Add(Kind kind, int count) { for (int k = 0; k < count; k++) Birth(kind, p == Pigment.None ? Pigment.K : p, at, vel, big, now); }
+            int n = big > 1.4f ? 4 : rng.Value < .4f ? 1 : 0; if (p == Pigment.None) p = Pigment.K;
+            var kind = p switch { Pigment.R or Pigment.V => rng.Value < .5f ? Kind.Butterfly : Kind.Petal, Pigment.Y or Pigment.A or Pigment.O => Kind.Firefly, Pigment.G or Pigment.H => Kind.Leaf, Pigment.B => Kind.Fish, Pigment.T => Kind.Dragonfly, Pigment.W or Pigment.K => Kind.Bird, _ => Kind.Butterfly };
+            for (int k = 0; k < n; k++) Birth(kind, p, at, vel, big, now);
         }
 
         public void Butterflies(Vector3 at, Pigment p, int n, float now) { for (int k = 0; k < n; k++) Birth(Kind.Butterfly, p, at, Vector3.zero, 1, now); }
         public void Birds(Vector3 at, Pigment p, int n, float now) { for (int k = 0; k < n; k++) Birth(Kind.Bird, p, at, Vector3.zero, 1, now); }
 
-        /// <summary>Drops of light that fly back to the girl: the life a white stroke returns. They arrive after GiftTime.</summary>
-        public void Gifts(Vector3 at, int n, float now) { for (int k = 0; k < n; k++) Birth(Kind.Gift, Pigment.W, at, Vector3.zero, 1, now); }
+        /// <summary>Drops of ink that fly to Sumi: what is left of a beaten soldier. They arrive after GiftTime.</summary>
+        public void Gifts(Vector3 at, int n, float now, Pigment p = Pigment.W) { for (int k = 0; k < n; k++) Birth(Kind.Gift, p, at, Vector3.zero, 1, now); }
         public const float GiftTime = .85f;
 
         void Birth(Kind kind, Pigment p, Vector3 at, Vector3 vel, float big, float now)

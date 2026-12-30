@@ -8,7 +8,7 @@ namespace BloomGame
     public sealed class Hud
     {
         readonly Ui ui;
-        readonly Image hp, hpLag, ink, hurt, divine; readonly Image[] white = new Image[3], orb = new Image[3], preview = new Image[3]; readonly Image[,] pip = new Image[3, 3]; readonly Image[] harmony = new Image[2];
+        readonly Image hp, hpLag, ink, hurt, divine; readonly Image[] white = new Image[3], orb = new Image[3], preview = new Image[3]; readonly Image[] pip = new Image[3], buff = new Image[Pigments.Count];
         readonly Text hits, hitsLabel, kills, stats, banner, note, line, aim, aimSub, bossName; readonly Image bossBack, bossLag, bossHp, bossPoise, shade, plate, notePlate; readonly GameObject corner; readonly Card card; readonly Image[] mark = new Image[6]; readonly Text[] markText = new Text[6]; readonly Text[] glyph = new Text[4];
         readonly Image frame, wound; readonly Image[] cue = new Image[3]; readonly Text[] cueText = new Text[3]; float woundT, focus, cueT;
         float mendT, hitPop, hurtT, bannerT, noteT, lineT, shadeT; int lastCombo; readonly float[] orbPop = new float[3];
@@ -24,20 +24,20 @@ namespace BloomGame
             hpLag = ui.Fill(a.uiBar, tl, new Vector2(212, -44), new Vector2(356, 28), new Color(.95f, .80f, .55f)); hp = ui.Fill(a.uiBar, tl, new Vector2(212, -44), new Vector2(356, 28), Look.Of(Pigment.R));
             for (int k = 0; k < 3; k++) { var back = ui.Img(null, tl, new Vector2(48 + k * 30, -84), new Vector2(19, 19), Look.Ink); back.rectTransform.localRotation = Quaternion.Euler(0, 0, 45); white[k] = ui.Img(null, tl, new Vector2(48 + k * 30, -84), new Vector2(13, 13), Look.Of(Pigment.W)); white[k].rectTransform.localRotation = Quaternion.Euler(0, 0, 45); }
             ink = ui.Img(a.uiBlob, tl, new Vector2(160, -84), new Vector2(40, 40), Look.Of(Pigment.K)); divine = ui.Fill(a.uiBar, tl, new Vector2(212, -112), new Vector2(356, 12), new Color(.88f, .66f, .25f));
-            for (int k = 0; k < 2; k++) harmony[k] = ui.Img(a.uiBlob, tl, new Vector2(196 + k * 22, -84), new Vector2(20, 20), Color.clear);
 
             hits = ui.Txt(tl, new Vector2(110, -190), 76, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); hitsLabel = ui.Txt(tl, new Vector2(110, -250), 22, TextAnchor.MiddleCenter, Look.Of(Pigment.R), FontStyle.BoldAndItalic); hitsLabel.text = Loc.Get("hud.hitlabel");
             kills = ui.Txt(tr, new Vector2(-150, -44), 34, TextAnchor.MiddleRight, Look.Ink, FontStyle.BoldAndItalic); stats = ui.Txt(tr, new Vector2(-150, -80), 15, TextAnchor.MiddleRight, new Color(.16f, .12f, .16f), FontStyle.Normal);
 
-            // Orbs sit where the buttons are on the pad: blue left, green bottom, red right.
-            var at = new[] { new Vector2(178, 104), new Vector2(118, 62), new Vector2(58, 104) };
+            // Orbs sit where the buttons are on the pad: blue left, yellow top, red right.
+            var at = new[] { new Vector2(182, 108), new Vector2(118, 154), new Vector2(54, 108) };
             for (int k = 0; k < 3; k++)
             {
-                ui.Img(a.uiBlob, bl, at[k], new Vector2(82, 82), Look.Ink); orb[k] = ui.Img(a.uiBlob, bl, at[k], new Vector2(66, 66), Look.Of((Pigment)(k + 1))); preview[k] = ui.Img(a.uiRing, bl, at[k], new Vector2(88, 88), Color.clear);
-                for (int s = 0; s < 3; s++) pip[k, s] = ui.Img(a.uiBlob, bl, at[k] + new Vector2((s - 1) * 15, -42), new Vector2(12, 12), Look.Ink);
+                ui.Img(a.uiBlob, bl, at[k], new Vector2(82, 82), Look.Ink); orb[k] = ui.Img(a.uiBlob, bl, at[k], new Vector2(66, 66), Look.Of(Pigments.Primaries[k])); preview[k] = ui.Img(a.uiRing, bl, at[k], new Vector2(88, 88), Color.clear);
+                pip[k] = ui.Img(a.uiBlob, bl, new Vector2(254 + k * 38, 108), new Vector2(34, 34), Color.clear);
                 glyph[k] = ui.Txt(bl, at[k], 24, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
             }
-            glyph[3] = ui.Txt(bl, new Vector2(118, 146), 18, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
+            for (int k = 0; k < buff.Length; k++) buff[k] = ui.Img(a.uiBlob, tl, Vector2.zero, new Vector2(30, 30), Color.clear);
+            glyph[3] = ui.Txt(bl, new Vector2(118, 58), 18, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
 
             banner = ui.Txt(ct, new Vector2(0, -190), 58, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); notePlate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 60), new Vector2(400, 44), Look.Paper); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 60), 21, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
 plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(700, 60), Look.Paper); line = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 118), 27, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Italic);
@@ -61,7 +61,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
         public void Milestone() => hitPop = 2.2f;
         /// <summary>Life comes back: the bar turns gold for a moment.</summary>
         public void Mend() => mendT = 1;
-        public void OrbPop(Pigment p) { if (p is Pigment.R or Pigment.G or Pigment.B) orbPop[(int)p - 1] = 1; }
+        public void OrbPop(Pigment p) { if (p.Primary()) orbPop[p.Digit() - 1] = 1; }
 
         public void Update(Battle b, Controls c, string stat, float dt)
         {
@@ -69,24 +69,23 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             for (int k = 0; k < 3; k++) white[k].enabled = h.White > k;
             float inkLeft = h.Ink / (float)GameData.Ticks(b.Data.Hero.inkMs); ink.rectTransform.localScale = Vector3.one * (h.Ink > 0 ? .55f + .6f * inkLeft : 0);
             divine.fillAmount = h.Divine / (float)GameData.Ticks(b.Data.Hero.goddessMs);
-            Dot(harmony[0], h.HarmonyA); Dot(harmony[1], h.HarmonyB);
             if (b.Combo != lastCombo) { if (b.Combo > lastCombo) hitPop = 1; lastCombo = b.Combo; }
             hitPop = Mathf.MoveTowards(hitPop, 0, dt * 7); bool show = b.Combo > 1; hits.enabled = hitsLabel.enabled = show; if (show) hits.text = b.Combo.ToString(); hits.rectTransform.localScale = Vector3.one * (1 + hitPop * .28f);
             kills.text = b.Kills + " " + Loc.Get("hud.ko"); stats.text = stat;
             for (int k = 0; k < 3; k++)
             {
-                var p = (Pigment)(k + 1); int s = h.StepOf(p); orbPop[k] = Mathf.MoveTowards(orbPop[k], 0, dt * 6); orb[k].rectTransform.localScale = Vector3.one * (1 + orbPop[k] * .22f);
+                var p = Pigments.Primaries[k]; orbPop[k] = Mathf.MoveTowards(orbPop[k], 0, dt * 6); orb[k].rectTransform.localScale = Vector3.one * (1 + orbPop[k] * .22f);
                 orb[k].color = h.White > 0 && Input(h) ? Look.Of(Pigment.W) : h.Ink > 0 ? Look.Of(Pigment.K) : Look.Of(p);
-                var mix = Pigments.Mix(h.LastPigment, p); preview[k].color = mix != p && h.Ink == 0 ? Look.Of(mix) : Color.clear;
-                for (int q = 0; q < 3; q++) pip[k, q].color = q < s ? Look.Of(p) : q == s ? new Color(1, .97f, .9f) : Look.Ink;
-                glyph[k].text = c.Label(p == Pigment.R ? "Red" : p == Pigment.G ? "Green" : "Blue").Replace(" ", "\n"); glyph[k].fontSize = pad ? 26 : 15;
+                var mix = h.Preview(p); preview[k].color = mix != p && h.Ink == 0 ? Look.Of(mix) : Color.clear;
+                int done = Pigments.Strokes(h.Phrase), digit = k < done ? h.Phrase >> 2 * (done - 1 - k) & 3 : 0; pip[k].color = digit > 0 ? Look.Of(Pigments.Primaries[digit - 1]) : new Color(0, 0, 0, .16f); pip[k].rectTransform.localScale = Vector3.one * (digit > 0 ? 1 : .6f);
+                glyph[k].text = c.Label(p == Pigment.R ? "Red" : p == Pigment.Y ? "Yellow" : "Blue").Replace(" ", "\n"); glyph[k].fontSize = pad ? 26 : 15;
             }
+            int shown = 0; float full = GameData.Ticks(b.Data.Buff.ms); for (int k = 1; k < buff.Length; k++) { float left = h.Buff[k] / full; buff[k].enabled = left > 0; if (left <= 0) continue; buff[k].color = Look.Of((Pigment)k); buff[k].rectTransform.anchoredPosition = new Vector2(48 + shown++ * 30, -138); buff[k].rectTransform.localScale = Vector3.one * (.35f + .65f * left); }
             glyph[3].text = c.Label("Jump");
             hurtT = Mathf.MoveTowards(hurtT, 0, dt * 3); hurt.color = new Color(.72f, .05f, .04f, hurtT * .62f); frame.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, focus * .80f); woundT = Mathf.MoveTowards(woundT, 0, dt * 1.7f); wound.color = new Color(.80f, .06f, .04f, Mathf.Clamp01(woundT * 2) * .9f); wound.rectTransform.localScale = Vector3.one * (1 + .12f * woundT * woundT);
             bannerT -= dt; banner.enabled = bannerT > 0; banner.rectTransform.localScale = Vector3.one * (1 + Mathf.Max(0, bannerT - .95f) * 3); noteT -= dt; note.enabled = notePlate.enabled = noteT > 0; if (note.enabled) { float a = Mathf.Clamp01(noteT * 3); note.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, a); notePlate.color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, a * .9f); notePlate.rectTransform.sizeDelta = new Vector2(note.preferredWidth * 1.2f + 60, 42); } lineT -= dt; line.enabled = lineT > 0 && !card.On; float seen = Mathf.Clamp01(lineT * 2); line.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, seen); plate.enabled = line.enabled; plate.color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, seen * .92f); if (line.enabled) plate.rectTransform.sizeDelta = new Vector2(line.preferredWidth * 1.25f + 90, 58); shade.color = new Color(.12f, .09f, .14f, shadeT * .34f);
             var boss = b.Boss is { Dead: false } o ? o : null; bossName.enabled = bossBack.enabled = bossLag.enabled = bossHp.enabled = bossPoise.enabled = boss != null; if (boss != null) { bossName.text = Loc.Get("name." + boss.Id); bossHp.fillAmount = boss.Share; bossLag.fillAmount = Mathf.MoveTowards(Mathf.Max(bossLag.fillAmount, boss.Share), boss.Share, dt * .25f); bossPoise.fillAmount = boss.Broken > 0 ? 0 : boss.Poise / boss.Def.poise; bossHp.color = boss.Broken > 0 ? Look.Of(Pigment.Y) : Look.Of(Pigment.R); } else bossLag.fillAmount = 1;
-            static void Dot(Image i, Pigment p) => i.color = p == Pigment.None ? new Color(0, 0, 0, .15f) : Look.Of(p);
-        }
+            }
 
         /// <summary>The button to press right now, beside the girl: dodge or jump as a blow arrives, any colour while the brush holds black ink.</summary>
         public void Prompt(Battle b, Controls c, Camera cam, Vector3 hero, bool on, float dt)
@@ -96,7 +95,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             for (int k = 0; k < 3; k++)
             {
                 bool show = cueT > 0 && v.z > 0 && (black || near && k == 1); cue[k].enabled = cueText[k].enabled = show; if (!show) continue;
-                string s = near ? c.Label(now.Low ? "Jump" : "Dodge") : c.Label(k == 0 ? "Blue" : k == 1 ? "Green" : "Red").Replace(" ", "\n"); bool ball = s.Length <= 2; float pop = near ? Mathf.Lerp(1.5f, 1, cueT) * (now.Left <= Battle.CueTicks ? 1.18f : .85f) : Mathf.Lerp(.4f, .74f, cueT); var p = at + new Vector2(near ? 0 : (k - 1) * (ball ? 48 : 74), near ? 26 : k == 1 ? 6 : 22);
+                string s = near ? c.Label(now.Low ? "Jump" : "Dodge") : c.Label(k == 0 ? "Blue" : k == 1 ? "Yellow" : "Red").Replace(" ", "\n"); bool ball = s.Length <= 2; float pop = near ? Mathf.Lerp(1.5f, 1, cueT) * (now.Left <= Battle.CueTicks ? 1.18f : .85f) : Mathf.Lerp(.4f, .74f, cueT); var p = at + new Vector2(near ? 0 : (k - 1) * (ball ? 48 : 74), near ? 26 : k == 1 ? 6 : 22);
                 cue[k].color = near ? now.Left <= Battle.CueTicks ? now.Low ? new Color(.86f, .45f, .05f) : new Color(.80f, .10f, .07f) : Look.Ink : Look.Of(Pigment.K); cue[k].rectTransform.anchoredPosition = cueText[k].rectTransform.anchoredPosition = p; cue[k].rectTransform.sizeDelta = new Vector2(ball ? 58 : 92, 58) * pop; cueText[k].text = s; cueText[k].fontSize = Mathf.RoundToInt((ball ? 25 : s.Contains('\n') ? 15 : 20) * pop);
             }
         }
@@ -138,7 +137,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             }
         }
 
-        static readonly System.Collections.Generic.Dictionary<string, string> keys = new() { ["move"] = "Move", ["look"] = "Look", ["red"] = "Red", ["green"] = "Green", ["blue"] = "Blue", ["mix"] = "Blue Red", ["harmony"] = "Red Green Blue", ["white"] = "White+ Red", ["jump"] = "Jump Red", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess" };
+        static readonly System.Collections.Generic.Dictionary<string, string> keys = new() { ["move"] = "Move", ["look"] = "Look", ["red"] = "Red", ["yellow"] = "Yellow", ["blue"] = "Blue", ["mix"] = "Red Yellow", ["harmony"] = "Red Yellow Blue", ["white"] = "White+ Red", ["jump"] = "Jump Red", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess" };
 
         /// <summary>The lesson card. While the world is stopped the scene dims and the buttons pulse.</summary>
         public void Teach(Tutorial t, Controls c, bool good, float dt)
@@ -148,7 +147,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
         }
 
         /// <summary>The choice of the last colour against a boss.</summary>
-        public void Final(Battle b, Controls c) { shadeT = 1; card.Show("Red Green Blue", Loc.Get("hud.final"), Loc.Get("final.text"), b.FinaleLeft, c, true, false, false); card.Foot(""); }
+        public void Final(Battle b, Controls c) { shadeT = 1; card.Show("Red Yellow Blue", Loc.Get("hud.final"), Loc.Get("final.text"), b.FinaleLeft, c, true, false, false); card.Foot(""); }
 
         sealed class Card
         {
@@ -173,7 +172,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
                 for (int k = 0; k < 4; k++)
                 {
                     bool on = k < parts.Length; key[k].enabled = name[k].enabled = on; if (!on) continue; string a = parts[k].TrimEnd('+'), s = c.Label(a); float w = Wide(parts[k]); bool ball = c.Gamepad && s.Length == 1; key[k].sprite = ball ? round : flat;
-                    key[k].color = a switch { "Red" => Look.Of(Pigment.R), "Green" => Look.Of(Pigment.G), "Blue" => Look.Of(Pigment.B), _ => Look.Ink }; Ui.Place(key[k].rectTransform, new Vector2(.5f, .5f), new Vector2(x + w * .5f + 7, 68), new Vector2(ball ? 56 : w, ball ? 56 : 42) * beat); Ui.Place(name[k].rectTransform, new Vector2(.5f, .5f), new Vector2(x + w * .5f + 7, 68), new Vector2(w, 50)); name[k].text = s; name[k].fontSize = ball ? 28 : 21; x += w + 14;
+                    key[k].color = a switch { "Red" => Look.Of(Pigment.R), "Yellow" => Look.Of(Pigment.Y), "Blue" => Look.Of(Pigment.B), _ => Look.Ink }; Ui.Place(key[k].rectTransform, new Vector2(.5f, .5f), new Vector2(x + w * .5f + 7, 68), new Vector2(ball ? 56 : w, ball ? 56 : 42) * beat); Ui.Place(name[k].rectTransform, new Vector2(.5f, .5f), new Vector2(x + w * .5f + 7, 68), new Vector2(w, 50)); name[k].text = s; name[k].fontSize = ball ? 28 : 21; x += w + 14;
                 }
                 float Wide(string p) { string s = c.Label(p.TrimEnd('+')); return c.Gamepad && s.Length == 1 ? 62 : 34 + s.Length * 12.5f; }
             }

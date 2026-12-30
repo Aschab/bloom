@@ -20,7 +20,7 @@ namespace BloomGame.Tests
             var log = "";
             foreach (char c in keys)
             {
-                var i = new InputFrame { R = c == 'R', G = c == 'G', B = c == 'B', Jump = c == 'J' };
+                var i = new InputFrame { R = c == 'R', Y = c == 'Y', B = c == 'B', Jump = c == 'J' };
                 for (int t = 0; t < 60; t++)
                 {
                     b.Events.Clear(); b.Step(i); i = default;
@@ -32,13 +32,29 @@ namespace BloomGame.Tests
             return log.Trim();
         }
 
-        [Test] public void ChainsAdvancePerColourAndMix() => Assert.AreEqual("R1R R2R B1M R3M", Play(Arena(1), "RRBR"));
-        [Test] public void MemoryExpires() { var b = Arena(1); Play(b, "R"); for (int k = 0; k < 200; k++) b.Step(default); Assert.AreEqual("R1R", Play(b, "R")); }
+        [TestCase(3, "RYYRB", "RR RYO RYYA RR RBP")] [TestCase(3, "RYBYYY", "RR RYO RYBW YY YYY YYYY")] [TestCase(2, "RYYBBB", "RR RYO YYYY BB BBB BBBB")] [TestCase(1, "RYBRRR", "RR YYY BBBB RR RRR RRRR")]
+        public void OrderPicksTheTechniqueAndProportionTheColour(int tier, string keys, string strikes) { var b = Arena(1); b.Hero.Tier = tier; Assert.AreEqual(strikes, Play(b, keys)); }
 
-        [TestCase("RGBR", 1)] [TestCase("RGBRGB", 2)] [TestCase("RRGB", 1)] [TestCase("RRRGGG", 0)] [TestCase("RGBRGBRGBRGB", 3)]
+        [Test] public void EveryPhraseHasItsOwnStrikeAndColour()
+        {
+            var d = Arena(0).Data; var looks = new System.Collections.Generic.HashSet<string>(); int n = 0;
+            foreach (var s in d.Phrases) { if (s == null) continue; n++; Assert.Greater(s.draw.Length, 0, s.id); Assert.IsTrue(looks.Add(JsonUtility.ToJson(s)[(JsonUtility.ToJson(s).IndexOf("shape"))..]), s.id); }
+            Assert.AreEqual(39, n); Assert.AreEqual(Pigment.V, d.Phrases[Pigments.Phrase("RYR")].Pigment); Assert.AreEqual(Pigment.T, d.Phrases[Pigments.Phrase("BYB")].Pigment); Assert.AreEqual(Pigment.W, d.Phrases[Pigments.Phrase("BRY")].Pigment);
+        }
+
+        [Test] public void InkOfTheBeatenHelpsForAWhileAndNeverMore()
+        {
+            var b = Arena(0); for (int k = 0; k < 6; k++) { b.SpawnFile(new Vector3(k - 3, 0, 3), 0, 1); b.Agents[b.Count - 1].Hp = 1; }
+            int full = GameData.Ticks(b.Data.Buff.ms), top = 0; b.Step(new InputFrame { R = true }); for (int k = 0; k < 200; k++) { b.Step(default); top = Mathf.Max(top, b.Hero.Buff[(int)Pigment.R]); }
+            Assert.Greater(b.Harvest, 0); Assert.AreEqual(full, top, 1); for (int k = 0; k < full; k++) b.Step(default); Assert.IsFalse(b.Hero.Buffed(Pigment.R));
+        }
+
+        [Test] public void MemoryExpires() { var b = Arena(1); Play(b, "R"); for (int k = 0; k < 200; k++) b.Step(default); Assert.AreEqual("RR", Play(b, "R")); }
+
+        [TestCase("RYBR", 1)] [TestCase("RYBRYB", 2)] [TestCase("RRYB", 1)] [TestCase("RRRYYY", 0)] [TestCase("RYBRYBRYBRYB", 3)]
         public void HarmonyEarnsWhite(string keys, int white) { var b = Arena(1); Play(b, keys); Assert.AreEqual(white, b.Hero.White); }
 
-        [Test] public void MissesEarnNothing() { var b = Arena(0); Play(b, "RGBRGB"); Assert.AreEqual(0, b.Hero.White); }
+        [Test] public void MissesEarnNothing() { var b = Arena(0); Play(b, "RYBRYB"); Assert.AreEqual(0, b.Hero.White); }
         [Test] public void OneAirStrikePerJump() { var b = Arena(1); var i = new InputFrame { Jump = true }; b.Step(i); for (int k = 0; k < 6; k++) b.Step(default); b.Step(new InputFrame { B = true }); for (int k = 0; k < 20; k++) b.Step(default); int id = b.Hero.StrikeId; b.Step(new InputFrame { B = true }); b.Step(default); Assert.AreEqual(id, b.Hero.StrikeId); }
 
         [Test] public void PerfectDodgeOnlyEarlyInTheDodge()
@@ -82,7 +98,7 @@ namespace BloomGame.Tests
                 for (int k = 0; k < 900; k++)
                 {
                     int press = rng.Range(0, 26); if (k % 97 == 0) b.Hero.Ink = 120; if (k % 400 == 0) b.Hero.White = 3; b.Hero.Hp = 1000; b.Events.Clear();
-                    b.Step(new InputFrame { R = press == 0, G = press == 1, B = press == 2, Jump = press is 3 or 4 or 5, Dodge = press == 6, Goddess = press == 7, HoldDodge = k / 40 % 3 == 0, White = k / 90 % 4 == 0, Move = k / 25 % 2 == 0 ? Hero.Dir(k) : Vector3.zero });
+                    b.Step(new InputFrame { R = press == 0, Y = press == 1, B = press == 2, Jump = press is 3 or 4 or 5, Dodge = press == 6, Goddess = press == 7, HoldDodge = k / 40 % 3 == 0, White = k / 90 % 4 == 0, Move = k / 25 % 2 == 0 ? Hero.Dir(k) : Vector3.zero });
                     Assert.IsFalse(b.Hero.Grounded && b.Hero.Pos.y > 0, $"run {run} tick {k}: stands at {b.Hero.Pos.y:0.0} m, {b.Hero.Mode} {b.Hero.Strike?.id}"); top = Mathf.Max(top, b.Hero.Pos.y);
                 }
             }
@@ -91,12 +107,12 @@ namespace BloomGame.Tests
 
         [Test] public void CounterInTheAirComesDown()
         {
-            var b = Arena(1); b.Step(new InputFrame { Jump = true }); for (int k = 0; k < 6; k++) b.Step(default); b.Hero.Ink = 100; b.Step(new InputFrame { G = true }); for (int k = 0; k < 90; k++) b.Step(default); Assert.AreEqual(0, b.Hero.Pos.y);
+            var b = Arena(1); b.Step(new InputFrame { Jump = true }); for (int k = 0; k < 6; k++) b.Step(default); b.Hero.Ink = 100; b.Step(new InputFrame { Y = true }); for (int k = 0; k < 90; k++) b.Step(default); Assert.AreEqual(0, b.Hero.Pos.y);
         }
 
-        [Test] public void DodgeAndGreenStrokeDoNotStretchAJump()
+        [Test] public void DodgeAndYellowStrokeDoNotStretchAJump()
         {
-            var b = Arena(1); float top = 0; b.Step(new InputFrame { Jump = true }); b.Step(new InputFrame { Dodge = true }); for (int k = 0; k < 90; k++) { b.Step(new InputFrame { G = k == 18 }); top = Mathf.Max(top, b.Hero.Pos.y); } Assert.Less(top, 3.2f);
+            var b = Arena(1); float top = 0; b.Step(new InputFrame { Jump = true }); b.Step(new InputFrame { Dodge = true }); for (int k = 0; k < 90; k++) { b.Step(new InputFrame { Y = k == 18 }); top = Mathf.Max(top, b.Hero.Pos.y); } Assert.Less(top, 3.2f);
         }
 
         /// <summary>A bug report is only useful if playing it again gives exactly the same battle.</summary>
@@ -105,8 +121,8 @@ namespace BloomGame.Tests
             string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json")); var place = ChapterDef.Parse(Load("Valley.json"));
             foreach (var cleared in new[] { new string[0], new[] { "bridge" }, new[] { "bridge", "west", "east", "river" } })
             {
-                var b = new Battle(d, 9); var c = new Chapter(place, 9); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && site.Def.kind != "well") b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("tech.mist");
-                for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, G = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, White = p > 20, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); if (k == 900) { b.Hero.Take("wide"); rec.Cut(); } b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
+                var b = new Battle(d, 9); var c = new Chapter(place, 9); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && site.Def.kind != "well") b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("evo.mist.a");
+                for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, Y = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, White = p > 20, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); if (k == 900) { b.Hero.Take("wide"); rec.Cut(); } b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
                 var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), d, place); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
                 byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(d, place).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), cleared.Length + " places cleared");
             }

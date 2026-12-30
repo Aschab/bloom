@@ -14,18 +14,23 @@ namespace BloomGame.Core
     }
 
     [Serializable] public sealed class CrowdRules { public int[] attackers, archerMs, stageKills; public float bodyHit, rankHp, rankDamage, dazeMs, dazeHeavyMs, dazeNearMs, dazeReach, dazeDamage; }      // daze: what a counter does to everyone it hits, to giants, and to those standing near
-        /// <summary>A base technique: three strikes of one colour.</summary>
-    [Serializable] public sealed class TechDef { public string id, pigment; public string[] strikes; [NonSerialized] public Pigment Pigment; [NonSerialized] public StrikeDef[] Chain; }
 
-    /// <summary>What an evolution changes. Step 0 changes every strike of the chain, 3 only the finisher.</summary>
-    [Serializable] public sealed class EvoDef
+    /// <summary>What each colour leaves on whoever it touches. Damage is per half second.</summary>
+    [Serializable] public sealed class StainRules { public float ms, bleed, burn, poison, slow, rootMs, freezeMs, vulnerable, burst, burstRadius, chain, chainReach, spreadReach, pull, share, shareRadius; }
+    /// <summary>What the ink of beaten enemies gives. One strength for each colour: more kills only make it last.</summary>
+    [Serializable] public sealed class BuffRules { public float ms, damage, speed, recovery, reach, regen, crit, critDamage, leech, move, ink, windowMs, counter; public int phantom; }
+
+    /// <summary>Something more that happens with a strike. Blast: share of its damage, a moment later. Zone: damage per half second to whoever stands there.</summary>
+    [Serializable] public class Extra { public float blast, blastRadius, blastLength, blastAhead, blastMs, zone, zoneMs, zoneRadius; }
+
+    /// <summary>What an evolution changes for the strikes of one button. Step 0 changes every strike, 3 only finishers.</summary>
+    [Serializable] public sealed class EvoDef : Extra
     {
-        public string id, effect = "";
+        public string id, pigment, effect = "";
         public int step, pulses;
         public float reach = 1, width = 1, damage = 1, poise = 1, heal, root;
-        public float blast, blastRadius, blastLength, blastAhead, blastMs;      // blast: share of the strike's damage
-        public float zone, zoneMs, zoneRadius;                                  // zone: damage per half second
         public bool dodge;                                                      // hits give a dodge back
+        [NonSerialized] public Pigment Pigment;
     }
 
     [Serializable] public sealed class CardDef { public string id, pool, rarity, effect; public float value; }
@@ -33,9 +38,13 @@ namespace BloomGame.Core
     public enum Shape : byte { Arc, Fan, Disc, Lane }
     public enum Effect : byte { Hit, Launch, Lift, Pull, Root }
 
-    [Serializable] public sealed class StrikeDef
+    /// <summary>One brush shape of a strike's look. Lengths are shares of its reach, angles are degrees.</summary>
+    [Serializable] public sealed class DrawDef { public string shape; public int n = 1, dir = 1; public float turn, from, r = 1, angle = 360, w = .2f, y = .4f, y2 = -1, lift = .2f, bend, ahead; }
+
+    /// <summary>One strike. A phrase is named after the buttons pressed, "RYB", and its colour follows from them.</summary>
+    [Serializable] public sealed class StrikeDef : Extra
     {
-        public string id, clip, pigment, shape, effect;
+        public string id, clip, pigment, shape, effect; public DrawDef[] draw = Array.Empty<DrawDef>();
         public float startup, active, recovery, move, reach, angle, width, damage, poise, power, stop, shake;
         public int pulses, sweep;
         public bool immune;
@@ -56,16 +65,16 @@ namespace BloomGame.Core
     /// <summary>All tuning, parsed once from Resources/Data.</summary>
     public sealed class GameData
     {
-        [Serializable] sealed class File { public HeroRules hero; public CrowdRules crowd; public TechDef[] techniques; public EvoDef[] evolutions; public CardDef[] cards; public StrikeDef[] strikes; }
+        [Serializable] sealed class File { public HeroRules hero; public CrowdRules crowd; public StainRules stain; public BuffRules buff; public EvoDef[] evolutions; public CardDef[] cards; public StrikeDef[] strikes; }
 
         [Serializable] sealed class BossFile { public BossDef[] bosses; }
 
         public HeroRules Hero;
-        public CrowdRules Crowd;
+        public CrowdRules Crowd; public StainRules Stain; public BuffRules Buff;
+        public readonly StrikeDef[] Phrases = new StrikeDef[64];      // by Pigments.Phrase
         public EnemyDef[] Enemies;
         public readonly Dictionary<string, StrikeDef> Strikes = new();
-        public TechDef[] Techs; public EvoDef[] Evos; public CardDef[] Cards; public BossDef[] Bosses = Array.Empty<BossDef>();
-        public TechDef Tech(string id) => Array.Find(Techs, t => t.id == id);
+        public EvoDef[] Evos; public CardDef[] Cards; public BossDef[] Bosses = Array.Empty<BossDef>();
         public EvoDef Evo(string id) => Array.Find(Evos, t => t.id == id);
 
         public static int Ticks(float ms) => Mathf.CeilToInt(ms * .06f - .001f);
@@ -73,16 +82,16 @@ namespace BloomGame.Core
         public static GameData Parse(string combatJson, string enemiesCsv, string bossesJson)
         {
             var f = JsonUtility.FromJson<File>(combatJson);
-            var d = new GameData { Hero = f.hero, Crowd = f.crowd, Techs = f.techniques, Evos = f.evolutions, Cards = f.cards };
+            var d = new GameData { Hero = f.hero, Crowd = f.crowd, Stain = f.stain, Buff = f.buff, Evos = f.evolutions, Cards = f.cards };
             foreach (var s in f.strikes)
             {
-                s.Pigment = Pigments.Parse(s.pigment);
+                bool phrase = string.IsNullOrEmpty(s.pigment); s.Pigment = phrase ? Pigments.Mix(s.id) : Pigments.Parse(s.pigment); if (string.IsNullOrEmpty(s.clip)) s.clip = s.id; if (phrase) d.Phrases[Pigments.Phrase(s.id)] = s;
                 s.Shape = (Shape)Enum.Parse(typeof(Shape), s.shape, true);
                 s.Effect = (Effect)Enum.Parse(typeof(Effect), s.effect, true);
                 s.S = Ticks(s.startup); s.A = Ticks(s.active); s.R = Ticks(s.recovery);
                 d.Strikes.Add(s.id, s);
             }
-            foreach (var t in f.techniques) { t.Pigment = Pigments.Parse(t.pigment); t.Chain = Array.ConvertAll(t.strikes, id => d.Strikes[id]); }
+            foreach (var e in f.evolutions) e.Pigment = Pigments.Parse(e.pigment);
 
             d.Bosses = JsonUtility.FromJson<BossFile>(bossesJson).bosses; foreach (var x in d.Bosses) foreach (var m in x.moves) { m.W = Ticks(m.windup); m.A = Ticks(m.active); m.R = Ticks(m.recovery); }
 

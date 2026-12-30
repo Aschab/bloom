@@ -32,162 +32,342 @@ MonoBehaviour:
     loop: 1
     marks: 
     clip: {fileID: 723096430288179899, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: Surf
-    start: 96
-    count: 31
-    loop: 1
-    marks: 
-    clip: {fileID: 1963079803359675471, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: Fall
-    start: 127
-    count: 21
-    loop: 1
-    marks: 
-    clip: {fileID: -626948583029366203, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: Jump
-    start: 148
-    count: 15
-    loop: 0
-    marks: 
-    clip: {fileID: -8206857311389296499, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: Land
-    start: 163
-    count: 9
-    loop: 0
-    marks: 
-    clip: {fileID: -4885119122951247324, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: Dodge
-    start: 172
-    count: 12
-    loop: 0
-    marks: 
-    clip: {fileID: -4807389317913785953, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: Hit
-    start: 184
+    start: 96
     count: 13
     loop: 0
     marks: 
+    clip: {fileID: 1963079803359675471, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: R
+    start: 109
+    count: 33
+    loop: 0
+    marks: 060000001200000020000000
+    clip: {fileID: -626948583029366203, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Y
+    start: 142
+    count: 29
+    loop: 0
+    marks: 060000000e0000001c000000
+    clip: {fileID: -8206857311389296499, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RR
+    start: 171
+    count: 32
+    loop: 0
+    marks: 06000000110000001f000000
+    clip: {fileID: -4885119122951247324, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YY
+    start: 203
+    count: 32
+    loop: 0
+    marks: 06000000110000001f000000
+    clip: {fileID: -4807389317913785953, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RY
+    start: 235
+    count: 32
+    loop: 0
+    marks: 06000000110000001f000000
     clip: {fileID: -3206263651483497662, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YR
+    start: 267
+    count: 35
+    loop: 0
+    marks: 060000001400000022000000
+    clip: {fileID: 7896679309779607623, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RB
+    start: 302
+    count: 31
+    loop: 0
+    marks: 06000000100000001e000000
+    clip: {fileID: -3545652582204683642, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BR
+    start: 333
+    count: 34
+    loop: 0
+    marks: 060000001300000021000000
+    clip: {fileID: -7653847362332097697, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RRR
+    start: 367
+    count: 46
+    loop: 0
+    marks: 060000001f0000002d000000
+    clip: {fileID: 8195394017938382407, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YYY
+    start: 413
+    count: 41
+    loop: 0
+    marks: 060000001a00000028000000
+    clip: {fileID: 5336171071401514536, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RRY
+    start: 454
+    count: 37
+    loop: 0
+    marks: 060000001600000024000000
+    clip: {fileID: 5703688115460763318, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YRR
+    start: 491
+    count: 35
+    loop: 0
+    marks: 060000001400000022000000
+    clip: {fileID: 6651284380104590841, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YYR
+    start: 526
+    count: 40
+    loop: 0
+    marks: 060000001900000027000000
+    clip: {fileID: 837255572769927147, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YRY
+    start: 566
+    count: 33
+    loop: 0
+    marks: 060000001200000020000000
+    clip: {fileID: -7705964590769475085, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RYY
+    start: 599
+    count: 29
+    loop: 0
+    marks: 060000000e0000001c000000
+    clip: {fileID: -1708721065880324479, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YYB
+    start: 628
+    count: 43
+    loop: 0
+    marks: 060000001c0000002a000000
+    clip: {fileID: 9206128091354402827, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YBY
+    start: 671
+    count: 29
+    loop: 0
+    marks: 060000000e0000001c000000
+    clip: {fileID: -8169380943463088221, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BYY
+    start: 700
+    count: 35
+    loop: 0
+    marks: 060000001400000022000000
+    clip: {fileID: -5234307307113089089, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BBY
+    start: 735
+    count: 29
+    loop: 0
+    marks: 060000000e0000001c000000
+    clip: {fileID: -6182960411355245400, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BYB
+    start: 764
+    count: 35
+    loop: 0
+    marks: 060000001400000022000000
+    clip: {fileID: -518708189376398851, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YBB
+    start: 799
+    count: 34
+    loop: 0
+    marks: 060000001300000021000000
+    clip: {fileID: 7228313120226186126, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BBR
+    start: 833
+    count: 35
+    loop: 0
+    marks: 060000001400000022000000
+    clip: {fileID: -8488861784631128433, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BRB
+    start: 868
+    count: 41
+    loop: 0
+    marks: 060000001a00000028000000
+    clip: {fileID: 3294556441134526072, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RBB
+    start: 909
+    count: 29
+    loop: 0
+    marks: 060000000e0000001c000000
+    clip: {fileID: -2515481226449316245, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RRB
+    start: 938
+    count: 41
+    loop: 0
+    marks: 060000001a00000028000000
+    clip: {fileID: 5507408453333266076, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RBR
+    start: 979
+    count: 41
+    loop: 0
+    marks: 060000001a00000028000000
+    clip: {fileID: 5452677369489585974, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RYB
+    start: 1020
+    count: 40
+    loop: 0
+    marks: 060000001900000027000000
+    clip: {fileID: 1944837913990504498, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YRB
+    start: 1060
+    count: 41
+    loop: 0
+    marks: 060000001a00000028000000
+    clip: {fileID: 2950329327451626427, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YBR
+    start: 1101
+    count: 41
+    loop: 0
+    marks: 060000001a00000028000000
+    clip: {fileID: 3300292723611932140, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BRY
+    start: 1142
+    count: 39
+    loop: 0
+    marks: 060000001800000026000000
+    clip: {fileID: -5736357176981970204, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BYR
+    start: 1181
+    count: 33
+    loop: 0
+    marks: 060000001200000020000000
+    clip: {fileID: 2163540416701921958, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Surf
+    start: 1214
+    count: 31
+    loop: 1
+    marks: 
+    clip: {fileID: 6849783523160818372, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Fall
+    start: 1245
+    count: 21
+    loop: 1
+    marks: 
+    clip: {fileID: -7109419159511638165, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Jump
+    start: 1266
+    count: 15
+    loop: 0
+    marks: 
+    clip: {fileID: -6515407394366894714, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Land
+    start: 1281
+    count: 9
+    loop: 0
+    marks: 
+    clip: {fileID: 5290449184600555157, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Dodge
+    start: 1290
+    count: 12
+    loop: 0
+    marks: 
+    clip: {fileID: 3413175472987495063, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: Death
-    start: 197
+    start: 1302
     count: 46
     loop: 0
     marks: 
-    clip: {fileID: 7896679309779607623, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: R1
-    start: 243
-    count: 26
-    loop: 0
-    marks: 060000000c00000019000000
-    clip: {fileID: -3545652582204683642, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: R2
-    start: 269
+    clip: {fileID: 1456757300878979654, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BRR
+    start: 1348
     count: 27
     loop: 0
     marks: 050000000d0000001a000000
-    clip: {fileID: -7653847362332097697, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: R3
-    start: 296
+    clip: {fileID: -5098101154765767119, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RYR
+    start: 1375
     count: 37
     loop: 0
     marks: 070000000d00000024000000
-    clip: {fileID: 8195394017938382407, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: G1
-    start: 333
+    clip: {fileID: -8801369510219679941, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BY
+    start: 1412
     count: 21
     loop: 0
     marks: 040000000800000014000000
-    clip: {fileID: 5336171071401514536, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: G2
-    start: 354
+    clip: {fileID: -7038888379920077483, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: YB
+    start: 1433
     count: 23
     loop: 0
     marks: 050000000a00000016000000
-    clip: {fileID: 5703688115460763318, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: G3
-    start: 377
+    clip: {fileID: -3816730650343091539, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: RBY
+    start: 1456
     count: 31
     loop: 0
     marks: 060000000a0000001e000000
-    clip: {fileID: 6651284380104590841, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: B1
-    start: 408
+    clip: {fileID: -6228555659292464477, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: B
+    start: 1487
     count: 19
     loop: 0
     marks: 030000000800000012000000
-    clip: {fileID: 837255572769927147, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: B2
-    start: 427
+    clip: {fileID: -8140584458767911426, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BB
+    start: 1506
     count: 21
     loop: 0
     marks: 040000000900000014000000
-    clip: {fileID: -7705964590769475085, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: B3
-    start: 448
+    clip: {fileID: -3937419853531356026, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BBB
+    start: 1527
     count: 26
     loop: 0
     marks: 040000000900000019000000
-    clip: {fileID: -1708721065880324479, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -6079944436734998471, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: AirR
-    start: 474
+    start: 1553
     count: 29
     loop: 0
     marks: 050000000c0000001c000000
-    clip: {fileID: 9206128091354402827, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: AirG
-    start: 503
+    clip: {fileID: 4646947500928470578, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: AirY
+    start: 1582
     count: 21
     loop: 0
     marks: 040000000c00000014000000
-    clip: {fileID: -8169380943463088221, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -3696524947739535183, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: AirB
-    start: 524
+    start: 1603
     count: 19
     loop: 0
     marks: 030000000a00000012000000
-    clip: {fileID: -5234307307113089089, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -3253151209497142642, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: KR
-    start: 543
+    start: 1622
     count: 25
     loop: 0
     marks: 030000000900000018000000
-    clip: {fileID: -6182960411355245400, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: KG
-    start: 568
+    clip: {fileID: -4253652356236818686, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: KY
+    start: 1647
     count: 23
     loop: 0
     marks: 030000000900000016000000
-    clip: {fileID: -518708189376398851, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 5067185792832705877, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: KB
-    start: 591
+    start: 1670
     count: 25
     loop: 0
     marks: 030000000900000018000000
-    clip: {fileID: 7228313120226186126, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 1677690849294707080, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: WR
-    start: 616
+    start: 1695
     count: 37
     loop: 0
     marks: 050000001700000024000000
-    clip: {fileID: -8488861784631128433, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: WG
-    start: 653
+    clip: {fileID: -4954464337394407288, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: WY
+    start: 1732
     count: 37
     loop: 0
     marks: 050000001700000024000000
-    clip: {fileID: 3294556441134526072, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 3530867512280156451, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: WB
-    start: 690
+    start: 1769
     count: 37
     loop: 0
     marks: 050000001700000024000000
-    clip: {fileID: -2515481226449316245, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 5562499568867797170, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: Ascend
-    start: 727
+    start: 1806
     count: 41
     loop: 0
     marks: 0c0000001e00000028000000
-    clip: {fileID: 5507408453333266076, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -6298512897385048254, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   crowd:
   - name: Ashigaru
     mesh: {fileID: 4300000, guid: 557176c01806349bf9902527837761c0, type: 2}
@@ -51695,7 +51875,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: bddc1df20ab9f1444bebfa94aeca5306, type: 3}
     - {fileID: 8300000, guid: 04f46e7095d6b0542baf39244c5e52a4, type: 3}
     volume: 0.8
-  - name: swing_green
+  - name: swing_yellow
     clips:
     - {fileID: 8300000, guid: 10c7b2df68d0a9945846e2aa3823ec2f, type: 3}
     - {fileID: 8300000, guid: ddc27d8001caf204cad96a9571e897ee, type: 3}

@@ -31,8 +31,8 @@ namespace BloomGame.Tests
 
         [Test] public void EveryCardWorksAndSavesByName()
         {
-            var d = Data(); var ids = d.Cards.Select(c => c.id).Concat(d.Techs.Select(t => "tech." + t.id)).Concat(d.Evos.Select(e => "evo." + e.id)).Append("keep.G").ToList(); foreach (var id in ids) { var b = new Build(d); Assert.DoesNotThrow(() => b.Take(id), id); }
-            foreach (var t in d.Techs) Assert.AreEqual(2, d.Evos.Count(e => e.id.StartsWith(t.id + ".")), t.id); foreach (var e in d.Evos) Assert.IsNotNull(d.Tech(e.id[..e.id.IndexOf('.')]), e.id);
+            var d = Data(); var ids = d.Cards.Select(c => c.id).Concat(d.Evos.Select(e => "evo." + e.id)).Append("keep.Y").ToList(); foreach (var id in ids) { var b = new Build(d); Assert.DoesNotThrow(() => b.Take(id), id); }
+            foreach (var p in Pigments.Primaries) Assert.GreaterOrEqual(d.Evos.Count(e => e.Pigment == p), 2, p.ToString());
             var english = Load("English.csv"); foreach (var id in ids.Where(i => !i.StartsWith("keep."))) { string key = id.Contains('.') ? id : "upgrade." + id; Assert.IsTrue(english.Contains("\n" + key + ","), "no name for " + key); Assert.IsTrue(english.Contains("\neffect." + id + ","), "no text for effect." + id); }
         }
 

@@ -8,7 +8,7 @@ namespace BloomGame
     public sealed class Controls
     {
         readonly InputActionMap map = new("Battle");
-        readonly InputAction move, look, r, g, b, jump, dodge, white, lt, rt, goddess;
+        readonly InputAction move, look, r, y, b, jump, dodge, white, lt, rt, goddess;
         public readonly InputAction Pause, Report, Finish, More, Less, Oni, Clear, Back, Again, Save, Fresh, Next, Previous, Confirm, Cancel, Click; readonly InputAction navigate, point; Vector2Int navLast; float navT;
         InputFrame latched;
         bool chord;
@@ -21,9 +21,9 @@ namespace BloomGame
             move.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s").With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
             look = map.AddAction("Look", InputActionType.Value, "<Gamepad>/rightStick"); look.AddBinding("<Mouse>/delta");
             r = Button("Red", "<Gamepad>/buttonEast", "<Mouse>/leftButton");
-            g = Button("Green", "<Gamepad>/buttonSouth", "<Mouse>/rightButton");
+            y = Button("Yellow", "<Gamepad>/buttonNorth", "<Mouse>/rightButton");
             b = Button("Blue", "<Gamepad>/buttonWest", "<Keyboard>/q");
-            jump = Button("Jump", "<Gamepad>/buttonNorth", "<Keyboard>/space");
+            jump = Button("Jump", "<Gamepad>/buttonSouth", "<Keyboard>/space");
             dodge = Button("Dodge", "<Gamepad>/rightShoulder", "<Keyboard>/leftShift");
             white = Button("White", "<Gamepad>/leftShoulder", "<Keyboard>/e");
             lt = Button("GoddessLeft", "<Gamepad>/leftTrigger"); rt = Button("GoddessRight", "<Gamepad>/rightTrigger");
@@ -89,20 +89,20 @@ namespace BloomGame
 
         public void Poll(float cameraYaw)
         {
-            var used = move.activeControl?.device ?? r.activeControl?.device ?? g.activeControl?.device ?? b.activeControl?.device;
+            var used = move.activeControl?.device ?? r.activeControl?.device ?? y.activeControl?.device ?? b.activeControl?.device;
             if (used != null) Gamepad = used is Gamepad;
-            latched.R |= r.WasPressedThisFrame(); latched.G |= g.WasPressedThisFrame(); latched.B |= b.WasPressedThisFrame();
+            latched.R |= r.WasPressedThisFrame(); latched.Y |= y.WasPressedThisFrame(); latched.B |= b.WasPressedThisFrame();
             latched.Jump |= jump.WasPressedThisFrame(); latched.Dodge |= dodge.WasPressedThisFrame();
             bool both = lt.IsPressed() && rt.IsPressed();
             latched.Goddess |= goddess.WasPressedThisFrame() || (both && !chord); chord = both;
             var m = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1); if (m.magnitude < .15f) m = Vector2.zero;
             latched.Move = Quaternion.Euler(0, cameraYaw, 0) * new Vector3(m.x, 0, m.y); latched.CameraYaw = cameraYaw;
-            latched.HoldR = r.IsPressed(); latched.HoldG = g.IsPressed(); latched.HoldB = b.IsPressed(); latched.HoldDodge = dodge.IsPressed(); latched.White = white.IsPressed();
+            latched.HoldR = r.IsPressed(); latched.HoldY = y.IsPressed(); latched.HoldB = b.IsPressed(); latched.HoldDodge = dodge.IsPressed(); latched.White = white.IsPressed();
         }
 
         public InputFrame Take()
         {
-            var f = latched; latched.R = latched.G = latched.B = latched.Jump = latched.Dodge = latched.Goddess = false; return f;
+            var f = latched; latched.R = latched.Y = latched.B = latched.Jump = latched.Dodge = latched.Goddess = false; return f;
         }
 
         public static void Rumble(float low, float high) { if (!Store.Settings.rumble) low = high = 0; if (UnityEngine.InputSystem.Gamepad.current is { } p) p.SetMotorSpeeds(low, high); }

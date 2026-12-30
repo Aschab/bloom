@@ -1,16 +1,30 @@
 namespace BloomGame.Core
 {
-    public enum Pigment : byte { None, R, G, B, M, Y, C, W, K }
+    /// <summary>Painting colours. R Y B are primaries, O G P secondaries, V A H T I M tertiaries (vermilion, amber, chartreuse, teal, indigo, magenta). Saved scrolls hold these numbers: only append.</summary>
+    public enum Pigment : byte { None, R, G, B, M, Y, T, W, K, O, P, V, A, H, I }
 
     public static class Pigments
     {
-        public static Pigment Parse(string s) => (Pigment)System.Enum.Parse(typeof(Pigment), s);
+        public const int Count = 15;
+        public static readonly Pigment[] Primaries = { Pigment.R, Pigment.Y, Pigment.B };
 
-        public static Pigment Mix(Pigment a, Pigment b)
+        public static Pigment Parse(string s) => (Pigment)System.Enum.Parse(typeof(Pigment), s);
+        /// <summary>A phrase is a number in base four, one digit for each colour pressed, so that it costs nothing to look one up: R 1, Y 2, B 3, RY 1*4+2.</summary>
+        public static int Digit(this Pigment p) => p == Pigment.R ? 1 : p == Pigment.Y ? 2 : 3;
+        public static int Phrase(string s) { int n = 0; foreach (char c in s) n = n * 4 + "RYB".IndexOf(c) + 1; return n; }
+        public static int Strokes(int phrase) => phrase == 0 ? 0 : phrase < 4 ? 1 : phrase < 16 ? 2 : 3;
+        public static bool Primary(this Pigment p) => p is Pigment.R or Pigment.Y or Pigment.B;
+
+        /// <summary>The colour of a phrase such as "RYY". Only the proportions matter, never the order.</summary>
+        public static Pigment Mix(string phrase)
         {
-            if (a == b || a == Pigment.None) return b;
-            bool r = a == Pigment.R || b == Pigment.R, g = a == Pigment.G || b == Pigment.G;
-            return r && g ? Pigment.Y : r ? Pigment.M : Pigment.C;
+            int r = 0, y = 0, b = 0; foreach (char c in phrase) if (c == 'R') r++; else if (c == 'Y') y++; else if (c == 'B') b++;
+            if (r > 0 && y > 0 && b > 0) return Pigment.W;
+            if (b == 0) return y == 0 ? r > 0 ? Pigment.R : Pigment.None : r == 0 ? Pigment.Y : r > y ? Pigment.V : y > r ? Pigment.A : Pigment.O;
+            if (r == 0) return y == 0 ? Pigment.B : y > b ? Pigment.H : b > y ? Pigment.T : Pigment.G;
+            return r > b ? Pigment.M : b > r ? Pigment.I : Pigment.P;
         }
+
+        public static Pigment Mix(Pigment a, Pigment b) => !a.Primary() || a == b ? b : !b.Primary() ? a : Mix(a.ToString() + b);
     }
 }

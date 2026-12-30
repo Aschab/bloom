@@ -4,7 +4,7 @@
 
 // Set once by Look.cs
 float4 _BloomPaper, _BloomInk, _BloomFog;       // fog: start, length, strength
-float4 _BloomPigments[9];
+float4 _BloomPigments[15];
 float _BloomTime;
 float4 _BloomFocus;                             // x: how far the world has drained to ink wash around a dodge, y: 1 during the black and white frame of a counter
 

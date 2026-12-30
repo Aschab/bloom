@@ -125,12 +125,11 @@ namespace BloomGame
             switch (p)
             {
                 case Pigment.R: Add(lily, at, yaw, s, birth); break;
-                case Pigment.M: Add(lily, at, yaw, s * 1.1f, birth, Pigment.M); break;
-                case Pigment.W: Add(lily, at, yaw, s * 1.25f, birth, Pigment.W); break;
-                case Pigment.Y: if (r.Value < .5f) Add(lily, at, yaw, s * .9f, birth, Pigment.Y); else Add(grass, at, yaw, s * 1.5f, birth, Pigment.Y); break;
                 case Pigment.G: if (r.Value < .32f) Add(bamboo, at, yaw, s * .85f, birth); else Add(grass, at, yaw, s * 1.4f, birth); break;
                 case Pigment.B: Add(wave, at, yaw, s * 1.5f, birth, Pigment.None, 1.5f + r.Value); break;
-                case Pigment.C: if (r.Value < .5f) Add(wave, at, yaw, s * 1.4f, birth, Pigment.C, 1.8f + r.Value); else Add(grass, at, yaw, s * 1.5f, birth, Pigment.C); break;
+                case Pigment.T or Pigment.I: if (r.Value < .5f) Add(wave, at, yaw, s * 1.4f, birth, p, 1.8f + r.Value); else Add(grass, at, yaw, s * 1.5f, birth, p); break;
+                case Pigment.Y or Pigment.A or Pigment.H: if (r.Value < .5f) Add(lily, at, yaw, s * .9f, birth, p); else Add(grass, at, yaw, s * 1.5f, birth, p); break;
+                case Pigment.W or Pigment.M or Pigment.P or Pigment.O or Pigment.V: Add(lily, at, yaw, s * 1.15f, birth, p); break;
             }
         }
 

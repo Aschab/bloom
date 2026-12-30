@@ -20,7 +20,7 @@ namespace BloomGame.Core
 
         public Tutorial()
         {
-            bool Any(InputFrame i) => i.R || i.G || i.B; bool Hit(SimEvent e) => e.Kind == EventKind.StrikeHit;
+            bool Any(InputFrame i) => i.R || i.Y || i.B; bool Hit(SimEvent e) => e.Kind == EventKind.StrikeHit;
             void Row(Battle b, int n, float far = 7) { Clear(b); b.SpawnBlock(b.Keep(b.Hero.Pos + Hero.Dir(b.CameraYaw) * far, 0), b.CameraYaw + 180, "Ashigaru " + n, 0, false, 6); }
             bool Close(Battle b) { for (int k = 0; k < b.Count; k++) if ((b.Agents[k].Pos - b.Hero.Pos).magnitude < 5.5f) return true; return t > 200; }
             Lessons = new[]
@@ -28,9 +28,9 @@ namespace BloomGame.Core
                 new Lesson { Id = "move", Setup = Clear, Press = i => i.Move.sqrMagnitude > .2f, Measure = b => walked / 9 },
                 new Lesson { Id = "look", Setup = Clear, Press = i => Mathf.Abs(Mathf.DeltaAngle(i.CameraYaw, lookFrom)) > 4, Measure = b => turned / 70 },
                 new Lesson { Id = "red", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.R, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.R },
-                new Lesson { Id = "green", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.G, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.G },
+                new Lesson { Id = "yellow", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.Y, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.Y },
                 new Lesson { Id = "blue", Times = 3, Setup = b => Row(b, 12), Ready = Close, Press = i => i.B, Count = (b, e) => Hit(e) && b.Hero.Base == Pigment.B },
-                new Lesson { Id = "mix", Times = 1, Setup = b => Row(b, 16), Ready = Close, Press = i => i.B, Count = (b, e) => Hit(e) && e.Pigment == Pigment.M },
+                new Lesson { Id = "mix", Times = 1, Setup = b => Row(b, 16), Ready = Close, Press = i => i.R, Count = (b, e) => Hit(e) && e.Pigment == Pigment.O },
                 new Lesson { Id = "harmony", Setup = b => { b.Hero.White = 0; Row(b, 24); }, Ready = Close, Press = Any, Count = (b, e) => e.Kind == EventKind.WhiteGained },
                 new Lesson { Id = "white", Setup = b => { b.Hero.White = Mathf.Max(1, b.Hero.White); Row(b, 24); }, Ready = Close, Press = i => i.White && Any(i), Count = (b, e) => e.Kind == EventKind.StrikeActive && e.Pigment == Pigment.W },
                 new Lesson { Id = "jump", Setup = b => Row(b, 16), Ready = Close, Press = i => i.Jump, Count = (b, e) => e.Kind == EventKind.StrikeActive && e.Strike.id.StartsWith("Air") },

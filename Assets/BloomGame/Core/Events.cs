@@ -6,9 +6,9 @@ namespace BloomGame.Core
     {
         public Vector3 Move;          // camera-relative, world XZ, length 0..1
         public float CameraYaw;
-        public bool R, G, B, Jump, Dodge, Goddess;               // pressed this tick
-        public bool HoldR, HoldG, HoldB, HoldDodge, White;       // held
-        public bool Held(Pigment p) => p == Pigment.R ? HoldR : p == Pigment.G ? HoldG : HoldB;
+        public bool R, Y, B, Jump, Dodge, Goddess;               // pressed this tick
+        public bool HoldR, HoldY, HoldB, HoldDodge, White;       // held
+        public bool Held(Pigment p) => p == Pigment.R ? HoldR : p == Pigment.Y ? HoldY : HoldB;
     }
 
     public enum EventKind : byte
@@ -16,7 +16,8 @@ namespace BloomGame.Core
         StrikeStart, StrikeActive, StrikeHit, Kill, Blast, HeroHurt, HeroDead, HeroRevive, Dodge, PerfectDodge, Jump, Land,
         SurfStart, SurfEnd, SurfHit, WhiteGained, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock,
         Warn, HazardHit, BossHit, BossBreak, BossPhase, BossMove, FinalOffer, FinalStroke, BossDown, Zone, Echo,
-        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend      // Cue: dodge now. Bloom: a beaten soldier bursts into colour. Reel: a counter knocks a boss out of its move. Great: many beaten with one stroke. Flow: a long combo. Mend: life back from a white kill
+        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, Learn      // Chain: lightning from Pos to Dir. Shield: teal ink takes a blow. Learn: Count colours of a phrase mix from now on.
+        // Cue: dodge now. Bloom: a beaten soldier bursts into colour. Reel: a counter knocks a boss out of its move. Great: many beaten with one stroke. Flow: a long combo. Mend: life back from a white kill
     }
 
     public struct SimEvent

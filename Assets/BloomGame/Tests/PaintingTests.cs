@@ -13,7 +13,7 @@ namespace BloomGame.Tests
         static Chronicle Battle(int marks)
         {
             var c = new Chronicle { Ticks = marks * 30 }; var r = new Rng(5);
-            for (int k = 0; k < marks; k++) c.Marks.Add(new Mark { Tick = k * 30, Pigment = (Pigment)(1 + r.Range(0, 8)), Shape = (Shape)r.Range(0, 4), Pos = new Vector2(r.Range(-30f, 30f), r.Range(-30f, 30f)), Yaw = r.Range(0f, 360f), Reach = 6, Angle = 120, Weight = 155 });
+            for (int k = 0; k < marks; k++) c.Marks.Add(new Mark { Tick = k * 30, Pigment = (Pigment)(1 + r.Range(0, Pigments.Count - 1)), Shape = (Shape)r.Range(0, 4), Pos = new Vector2(r.Range(-30f, 30f), r.Range(-30f, 30f)), Yaw = r.Range(0f, 360f), Reach = 6, Angle = 120, Weight = 155 });
             for (int k = 0; k < 30; k++) c.Surfs.Add(new Mark { Tick = k * 8, Run = 1, Pigment = Pigment.B, Pos = new Vector2(k, k * .5f), Weight = 40 });
             return c;
         }
@@ -87,7 +87,7 @@ namespace BloomGame.Tests
             var kit = Kit(); var stats = new[] { "kills", "combo", "seconds", "goddess", "perfect", "white", "hurt", "falls", "surf", "surfing", "counter", "great", "flow", "ride", "well", "minutes", "pace", "hour", "month", "oni", "general", "serpent", "wolf", "chapter", "won", "lost", "jumps", "r", "g", "b", "m", "y", "c", "w", "k" }; var slots = kit.compositions.SelectMany(c => c.slots).Select(s => s.name).ToHashSet();
             var lines = kit.subjects.SelectMany(s => (s.when ?? new string[0]).Concat((s.variants ?? new PaintingKit.Variant[0]).SelectMany(v => v.when ?? new string[0]))).Concat(kit.compositions.SelectMany(c => c.when ?? new string[0]));
             foreach (var t in lines.SelectMany(l => l.Split(' '))) CollectionAssert.Contains(stats, PaintingKit.StatOf(t)); foreach (var s in kit.subjects) { Assert.Greater(s.weight, 0, s.id); Assert.IsTrue(s.id == "Paper" || s.grows != "" || stats.Contains(s.from) || slots.Contains(s.slot), s.id); }
-            foreach (var p in "RGBMYCWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);
+            foreach (var p in "RYBOGPVAHTIMWK") Assert.IsTrue(kit.subjects.Any(s => s.grows.Contains(p)), "nothing grows from " + p);
         }
     }
 }

@@ -7,7 +7,7 @@
   { "id": "bridge", "kind": "general", "x": 0, "z": -28, "radius": 15, "reward": "regular" },
   { "id": "west", "kind": "well", "pigment": "R", "x": -66, "z": 12, "radius": 13, "reward": "technique" },
   { "id": "east", "kind": "well", "pigment": "B", "x": 66, "z": 8, "radius": 13, "reward": "technique" },
-  { "id": "south", "kind": "well", "pigment": "G", "x": -58, "z": -68, "radius": 13, "reward": "technique" },
+  { "id": "south", "kind": "well", "pigment": "Y", "x": -58, "z": -68, "radius": 13, "reward": "technique" },
   { "id": "river", "kind": "serpent", "x": 0, "z": 6, "radius": 16, "reward": "evolution" },
   { "id": "lake", "kind": "wolf", "x": 0, "z": 62, "radius": 17, "reward": "masterpiece" }
  ],

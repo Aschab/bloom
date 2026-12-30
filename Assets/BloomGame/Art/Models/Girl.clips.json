@@ -23,69 +23,399 @@
    "marks": []
   },
   {
-   "name": "Surf",
+   "name": "Hit",
    "start": 108,
-   "end": 138,
+   "end": 120,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "R",
+   "start": 125,
+   "end": 157,
+   "loop": false,
+   "marks": [
+    6,
+    18,
+    32
+   ]
+  },
+  {
+   "name": "Y",
+   "start": 162,
+   "end": 190,
+   "loop": false,
+   "marks": [
+    6,
+    14,
+    28
+   ]
+  },
+  {
+   "name": "RR",
+   "start": 195,
+   "end": 226,
+   "loop": false,
+   "marks": [
+    6,
+    17,
+    31
+   ]
+  },
+  {
+   "name": "YY",
+   "start": 231,
+   "end": 262,
+   "loop": false,
+   "marks": [
+    6,
+    17,
+    31
+   ]
+  },
+  {
+   "name": "RY",
+   "start": 267,
+   "end": 298,
+   "loop": false,
+   "marks": [
+    6,
+    17,
+    31
+   ]
+  },
+  {
+   "name": "YR",
+   "start": 303,
+   "end": 337,
+   "loop": false,
+   "marks": [
+    6,
+    20,
+    34
+   ]
+  },
+  {
+   "name": "RB",
+   "start": 342,
+   "end": 372,
+   "loop": false,
+   "marks": [
+    6,
+    16,
+    30
+   ]
+  },
+  {
+   "name": "BR",
+   "start": 377,
+   "end": 410,
+   "loop": false,
+   "marks": [
+    6,
+    19,
+    33
+   ]
+  },
+  {
+   "name": "RRR",
+   "start": 415,
+   "end": 460,
+   "loop": false,
+   "marks": [
+    6,
+    31,
+    45
+   ]
+  },
+  {
+   "name": "YYY",
+   "start": 465,
+   "end": 505,
+   "loop": false,
+   "marks": [
+    6,
+    26,
+    40
+   ]
+  },
+  {
+   "name": "RRY",
+   "start": 510,
+   "end": 546,
+   "loop": false,
+   "marks": [
+    6,
+    22,
+    36
+   ]
+  },
+  {
+   "name": "YRR",
+   "start": 551,
+   "end": 585,
+   "loop": false,
+   "marks": [
+    6,
+    20,
+    34
+   ]
+  },
+  {
+   "name": "YYR",
+   "start": 590,
+   "end": 629,
+   "loop": false,
+   "marks": [
+    6,
+    25,
+    39
+   ]
+  },
+  {
+   "name": "YRY",
+   "start": 634,
+   "end": 666,
+   "loop": false,
+   "marks": [
+    6,
+    18,
+    32
+   ]
+  },
+  {
+   "name": "RYY",
+   "start": 671,
+   "end": 699,
+   "loop": false,
+   "marks": [
+    6,
+    14,
+    28
+   ]
+  },
+  {
+   "name": "YYB",
+   "start": 704,
+   "end": 746,
+   "loop": false,
+   "marks": [
+    6,
+    28,
+    42
+   ]
+  },
+  {
+   "name": "YBY",
+   "start": 751,
+   "end": 779,
+   "loop": false,
+   "marks": [
+    6,
+    14,
+    28
+   ]
+  },
+  {
+   "name": "BYY",
+   "start": 784,
+   "end": 818,
+   "loop": false,
+   "marks": [
+    6,
+    20,
+    34
+   ]
+  },
+  {
+   "name": "BBY",
+   "start": 823,
+   "end": 851,
+   "loop": false,
+   "marks": [
+    6,
+    14,
+    28
+   ]
+  },
+  {
+   "name": "BYB",
+   "start": 856,
+   "end": 890,
+   "loop": false,
+   "marks": [
+    6,
+    20,
+    34
+   ]
+  },
+  {
+   "name": "YBB",
+   "start": 895,
+   "end": 928,
+   "loop": false,
+   "marks": [
+    6,
+    19,
+    33
+   ]
+  },
+  {
+   "name": "BBR",
+   "start": 933,
+   "end": 967,
+   "loop": false,
+   "marks": [
+    6,
+    20,
+    34
+   ]
+  },
+  {
+   "name": "BRB",
+   "start": 972,
+   "end": 1012,
+   "loop": false,
+   "marks": [
+    6,
+    26,
+    40
+   ]
+  },
+  {
+   "name": "RBB",
+   "start": 1017,
+   "end": 1045,
+   "loop": false,
+   "marks": [
+    6,
+    14,
+    28
+   ]
+  },
+  {
+   "name": "RRB",
+   "start": 1050,
+   "end": 1090,
+   "loop": false,
+   "marks": [
+    6,
+    26,
+    40
+   ]
+  },
+  {
+   "name": "RBR",
+   "start": 1095,
+   "end": 1135,
+   "loop": false,
+   "marks": [
+    6,
+    26,
+    40
+   ]
+  },
+  {
+   "name": "RYB",
+   "start": 1140,
+   "end": 1179,
+   "loop": false,
+   "marks": [
+    6,
+    25,
+    39
+   ]
+  },
+  {
+   "name": "YRB",
+   "start": 1184,
+   "end": 1224,
+   "loop": false,
+   "marks": [
+    6,
+    26,
+    40
+   ]
+  },
+  {
+   "name": "YBR",
+   "start": 1229,
+   "end": 1269,
+   "loop": false,
+   "marks": [
+    6,
+    26,
+    40
+   ]
+  },
+  {
+   "name": "BRY",
+   "start": 1274,
+   "end": 1312,
+   "loop": false,
+   "marks": [
+    6,
+    24,
+    38
+   ]
+  },
+  {
+   "name": "BYR",
+   "start": 1317,
+   "end": 1349,
+   "loop": false,
+   "marks": [
+    6,
+    18,
+    32
+   ]
+  },
+  {
+   "name": "Surf",
+   "start": 1354,
+   "end": 1384,
    "loop": true,
    "marks": []
   },
   {
    "name": "Fall",
-   "start": 143,
-   "end": 163,
+   "start": 1389,
+   "end": 1409,
    "loop": true,
    "marks": []
   },
   {
    "name": "Jump",
-   "start": 168,
-   "end": 182,
+   "start": 1414,
+   "end": 1428,
    "loop": false,
    "marks": []
   },
   {
    "name": "Land",
-   "start": 187,
-   "end": 195,
+   "start": 1433,
+   "end": 1441,
    "loop": false,
    "marks": []
   },
   {
    "name": "Dodge",
-   "start": 200,
-   "end": 211,
-   "loop": false,
-   "marks": []
-  },
-  {
-   "name": "Hit",
-   "start": 216,
-   "end": 228,
+   "start": 1446,
+   "end": 1457,
    "loop": false,
    "marks": []
   },
   {
    "name": "Death",
-   "start": 233,
-   "end": 278,
+   "start": 1462,
+   "end": 1507,
    "loop": false,
    "marks": []
   },
   {
-   "name": "R1",
-   "start": 283,
-   "end": 308,
-   "loop": false,
-   "marks": [
-    6,
-    12,
-    25
-   ]
-  },
-  {
-   "name": "R2",
-   "start": 313,
-   "end": 339,
+   "name": "BRR",
+   "start": 1512,
+   "end": 1538,
    "loop": false,
    "marks": [
     5,
@@ -94,9 +424,9 @@
    ]
   },
   {
-   "name": "R3",
-   "start": 344,
-   "end": 380,
+   "name": "RYR",
+   "start": 1543,
+   "end": 1579,
    "loop": false,
    "marks": [
     7,
@@ -105,9 +435,9 @@
    ]
   },
   {
-   "name": "G1",
-   "start": 385,
-   "end": 405,
+   "name": "BY",
+   "start": 1584,
+   "end": 1604,
    "loop": false,
    "marks": [
     4,
@@ -116,9 +446,9 @@
    ]
   },
   {
-   "name": "G2",
-   "start": 410,
-   "end": 432,
+   "name": "YB",
+   "start": 1609,
+   "end": 1631,
    "loop": false,
    "marks": [
     5,
@@ -127,9 +457,9 @@
    ]
   },
   {
-   "name": "G3",
-   "start": 437,
-   "end": 467,
+   "name": "RBY",
+   "start": 1636,
+   "end": 1666,
    "loop": false,
    "marks": [
     6,
@@ -138,9 +468,9 @@
    ]
   },
   {
-   "name": "B1",
-   "start": 472,
-   "end": 490,
+   "name": "B",
+   "start": 1671,
+   "end": 1689,
    "loop": false,
    "marks": [
     3,
@@ -149,9 +479,9 @@
    ]
   },
   {
-   "name": "B2",
-   "start": 495,
-   "end": 515,
+   "name": "BB",
+   "start": 1694,
+   "end": 1714,
    "loop": false,
    "marks": [
     4,
@@ -160,9 +490,9 @@
    ]
   },
   {
-   "name": "B3",
-   "start": 520,
-   "end": 545,
+   "name": "BBB",
+   "start": 1719,
+   "end": 1744,
    "loop": false,
    "marks": [
     4,
@@ -172,8 +502,8 @@
   },
   {
    "name": "AirR",
-   "start": 550,
-   "end": 578,
+   "start": 1749,
+   "end": 1777,
    "loop": false,
    "marks": [
     5,
@@ -182,9 +512,9 @@
    ]
   },
   {
-   "name": "AirG",
-   "start": 583,
-   "end": 603,
+   "name": "AirY",
+   "start": 1782,
+   "end": 1802,
    "loop": false,
    "marks": [
     4,
@@ -194,8 +524,8 @@
   },
   {
    "name": "AirB",
-   "start": 608,
-   "end": 626,
+   "start": 1807,
+   "end": 1825,
    "loop": false,
    "marks": [
     3,
@@ -205,8 +535,8 @@
   },
   {
    "name": "KR",
-   "start": 631,
-   "end": 655,
+   "start": 1830,
+   "end": 1854,
    "loop": false,
    "marks": [
     3,
@@ -215,9 +545,9 @@
    ]
   },
   {
-   "name": "KG",
-   "start": 660,
-   "end": 682,
+   "name": "KY",
+   "start": 1859,
+   "end": 1881,
    "loop": false,
    "marks": [
     3,
@@ -227,8 +557,8 @@
   },
   {
    "name": "KB",
-   "start": 687,
-   "end": 711,
+   "start": 1886,
+   "end": 1910,
    "loop": false,
    "marks": [
     3,
@@ -238,8 +568,8 @@
   },
   {
    "name": "WR",
-   "start": 716,
-   "end": 752,
+   "start": 1915,
+   "end": 1951,
    "loop": false,
    "marks": [
     5,
@@ -248,9 +578,9 @@
    ]
   },
   {
-   "name": "WG",
-   "start": 757,
-   "end": 793,
+   "name": "WY",
+   "start": 1956,
+   "end": 1992,
    "loop": false,
    "marks": [
     5,
@@ -260,8 +590,8 @@
   },
   {
    "name": "WB",
-   "start": 798,
-   "end": 834,
+   "start": 1997,
+   "end": 2033,
    "loop": false,
    "marks": [
     5,
@@ -271,8 +601,8 @@
   },
   {
    "name": "Ascend",
-   "start": 839,
-   "end": 879,
+   "start": 2038,
+   "end": 2078,
    "loop": false,
    "marks": [
     12,

@@ -22,8 +22,8 @@ namespace BloomGame.Core
             if (h.White >= 3 && h.Divine == 0 && tick % 200 < 20) f.Goddess = true;
             if (threat && h.Mode is HeroMode.Free or HeroMode.Strike && h.Dodges > 0) { f.Dodge = true; f.Move = Quaternion.Euler(0, 80, 0) * near.normalized; return f; }
             if (goal != Vector3.zero) { if (goal.magnitude > 14) { surf = 30; if (h.Mode == HeroMode.Free) f.Dodge = true; } if (surf-- > 0) f.HoldDodge = true; if (best > 30) return f; }
-            if (tick % 9 == 0 && best < 100) switch ("RRRGBRGBBBRGGGRBRB"[tick / 9 % 18]) { case 'R': f.R = true; break; case 'G': f.G = true; break; default: f.B = true; break; }
-            if (c == null && tick % 700 > 610) { f.HoldDodge = true; if (tick % 700 == 611) f.Dodge = true; f.R = f.G = f.B = false; f.Move = Hero.Dir(tick * 1.4f); }
+            if (tick % 9 == 0 && best < 100) switch ("RRRYBRYBBBRYYYBRRYYBRBBYYRB"[tick / 9 % 27]) { case 'R': f.R = true; break; case 'Y': f.Y = true; break; default: f.B = true; break; }
+            if (c == null && tick % 700 > 610) { f.HoldDodge = true; if (tick % 700 == 611) f.Dodge = true; f.R = f.Y = f.B = false; f.Move = Hero.Dir(tick * 1.4f); }
             return f;
         }
 
@@ -38,10 +38,10 @@ namespace BloomGame.Core
                 case "move": i.Move = Vector3.forward; break;
                 case "look": i.CameraYaw = yaw + (t.Frozen ? 6 : 2); break;
                 case "red": i.R = On(20); break;
-                case "green": i.G = On(20); break;
+                case "yellow": i.Y = On(20); break;
                 case "blue": i.B = On(20); break;
-                case "mix": i.B = On(60); i.R = On(60, 20); break;
-                case "harmony": i.R = On(60); i.G = On(60, 20); i.B = On(60, 40); break;
+                case "mix": i.R = On(60); i.Y = On(60, 20); break;
+                case "harmony": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "white": i.White = true; i.R = On(60); break;
                 case "jump": i.Jump = On(90); i.R = On(90, 10); break;
                 case "dodge": i.Dodge = t.Frozen; break;

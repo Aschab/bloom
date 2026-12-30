@@ -96,9 +96,8 @@ namespace BloomGame
         (Pigment, string, string, string) Describe(string id)
         {
             string Name(string key) => Loc.Get(key); if (id.StartsWith("keep.")) return (Pigments.Parse(id[5..]), Name("kind.keep"), Name(id), Name("effect.keep"));
-            if (id.StartsWith("tech.")) { var t = data.Tech(id[5..]); return (t.Pigment, Name("kind.tech"), Name(id), $"{Name("effect." + id)}\n<i>{Name("reward.replaces")} {Name("tech." + battle.Build.Tech[(int)t.Pigment].id)}</i>"); }
-            if (id.StartsWith("evo.")) { var t = data.Tech(id[4..id.LastIndexOf('.')]); return (t.Pigment, $"{Name("kind.evo")}: {Name("tech." + t.id)}", Name(id), Name("effect." + id)); }
-            var c = data.Cards.First(x => x.id == id); var p = c.effect.StartsWith("M_") ? Pigment.M : c.effect.StartsWith("Y_") ? Pigment.Y : c.effect.StartsWith("C_") ? Pigment.C : c.effect.StartsWith("garden") ? Pigment.G : c.effect.StartsWith("surf") ? Pigment.B : c.effect is "white_pct" or "pure_count" ? Pigment.W : c.pool == "masterpiece" ? Pigment.Y : Pigment.None; return (p, Name(c.pool == "masterpiece" ? "kind.masterpiece" : c.rarity == "rare" ? "kind.rare" : "kind.regular"), Name("upgrade." + id), Name("effect." + id));
+            if (id.StartsWith("evo.")) { var e = data.Evo(id[4..]); return (e.Pigment, $"{Name("kind.evo")}: {Name("colour." + e.Pigment)}", Name(id), Name("effect." + id)); }
+            var c = data.Cards.First(x => x.id == id); var p = c.effect.StartsWith("mixed") ? Pigment.P : c.effect.StartsWith("Y_") ? Pigment.Y : c.effect.StartsWith("B_") ? Pigment.B : c.effect.StartsWith("garden") ? Pigment.G : c.effect.StartsWith("surf") ? Pigment.B : c.effect is "white_pct" or "pure_count" ? Pigment.W : c.pool == "masterpiece" ? Pigment.Y : Pigment.None; return (p, Name(c.pool == "masterpiece" ? "kind.masterpiece" : c.rarity == "rare" ? "kind.rare" : "kind.regular"), Name("upgrade." + id), Name("effect." + id));
         }
 
         void Lost() => screens.Push(new Page { Title = Loc.Get("lost.title"), Text = Stats(), Rows = { Do("lost.retry", () => veil.Through(() => { if (Store.Run is { } r) Chapter_(r); else Chapter_(new RunSave { seed = NextSeed() }); })), Do("lost.new", Begin), Do("common.title", () => veil.Through(Title)) } });

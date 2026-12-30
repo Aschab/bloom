@@ -88,7 +88,7 @@ namespace BloomGame
             }
         }
 
-        public static Color Tint(Site s) => s.Pigment != Pigment.None ? Look.Of(s.Pigment) : s.Def.kind switch { "serpent" => Look.Of(Pigment.C), "wolf" => Look.Of(Pigment.Y), _ => Look.Ink };
+        public static Color Tint(Site s) => s.Pigment != Pigment.None ? Look.Of(s.Pigment) : s.Def.kind switch { "serpent" => Look.Of(Pigment.T), "wolf" => Look.Of(Pigment.Y), _ => Look.Ink };
 
         /// <summary>A ring on the ground and a tall brush stroke above every place that can be entered.</summary>
         void Place(Site s, Battle b, Camera cam)

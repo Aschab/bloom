@@ -8,7 +8,7 @@ Third-person ink-painting musou roguelite. Sumi fights crowds with a giant brush
 1. The user's latest direction. 2. This file and `PROGRESS.md`. 3. `Share/` (design bible, concept art, data).
 
 `Share/` is a guide, not a contract. Change it when something plays better, and edit the affected doc so it never contradicts the game. Its process rules (test-first on every task, Windows only, seven modules) are replaced by this file.
-Read only what the task needs: `Share/Design/Combat.md` (controls, combat), `Valley.md` (first map), `Guardians.md` (bosses), `Run.md` (rewards), `World.md` (story, later maps), `Presentation.md` (UI, text, audio), `Share/Engineering/Painting.md` (painting), `Share/Art/` (look, palette).
+Read only what the task needs: `Share/Design/Combat.md` (controls, combat), `Colour.md` (colours, phrases, buffs), `Valley.md` (first map), `Guardians.md` (bosses), `Run.md` (rewards), `World.md` (story, later maps), `Presentation.md` (UI, text, audio), `Share/Engineering/Painting.md` (painting), `Share/Art/` (look, palette).
 
 Start each session with `PROGRESS.md`. Update it when a milestone, decision or open risk changes. Keep it under a page.
 
@@ -53,11 +53,11 @@ Target 60 fps at 1080p on a mid-range PC and at 1280x800 on Steam Deck. Steam De
 
 ## Where things are
 - Live tuning: `Assets/BloomGame/Resources/Data/` (`Combat.json`, `Enemies.csv`, `Bosses.json`, `Valley.json` for the chapter, `Painting.json`, `English.csv`). `Share/Data` is only the original proposal.
-- Models and animations: `ArtSource/build.sh` regenerates every FBX from scripts. Then run the menu Bloom > Rebuild art and arena, which bakes crowd animation, materials, `ArtCatalog` and the Arena scene. Never edit `Art/Generated` by hand.
-- Sounds: `Assets/BloomGame/Editor/Sounds.csv` lists every slot. A file in `Share/Audio/` named after a slot (`hit.wav` or `hit_1.wav`) replaces its placeholder on the next rebuild. After changing either, run `python3 Share/Tools/sounds.py` to refresh the user's review page.
+- Models and animations: `ArtSource/build.sh` regenerates every FBX from scripts. Sumi's clips are in `moves.py`, some posed and some from sword recordings sampled by `mocap.py`; `dummy.py` previews them quickly on a mannequin. Then run the menu Bloom > Rebuild art and arena, which bakes crowd animation, materials, `ArtCatalog` and the Arena scene. Never edit `Art/Generated` by hand.
+- Sounds: `Assets/BloomGame/Editor/Sounds.csv` lists every slot. A file in `Share/Audio/` named after a slot (`hit.wav` or `hit_1.wav`) replaces its placeholder on the next rebuild. After changing either, run `python3 Share/Tools/sounds.py` to refresh the user's review page. `Share/Tools/mix.sh` mixes the user's own recordings (`Share/Audio/New`) into those files.
 - The user makes 3D models with Tripo (`Share/Models/`, prompts in its README), paintings (`Share/Art/Painting/`, prompts in `Share/Art/PROMPTS.md`), and all music and sounds.
 - `SignView.cs` draws warnings and hit marks around the girl, `FlockView.cs` the creatures beaten soldiers turn into.
 - `Game.cs` is the loop, `Flow.cs` moves between title, lessons, chapter and free fight, `React.cs` answers battle events, `Store.cs` keeps settings, run and gallery, `Screens.cs` draws menus. Automated runs save nothing unless given `-bloomdata <folder>`.
-- `AutoPlay.cs` films and times the game without a player: `Bloom -batchmode -bloomcapture <folder> [-bloomscript RRGB] [-bloomarmy 300] [-bloomticks 900] [-bloomevery 40]`. Look at frames after every visual change. `-bloomevery 6000` renders every frame for timing. Add `-bloommode title|lessons|chapter|free`, and for a chapter `-bloomcleared bridge,west` to start further in.
+- `AutoPlay.cs` films and times the game without a player: `Bloom -batchmode -bloomcapture <folder> [-bloomscript RRYB] [-bloomarmy 300] [-bloomticks 900] [-bloomevery 40]`. Look at frames after every visual change. `-bloomevery 6000` renders every frame for timing. Add `-bloommode title|lessons|chapter|free`, and for a chapter `-bloomcleared bridge,west` to start further in.
 - Bug reports: the pause menu, F8, or by itself when something impossible happens. They land in `~/Library/Application Support/DefaultCompany/Bloom/Reports/` with `info.txt`, `trace.csv` (one line per tick) and `state.bin`. `-bloomreport <folder>` replays one exactly, but only in the version that wrote it: check out the commit from that time. After changing a battle from outside its rules, call `recorder.Cut()`.
 - While the user's editor is open, compile, test and build in a synced copy of the project outside this folder.

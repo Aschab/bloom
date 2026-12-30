@@ -33,6 +33,8 @@ namespace BloomGame.Core
         public Site this[string id] => Array.Find(Sites, s => s.Def.id == id);
         public Site Active { get { foreach (var s in Sites) if (s.State is SiteState.Fighting or SiteState.Waiting) return s; return null; } }
         public int Wells { get { int n = 0; foreach (var s in Sites) if (s.Def.kind == "well" && s.State == SiteState.Done) n++; return n; } }
+        /// <summary>How many strokes of a phrase mix: the General guards the secondary colours, the Serpent the tertiary ones.</summary>
+        int Tier { get { int n = 1; foreach (var s in Sites) if (s.State == SiteState.Done && (s.Def.kind is "general" or "serpent")) n++; return n; } }
         bool Is(string id) => this[id].State == SiteState.Done;
         byte Group(Site s) => (byte)(200 + Array.IndexOf(Sites, s));
         public uint RewardSeed(Site s) { uint h = Seed * 2654435761; foreach (char c in s.Def.id) h = (h ^ c) * 16777619; return h; }
@@ -40,7 +42,7 @@ namespace BloomGame.Core
         /// <summary>Puts a fresh or continued chapter into the battle.</summary>
         public void Enter(Battle b)
         {
-            Def.Shape(b); b.Rank = 0; b.Population = 0; var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
+            Def.Shape(b); b.Hero.Tier = Tier; b.Rank = 0; b.Population = 0; var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
             b.Hero.Pos = last != null ? last.Pos + new Vector3(0, 0, -6) : new Vector3(Def.startX, 0, Def.startZ); Arrived = last != null; for (int k = 0; k < Def.camps.Length; k++) { var c = Def.camps[k]; var at = new Vector3(c.x, 0, c.z); if ((at - b.Hero.Pos).magnitude > 24) b.SpawnBlock(at, c.yaw, c.who, (byte)(20 + k), true); }
             Open(b); Shield = 180;
         }
@@ -103,6 +105,7 @@ namespace BloomGame.Core
         void Complete(Battle b, Site s)
         {
             s.State = SiteState.Done; s.Hold = 1; Cleared.Add(s.Def.id); b.Hero.Heal(b.Hero.MaxHp * .3f + b.Build.Mend); Shield = 420; Tell(NewsKind.Done, s);
+            if (Tier > b.Hero.Tier) { b.Hero.Tier = Tier; b.Emit(EventKind.Learn, Tier == 2 ? Pigment.O : Pigment.M, b.Hero.Pos, count: Tier); }
             if (s.Def.kind == "wolf") { Finished = true; Tell(NewsKind.Finished, s); return; }
             Rewards.Enqueue(s); Tell(NewsKind.Reward, s); Open(b);
         }

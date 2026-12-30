@@ -90,6 +90,45 @@ namespace BloomGame
             });
         }
 
+        /// <summary>A zigzag of lightning.</summary>
+        void Bolt(Vector3 c, float yaw, float from, float to, float w, float jag, float y)
+        {
+            float flip = rng.Value < .5f ? 1 : -1; var f = Hero.Dir(yaw); var s = Hero.Dir(yaw + 90);
+            Ribbon(11, to - from, u => { int k = Mathf.RoundToInt(u * 11); float off = k is 0 or 11 ? 0 : (k % 2 == 0 ? 1 : -1) * flip * jag; return (c + f * Mathf.Lerp(from, to, u) + s * off + Vector3.up * (y + (k % 3) * .16f), (s + Vector3.up * .5f) * (w * (1.05f - u * .75f))); });
+        }
+
+        /// <summary>A petal or a flame: pointed at both ends, turning and rising outwards.</summary>
+        void Petal(Vector3 c, float yaw, float from, float to, float w, float turn, float rise, float y)
+        {
+            Ribbon(12, to - from, u => { float a = yaw + turn * u; return (Around(c, a, Mathf.Lerp(from, to, u), y + rise * u * u), Hero.Dir(a + 90) * (w * Mathf.Sin(Mathf.Clamp01(u * .97f + .015f) * Mathf.PI)) + Vector3.up * (w * .2f)); });
+        }
+
+        /// <summary>A crest that leaps forward and lands.</summary>
+        void Arch(Vector3 c, float yaw, float from, float to, float w, float high, float y)
+        {
+            var f = Hero.Dir(yaw); var s = Hero.Dir(yaw + 90); Ribbon(18, (to - from) * 1.4f, u => (c + f * Mathf.Lerp(from, to, u) + Vector3.up * (y + high * Mathf.Sin(u * Mathf.PI)), s * (w * Swell(u))));
+        }
+
+        /// <summary>Draws one brush shape of a strike, as often as it asks for.</summary>
+        void Draw(DrawDef s, Vector3 c, float yaw, float reach, float sweep)
+        {
+            c += Hero.Dir(yaw) * (s.ahead * reach); yaw += s.turn; float y2 = s.y2 < 0 ? s.y : s.y2, from = s.from * reach, to = s.r * reach; bool round = s.shape is "arc" or "spiral" || s.angle >= 360;
+            for (int k = 0; k < s.n; k++)
+            {
+                float a = yaw + (round ? 360f * k / s.n : s.n > 1 ? s.angle * (k / (s.n - 1f) - .5f) : 0), near = round && s.n > 6 ? rng.Range(.86f, 1.02f) : 1;
+                switch (s.shape)
+                {
+                    case "arc": Arc(c, a, to, s.angle, sweep * s.dir, s.w, s.y, y2, s.lift); break;
+                    case "spiral": Spiral(c, a, from, to, s.angle * s.dir, s.w, s.y, y2); break;
+                    case "ray": Ray(c, a, Mathf.Max(from, .5f), to * near, s.w, s.bend, s.y); break;
+                    case "wave": Wave(c, a, to, s.w, s.bend, k * 3.3f, s.y, s.lift * 90); break;
+                    case "bolt": Bolt(c, a, Mathf.Max(from, .4f), to * near, s.w, s.bend, s.y); break;
+                    case "petal": Petal(c, a, from, to * near, s.w * reach, s.bend, s.lift * reach, s.y); break;
+                    case "arch": Arch(c, a, from, to, s.w, s.lift * reach, s.y); break;
+                }
+            }
+        }
+
         /// <summary>Builds the visible stroke for a strike. Its reach matches the real hit area.</summary>
         public void Strike(in SimEvent e, float now)
         {
@@ -98,25 +137,7 @@ namespace BloomGame
             {
                 float dur = act / e.Pulses, born = now + dur * n, sw = n % 2 == 0 ? d.sweep : -d.sweep;
                 Open(p, born, dur * (w ? .7f : 1), fade, k ? .75f : 1);
-                switch (d.Shape)
-                {
-                    case Shape.Arc:
-                        if (k) { Arc(c, yaw, reach, d.angle, 1, .10f, .2f, 2.9f, .5f); Arc(c, yaw + 6, reach * .82f, d.angle * .7f, 1, .05f, .5f, 2.4f, .5f); }
-                        else { Arc(c, yaw, reach, d.angle, sw, .24f, n == 0 ? .55f : 1.0f, n == 0 ? .85f : .45f, .22f); Arc(c, yaw - sw * 5, reach * .62f, d.angle * .75f, sw, .10f, .8f, .9f, .1f); }
-                        break;
-                    case Shape.Fan: for (int q = -1; q <= 1; q++) Ray(c, yaw + q * d.angle * .33f, .6f, reach * (q == 0 ? 1.02f : .92f), .75f, 6, .15f); break;
-                    case Shape.Lane:
-                        if (k) for (int q = -1; q <= 1; q++) { int o = q; Ribbon(14, reach, u => (c + Hero.Dir(yaw) * (u * reach) + Hero.Dir(yaw + 90) * (o * .9f * Mathf.Sin(u * 3.1f)) + Vector3.up * (1 + o * .4f), Quaternion.AngleAxis(o * 40, Hero.Dir(yaw)) * Hero.Dir(yaw + 90) * (.42f * Swell(u)))); }
-                        else if (w) { Wave(c, yaw, reach, 2.0f, .9f, 0, .9f, 40); Wave(c, yaw, reach, .8f, 2.3f, 2.4f, 1.4f, 70); Wave(c, yaw, reach, .8f, 2.3f, 5.5f, 1.4f, 70); }
-                        else { Wave(c, yaw, reach, d.width * .46f, .35f, 0, .35f, 24); Wave(c, yaw, reach * .92f, .35f, 1.1f, 1.7f, .8f, 50); }
-                        break;
-                    default:
-                        if (d.Effect == Effect.Pull) { int arms = w ? 5 : 4; for (int q = 0; q < arms; q++) Spiral(c, yaw + q * 360f / arms + n * 40, reach, 1.4f, 170, reach * .085f, .25f, w ? 1.8f : .6f); }
-                        else if (d.Effect == Effect.Root) { for (int q = 0; q < 8; q++) Ray(c, yaw + q * 45 + rng.Range(-8f, 8f), .5f, reach * rng.Range(.82f, 1.02f), k ? .35f : .62f, 9, .12f); Arc(c, yaw, reach * .55f, 355, 1, .12f, .3f, .3f, .1f); }
-                        else if (d.Effect == Effect.Lift) { Spiral(c, yaw, 1, reach, 420, .8f, .2f, .9f); Spiral(c, yaw + 180, 1, reach, 420, .6f, .4f, 1.4f); }
-                        else { Arc(c, yaw, reach, 358, 1, .16f, .3f, .4f, .35f); for (int q = 0; q < 10; q++) Ray(c, yaw + q * 36 + rng.Range(-7f, 7f), .8f, reach * rng.Range(.7f, 1.0f), .5f, 4, .2f); }
-                        break;
-                }
+                foreach (var x in d.draw) Draw(x, c, yaw, reach, sw);
                 Close(); Plant(p, w ? 34 : k ? 0 : d.Shape == Shape.Disc ? 16 : 11, born, dur);
             }
         }

@@ -45,7 +45,7 @@ namespace BloomGame.Core
                         strikeId = e.StrikeId; strikeMark = Marks.Count;
                         Marks.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Shape = e.Strike.Shape, Pos = Flat(e.Pos), Yaw = e.Yaw, Reach = e.Size, Angle = e.Strike.angle, Weight = 24 }); break;
                     case EventKind.StrikeHit when e.StrikeId == strikeId && strikeMark >= 0:
-                        var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.id.EndsWith('3') ? 155 : 96); m.Hits = (byte)Mathf.Min(250, m.Hits + e.Count); if (e.Foe != null) m.Foe = e.Foe; Marks[strikeMark] = m; break;
+                        var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.id.Length == 3 ? 155 : 96); m.Hits = (byte)Mathf.Min(250, m.Hits + e.Count); if (e.Foe != null) m.Foe = e.Foe; Marks[strikeMark] = m; break;
                     case EventKind.Kill: Count("kills"); Falls.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Pos = Flat(e.Pos), Weight = 12 }); if (b.Data.Enemies[e.Count].Cost > 1) Do(b.Data.Enemies[e.Count].Key, e.Pigment, e.Pos); break;
                     case EventKind.BossDown: Do(e.Foe, e.Pigment, e.Pos); break;
                     case EventKind.Ascend: Do("goddess", Pigment.W, e.Pos); break;
@@ -62,18 +62,18 @@ namespace BloomGame.Core
             Stats["combo"] = Mathf.Max(this["combo"], b.Combo); Stats["seconds"] = Ticks / 60f;
         }
 
-        /// <summary>Adds each pigment's share of the brushwork (r, g, b, m, y, c, w, k) and the share of time spent surfing, how long it lasted and how many fell per minute.</summary>
+        /// <summary>Adds each pigment's share of the brushwork (r, y, b, o, g, p and so on) and the share of time spent surfing, how long it lasted and how many fell per minute.</summary>
         public void Weigh()
         {
-            float sum = 0; var by = new float[9]; foreach (var m in Marks) { by[(int)m.Pigment] += m.Weight; sum += m.Weight; }
-            for (int k = 1; k < 9; k++) Stats[((Pigment)k).ToString().ToLowerInvariant()] = sum > 0 ? by[k] / sum : 0;
+            float sum = 0; var by = new float[Pigments.Count]; foreach (var m in Marks) { by[(int)m.Pigment] += m.Weight; sum += m.Weight; }
+            for (int k = 1; k < Pigments.Count; k++) Stats[((Pigment)k).ToString().ToLowerInvariant()] = sum > 0 ? by[k] / sum : 0;
             Stats["surfing"] = Ticks > 0 ? this["surf"] * 60 / Ticks : 0; Stats["minutes"] = Ticks / 3600f; Stats["pace"] = Ticks > 600 ? this["kills"] * 3600 / Ticks : 0;
         }
 
         /// <summary>Pigments from most to least used.</summary>
         public Pigment[] Ranking()
         {
-            var p = new[] { Pigment.R, Pigment.G, Pigment.B, Pigment.M, Pigment.Y, Pigment.C, Pigment.W, Pigment.K };
+            var p = new Pigment[Pigments.Count - 1]; for (int k = 0; k < p.Length; k++) p[k] = (Pigment)(k + 1);
             Array.Sort(p, (a, b) => { int c = this[b.ToString().ToLowerInvariant()].CompareTo(this[a.ToString().ToLowerInvariant()]); return c != 0 ? c : a.CompareTo(b); }); return p;
         }
     }

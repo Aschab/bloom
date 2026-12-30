@@ -151,7 +151,7 @@ class Rig:
         return out
 
     def key(self, p, frame):
-        world = self.solve(p)
+        world = p if isinstance(p.get('Root'), Matrix) else self.solve(p)      # a captured pose is already solved
         for n, (parent, _, _) in self.bones.items():
             pb = self.ob.pose.bones[n]
             pb.rotation_mode = 'QUATERNION'

@@ -42,13 +42,13 @@ namespace BloomGame.Core
             w.Write(from.Bytes.GetBuffer(), 0, (int)from.Bytes.Length); w.Write(at - from.At); for (int k = from.At; k < at; k++) { var i = lines[k % Minute].In; w.Write(i.Move.x); w.Write(i.Move.z); w.Write(i.CameraYaw); w.Write((ushort)Bits(i)); }
         }
 
-        static int Bits(in InputFrame i) => (i.R ? 1 : 0) | (i.G ? 2 : 0) | (i.B ? 4 : 0) | (i.Jump ? 8 : 0) | (i.Dodge ? 16 : 0) | (i.Goddess ? 32 : 0) | (i.HoldR ? 64 : 0) | (i.HoldG ? 128 : 0) | (i.HoldB ? 256 : 0) | (i.HoldDodge ? 512 : 0) | (i.White ? 1024 : 0);
+        static int Bits(in InputFrame i) => (i.R ? 1 : 0) | (i.Y ? 2 : 0) | (i.B ? 4 : 0) | (i.Jump ? 8 : 0) | (i.Dodge ? 16 : 0) | (i.Goddess ? 32 : 0) | (i.HoldR ? 64 : 0) | (i.HoldY ? 128 : 0) | (i.HoldB ? 256 : 0) | (i.HoldDodge ? 512 : 0) | (i.White ? 1024 : 0);
 
         public static (Battle battle, Chapter chapter, InputFrame[] inputs) Load(Stream from, GameData d, ChapterDef place)
         {
             using var r = new BinaryReader(from); if (r.ReadInt32() != Mark) throw new InvalidDataException("Not a Bloom report"); uint layout = r.ReadUInt32(); if (layout != State.Layout) throw new InvalidDataException("This report was written by another version of the game"); int n = r.ReadInt32(); if (n == 0) throw new InvalidDataException("This report holds no battle");
             using var bytes = new BinaryReader(new MemoryStream(r.ReadBytes(n))); var o = new State(d, place).Read(bytes, 2); var inputs = new InputFrame[r.ReadInt32()];
-            for (int k = 0; k < inputs.Length; k++) { float x = r.ReadSingle(), z = r.ReadSingle(), yaw = r.ReadSingle(); int b = r.ReadUInt16(); bool On(int bit) => (b & bit) != 0; inputs[k] = new InputFrame { Move = new Vector3(x, 0, z), CameraYaw = yaw, R = On(1), G = On(2), B = On(4), Jump = On(8), Dodge = On(16), Goddess = On(32), HoldR = On(64), HoldG = On(128), HoldB = On(256), HoldDodge = On(512), White = On(1024) }; }
+            for (int k = 0; k < inputs.Length; k++) { float x = r.ReadSingle(), z = r.ReadSingle(), yaw = r.ReadSingle(); int b = r.ReadUInt16(); bool On(int bit) => (b & bit) != 0; inputs[k] = new InputFrame { Move = new Vector3(x, 0, z), CameraYaw = yaw, R = On(1), Y = On(2), B = On(4), Jump = On(8), Dodge = On(16), Goddess = On(32), HoldR = On(64), HoldY = On(128), HoldB = On(256), HoldDodge = On(512), White = On(1024) }; }
             return ((Battle)o[0], (Chapter)o[1], inputs);
         }
 
@@ -59,7 +59,7 @@ namespace BloomGame.Core
             for (int k = Mathf.Max(0, at - Minute); k < at; k++)
             {
                 var l = lines[k % Minute]; var i = l.In; s.AppendFormat(c, "{0};{1:0.00};{2:0.00};{3:0.00};{4:0.0};{5:0.0};{6:0.0};{7:0};{8:0};{9};{10};{11};{12};{13};{14};{15};{16};{17};{18};{19};{20:0.0} {21:0.0};", l.Tick, l.Pos.x, l.Pos.y, l.Pos.z, l.Vel.x, l.Vel.y, l.Vel.z, l.Yaw, l.Hp, l.Mode, l.ModeT, l.Strike, l.StrikeT, l.Grounded ? 1 : 0, l.Safe, l.Ink, l.White, l.Divine, l.Dodges, l.Count, i.Move.x, i.Move.z);
-                s.Append(i.R ? "R" : "").Append(i.G ? "G" : "").Append(i.B ? "B" : "").Append(i.Jump ? " jump" : "").Append(i.Dodge ? " dodge" : "").Append(i.HoldDodge ? " surf" : "").Append(i.White ? " white" : "").Append(i.Goddess ? " goddess" : "").Append(';'); for (int e = 0; e < names.Length; e++) if ((l.Events >> e & 1) != 0) s.Append(names[e]).Append(' '); s.Append('\n');
+                s.Append(i.R ? "R" : "").Append(i.Y ? "Y" : "").Append(i.B ? "B" : "").Append(i.Jump ? " jump" : "").Append(i.Dodge ? " dodge" : "").Append(i.HoldDodge ? " surf" : "").Append(i.White ? " white" : "").Append(i.Goddess ? " goddess" : "").Append(';'); for (int e = 0; e < names.Length; e++) if ((l.Events >> e & 1) != 0) s.Append(names[e]).Append(' '); s.Append('\n');
             }
             return s.ToString();
         }

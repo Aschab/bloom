@@ -6,7 +6,7 @@ using UnityEngine.Playables;
 
 namespace BloomGame
 {
-    /// <summary>Poses the girl from simulation state. Attack clips are stretched so the swing always matches the real hit window.</summary>
+    /// <summary>Poses Sumi from simulation state. Attack clips are stretched so the swing always matches the real hit window.</summary>
     public sealed class HeroView
     {
         readonly Transform root, head, hips; readonly ArtCatalog art; readonly Dictionary<string, int> index = new();
@@ -82,7 +82,7 @@ namespace BloomGame
             {
                 case HeroMode.Strike:
                     var d = h.Strike; var info = art.girlClips[index[d.clip]]; float t = h.StrikeT, f;
-                    if (t <= d.S) f = info.marks[0] * t / d.S; else if (t <= d.S + d.A) f = Mathf.Lerp(info.marks[0], info.marks[1], (t - d.S) / d.A); else f = Mathf.Lerp(info.marks[1], info.marks[2], (t - d.S - d.A) / d.R);
+                    if (t <= h.S) f = info.marks[0] * t / h.S; else if (t <= h.S + d.A) f = Mathf.Lerp(info.marks[0], info.marks[1], (t - h.S) / d.A); else f = Mathf.Lerp(info.marks[1], info.marks[2], (t - h.S - d.A) / h.R);
                     Play(d.clip, f / 30, 22); break;
                 case HeroMode.Dodge: Play("Dodge", h.ModeT / 60f, 30); break;
                 case HeroMode.Surf: Play("Surf", loop, 12); break;

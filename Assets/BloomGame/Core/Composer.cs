@@ -304,12 +304,12 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ plants grow where the colour is thickest
         void Plants()
         {
-            var weight = new float[GX * GY, 9]; var spot = new Vector2[GX * GY]; var sum = new float[GX * GY];
+            var weight = new float[GX * GY, Pigments.Count]; var spot = new Vector2[GX * GY]; var sum = new float[GX * GY];
             foreach (var m in log.Marks) { var at = Place(m.Tick, m.Pos); int c = Cell(at); weight[c, (int)m.Pigment] += m.Weight; spot[c] += at * m.Weight; sum[c] += m.Weight; }
             int most = Scaled(Mathf.RoundToInt(Mathf.Lerp(kit.plants[0], kit.plants[1], log.Marks.Count / 150f))); var grown = new List<Vector3>();
             foreach (int c in Enumerable.Range(0, GX * GY).Where(c => sum[c] >= 90).OrderByDescending(c => sum[c]).ThenBy(c => c))
             {
-                if (grown.Count >= most) break; var share = new Rng(seed ^ (uint)(c * 7919 + 13)); var list = Enumerable.Range(1, 8).Where(k => weight[c, k] > 0).ToList(); var pig = (Pigment)Pick(list, k => weight[c, k], ref share);
+                if (grown.Count >= most) break; var share = new Rng(seed ^ (uint)(c * 7919 + 13)); var list = Enumerable.Range(1, Pigments.Count - 1).Where(k => weight[c, k] > 0).ToList(); var pig = (Pigment)Pick(list, k => weight[c, k], ref share);
                 var kinds = kit.subjects.Where(s => s.grows.Contains(pig.ToString()) && PaintingKit.Holds(s.when, log) && Looks(s).Count > 0).ToList(); if (kinds.Count == 0) continue;
                 var sub = Pick(kinds, s => s.weight, ref share); var look = Choose(sub, ref share); var at = spot[c] / sum[c] + new Vector2(share.Range(-.02f, .02f), 0); if (!sub.sky && !sub.hang) at.y = Mathf.Lerp(comp.ground[0], comp.ground[1], at.y * .92f);
                 float big = .8f + .5f * Mathf.Clamp01(sum[c] / 900), h = .20f * sub.scale * look.Variant.scale * big * (sub.sky ? .8f : sub.hang ? 1 : Size(at.y)) * share.Range(.85f, 1.15f), w = h * (look.Art == "" ? 1 : look.Aspect);

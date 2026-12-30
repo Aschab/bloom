@@ -7,7 +7,7 @@ hit;0.55;2;IMPACT_Punch_0;The brush hits soldiers (the most heard sound of the g
 hit_big;0.75;2;IMPACT_Punch_1,IMPACT_Generic_14,IMPACT_Generic_15;The third strike of a colour lands;Same family as hit, deeper and wider. 3 or 4 variations. 0.2 to 0.4 s
 pop;0.55;2;NOTIFICATION_Pop_02,NOTIFICATION_Pop_10;A beaten soldier bursts into butterflies, petals or fish;A drop of water or a soft pluck, on one clean note (C). The game plays it higher with every soldier, up a five note scale. 0.1 to 0.3 s
 swing_red;0.8;2;WHOOSH_Air_Slow;Red strike, wide arc;A big wet brush through air, slow and heavy. 3 variations. 0.3 s
-swing_green;0.75;2;WHOOSH_Air_Fast_Wind;Green strike, pulls the crowd in;Leaves and wind being gathered inwards. 3 variations. 0.3 s
+swing_yellow;0.75;2;WHOOSH_Air_Fast_Wind;Yellow stroke, a quick thrust;Leaves and wind being gathered inwards. 3 variations. 0.3 s
 swing_blue;0.7;2;WHOOSH_Air_Very_Fast;Blue strike, dashes through a line;Quick water, like a small wave. 3 variations. 0.2 s
 swing_big;1;2;WHOOSH_Wide_Deep,WHOOSH_Deep_Smooth;White and black strikes begin;Very wide and deep. The air itself moves. 0.5 s
 dodge;0.8;2;WHOOSH_Air_Super_Fast;Every dodge;Cloth and air, light, short. 3 variations. 0.15 s

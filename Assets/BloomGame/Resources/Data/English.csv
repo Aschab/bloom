@@ -1,40 +1,34 @@
 key,en,context
-tech.crescent,Scarlet Crescent,Base technique
 evo.crescent.a,Crimson Cyclone,Evolution
 evo.crescent.a1,Infernal Vortex,Evolution
 evo.crescent.a2,Thousand Petals,Evolution
 evo.crescent.b,Falling Sun,Evolution
 evo.crescent.b1,Meteor Shower,Evolution
 evo.crescent.b2,Solar Eclipse,Evolution
-tech.hammer,Mountain Splitter,Base technique
 evo.hammer.a,Tremor,Evolution
 evo.hammer.a1,Twin Fault,Evolution
 evo.hammer.a2,Ash Cloud,Evolution
 evo.hammer.b,Summit,Evolution
 evo.hammer.b1,Caldera,Evolution
 evo.hammer.b2,Peak Breaker,Evolution
-tech.roots,Awakening Spring,Base technique
 evo.roots.a,Reed Bed,Evolution
 evo.roots.a1,Willow Cage,Evolution
 evo.roots.a2,Flying Leaves,Evolution
 evo.roots.b,Deep Root,Evolution
 evo.roots.b1,Thicket,Evolution
 evo.roots.b2,Sacred Knot,Evolution
-tech.lotus,Lotus Field,Base technique
 evo.lotus.a,Lake Garden,Evolution
 evo.lotus.a1,Floating Isles,Evolution
 evo.lotus.a2,Petal Rain,Evolution
 evo.lotus.b,Lotus Heart,Evolution
 evo.lotus.b1,Reflection,Evolution
 evo.lotus.b2,Golden Seed,Evolution
-tech.river,Flowing River,Base technique
 evo.river.a,Current,Evolution
 evo.river.a1,Riptide,Evolution
 evo.river.a2,Silver Spray,Evolution
 evo.river.b,Deep Water,Evolution
 evo.river.b1,Undertow,Evolution
 evo.river.b2,Whitecap,Evolution
-tech.mist,Mist Dance,Base technique
 evo.mist.a,Cloud Step,Evolution
 evo.mist.a1,Vapour Ring,Evolution
 evo.mist.a2,Ice Needles,Evolution
@@ -50,7 +44,7 @@ effect.surf,Deal 40% more damage on a surfing strike.,Card body
 upgrade.landing,Falling Leaf,Card title
 effect.landing,Deal 35% more aerial damage.,Card body
 upgrade.mono,Single Hue,Card title
-effect.mono,Pure primary finishers deal 30% more damage.,Card body
+effect.mono,Finishers of one pure colour deal 30% more damage.,Card body
 upgrade.ink,Deep Ink,Card title
 effect.ink,Store black ink for 1.5 seconds longer.,Card body
 upgrade.paper,Layered Paper,Card title
@@ -59,12 +53,12 @@ upgrade.stitch,Paper Mender,Card title
 effect.stitch,Heal 65 after each completed objective.,Card body
 upgrade.harmony,Quiet Harmony,Card title
 effect.harmony,Earn white after three pure finishers.,Card body
-upgrade.magenta,Double Exposure,Card title
-effect.magenta,Magenta hits echo once after half a second for 35%.,Card body
-upgrade.yellow,Golden Dust,Card title
-effect.yellow,Yellow stuns ordinary soldiers for 0.8 seconds.,Card body
-upgrade.cyan,River Mouth,Card title
-effect.cyan,Cyan pulls nearby soldiers 3 metres on impact.,Card body
+upgrade.echo,Double Exposure,Card title
+effect.echo,Mixed strokes echo once after half a second for 35%.,Card body
+upgrade.flash,Golden Dust,Card title
+effect.flash,Yellow strokes stun ordinary soldiers for 0.8 seconds.,Card body
+upgrade.tide,River Mouth,Card title
+effect.tide,Blue strokes pull nearby soldiers 3 metres on impact.,Card body
 upgrade.white,Dawn,Card title
 effect.white,White strikes deal 30% more damage.,Card body
 upgrade.counter,Nightfall,Card title
@@ -76,7 +70,7 @@ effect.ghost,Every tenth primary repeats once at full power.,Card body
 upgrade.sun,The Red Sun,Card title
 effect.sun,Body collisions splash 60 damage within 3 metres.,Card body
 upgrade.garden,Endless Spring,Card title
-effect.garden,Green finishers grow a five-second garden dealing 50 damage each second.,Card body
+effect.garden,Finishers of one pure colour grow a five-second garden dealing 50 damage each second.,Card body
 title.game,BLOOM,title
 title.continue,Continue,title
 title.new,Begin a scroll,title
@@ -175,20 +169,14 @@ painting.saved,Saved to,Painting screen followed by a path
 painting.skip,Skip,Painting screen
 painting.again,Watch again,Painting screen
 painting.covered,painted,Painting screen before a percentage
-effect.tech.hammer,Red becomes slow overhead slams. The finisher splits the ground in a long line.,Card body
-effect.tech.lotus,Green blooms all around you. The second strike lifts everyone near.,Card body
-effect.tech.mist,Blue circles you. The finisher spins three times.,Card body
-effect.tech.crescent,Red sweeps wide arcs. The finisher launches everyone around you.,Card body
-effect.tech.roots,Green pulls the crowd in and holds it.,Card body
-effect.tech.river,Blue dashes through the line and lifts it.,Card body
 effect.evo.crescent.a,The red finisher spins three times and reaches further.,Card body
 effect.evo.crescent.b,The red finisher drops a sun ahead of you a moment later.,Card body
-effect.evo.hammer.a,Every slam sends a shockwave 10 metres ahead.,Card body
-effect.evo.hammer.b,Slams hit harder and break guards and giants twice as fast.,Card body
-effect.evo.roots.a,Green strikes root soldiers for a second.,Card body
-effect.evo.roots.b,The green finisher pulls from further away and heals you for each soldier hit.,Card body
-effect.evo.lotus.a,The green finisher leaves a garden that keeps hurting whoever stands in it.,Card body
-effect.evo.lotus.b,Green strikes heal you for each soldier hit.,Card body
+effect.evo.hammer.a,Every red stroke sends a shockwave 10 metres ahead.,Card body
+effect.evo.hammer.b,Red strokes hit harder and break guards and giants twice as fast.,Card body
+effect.evo.roots.a,Yellow strokes root soldiers for a second.,Card body
+effect.evo.roots.b,Yellow finishers pull from further away and heal you for each soldier hit.,Card body
+effect.evo.lotus.a,Yellow finishers leave a garden that keeps hurting whoever stands in it.,Card body
+effect.evo.lotus.b,Yellow strokes heal you for each soldier hit.,Card body
 effect.evo.river.a,A second current follows every blue strike.,Card body
 effect.evo.river.b,Blue strikes are much wider and lift everyone.,Card body
 effect.evo.mist.a,Blue hits give your dodges back.,Card body
@@ -215,7 +203,7 @@ settings.rumble,Vibration,slice
 settings.hints,Dodge hints,slice
 settings.look,Camera speed,slice
 settings.invert,Invert camera up and down,slice
-help.text,"{Red}  Red: wide arcs\n{Green}  Green: gathers and holds the crowd\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nPress two different colours in a row to mix them.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
+help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nThree strokes make a phrase. Different colours mix once you have learned to.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
 aim.arrive,Break through the army,slice
 aim.waves,Hold the inkwell,slice
 aim.left,Left,slice
@@ -229,14 +217,14 @@ learn.look,Look around,slice
 learn.look.text,Turn the view with {Look}.,slice
 learn.red,Red,slice
 learn.red.text,{Red} sweeps a wide arc. Land three strikes. The third is the finisher.,slice
-learn.green,Green,slice
-learn.green.text,{Green} pulls the crowd together and holds it. Land three strikes.,slice
+learn.yellow,Yellow,slice
+learn.yellow.text,{Yellow} thrusts quickly and straight. Land three strikes.,slice
 learn.blue,Blue,slice
 learn.blue.text,{Blue} rushes through a line of soldiers. Land three strikes.,slice
 learn.mix,Mix two colours,slice
-learn.mix.text,"Press {Blue}, then {Red}. Two colours in a row make a new one with its own effect.",slice
+learn.mix.text,"Press {Red}, then {Yellow}. Two colours in a row make a new one with its own effect.",slice
 learn.harmony,Harmony,slice
-learn.harmony.text,"Hit with three different colours: {Red}, {Green}, {Blue}. You earn a white charge.",slice
+learn.harmony.text,"Hit with three different colours: {Red}, {Yellow}, {Blue}. You earn a white charge.",slice
 learn.white,White strike,slice
 learn.white.text,Hold {White} and press a colour. It spends one white charge on a huge strike. Every soldier it beats heals you a little.,slice
 learn.jump,Jump strike,slice
@@ -256,10 +244,9 @@ kind.regular,Upgrade,slice
 kind.rare,Rare upgrade,slice
 kind.masterpiece,Masterpiece,slice
 keep.R,Deeper Red,slice
-keep.G,Deeper Green,slice
+keep.Y,Deeper Yellow,slice
 keep.B,Deeper Blue,slice
 effect.keep,This colour does 15% more damage.,slice
-reward.replaces,Replaces,slice
 lost.title,This part stays open,slice
 lost.retry,Try again from the last place,slice
 lost.new,Begin a new scroll,slice
@@ -300,3 +287,21 @@ report.failed,The report could not be saved. Is the disk full?,slice
 report.open,Open the folder,slice
 report.key,Report saved,slice
 report.auto,Something odd happened. A report was saved.,slice
+banner.secondary,TWO COLOURS MIX,slice
+banner.tertiary,THREE COLOURS MIX,slice
+learn.secondary,"The second stroke now mixes with the first: orange, green and purple.",slice
+learn.tertiary,"The third stroke now mixes too. Order picks the move, amounts pick the colour.",slice
+colour.R,Red,slice
+colour.Y,Yellow,slice
+colour.B,Blue,slice
+colour.O,Orange,slice
+colour.G,Green,slice
+colour.P,Purple,slice
+colour.V,Vermilion,slice
+colour.A,Amber,slice
+colour.H,Chartreuse,slice
+colour.T,Teal,slice
+colour.I,Indigo,slice
+colour.M,Magenta,slice
+colour.W,White,slice
+colour.K,Black,slice

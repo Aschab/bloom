@@ -36,7 +36,8 @@ namespace BloomGame
     public static class Look
     {
         public static readonly Color Paper = Hex(0xF3E6CA), Ink = Hex(0x25202A);
-        static readonly Color[] pigments = { Ink, Hex(0xCE342C), Hex(0x388458), Hex(0x255DBB), Hex(0xAC4281), Hex(0xE8AD38), Hex(0x39BEBF), Hex(0xFFFBEF), Hex(0x17131C) };
+        static readonly Color[] pigments = { Ink, Hex(0xCB2E31), Hex(0x388458), Hex(0x255DBB), Hex(0xC23A86), Hex(0xF0C033), Hex(0x27B0AA), Hex(0xFFFBEF), Hex(0x17131C),
+            Hex(0xF08A24), Hex(0x7D3F9F), Hex(0xE4532A), Hex(0xF5A31C), Hex(0x9CC23C), Hex(0x3A3B9E) };      // in the order of Pigment
         public static Color Of(Core.Pigment p) => pigments[(int)p];
 
         static Color Hex(int h) => new((h >> 16 & 255) / 255f, (h >> 8 & 255) / 255f, (h & 255) / 255f);
