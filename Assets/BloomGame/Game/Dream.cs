@@ -7,13 +7,13 @@ namespace BloomGame
     /// <summary>The prologue as the player sees it: Prologue.cs says what happens, this turns it into light, sound, camera and words.</summary>
     public sealed partial class Game
     {
-        VoidView voids; PrologueView scene; DeerView deer; InkView ink; Caption caption; Prologue story; float strode, heartT; bool ending; Vector3 trod;
+        VoidView voids; PrologueView scene; DeerView deer; InkView ink; Caption caption; Prologue story; float strode, heartT; bool ending, again; Vector3 trod;
         public Prologue Story => story;
 
-        /// <summary>Plays the prologue from the start, or goes on where it was left.</summary>
+        /// <summary>Plays the prologue from the start, or goes on where it was left. Seeing it again changes nothing that was saved.</summary>
         public void Dream(bool anew, int from = 0, int got = 0, int did = 0)
         {
-            var p = Store.Profile; if (anew) { p.intro = from; p.introGot = got; p.introDid = did; } Fresh(Mode.Prologue, 11, Place(-1, 7)); story = new Prologue(plan); bool later = p.intro > 0; if (later) { story.Load(p.introGot, p.introDid, battle); this.from = wake = battle.Hero.Pos; }
+            var p = Store.Profile; again = anew && p.intro >= Done; if (anew && !again) { p.intro = from; p.introGot = got; p.introDid = did; } Fresh(Mode.Prologue, 11, Place(-1, 7)); story = new Prologue(plan); bool later = p.intro > 0 && !again; if (later) { story.Load(p.introGot, p.introDid, battle); this.from = wake = battle.Hero.Pos; }
             voids.Begin(plan.Def, !later, story.Got); scene.Reset(story); hero.Armed = story.Armed; trod = battle.Hero.Pos; strode = heartT = 0; ending = false; Dress();
             if (!later) { tabi.Appear(TabiForm.Tree, story["tree"], 180); tabi.Size1 = 2.7f; rig.Cut(battle.Hero.Pos + new Vector3(1.05f, 1.12f, 0), 0, 4, 3.4f); veil.Hold(Color.black, 2); } else { Meadow(); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 16, 7.2f); }
         }
@@ -86,7 +86,7 @@ namespace BloomGame
         void Leave() { var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); Store.SaveProfile(); veil.Through(Title); }
 
         int Lit() { int n = 0; foreach (int l in story.Light) if (l > 0) n++; return Mathf.Clamp(n, 1, 3); }
-        void Remember() { var p = Store.Profile; p.intro = Mathf.Max(p.intro, 1); p.introGot = story.Got; p.introDid = story.Did; Store.SaveProfile(); }
+        void Remember() { if (again) return; var p = Store.Profile; p.intro = Mathf.Max(p.intro, 1); p.introGot = story.Got; p.introDid = story.Did; Store.SaveProfile(); }
 
         /// <summary>The prologue is over: the first painting, and then the game.</summary>
         void Awake2()

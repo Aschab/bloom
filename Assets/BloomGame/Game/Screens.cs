@@ -12,7 +12,7 @@ namespace BloomGame
     /// <summary>Menu pages, the choice of a reward, and the gallery. Works with a controller, a keyboard or a mouse.</summary>
     public sealed class Screens
     {
-        const int Max = 10, Cards = 3, Shelf = 6;
+        const int Max = 14, Cards = 3, Shelf = 6;
         readonly Ui ui = new("Screens", 3); readonly Sfx sfx; readonly Butterfly tabi; readonly Image dim, wash, panel, border, bar; readonly Text title, text, foot; readonly Text[] label = new Text[Max], value = new Text[Max]; readonly Stack<Page> pages = new(); readonly Vector2 mid = new(.5f, .5f), left = new(0, .5f);
         sealed class Card { public Image Back, Edge, Blob; public RawImage Picture; public Text Kind, Name, Body; }
         readonly Card[] cards = new Card[Shelf]; string[] offer; Action<string> chosen; Func<string, (Pigment, string, string, string)> describe; List<Work> works; readonly List<Texture2D> previews = new(); Action<Work> watch; Action leave; int at, first; float wait, shown;
@@ -85,14 +85,14 @@ namespace BloomGame
             for (int k = 0; k < Max; k++) label[k].enabled = value[k].enabled = p != null && k < p.Rows.Count; text.enabled = p != null && p.Text != ""; wash.enabled = p is { Bare: true }; panel.enabled = border.enabled = p != null && !p.Bare; bar.enabled = p != null && p.Rows.Count > 0; title.enabled = true; foot.enabled = c != null;
             if (choosing) { Choosing3(rise, c); return; } if (hall) { Hall(c); return; }
 
-            int n = p.Rows.Count; float tall = n * 52, body = p.Text != "" ? text.preferredHeight + 26 : 0, wide = p.Big ? 860 : 620, high = tall + body + 170, top = p.Bare ? -30 : high * .5f - 60; var anchor = p.Bare ? left : mid; float x = p.Bare ? 300 : 0;
+            int n = p.Rows.Count; float body = p.Text != "" ? text.preferredHeight + 26 : 0, line = Mathf.Min(52, (590 - body) / n), tall = n * line, wide = p.Big ? 860 : 620, high = tall + body + 170, top = p.Bare ? -30 : high * .5f - 60; var anchor = p.Bare ? left : mid; float x = p.Bare ? 300 : 0;
             Ui.Place(border.rectTransform, mid, new Vector2(0, -rise * 30), new Vector2(wide + 10, high + 10)); Ui.Place(panel.rectTransform, mid, new Vector2(0, -rise * 30), new Vector2(wide, high)); title.text = p.Title; Ui.Tone(title, Look.Ink); title.fontSize = p.Bare ? 104 : 38; Ui.Place(title.rectTransform, anchor, new Vector2(x, p.Bare ? 170 : top - rise * 30), new Vector2(400, 60));
             text.text = p.Text; text.rectTransform.sizeDelta = new Vector2(wide - 90, 460); text.rectTransform.pivot = new Vector2(.5f, 1); Ui.Place(text.rectTransform, mid, new Vector2(0, top - 44 - rise * 30), new Vector2(wide - 90, 460)); float y0 = p.Bare ? 50 : top - 68 - body;
             for (int k = 0; k < n; k++)
             {
-                var r = p.Rows[k]; bool sel = k == p.At; float y = y0 - k * 52 - (p.Bare ? 0 : rise * 30), w = p.Bare ? 380 : 470; label[k].text = r.Label(); value[k].text = r.Value?.Invoke() ?? ""; if (sel && r.Adjust != null) value[k].text = "<  " + value[k].text + "  >"; label[k].alignment = r.Value == null && !p.Bare ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+                var r = p.Rows[k]; bool sel = k == p.At; float y = y0 - k * line - (p.Bare ? 0 : rise * 30), w = p.Bare ? 380 : 470; label[k].text = r.Label(); value[k].text = r.Value?.Invoke() ?? ""; if (sel && r.Adjust != null) value[k].text = "<  " + value[k].text + "  >"; label[k].alignment = r.Value == null && !p.Bare ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
                 Ui.Place(label[k].rectTransform, anchor, new Vector2(x, y), new Vector2(w, 50)); Ui.Place(value[k].rectTransform, anchor, new Vector2(x, y), new Vector2(w, 50)); label[k].color = sel ? Look.Paper : Look.Ink; value[k].fontStyle = sel ? FontStyle.Bold : FontStyle.Normal; label[k].GetComponent<Outline>().enabled = !sel && p.Bare;
-                if (sel) Ui.Place(bar.rectTransform, anchor, new Vector2(x - (p.Bare ? 14 : 0) - (r.Value != null ? 60 : 0), y - 1), new Vector2(r.Value != null ? w - 60 : Mathf.Max(w + 60, label[k].preferredWidth * 1.6f), 48));
+                if (sel) Ui.Place(bar.rectTransform, anchor, new Vector2(x - (p.Bare ? 14 : 0) - (r.Value != null ? 60 : 0), y - 1), new Vector2(r.Value != null ? w - 60 : Mathf.Max(w + 60, label[k].preferredWidth * 1.6f), Mathf.Min(48, line)));
             }
             Ui.Tone(foot, Look.Ink); Ui.Place(foot.rectTransform, new Vector2(.5f, 0), new Vector2(0, 40), new Vector2(260, 60)); foot.text = c != null && p.Bare ? $"{c.Label("Confirm")}  {Loc.Get("common.select")}" : "";
         }

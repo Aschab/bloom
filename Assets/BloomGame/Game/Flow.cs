@@ -33,7 +33,7 @@ namespace BloomGame
         {
             Fresh(Mode.Title, 5); battle.Hero.Pos = from = new Vector3(2.5f, 0, -67); battle.Peaceful = true; battle.SpawnBlock(new Vector3(0, 0, -26), 180, "Ashigaru 150", 1, true, 15); rig.Cut(battle.Hero.Pos + new Vector3(-2.6f, 1.9f, 3), 4, 5, 8.5f); var saved = Store.Run; var p = new Page { Title = Loc.Get("title.game"), Bare = true };
             if (saved != null) p.Rows.Add(Do("title.continue", () => veil.Through(() => Chapter_(saved))));
-            p.Rows.Add(Do("title.new", () => { if (saved != null) Again(); else Begin(); })); p.Rows.Add(Do("wheel.title", () => Wheel(null))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("title.prologue", () => { veil.Tone(Color.black); veil.Through(() => Dream(true)); })); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
+            p.Rows.Add(Do("title.new", () => { if (saved != null) Again(); else Begin(); })); p.Rows.Add(Do("wheel.title", () => Wheel(null))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("title.prologue", () => { veil.Tone(Color.black); veil.Through(() => Dream(Store.Profile.intro >= Done)); })); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
         }
 
         void Again() => screens.Push(new Page { Title = Loc.Get("new.title"), Text = Loc.Get("new.text"), Back = screens.Pop, Rows = { Do("new.no", screens.Pop), Do("new.yes", Begin) } });
@@ -146,9 +146,11 @@ namespace BloomGame
         // ------------------------------------------------------------ painting
         void Show(Action after) { afterPainting = after; painting.Show(log, run != null && mode == Mode.Chapter ? run.seed : seed, Loc.Get(mode == Mode.Prologue ? "gallery.first" : mode == Mode.Free ? "gallery.free" : chapter is { Finished: true } ? "gallery.valley" : "gallery.unfinished")); hud.Show(false); }
 
+        float namedT;
         void Paint(float dt)
         {
-            caption.Title(ending && mode == Mode.Prologue && painting.Done, dt); painting.Update(controls, dt); bool fresh = painting.Again && controls.Fresh.WasPressedThisFrame(); if (!fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
+            bool named = ending && mode == Mode.Prologue && painting.Done; caption.Title(named, dt); namedT = named ? namedT + dt : 0; bool on = namedT > 9 || namedT > 1.5f && controls.Confirm.WasPressedThisFrame();       // the name of the game leads to its title by itself
+            if (!named) painting.Update(controls, dt); bool fresh = painting.Again && controls.Fresh.WasPressedThisFrame(); if (!on && !fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
             painting.Hide(); hud.Show(mode != Mode.Title); var f = afterPainting; afterPainting = null; f?.Invoke(); if (fresh) { int army = battle.Population; Free(); battle.Population = army; }
         }
 
