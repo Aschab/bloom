@@ -10,7 +10,7 @@ namespace BloomGame
     {
         readonly ParticleSystem drops, petals; readonly Material warn, ink; readonly Mesh warnings = new() { name = "Warnings" }, arrow; Rng rng = new(5);
         readonly List<Vector3> v = new(); readonly List<Vector4> uv = new(), ex = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
-        struct Shot { public Vector3 A, B; public float T0, Dur; } readonly List<Shot> shots = new();
+        float sprayed; struct Shot { public Vector3 A, B; public float T0, Dur; } readonly List<Shot> shots = new();
         public float Amount = 1;
 
         public FxView(ArtCatalog art)
@@ -62,16 +62,19 @@ namespace BloomGame
                 else if (d.Cost > 1) Quad(a.Pos + f * 2.2f, f, d.Range, d.Range, p, 0, vis);
                 else Quad(a.Pos + f * (d.Range * .5f + .3f), f, .62f, d.Range * .5f, p, 1, vis * .8f);
             }
+            bool spray = now > sprayed + .033f; if (spray || now < sprayed) sprayed = now;
             foreach (var h in b.Hazards)
             {
-                float t = h.T + ahead * 60; if (h.T < 0) continue; float p = Mathf.Clamp01(t / h.Windup), vis = Mathf.Clamp01(t / 12) * (h.Live ? 1 - .7f * h.Strike : 1), flag = h.Mirror ? 2 : h.Low ? 1 : 0; var f = Hero.Dir(h.Yaw);
+                int first = col.Count; float t = h.T + ahead * 60; if (h.T < 0) continue; float p = Mathf.Clamp01(t / h.Windup), vis = Mathf.Clamp01(t / 12) * (!h.Live ? 1 : h.EndSize > 0 ? Mathf.Clamp01((1 - h.Strike) * 6) : 1 - .7f * h.Strike), flag = h.Mirror ? 2 : h.Low ? 1 : 0; var f = Hero.Dir(h.Yaw);
                 switch (h.Shape)
                 {
                     case Zone.Lane: Quad(h.Pos + f * (h.Size * .5f), f, h.Width, h.Size * .5f, p, 1, vis, flag); break;
                     case Zone.Fan: Quad(h.Pos, f, h.Size, h.Size, p, 2, vis, flag, h.Width * .5f * Mathf.Deg2Rad); break;
-                    case Zone.Ring: Quad(h.Pos, Vector3.forward, h.Size + h.Width, h.Size + h.Width, p, 3, vis, flag, h.Reach, h.Width); break;
+                    case Zone.Ring: float far = Mathf.Max(h.Size, h.EndSize) + h.Width; Quad(h.Pos, h.Gap > 0 ? Hero.Dir(h.GapYaw) : Vector3.forward, far, far, p, 3, vis, flag + h.Gap / 360 * .9f, h.Reach, h.Width); break;
                     default: Quad(h.Pos, Vector3.forward, h.Size, h.Size, p, 0, vis, flag); break;
                 }
+                if (spray && h.Live && h.Shape == Zone.Ring && h.EndSize > 0) for (int k = 0; k < 7; k++) { float turn = (h.Gap * .5f + Random.value * (360 - h.Gap)) + h.GapYaw; var way = Hero.Dir(turn); Splash(h.Pos + way * h.Reach + Vector3.up * .2f, way * (h.EndSize > h.Size ? .6f : -.6f), h.Tint == Pigment.None ? Pigment.B : h.Tint, 2, .9f); }      // the ring is a wave
+                if (h.Tint != Pigment.None) { var c = Look.Of(h.Tint).linear; for (int k = first; k < col.Count; k++) { c.a = col[k].a; col[k] = c; } }
             }
             if (chapter != null) foreach (var s in chapter.Sites) Place(s, b, cam);
             warnings.Clear();

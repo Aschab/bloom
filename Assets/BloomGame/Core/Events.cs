@@ -16,7 +16,8 @@ namespace BloomGame.Core
         StrikeStart, StrikeActive, StrikeHit, Kill, Blast, HeroHurt, HeroDead, HeroRevive, Dodge, PerfectDodge, Jump, Land,
         SurfStart, SurfEnd, SurfHit, WhiteGained, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock,
         Warn, HazardHit, BossHit, BossBreak, BossPhase, BossMove, FinalOffer, FinalStroke, BossDown, Zone, Echo,
-        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, Learn      // Chain: lightning from Pos to Dir. Shield: teal ink takes a blow. Learn: Count colours of a phrase mix from now on.
+        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, Learn, BossPart      // Chain: lightning from Pos to Dir. Shield: teal ink takes a blow. Learn: Count colours of a phrase mix from now on.
+        // BossHit: Count is 1 for a fitting colour, 2 for a perfect one, -1 for one that is resisted. BossPart: something on a guardian gave way, Foe says what.
         // Cue: dodge now. Bloom: a beaten soldier bursts into colour. Reel: a counter knocks a boss out of its move. Great: many beaten with one stroke. Flow: a long combo. Mend: life back from a white kill
     }
 

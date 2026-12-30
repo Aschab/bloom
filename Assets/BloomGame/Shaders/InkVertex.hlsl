@@ -10,12 +10,13 @@ CBUFFER_END
 float4 _BloomHero;      // what the camera must see: the girl, or a beaten boss. w is how wide the view opens, 0 for not at all
 
 struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float2 bone : TEXCOORD1; uint iid : SV_InstanceID; };
-struct Point { float3 ws, n; float3 color; float outline; float4 fx; float3 mood; };          // fx: flash, dissolve, pigment, height. mood: about to strike, dazed, filling with colour
+struct Point { float3 ws, n; float3 color; float outline; float4 fx; float3 mood; float4 plate; };          // fx: flash, dissolve, pigment, height. mood: about to strike, dazed, filling with colour
 
 #if defined(_CROWD)
 struct Agent { float3 pos; float yaw, scale, frameA, frameB, blend, flash, dissolve, tint, tumble, threat, daze, fill, spare; };
 StructuredBuffer<Agent> _Instances;
 StructuredBuffer<float4> _BoneRows;
+float4 _Plates[24]; float _Plated;      // painted armour: a colour for every bone, a is how much of it is left
 float3x4 Bone(float frame, float bone) { uint o = ((uint)frame * (uint)_BoneCount + (uint)bone) * 3; return float3x4(_BoneRows[o], _BoneRows[o + 1], _BoneRows[o + 2]); }
 #elif defined(_FLORA)
 struct Flora { float3 pos; float yaw, scale, birth, tint, life; };
@@ -27,14 +28,14 @@ float3 Turn(float3 v, float yaw) { float s, c; sincos(yaw, s, c); return float3(
 Point Fetch(Attributes v)
 {
     Point o; float3 p = v.positionOS, n = v.normalOS;
-    o.color = Linear(v.color.rgb); o.outline = v.color.a; o.fx = 0; o.mood = 0; o.fx.w = p.y;
+    o.color = Linear(v.color.rgb); o.outline = v.color.a; o.fx = 0; o.mood = 0; o.plate = 0; o.fx.w = p.y;
 #if defined(_CROWD)
     Agent a = _Instances[v.iid];
     float3x4 m = Bone(a.frameA, v.bone.x) * (1 - a.blend) + Bone(a.frameB, v.bone.x) * a.blend;
     p = mul(m, float4(p, 1)); n = mul((float3x3)m, n);
     if (a.tumble != 0) { float s, c; sincos(a.tumble, s, c); p.y -= .95; p.yz = float2(p.y * c - p.z * s, p.y * s + p.z * c); p.y += .95; n.yz = float2(n.y * c - n.z * s, n.y * s + n.z * c); }
     float near = .72 * (1 - smoothstep(2.8, 5.2, distance(a.pos + float3(0, 1, 0), _WorldSpaceCameraPos)));      // never hide the hero behind a soldier
-    o.fx = float4(a.flash, max(a.dissolve, near), a.tint, p.y); o.mood = float3(a.threat, a.daze, a.fill);
+    o.fx = float4(a.flash, max(a.dissolve, near), a.tint, p.y); o.mood = float3(a.threat, a.daze, a.fill); if (_Plated > 0) o.plate = _Plates[(uint)v.bone.x];
     o.ws = Turn(p * a.scale, a.yaw) + a.pos; o.n = Turn(n, a.yaw);
 #elif defined(_FLORA)
     Flora a = _Instances[v.iid];

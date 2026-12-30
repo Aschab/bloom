@@ -455,7 +455,7 @@ tip.general.slash,"His blade covers all in front of him. Go through him with {Do
 tip.general.double,"He cuts twice: first in front, then behind. Dodge the first and do not stay at his back.",tabi
 tip.general.leap,"Watch the circle, not him. Leave it when he comes down, then strike while he is on one knee.",tabi
 tip.general.order,He is calling a charge down that lane. Step to the side and he stands open.,tabi
-tip.serpent.rush,It rushes along the marked lane. Step aside; its head rests at the end and that is your chance.,tabi
+tip.serpent.rush,See the colour of its head? Meet the rush with that colour and it stops dead. Or just step aside.,tabi
 tip.serpent.tail,Rolling lines mean you can jump it. {Jump} when the tail comes around.,tabi
 tip.serpent.mirror,"The river repeats what it does. After the first rush, watch for the blue one from the side.",tabi
 tip.serpent.coil,It closes around you. Jump as the ring reaches you.,tabi
@@ -464,3 +464,42 @@ tip.wolf.sweep,The sweep is low. {Jump} over it.,tabi
 tip.wolf.bite,It bites straight ahead and its muzzle stays down for a while. Step aside and strike.,tabi
 tip.wolf.lanes,"Two lanes, one after the other. Stand clear of the first, then walk into the place it left.",tabi
 tip.wolf.reflection,"Three paws in a row: the real one, its mirror, and one more for you. Keep moving.",tabi
+tip.general.armour,"Each piece of his armour is painted. A stroke in the same colour cracks it, and every lost piece makes him weaker.",tabi
+tip.general.chest,"Look, only his chest plate is left! Hit it in its own colour.",tabi
+tip.general.prison,A cage of ink! Paint one wall in its own colour to break out before he lands.,tabi
+tip.general.fan,"He forbids a colour. Use another one, or use it on purpose and dodge his answer.",tabi
+tip.general.sequence,"He is writing three strokes. Write the same three, in order, and he loses his balance!",tabi
+tip.general.answer,That was the forbidden colour. Dodge his answer late and strike back in black.,tabi
+tip.serpent.scales,"Its scales got used to one colour. Any other works, and the opposite one shatters them.",tabi
+tip.serpent.spiral,"Rings of water! Run through the gaps or jump, and strike the head in the middle.",tabi
+tip.wolf.paint,"Its coat takes your colour. Cover every part of it: painted paws hit softer, painted legs are slower.",tabi
+tip.wolf.shake,"It is almost covered! It will shake the paint off, and that costs it dearly. Then watch your feet.",tabi
+tip.wolf.heart,"Its heart is open! Red, yellow and blue together fill it with white.",tabi
+part.helmet,Helmet broken,boss
+part.shoulders,Shoulders broken,boss
+part.gauntlets,Gauntlets broken,boss
+part.chest,Chest broken,boss
+part.forbidden,Forbidden,boss
+part.wall,A way out,boss
+part.sequence,Written back,boss
+part.rush,Stopped,boss
+part.harden,It got used to that,boss
+part.scales,Scales shattered,boss
+part.claws,Claws covered,boss
+part.legs,Legs covered,boss
+part.eyes,Eyes covered,boss
+part.tail,Tail covered,boss
+part.back,Back covered,boss
+part.shake,It shakes off the paint,boss
+part.heart,White heart,boss
+spot.helmet,helmet,boss
+spot.shoulders,shoulders,boss
+spot.gauntlets,hands,boss
+spot.chest,chest,boss
+spot.scales,used to,boss
+spot.answer,weak to,boss
+spot.claws,claws,boss
+spot.legs,legs,boss
+spot.eyes,eyes,boss
+spot.tail,tail,boss
+spot.back,back,boss

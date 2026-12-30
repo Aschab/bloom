@@ -106,7 +106,7 @@ namespace BloomGame.Core
         void Begin(Battle b, Site s)
         {
             s.State = SiteState.Fighting; s.Hold = 0;
-            if (s.Def.kind != "well") { b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, RewardSeed(s)); Tell(NewsKind.Boss, s); return; }
+            if (s.Def.kind != "well") { b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, RewardSeed(s)); if (s.Def.kind == "general" && Count("banner") > Def.bannersNeeded || s.Def.kind == "wolf" && Count("tree") > Def.treesNeeded) b.Boss.Favour(b); Tell(NewsKind.Boss, s); return; }
             Wave(b, s);
         }
 

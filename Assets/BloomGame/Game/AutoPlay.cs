@@ -25,7 +25,7 @@ namespace BloomGame
         /// <summary>Plays without Tabi's lessons.</summary>
         public bool Alone => mode != "lessons";
 
-        /// <summary>Opens what the capture asked for: free (default), title, lessons, chapter, pause, cards or gallery. A chapter can start after some places are cleared.</summary>
+        /// <summary>Opens what the capture asked for: free (default), title, lessons, chapter, pause, cards, wheel, or boss with its name as -bloomcleared (a + after it for its second phase). A chapter can start after some places are cleared.</summary>
         public void Start()
         {
             switch (mode)
@@ -36,6 +36,7 @@ namespace BloomGame
                 case "lessons": game.Chapter_(new RunSave { seed = seed }); break;
                 case "cards": var q = new RunSave { seed = seed, reward = "bridge" }; q.cleared.Add("bridge"); game.Chapter_(q); break;
                 case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 2; pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b" }); pr.off.Add("B.a"); game.ShowTitle(); game.Wheel(null); break;
+                case "boss": game.Free(); var arena = game.Battle; arena.Population = 0; string who = cleared.TrimEnd('+'); arena.Hero.Tier = who == "general" ? 1 : who == "serpent" ? 2 : 3; arena.Boss = Boss.Make(Array.Find(arena.Data.Bosses, x => x.id == who), new Vector3(0, 0, 10), seed); arena.Boss.Phase = cleared.Length - who.Length; arena.Hero.Pos = new Vector3(0, 0, -4); break;
                 case "tabi": game.Free(); game.Battle.Population = 0; break;
                 case "chapter": var r = new RunSave { seed = seed }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); r.cards.AddRange(cards.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
                 default: game.Free(); game.Battle.Population = army; break;
@@ -47,7 +48,7 @@ namespace BloomGame
         {
             if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
             tick++; if (game.Replay is { } r) return at < r.Length ? r[at++] : default; if (game.Teacher != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Learn(game.Teacher, b, yaw, game.Chapter); } if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (script.Length == 0) return player.Next(b, yaw);
-            var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; var near = Vector3.zero; float best = 1e9f; for (int k = 0; k < b.Count; k++) { var d = b.Agents[k].Pos - h.Pos; d.y = 0; if (Battle.Hittable(b.Agents[k]) && d.sqrMagnitude < best) { best = d.sqrMagnitude; near = d; } }
+            if (mode == "boss") b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; var near = Vector3.zero; float best = 1e9f; for (int k = 0; k < b.Count; k++) { var d = b.Agents[k].Pos - h.Pos; d.y = 0; if (Battle.Hittable(b.Agents[k]) && d.sqrMagnitude < best) { best = d.sqrMagnitude; near = d; } }
             if (best > 16) f.Move = near.normalized; if (tick < 100) return f;
             if (idle > 0) { idle--; f.HoldDodge = holding; if (holding) f.Move = Hero.Dir(h.Yaw + 28); return f; }
             holding = false; if (h.Mode is not (HeroMode.Free or HeroMode.Strike) || (h.Mode == HeroMode.Strike && h.StrikeT < h.S + h.Strike.A)) return f;

@@ -9,7 +9,7 @@ namespace BloomGame
     [Serializable] public sealed class PaintImage { public string name; public float aspect; }
     [Serializable] public sealed class CrowdModel
     {
-        public string name; public Mesh mesh; public int bones; public ClipInfo[] clips; public Vector4[] rows;
+        public string name; public Mesh mesh; public int bones; public string[] boneNames; public ClipInfo[] clips; public Vector4[] rows;
         public ClipInfo Clip(string n) => Array.Find(clips, c => c.name == n);
     }
 

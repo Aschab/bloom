@@ -69,19 +69,33 @@ namespace BloomGame
             }
         }
 
+        readonly Vector4[] plates = new Vector4[24]; readonly float[] left = { 1, 1, 1, 1 };
+        /// <summary>Which piece of armour each bone wears: helmet, shoulders, gauntlets, chest. The skeleton is the one in bloomrig.py, in the order in which Unity lists its bones.</summary>
+        static int Piece(string bone) => bone switch { "Neck" or "Head" => 0, "LeftUpperArm" or "RightUpperArm" => 1, "LeftLowerArm" or "RightLowerArm" or "LeftHand" or "RightHand" => 2, "Chest" or "Spine" => 3, _ => -1 };
+
+        /// <summary>His armour keeps its paint until it cracks. Without it he is an unfinished drawing: bare paper.</summary>
+        void Dress(General o, Kind k)
+        {
+            bool over = o.Dying || o.Dead; for (int n = 0; n < 4; n++) left[n] = Mathf.MoveTowards(left[n], over || o.Off(n) ? 0 : 1 - .75f * o.Crack[n], Time.deltaTime * 2); var names = k.Model.boneNames;
+            for (int n = 0; n < names.Length && n < plates.Length; n++) { int p = Piece(names[n]); bool bare = p < 0 ? over : left[p] <= .01f; var c = (p < 0 || bare ? Look.Paper : p == 3 && !o.Bare ? Look.Ink : Look.Of(o.Plate[p])).linear; c.a = p < 0 ? over ? 1 : 0 : bare ? 1 : left[p]; plates[n] = c; }
+            k.Block.SetVectorArray("_Plates", plates); k.Block.SetFloat("_Plated", 1);
+        }
+
         /// <summary>The General: the fifth model, posed by its current move.</summary>
         void Lead(General o, float time)
         {
-            var k = kinds[4]; ref var g = ref k.Data[k.Count++]; g = default; g.pos = o.Pos; g.yaw = o.Yaw * Mathf.Deg2Rad; g.scale = 1.95f; g.flash = o.Flash / 7f * .3f; g.tint = (float)o.Tint; float b = o.Beat, move = Mathf.Abs(o.Speed); g.frameA = Loop(k.Idle, time); g.frameB = Loop(k.March, time * 1.1f); g.blend = o.Doing == "" ? Mathf.Clamp01(move / 2) : 0; var m = k.Attack.marks;
+            var k = kinds[4]; Dress(o, k); ref var g = ref k.Data[k.Count++]; g = default; g.pos = o.Pos; g.yaw = o.Yaw * Mathf.Deg2Rad; g.scale = 1.95f; g.flash = o.Flash / 7f * .3f; g.tint = (float)o.Tint; float b = o.Beat, move = Mathf.Abs(o.Speed); g.frameA = Loop(k.Idle, time); g.frameB = Loop(k.March, time * 1.1f); g.blend = o.Doing == "" ? Mathf.Clamp01(move / 2) : 0; var m = k.Attack.marks;
             float Swing(float t, float wind, float act, float rest) => t < wind ? m[0] * EaseOut(t / wind) : t < wind + act ? Mathf.Lerp(m[0], m[1], (t - wind) / act) : Mathf.Lerp(m[1], m[2], Mathf.Clamp01((t - wind - act) / rest));
             if (o.Dead) { g.frameA = Once(k.Down, o.Fallen * .5f); g.dissolve = Mathf.Clamp01((o.Fallen - 40) / 130f); }
             else if (o.Dying || o.Stunned) g.frameA = Once(k.Stagger, 5 + Mathf.Sin(time * 5) * 2);
             else switch (o.Doing)
             {
-                case "slash": g.frameA = Once(k.Attack, Swing(o.T, o.Move.W, 8, o.Move.R)); break;
+                case "slash": case "answer": g.frameA = Once(k.Attack, Swing(o.T, o.Move.W, 8, o.Move.R)); break;
                 case "double": bool back = o.T > o.Move.W + 14; g.frameA = Once(k.Attack, back ? Swing(o.T - o.Move.W - 14, 20, 8, o.Move.R) : Swing(o.T, o.Move.W, 8, 40)); if (back) g.yaw += Mathf.PI * Mathf.Clamp01((o.T - o.Move.W - 14) / 18f); break;
                 case "leap": g.frameA = o.T < o.Move.W - 26 ? Once(k.Attack, m[0] * EaseOut(o.T / (o.Move.W - 26f))) : o.T < o.Move.W - 4 ? Once(k.Attack, m[0]) : Once(k.Attack, Swing(o.T - o.Move.W + 4, 0, 7, o.Move.R)); break;
-                case "order": g.frameA = Once(k.Point, b < 2 ? o.T * .5f : (3 - b) * 15); break;
+                case "prison": float down = o.T - o.Move.W + 26; g.frameA = o.T < 22 ? Once(k.Air, 6) : down < 0 ? Once(k.Attack, m[0] * EaseOut(Mathf.Clamp01((o.T - 22) / 40f))) : down < 22 ? Once(k.Attack, m[0]) : Once(k.Attack, Swing(down - 22, 0, 7, o.Move.R)); break;
+                case "sequence": float beat3 = o.T / (o.Move.W / 3.2f); g.frameA = b < 1 ? beat3 < 3 ? Once(k.Attack, Mathf.Lerp(m[0], m[1], Mathf.SmoothStep(0, 1, Mathf.Repeat(beat3, 1) * 2))) : Once(k.Attack, m[0]) : Once(k.Attack, Swing(o.T - o.Move.W, 0, 8, o.Move.R)); break;
+                case "fan": case "order": g.frameA = Once(k.Point, b < 2 ? o.T * .5f : (3 - b) * 15); break;
             }
             g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB);
         }

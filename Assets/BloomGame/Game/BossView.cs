@@ -7,16 +7,17 @@ namespace BloomGame
 {
     /// <summary>
     /// Poses the River Serpent and the Moon Wolf from rigid parts. They arrive as grey ink; every hit washes the nearest parts in the colour of the brush, so the player paints them.
-    /// The General is a soldier model and is drawn by CrowdView.
+    /// The Wolf keeps its paint where it was put; the Serpent shows the colour it rushes with and the one its scales are used to.
+    /// The General is a soldier model and is drawn by CrowdView, only his cage is drawn here.
     /// </summary>
     public sealed class BossView
     {
         sealed class Part { public readonly MaterialPropertyBlock Block = new(); public Vector3 At; public Color Wash, Want; public float Painted = -100; }
 
         static readonly Color grey = new(.62f, .60f, .66f, .82f);
-        readonly ArtCatalog art; readonly Dictionary<string, Part> parts = new(); readonly Dictionary<string, Mesh> meshes = new(); readonly string[] link = new string[Serpent.Links], tail = { "t0", "t1", "t2" }; Boss last; public float Roar; float now, dt, dissolve, flash, stride, walked, glow; Color flashTint;
+        readonly ArtCatalog art; readonly Dictionary<string, Part> parts = new(); readonly Dictionary<string, Mesh> meshes = new(); readonly string[] link = new string[Serpent.Links], tail = { "t0", "t1", "t2" }; Boss last; public float Roar; readonly CageView cage; Color cover, call; float covered, calling, wet; float now, dt, dissolve, flash, stride, walked, glow; Color flashTint;
 
-        public BossView(ArtCatalog a) { art = a; for (int k = 0; k < link.Length; k++) link[k] = "b" + k; foreach (var n in new[] { "SerpentHead", "SerpentJaw", "SerpentBody", "SerpentClaw", "SerpentTail", "WolfChest", "WolfHips", "WolfHead", "WolfJaw", "WolfThigh", "WolfShin", "WolfPaw", "WolfTail" }) meshes[n] = a.Prop(n); }
+        public BossView(ArtCatalog a) { art = a; cage = new CageView(a); for (int k = 0; k < link.Length; k++) link[k] = "b" + k; foreach (var n in new[] { "SerpentHead", "SerpentJaw", "SerpentBody", "SerpentClaw", "SerpentTail", "WolfChest", "WolfHips", "WolfHead", "WolfJaw", "WolfThigh", "WolfShin", "WolfPaw", "WolfTail" }) meshes[n] = a.Prop(n); }
 
         /// <summary>A brush landed here: the parts closest to it take its colour.</summary>
         public void Paint(Vector3 at, Pigment p)
@@ -27,15 +28,23 @@ namespace BloomGame
         void Put(string key, string mesh, Vector3 at, Quaternion rot, float scale = 1)
         {
             if (!parts.TryGetValue(key, out var p)) parts[key] = p = new Part { Wash = last is Serpent ? grey : new Color(grey.r, grey.g, grey.b, .25f), Want = last is Serpent ? grey : new Color(grey.r, grey.g, grey.b, .25f) };
-            p.At = at; p.Wash = Color.Lerp(p.Wash, p.Want, 1 - Mathf.Exp(-dt * 7)); var w = p.Wash.linear; w.a = p.Wash.a; var f = flashTint.linear; f.a = Mathf.Max(flash, key == "chest" ? glow : 0); if (key == "chest" && glow > flash) { f = new Color(1, .72f, .28f, glow); }
+            bool face = key is "head" or "jaw"; var want = p.Want; if (!face && covered > 0) want = Color.Lerp(want, cover, covered);
+            if (last is Wolf dog) { int r = Region(key); float full = dog.Soak[r]; if (p.Painted < 0 && full > 0 && dog.Dye[r] != Pigment.None) want = Look.Of(dog.Dye[r]); want.a = Mathf.Lerp(.25f, .93f, full); }
+            p.At = at; p.Wash = Color.Lerp(p.Wash, want, 1 - Mathf.Exp(-dt * 7)); var w = p.Wash.linear; w.a = p.Wash.a; var f = flashTint.linear; f.a = Mathf.Max(flash, key == "chest" ? glow : 0); if (key == "chest" && glow > flash) { f = new Color(1, .72f, .28f, glow); } if (face && calling > 0) { f = call.linear; f.a = calling; }
             p.Block.SetColor("_Wash", w); p.Block.SetVector("_Flash", f); p.Block.SetFloat("_Dissolve", dissolve);
             Graphics.RenderMesh(new RenderParams(art.ink) { matProps = p.Block, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true }, meshes[mesh], 0, Matrix4x4.TRS(at, rot, Vector3.one * scale));
         }
 
+        /// <summary>Claws, legs, eyes, tail, back: the order of Wolf.Soak.</summary>
+        static int Region(string key) => key is "head" or "jaw" ? 2 : key[0] == 't' ? 3 : key is "chest" or "hips" ? 4 : key[1] is '0' or '1' ? 0 : 1;
+
         public void Draw(Boss b, Vector3 hero, float time, float delta)
         {
-            if (b != last) { last = b; parts.Clear(); stride = walked = glow = 0; } if (b == null || b is General) return;
+            cage.Draw(b as General, time, delta);
+            if (b != last) { last = b; parts.Clear(); stride = walked = glow = covered = calling = wet = 0; } if (b == null || b is General) return;
             dt = delta; now = time; dissolve = b.Dead ? Mathf.Clamp01((b.Fallen - 40) / 130f) : 0; flash = b.Dead ? Mathf.Clamp01(b.Fallen / 30f) * .75f : b.Flash / 7f * .15f; flashTint = b.Dead || b.Tint != Pigment.K ? Look.Of(b.Tint) : Color.white; if (dissolve >= 1) return;
+            if (b is Serpent worm) { covered = Mathf.MoveTowards(covered, worm.Scale != Pigment.None && !b.Dead ? .9f : 0, dt * 2); if (worm.Scale != Pigment.None) cover = Look.Of(worm.Scale); if (b.Calls.Count > 0) call = Look.Of(b.Calls[0]); calling = Mathf.MoveTowards(calling, b.Calls.Count > 0 ? .62f + .22f * Mathf.Sin(time * 14) : 0, dt * 6); }
+            if (b is Wolf dog) { float sum = 0; foreach (float x in dog.Soak) sum += x; if (sum < wet - 1) foreach (var p in parts.Values) { p.Painted = -100; p.Want = new Color(grey.r, grey.g, grey.b, .25f); } wet = sum; }
             if (b is Serpent s) Draw(s, time); else if (b is Wolf w) Draw(w, hero, time);
         }
 
@@ -46,6 +55,7 @@ namespace BloomGame
             for (int k = Serpent.Links - 1; k > 0; k--)
             {
                 var f = P(k - 1) - P(k + 1); if (k == Serpent.Links - 1) f = P(k - 1) - P(k); var rot = Quaternion.LookRotation(f.sqrMagnitude > .001f ? f : Vector3.forward, Vector3.up) * Quaternion.Euler(0, 0, Mathf.Sin(time * 1.7f - k * .5f) * 9); float size = 1.12f * Mathf.Lerp(1.05f, .62f, Mathf.InverseLerp(6, Serpent.Links - 1, k));
+                if (s.Dead && s.Fallen > k * 4 && parts.TryGetValue(k == Serpent.Links - 1 ? "tail" : link[k], out var done)) { done.Want = Look.Of(s.Tint); done.Want.a = .95f; }      // the last stroke runs down its whole body
                 if (k == Serpent.Links - 1) { Put("tail", "SerpentTail", P(k) - rot * Vector3.back * .3f, rot * Quaternion.Euler(Mathf.Sin(time * 3) * 10, Mathf.Sin(time * 2.3f) * 16, 0), size); continue; }
                 Put(link[k], "SerpentBody", P(k), rot, size);
                 if (k is 3 or 9) foreach (int x in Sides) Put(k == 3 ? x < 0 ? "c0" : "c1" : x < 0 ? "c2" : "c3", "SerpentClaw", P(k) + rot * new Vector3(x * .85f, -.35f, 0) * size, rot * Quaternion.Euler(Mathf.Sin(time * 3.4f + k + x) * 24, 0, x * 24), size);
@@ -62,8 +72,8 @@ namespace BloomGame
         {
             var f = Hero.Dir(w.Yaw); var r = Hero.Dir(w.Yaw + 90); string doing = w.Doing; float beat = w.Beat, wind = Mathf.Clamp01(beat), hit = Mathf.Clamp01((beat - 1) * 3); bool on = doing != "" && beat < 2;
             stride = Mathf.Lerp(stride, dt > 0 && Mathf.Abs(w.Walk - walked) > .001f ? 1 : 0, 1 - Mathf.Exp(-dt * 6)); walked = w.Walk; glow = Mathf.MoveTowards(glow, doing == "heart" && beat > 1 ? .55f + .3f * Mathf.Sin(time * 9) : 0, dt * 3);
-            float twist = doing == "sweep" ? Mathf.Lerp(-38 * Ease(wind), 46, hit) * (beat < 2 ? 1 : 3 - beat) : 0, lunge = doing is "paw" or "reflection" && on ? -1 * Ease(wind) + 3.2f * hit : doing == "bite" && beat < 1 ? -1.2f * Ease(wind) : 0, fall = w.Dead ? Mathf.Clamp01(w.Fallen / 50f) : w.Dying ? .7f : 0;
-            float crouch = Mathf.Max(w.Crouch, fall), y = Mathf.Lerp(4.6f, 2.75f, crouch) + Mathf.Sin(time * 1.6f) * .06f + Mathf.Abs(Mathf.Sin(w.Walk * 1.9f)) * .12f * stride; var body = Quaternion.Euler(crouch * 7 + (doing == "howl" ? -6 : 0), w.Yaw + twist, 0); var chest = w.Pos + f * (1.6f + lunge) + Vector3.up * y;
+            float shake = doing == "shake" ? Mathf.Sin(time * 40) * 13 * (beat < 1 ? wind * wind : Mathf.Clamp01(1.7f - beat) * 1.4f) : 0, twist = shake + (doing == "sweep" ? Mathf.Lerp(-38 * Ease(wind), 46, hit) * (beat < 2 ? 1 : 3 - beat) : 0), lunge = doing is "paw" or "reflection" && on ? -1 * Ease(wind) + 3.2f * hit : doing == "bite" && beat < 1 ? -1.2f * Ease(wind) : 0, fall = w.Dead ? Mathf.Clamp01(w.Fallen / 50f) : w.Dying ? .7f : 0;
+            float crouch = Mathf.Max(w.Crouch, fall), y = Mathf.Lerp(4.6f, 2.75f, crouch) + Mathf.Sin(time * 1.6f) * .06f + Mathf.Abs(Mathf.Sin(w.Walk * 1.9f)) * .12f * stride; var body = Quaternion.Euler(crouch * 7 + (doing == "howl" ? -6 : 0), w.Yaw + twist, shake * 1.2f); var chest = w.Pos + f * (1.6f + lunge) + Vector3.up * y;
             var hips = w.Pos + f * (-1.4f + lunge * .4f) + Vector3.up * (y - .1f + crouch * .45f); var rear = Quaternion.Slerp(body, Quaternion.Euler(0, w.Yaw, 0), .6f);
             Put("chest", "WolfChest", chest, body); Put("hips", "WolfHips", hips, rear);
 

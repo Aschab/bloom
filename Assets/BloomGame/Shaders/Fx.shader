@@ -36,13 +36,13 @@ Shader "BloomGame/Fx"
                 if (kind < .5) { m = (1 - disc) * half_.x; fill = step(disc, p); }
                 else if (kind < 1.5) { m = min((1 - abs(d.x)) * half_.x, (1 - abs(d.y)) * half_.y); fill = step((d.y + 1) * .5, p); }
                 else if (kind < 2.5) { m = min((1 - disc) * half_.x, i.ex.w >= 3.1 ? 99 : disc * half_.x * sin(clamp(i.ex.w - abs(ang), -1.5, 1.5))); fill = step(disc, p); }
-                else if (kind < 3.5) { m = half_.y - abs(disc * half_.x - i.ex.w); fill = p; }
+                else if (kind < 3.5) { m = half_.y - abs(disc * half_.x - i.ex.w); fill = p; float gap = frac(i.ex.z) * 3.4907; if (gap > .01) m = min(m, (abs(ang) - gap) * disc * half_.x); }      // the quad looks towards the opening
                 else { m = (1 - disc) * half_.x; fill = step(frac(ang / 6.28318 + 1), p) * step(m, 1.1); }
                 float px = fwidth(m) * 1.2, line_ = smoothstep(-px, 0, m) * smoothstep(.13 + px, .13, m), thin = smoothstep(.26 - px, .26, m) * smoothstep(.32 + px, .32, m), body = smoothstep(-px, px, m);
                 if (kind > 3.5) { float dash = step(.35, frac(ang * 24 / 6.28318 + _BloomTime * .05)); return float4(i.color.rgb, max(line_ * dash * .8, max(fill * body * .85, exp(-m * .9) * body * .22)) * i.color.a); }
                 float low = i.ex.z > .5 && i.ex.z < 1.5 ? 1 : 0, mirror = i.ex.z > 1.5 ? 1 : 0, hot = smoothstep(.86, 1, p);
                 if (low > 0) { float waves = smoothstep(.55, .75, sin((kind < 2.5 ? disc * half_.x : m) * 5 - _BloomTime * 7)); thin = max(thin, waves * .55 * body); }      // rolling lines: this one can be jumped
-                float3 c = lerp(lerp(float3(.86, .07, .05), float3(.93, .52, .06), low), float3(.20, .22, .72), mirror); float a = max(max(line_, thin * .8), fill * body * lerp(.20, .44, p)); a = max(a, body * .10);
+                float3 c = lerp(lerp(float3(.86, .07, .05), float3(.93, .52, .06), low), float3(.20, .22, .72), mirror); float a = max(max(line_, thin * .8), fill * body * lerp(.20, .44, p)); a = max(a, body * .10); if (min(i.color.r, min(i.color.g, i.color.b)) < .95) { float wave = kind > 2.5 ? hot : 0, foam = smoothstep(.55, .8, Noise(float2(ang * 9, m * 3 - _BloomTime * 3))); c = lerp(lerp(i.color.rgb, 1, foam * .55 * wave), c, max(line_, thin * .6) * (1 - wave)); a = max(a, body * lerp(.34, .88, wave)); hot *= 1 - wave; }      // coloured ink
                 return float4(lerp(c, float3(1, .85, .55), hot * .6), a * i.color.a);
             }
             ENDHLSL

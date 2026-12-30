@@ -372,6 +372,26 @@ MonoBehaviour:
   - name: Ashigaru
     mesh: {fileID: 4300000, guid: 557176c01806349bf9902527837761c0, type: 2}
     bones: 19
+    boneNames:
+    - Root
+    - Hips
+    - Spine
+    - Chest
+    - Neck
+    - Head
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - Weapon
     clips:
     - name: Idle
       start: 0
@@ -9368,6 +9388,26 @@ MonoBehaviour:
   - name: Parasol
     mesh: {fileID: 4300000, guid: 8271ca8a09c6e478fbdc5779c13cbef8, type: 2}
     bones: 19
+    boneNames:
+    - Root
+    - Hips
+    - Spine
+    - Chest
+    - Neck
+    - Head
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - Weapon
     clips:
     - name: Idle
       start: 0
@@ -19732,6 +19772,26 @@ MonoBehaviour:
   - name: Tengu
     mesh: {fileID: 4300000, guid: 82605c8752fa440d2b77724945673d0a, type: 2}
     bones: 19
+    boneNames:
+    - Root
+    - Hips
+    - Spine
+    - Chest
+    - Neck
+    - Head
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - Weapon
     clips:
     - name: Idle
       start: 0
@@ -29184,6 +29244,26 @@ MonoBehaviour:
   - name: Oni
     mesh: {fileID: 4300000, guid: 38bf593bf9bb44ef0adcf0b23c840dec, type: 2}
     bones: 19
+    boneNames:
+    - Root
+    - Hips
+    - Spine
+    - Chest
+    - Neck
+    - Head
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - Weapon
     clips:
     - name: Idle
       start: 0
@@ -39206,6 +39286,26 @@ MonoBehaviour:
   - name: General
     mesh: {fileID: 4300000, guid: 03aedb4807fc7462a89ec61a93957263, type: 2}
     bones: 19
+    boneNames:
+    - Root
+    - Hips
+    - Spine
+    - Chest
+    - Neck
+    - Head
+    - LeftUpperArm
+    - LeftLowerArm
+    - LeftHand
+    - RightUpperArm
+    - RightLowerArm
+    - RightHand
+    - LeftUpperLeg
+    - LeftLowerLeg
+    - LeftFoot
+    - RightUpperLeg
+    - RightLowerLeg
+    - RightFoot
+    - Weapon
     clips:
     - name: Idle
       start: 0

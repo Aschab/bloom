@@ -10,7 +10,7 @@ namespace BloomGame
         readonly Ui ui;
         readonly Image hp, hpLag, ink, hurt, divine; readonly Image[] white = new Image[3], orb = new Image[3], preview = new Image[3]; readonly Image[] pip = new Image[3], buff = new Image[Pigments.Count];
         readonly Text hits, hitsLabel, kills, stats, banner, note, line, aim, aimSub, bossName; readonly Image bossBack, bossLag, bossHp, bossPoise, shade, plate, notePlate; readonly GameObject corner; readonly Card card; readonly Image[] mark = new Image[6]; readonly Text[] markText = new Text[6]; readonly Text[] glyph = new Text[4];
-        readonly Image frame, wound, purseDrop; readonly Image[] recipe = new Image[3]; readonly Image thread; readonly Text purse; float purseShown = -1, pursePop; readonly Image[] cue = new Image[3]; readonly Text[] cueText = new Text[3]; float woundT, focus, cueT;
+        readonly Image frame, wound, purseDrop; readonly Image[] recipe = new Image[3]; readonly Image thread; readonly Image[] spotBack = new Image[5], spotFill = new Image[5], calls = new Image[3], callBack = new Image[3]; readonly Image ban; readonly Text[] spotName = new Text[5]; readonly Spot[] spots = new Spot[5]; readonly float[] spotPop = new float[5], spotWas = new float[5]; readonly Text purse; float purseShown = -1, pursePop; readonly Image[] cue = new Image[3]; readonly Text[] cueText = new Text[3]; float woundT, focus, cueT;
         float mendT, hitPop, hurtT, bannerT, noteT, lineT, shadeT; int lastCombo; readonly float[] orbPop = new float[3];
 
         public Hud(ArtCatalog a)
@@ -44,6 +44,9 @@ namespace BloomGame
             banner = ui.Txt(ct, new Vector2(0, -190), 58, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); notePlate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 60), new Vector2(400, 44), Look.Paper); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 60), 21, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
 plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(700, 60), Look.Paper); line = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 118), 27, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Italic);
             aim = ui.Txt(ct, new Vector2(0, -38), 26, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); aimSub = ui.Txt(ct, new Vector2(0, -70), 21, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
+            for (int k = 0; k < 5; k++) { spotBack[k] = ui.Img(a.uiBlob, ct, Vector2.zero, new Vector2(40, 40), Look.Ink); spotFill[k] = ui.Fill(a.uiBlob, ct, Vector2.zero, new Vector2(31, 31), Color.clear); spotFill[k].fillMethod = Image.FillMethod.Vertical; spotName[k] = ui.Txt(ct, Vector2.zero, 15, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold); }
+            for (int k = 0; k < 3; k++) { callBack[k] = ui.Img(a.uiBlob, bl, Vector2.zero, Vector2.one, Look.Ink); calls[k] = ui.Img(a.uiBlob, bl, Vector2.zero, Vector2.one, Color.clear); }
+            ban = ui.Img(a.uiBar, bl, Vector2.zero, Vector2.one, Look.Ink); ban.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
             bossName = ui.Txt(ct, new Vector2(0, -32), 26, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); bossBack = ui.Img(a.uiBar, ct, new Vector2(0, -64), new Vector2(480, 34), Look.Ink); bossLag = ui.Fill(a.uiBar, ct, new Vector2(0, -64), new Vector2(462, 20), new Color(.95f, .80f, .55f)); bossHp = ui.Fill(a.uiBar, ct, new Vector2(0, -64), new Vector2(462, 20), Look.Of(Pigment.R)); bossPoise = ui.Fill(a.uiBar, ct, new Vector2(0, -88), new Vector2(360, 9), new Color(.88f, .66f, .25f));
             for (int k = 0; k < mark.Length; k++) { mark[k] = ui.Img(a.uiBlob, bl, Vector2.zero, new Vector2(30, 30), Color.white); markText[k] = ui.Txt(bl, Vector2.zero, 16, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold); }
             for (int k = 0; k < 3; k++) recipe[k] = ui.Img(a.uiBlob, ct, new Vector2(0, -108), Vector2.one * 34, Color.clear);
@@ -96,6 +99,25 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             purse.enabled = purseDrop.enabled = ink >= 0; if (ink < 0) { purseShown = -1; return; } if (purseShown < 0) purseShown = ink; if (ink > purseShown + .5f) pursePop = 1; purseShown = Mathf.MoveTowards(purseShown, ink, dt * Mathf.Max(20, Mathf.Abs(ink - purseShown) * 4)); pursePop = Mathf.MoveTowards(pursePop, 0, dt * 5); purse.text = $"{purseShown:0}"; purseDrop.rectTransform.localScale = Vector3.one * (1 + .35f * pursePop);
         }
 
+        /// <summary>The parts of a guardian that take colour, under its life, and the colours it shows above its head.</summary>
+        public void Guardian(Boss b, Camera cam, float time, float dt)
+        {
+            bool on = b is { Dead: false, Dying: false }; int n = on ? b.Spots(spots) : 0;
+            for (int k = 0; k < 5; k++)
+            {
+                bool show = k < n; spotBack[k].enabled = spotFill[k].enabled = spotName[k].enabled = show; if (!show) { spotWas[k] = -1; continue; } var s = spots[k]; if (spotWas[k] >= 0 && Mathf.Abs(s.Fill - spotWas[k]) > .01f) spotPop[k] = 1; spotWas[k] = s.Fill; spotPop[k] = Mathf.MoveTowards(spotPop[k], 0, dt * 4);
+                var at = new Vector2((k - (n - 1) * .5f) * 84, -119); var c = s.Colour == Pigment.None ? Look.Paper : s.Colour == Pigment.K ? new Color(.45f, .42f, .47f) : Look.Of(s.Colour); float size = 1 + .4f * spotPop[k] + (s.Wanted ? .12f + .10f * Mathf.Sin(time * 7) : 0);
+                spotBack[k].color = s.Gone ? new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, .30f) : Look.Ink; spotFill[k].color = s.Gone ? Color.clear : c; spotFill[k].fillAmount = .08f + .92f * s.Fill; spotBack[k].rectTransform.anchoredPosition = spotFill[k].rectTransform.anchoredPosition = at; spotBack[k].rectTransform.localScale = spotFill[k].rectTransform.localScale = Vector3.one * size;
+                spotName[k].text = Loc.Get("spot." + s.Name); spotName[k].rectTransform.anchoredPosition = at + new Vector2(0, -29); var ink = Look.Ink; ink.a = s.Gone ? .4f : 1; spotName[k].color = ink; if (s.Wanted && !s.Colour.Primary()) Recipe(s.Colour, at + new Vector2(76, 0), 24);
+            }
+            int m = on ? b.Calls.Count : 0; var head = b is General ? b.Pos + Vector3.up * 5.1f : b is Serpent && b.Body.Count > 0 ? (Vector3)b.Body[0] + Vector3.up * 2.7f : b != null ? b.Pos + Vector3.up * 8 : default; var v = cam.WorldToViewportPoint(head); if (v.z < 0) m = 0; var mid = new Vector2(Mathf.Clamp(v.x, .10f, .90f), Mathf.Clamp(v.y, .20f, .63f)) * ui.Size; int next = 0; while (next < 3 && next < m && b.Met[next]) next++;
+            for (int k = 0; k < 3; k++)
+            {
+                bool show = k < m; calls[k].enabled = callBack[k].enabled = show; if (!show) continue; bool met = b.Met[k]; float big = (met ? 34 : k == next && m > 1 ? 66 + 6 * Mathf.Sin(time * 9) : 60) * (b.Forbids ? .9f : 1); var at = mid + new Vector2((k - (m - 1) * .5f) * 74, 0); callBack[k].rectTransform.anchoredPosition = calls[k].rectTransform.anchoredPosition = at; callBack[k].rectTransform.sizeDelta = Vector2.one * (big + 14); calls[k].rectTransform.sizeDelta = Vector2.one * big; var c = Look.Of(b.Calls[k]); c.a = met ? .35f : 1; calls[k].color = c; callBack[k].color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, met ? .3f : 1);
+            }
+            ban.enabled = m > 0 && b.Forbids; if (ban.enabled) Ui.Place(ban.rectTransform, Vector2.zero, mid, new Vector2(92, 15)); if (m == 1 && !b.Forbids && !b.Calls[0].Primary()) Recipe(b.Calls[0], new Vector2(mid.x - ui.Size.x * .5f, mid.y - ui.Size.y - 52), 26);
+        }
+
         /// <summary>The button to press right now, beside the girl: dodge or jump as a blow arrives, any colour while the brush holds black ink.</summary>
         public void Prompt(Battle b, Controls c, Camera cam, Vector3 hero, bool on, float dt)
         {
@@ -132,7 +154,10 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
         }
 
         /// <summary>The colours to press, as drops of paint under the aim.</summary>
-        void Recipe(Pigment p) { string s = p == Pigment.None ? "" : p.Recipe(); for (int k = 0; k < 3; k++) { recipe[k].enabled = k < s.Length; if (k >= s.Length) continue; recipe[k].color = Look.Of(Pigments.Parse(s[k].ToString())); recipe[k].rectTransform.anchoredPosition = new Vector2((k - (s.Length - 1) * .5f) * 40, -108); } }
+        void Recipe(Pigment p, Vector2 at = default, float size = 34)
+        {
+            if (at == default) at = new Vector2(0, -108); string s = p == Pigment.None ? "" : p.Recipe(); for (int k = 0; k < 3; k++) { recipe[k].enabled = k < s.Length; if (k >= s.Length) continue; recipe[k].color = Look.Of(Pigments.Parse(s[k].ToString())); recipe[k].rectTransform.sizeDelta = Vector2.one * size; recipe[k].rectTransform.anchoredPosition = at + new Vector2((k - (s.Length - 1) * .5f) * size * 1.18f, 0); }
+        }
 
         /// <summary>What to do next, with an arrow of ink towards every open place.</summary>
         public void Guide(Chapter c, Battle b, Camera cam)

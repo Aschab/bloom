@@ -165,7 +165,7 @@ namespace BloomGame.Core
                 }
             }
             if (Boss is { Dying: false, Dead: false } && Boss.HitId != id)
-                foreach (var p in Boss.Body) if (Touches(h, p, p.w, q, sweep)) { Boss.HitId = id; hits++; at += (Vector3)p; foe = Boss.Id; Boss.Hurt(this, h.Damage, h.Poise * (breaks ? 1.5f : 1), h.Shown); if (h.Countering) Boss.Reel(this, h.Shown); break; }
+                for (int n = 0; n < Boss.Body.Count; n++) if (Boss.Body[n] is var p && Touches(h, p, p.w, q, sweep)) { Boss.HitId = id; hits++; at += (Vector3)p; foe = Boss.Id; Boss.Hurt(this, h.Damage, h.Poise * (breaks ? 1.5f : 1), h.Shown, h.Base, n); if (h.Countering) Boss.Reel(this, h.Shown); break; }
             if (hits == 0) return; if (h.Countering && h.HitsThisStrike == 0) { Daze(at / hits); Emit(EventKind.CounterHit, h.Base, at / hits, f, count: hits, foe: foe); }
             h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Evo is { heal: > 0 }) h.Heal(h.Evo.heal * Mathf.Min(hits, 8)); if (h.Evo is { dodge: true } || Data.Gift.Fresh[(int)h.Shown] > 0) h.Refresh(); h.Heal(Data.Gift.Heal[(int)h.Shown] * Mathf.Min(hits, 8)); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
             if (h.Primary && h.Shown != h.Base && Build.MixedEcho > 0 && h.HitsThisStrike == hits) blasts.Add(new Blast { Pos = Flat(at / hits), Radius = 4, Damage = h.Damage * Build.MixedEcho, At = Tick + 30, Pigment = h.Shown });
@@ -199,7 +199,7 @@ namespace BloomGame.Core
                 var side = Vector3.Cross(Vector3.up, h.Forward); side *= Mathf.Sign(Vector3.Dot(side, d) + .001f);
                 Hurt(ref a, Data.Hero.surfHit, 60, Effect.Launch, (side * .8f + h.Forward * .6f).normalized, .75f, h.LastPigment, h.Pos, true);
             }
-            if (Boss is { Dying: false, Dead: false } && Boss.HitId != id) foreach (var p in Boss.Body) if (p.y < 2.5f && Flat((Vector3)p - h.Pos).magnitude < p.w + 1) { Boss.HitId = id; hits++; Boss.Hurt(this, Data.Hero.surfHit, 10, h.LastPigment); break; }
+            if (Boss is { Dying: false, Dead: false } && Boss.HitId != id) for (int n = 0; n < Boss.Body.Count; n++) if (Boss.Body[n] is var p && p.y < 2.5f && Flat((Vector3)p - h.Pos).magnitude < p.w + 1) { Boss.HitId = id; hits++; Boss.Hurt(this, Data.Hero.surfHit, 10, h.Shown, part: n); break; }
             if (hits > 0) { Combo += hits; ComboT = 150; Emit(EventKind.SurfHit, h.LastPigment, h.Pos, h.Forward, count: hits); }
         }
 
@@ -227,8 +227,8 @@ namespace BloomGame.Core
         {
             for (int k = Hazards.Count - 1; k >= 0; k--)
             {
-                var h = Hazards[k]; h.T++; if (h.T == h.Windup) Emit(EventKind.HazardHit, Pigment.None, h.Pos, Hero.Dir(h.Yaw), size: h.Size, count: (int)h.Shape);
-                if (h.Live && !h.Done && h.Hits(Hero.Shadow)) h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos) || Hero.Evaded == Tick;
+                var h = Hazards[k]; h.T++; if (h.T == h.Windup) Emit(EventKind.HazardHit, h.Tint, h.Pos, Hero.Dir(h.Yaw), size: h.Size, count: (int)h.Shape);
+                if (h.Live && !h.Done && h.Hits(Hero.Shadow) && !(Hero.Mode == HeroMode.Surf && h.Tint.Suits(Hero.Shown, Hero.Shown))) h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos) || Hero.Evaded == Tick;
                 if (h.T >= h.Windup + h.Active) { int at = Hazards.IndexOf(h); if (at >= 0) Hazards.RemoveAt(at); } if (k > Hazards.Count) k = Hazards.Count;
             }
         }

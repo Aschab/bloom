@@ -60,7 +60,7 @@ namespace BloomGame.EditorTools
             var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Models + name + ".fbx")); go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             var skin = go.GetComponentInChildren<SkinnedMeshRenderer>(); var bones = skin.bones; var bind = skin.sharedMesh.bindposes; var clips = AssetDatabase.LoadAllAssetsAtPath(Models + name + ".fbx").OfType<AnimationClip>().ToArray();
             var mesh = Object.Instantiate(skin.sharedMesh); mesh.SetUVs(1, mesh.boneWeights.Select(w => new Vector2(w.boneIndex0, 0)).ToList()); mesh.boneWeights = null; mesh.bindposes = null; mesh.ClearBlendShapes();
-            var model = new CrowdModel { name = name, bones = bones.Length, clips = Clips(name, 0, true), mesh = Save(mesh, "Crowd" + name) }; var rows = new List<Vector4>();
+            var model = new CrowdModel { name = name, bones = bones.Length, boneNames = bones.Select(b => b.name).ToArray(), clips = Clips(name, 0, true), mesh = Save(mesh, "Crowd" + name) }; var rows = new List<Vector4>();
             foreach (var info in model.clips)
             {
                 var clip = clips.First(x => x.name == info.name);

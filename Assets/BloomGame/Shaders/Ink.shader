@@ -48,8 +48,8 @@ Shader "BloomGame/Ink"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; float2 uv : TEXCOORD5; };
-            V Vert(Attributes v) { Point p = Fetch(v); V o; o.uv = v.uv; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.cs = TransformWorldToHClip(p.ws); return o; }
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; float2 uv : TEXCOORD5; float4 plate : TEXCOORD6; };
+            V Vert(Attributes v) { Point p = Fetch(v); V o; o.uv = v.uv; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.plate = p.plate; o.cs = TransformWorldToHClip(p.ws); return o; }
             float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Dissolve(i.fx.y, i.ws);
@@ -65,6 +65,7 @@ Shader "BloomGame/Ink"
                 #endif
                 #if defined(_CROWD)
                 float own = dot(base, float3(.3, .55, .15)), stain = Fbm(i.ws.xz * 3 + i.ws.y * 2.4);
+                if (_Plated > 0) base = lerp(base, i.plate.rgb * (.55 + 1.5 * own), smoothstep(-.05, .10, i.plate.a * 1.2 - stain * step(i.plate.a, .99)) * .86);
                 base = lerp(base, _BloomPaper.rgb * (.62 + 1.6 * own), smoothstep(0, .35, i.mood.y * 1.35 - stain) * .92);      // a counter knocks the ink out of them
                 base = lerp(base, _BloomPigments[(uint)i.fx.z].rgb * (.75 + 1.8 * own) + i.mood.z * i.mood.z * .10, smoothstep(.10, -.06, i.fx.w * .5 + (stain - .5) * .5 - i.mood.z * 1.5) * step(.001, i.mood.z));      // the brush's colour rises through a beaten soldier
                 #endif
