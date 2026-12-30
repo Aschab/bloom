@@ -23,7 +23,7 @@ namespace BloomGame
         public PaperForm[] tabi;
         public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock;
         public Texture2D uiBlob, uiBar, uiRing;
-        public SoundGroup[] sounds;
+        public SoundGroup[] sounds; public AudioClip[] stems;
         public PaintImage[] paintings;
 
         public Mesh Prop(string n) => Array.Find(props, p => p.name == n).mesh;

@@ -7,7 +7,7 @@ namespace BloomGame
     public sealed partial class Game : MonoBehaviour
     {
         const float Dt = 1 / 60f;
-        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; QuestView quests; Tabi tabi; Sfx sfx; Hud hud; Screens screens; WheelScreen wheel; Veil veil; AutoPlay bot; GameData rules, data; WorldDef world; Plan plan; Chronicle log; PaintingScreen painting; uint seed;
+        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; QuestView quests; Tabi tabi; Sfx sfx; Score score; Hud hud; Screens screens; WheelScreen wheel; Veil veil; AutoPlay bot; GameData rules, data; WorldDef world; Plan plan; Chronicle log; PaintingScreen painting; uint seed;
         Chapter chapter; Teacher teacher; float acc, freeze, freezeSpent, slow = 1, slowT, clock, rumble, rumbleT, combat, breath, fps = 60, wakeT, readT; int strikeStop, wounds; Vector3 from, wake; Rng rng = new(3);
         public Battle Battle => battle;
         public Chapter Chapter => chapter;
@@ -22,7 +22,7 @@ namespace BloomGame
         {
             Store.Open(); QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; art = ArtCatalog.Load(); Look.Apply(); Cam = Camera.main; string Text(string n) => Resources.Load<TextAsset>("Data/" + n).text;
             data = rules = GameData.Parse(Text("Combat"), Text("Enemies"), Text("Bosses"), Text("Wheel")); world = WorldDef.Parse(Text("World")); plan = Place(0, 7); seed = (uint)System.DateTime.Now.Ticks | 1;
-            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); hud = new Hud(art); screens = new Screens(art, sfx); wheel = new WheelScreen(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, Cam); valley.Build(plan); strokes.Cover(plan.Def); quests = new QuestView(art, fx); tabi = new Tabi(art, sfx, fx, signs); Listen();
+            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); score = new Score(art, ScoreDef.Parse(Text("Music"))); hud = new Hud(art); screens = new Screens(art, sfx); wheel = new WheelScreen(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, Cam); valley.Build(plan); strokes.Cover(plan.Def); quests = new QuestView(art, fx); tabi = new Tabi(art, sfx, fx, signs); Listen();
             bot = AutoPlay.FromCommandLine(this); if (bot != null) { seed = 20261228; hud.CaptureWith(Cam); screens.CaptureWith(Cam); wheel.CaptureWith(Cam); painting.CaptureWith(Cam); veil.CaptureWith(Cam); }
             if (bot != null) bot.Start(); else Title();
         }
@@ -117,11 +117,20 @@ namespace BloomGame
             var h = battle.Hero; if (h.Mode == HeroMode.Dodge && h.ModeT is 2 or 6 or 10 && h.Mode == HeroMode.Dodge) hero.Trace(h.Ink > 0 ? Look.Of(Pigment.K) : Color.Lerp(Look.Of(h.LastPigment == Pigment.None ? Pigment.K : h.LastPigment), Look.Paper, .25f), clock, .26f); else if (h.Countering && h.StrikeT <= h.Strike.S && h.StrikeT % 2 == 0) hero.Trace(Look.Of(Pigment.K), clock, .30f);
         }
 
+        /// <summary>Which part of which song belongs to this moment. A chapter's song goes on as its quests are done, and its missing instruments come in while she fights.</summary>
         void Music(float dt)
         {
-            int near = 0; for (int k = 0; k < battle.Count; k++) if (!battle.Agents[k].Asleep && (battle.Agents[k].Pos - battle.Hero.Pos).sqrMagnitude < 200) near++; bool boss = battle.Boss is { Dead: false }, rest = painting.Open || mode == Mode.Title;
-            combat = Mathf.MoveTowards(combat, near > 8 && !boss && !rest ? 1 : 0, dt * .4f); breath = battle.Hero.Mode == HeroMode.Free && battle.Hero.Grounded && battle.Hero.Vel.sqrMagnitude > 30 && Playing ? breath + dt : 0; sfx.Music = Store.Settings.music * (screens.Open && !rest ? .45f : 1); sfx.Master = Store.Settings.sound; sfx.Loop("wind", 1); sfx.Loop("voice_run", breath > 1 ? battle.Hero.Vel.sqrMagnitude > 85 ? 1 : .6f : 0);
-            sfx.Track(painting.Open || mode == Mode.Title ? "title" : boss ? battle.Boss.Id : "valley", painting.Open ? 0 : mode == Mode.Title || boss ? 1 : .12f + .88f * combat); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
+            int near = 0; for (int k = 0; k < battle.Count; k++) if (!battle.Agents[k].Asleep && (battle.Agents[k].Pos - battle.Hero.Pos).sqrMagnitude < 200) near++; bool rest = painting.Open || wheel.Open || mode == Mode.Title;
+            combat = Mathf.MoveTowards(combat, near > 8 && !rest ? 1 : 0, dt * .4f); breath = battle.Hero.Mode == HeroMode.Free && battle.Hero.Grounded && battle.Hero.Vel.sqrMagnitude > 30 && Playing ? breath + dt : 0; sfx.Master = Store.Settings.sound; sfx.Loop("wind", 1); sfx.Loop("voice_run", breath > 1 ? battle.Hero.Vel.sqrMagnitude > 85 ? 1 : .6f : 0); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
+            if (battle.Boss is { } b && !rest) { bool last = b.Dying && !b.Dead; hush = Mathf.MoveTowards(hush, last ? .3f : 1, dt * (last ? 1.5f : 4)); score.Play(b.Id, b.Dead ? "end" : b.Phase.ToString(), b.Dead); }
+            else
+            {
+                hush = Mathf.MoveTowards(hush, 1, dt); if (!score.Silent && score.Now.EndsWith(" end")) { }      // an ending is always heard out
+                else if (painting.Open) score.Play("fox", "scroll"); else if (mode == Mode.Title) score.Play("fox", wheel.Open ? "wheel" : "title"); else if (wheel.Open) score.Play("fox", "wheel");
+                else if (chapter is { Finished: false }) { var song = plan.Def.music.Split(' '); int level = Mathf.Min(2, chapter.Done); if (chapter.Done > 2 || chapter.Ready && (chapter.Gate.Pos - battle.Hero.Pos).magnitude < 50) level = 3; score.Play(song[0], (song.Length > 1 ? song[1] : "") + level); } else if (mode == Mode.Free) score.Play(plan.Def.music.Split(' ')[0], battle.Stage.ToString());
+            }
+            score.Heat = combat; score.Volume = Store.Settings.music * hush * (screens.Open && !rest ? .45f : 1); score.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
         }
+        float hush = 1;
     }
 }

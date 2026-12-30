@@ -4,7 +4,6 @@ Copied unmodified from the owner's library. Licensed files: never redistribute, 
 | Folder | Source | License |
 |---|---|---|
 | UniversalSoundFX | Universal Sound FX (Unity Asset Store) | Asset Store EULA |
-| UltimateGameMusic | Ultimate Game Music Collection (Unity Asset Store) | Asset Store EULA |
 
 # Generated pictures
 | Folder | Source | Rights |
@@ -15,5 +14,5 @@ Copied unmodified from the owner's library. Licensed files: never redistribute, 
 # Sound and music by the user
 | Folder | Source | Rights |
 |---|---|---|
-| `Share/Audio/New` | Five songs as stems, ink sounds and Sumi's voice, delivered by the user | Owner's. Disclose if AI was used to make them |
-| `Share/Audio/*.wav, *.mp3`, copied into `Assets/BloomGame/Audio` | Mixed from the above by `Share/Tools/mix.sh` | Same |
+| `Share/Audio/New` | Seven songs as stems, ink sounds and Sumi's voice, delivered by the user | Owner's. Disclose if AI was used to make them |
+| `Share/Audio/*.wav` and `Share/Audio/Music/*.mp3`, copied into `Assets/BloomGame/Audio` | Mixed from the above by `Share/Tools/mix.sh` | Same |

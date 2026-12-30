@@ -102674,46 +102674,6 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 645bd25296e18cc408caf06c41902b3f, type: 3}
     volume: 0.5
-  - name: music.title
-    clips:
-    - {fileID: 8300000, guid: 1cf3f8acfec5c4f4583ff051f6b4dbc3, type: 3}
-    volume: 0.75
-  - name: music.title.beat
-    clips:
-    - {fileID: 8300000, guid: 027eb7b6f7d7344329c42f3c0797b46a, type: 3}
-    volume: 0.75
-  - name: music.valley
-    clips:
-    - {fileID: 8300000, guid: 0d4326fa244244a2facddd10a39b1bdf, type: 3}
-    volume: 0.75
-  - name: music.valley.beat
-    clips:
-    - {fileID: 8300000, guid: cf5c284a706bb440ca8feb3cd24e3b51, type: 3}
-    volume: 0.75
-  - name: music.general
-    clips:
-    - {fileID: 8300000, guid: e8483d1a593b34c9797142af4cbf8698, type: 3}
-    volume: 0.75
-  - name: music.general.beat
-    clips:
-    - {fileID: 8300000, guid: 56b489956ffa8428d82e87c5849d08c5, type: 3}
-    volume: 0.75
-  - name: music.serpent
-    clips:
-    - {fileID: 8300000, guid: 5979e8095b24f4d60a0cd76b08e9a880, type: 3}
-    volume: 0.75
-  - name: music.serpent.beat
-    clips:
-    - {fileID: 8300000, guid: 280abdb82b0ec42e293b6e16f0ed504b, type: 3}
-    volume: 0.75
-  - name: music.wolf
-    clips:
-    - {fileID: 8300000, guid: 002462f6d8a1a459d83430c5e1f33552, type: 3}
-    volume: 0.75
-  - name: music.wolf.beat
-    clips:
-    - {fileID: 8300000, guid: 815ddf30f134b4fe1baebb9245a608be, type: 3}
-    volume: 0.75
   - name: drum
     clips:
     - {fileID: 8300000, guid: ecc299b8bfb8147a487d47e8b50e5373, type: 3}
@@ -102728,6 +102688,55 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 4a6dce7a241f5417cab719e88c34da90, type: 3}
     volume: 0.6
+  stems:
+  - {fileID: 8300000, guid: 37b0424ebc5a04af28aa5801af1ab0f6, type: 3}
+  - {fileID: 8300000, guid: 2623966f8da9c4a0ca49abac44dc3aef, type: 3}
+  - {fileID: 8300000, guid: 4664fca81804e4ce9ac7c7a590f10328, type: 3}
+  - {fileID: 8300000, guid: 298a1a2bc2ae14d0da578845f496c70e, type: 3}
+  - {fileID: 8300000, guid: 0035b2a02898242b291ffd891b06fc47, type: 3}
+  - {fileID: 8300000, guid: e5e89d9e6e34f484a984ba603a556c0b, type: 3}
+  - {fileID: 8300000, guid: 822667cbc3c84438aaf42a5fb163bf58, type: 3}
+  - {fileID: 8300000, guid: 1c2be26b45a6b41dd98271f9278a2328, type: 3}
+  - {fileID: 8300000, guid: dbfd3cad258a344c5a3d9fde1fc31e21, type: 3}
+  - {fileID: 8300000, guid: 752ce7f7c06a54552a76a26d025f4d2a, type: 3}
+  - {fileID: 8300000, guid: 64acf7158dc84483db0893c29363d4eb, type: 3}
+  - {fileID: 8300000, guid: 88c77301d37ca4df7b3df205ae81de91, type: 3}
+  - {fileID: 8300000, guid: 21a651b84dae348e09626c69ab5bf7c0, type: 3}
+  - {fileID: 8300000, guid: 27fdb07d9cca646eaa1295cf28889a5d, type: 3}
+  - {fileID: 8300000, guid: 41c2ca318d06a4737a923f04020be150, type: 3}
+  - {fileID: 8300000, guid: cba6a50af8ee14073a4b98ee2e2e2ccf, type: 3}
+  - {fileID: 8300000, guid: 668200c76c8d14c508984d8095d46a8a, type: 3}
+  - {fileID: 8300000, guid: 7c3e2e09db8be47b799e00fa42c19827, type: 3}
+  - {fileID: 8300000, guid: 4fb17f2a14d8e49339f37a5c22045b53, type: 3}
+  - {fileID: 8300000, guid: 653bc887c25cc415899b08afd806a542, type: 3}
+  - {fileID: 8300000, guid: 544fdbf07f7e146b39213fa5309ebb45, type: 3}
+  - {fileID: 8300000, guid: b4683ac2eb93545958717969e1e567d9, type: 3}
+  - {fileID: 8300000, guid: 77b981edcae064abf8e5286c23bbff06, type: 3}
+  - {fileID: 8300000, guid: ed0f44d2e714c4514b8029910bfa471d, type: 3}
+  - {fileID: 8300000, guid: 29da84157e2b94a7bb0a8376919cdd03, type: 3}
+  - {fileID: 8300000, guid: c68643fd3d0f24a78afc7be5156c76ca, type: 3}
+  - {fileID: 8300000, guid: 7c9a2b065e76e47d4a24e9d174001db4, type: 3}
+  - {fileID: 8300000, guid: 5539fed321bf646e998aef2daae82983, type: 3}
+  - {fileID: 8300000, guid: 420f34ed9c8c2456aa895e5ede38892e, type: 3}
+  - {fileID: 8300000, guid: edfb8e0a2f44246a79e05e1f491bfa2b, type: 3}
+  - {fileID: 8300000, guid: 225464df864a44fa787dce8da4648a5f, type: 3}
+  - {fileID: 8300000, guid: 1430f35c37ec245989269a022187dd4d, type: 3}
+  - {fileID: 8300000, guid: 901ed83f569fe41a38f38f721889a77b, type: 3}
+  - {fileID: 8300000, guid: 5d5dbcc557db54cc3ae040730eb41a7a, type: 3}
+  - {fileID: 8300000, guid: e23350c06a08241e087c2f8188f718b3, type: 3}
+  - {fileID: 8300000, guid: 126cd9fb20f9546c9ab7b3a0482ad6d8, type: 3}
+  - {fileID: 8300000, guid: 27b0af09c008c4ab991d1c2205211929, type: 3}
+  - {fileID: 8300000, guid: 981ae5beb64114dd7b1fbfccbb8f2aea, type: 3}
+  - {fileID: 8300000, guid: a88ba5ae066cc4726880afe227acd581, type: 3}
+  - {fileID: 8300000, guid: bfa3e37e22fdb4a7188c5d8aba15f86e, type: 3}
+  - {fileID: 8300000, guid: 2ba41f1054e4049dda16c31d91f82036, type: 3}
+  - {fileID: 8300000, guid: 74c425a3c417d444c81f82f32cb76bb3, type: 3}
+  - {fileID: 8300000, guid: 949205d0891e6427a875b47f5aa59232, type: 3}
+  - {fileID: 8300000, guid: 32b172394f8ae49c1ba42ef03eaa2ec9, type: 3}
+  - {fileID: 8300000, guid: 4ad82c3f1876b4340917cf36fc764a03, type: 3}
+  - {fileID: 8300000, guid: d1492271cee354df48c9f24b8e2a05c8, type: 3}
+  - {fileID: 8300000, guid: 7b11ccd3fe97a4f67844cebbdb7f1c99, type: 3}
+  - {fileID: 8300000, guid: 5910b598eac9d45cd88d67b5161b48ca, type: 3}
   paintings:
   - name: Bamboo
     aspect: 0.9490196

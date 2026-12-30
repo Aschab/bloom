@@ -1,5 +1,5 @@
 #!/bin/bash
-# Makes game sounds out of the user's recordings: ink sounds, Sumi's voice, and two layers of every song that play in step.
+# Makes game sounds out of the user's recordings: ink sounds, Sumi's voice, and the layers of every song that play in step.
 # Usage: Share/Tools/mix.sh [effects|music]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg.
 cd "$(dirname "$0")/../Audio" || exit 1; N=New/Effects; Q="ffmpeg -y -loglevel error"
 SPLAT="$N/Ink_Splat.wav"; SWISH="$N/Ink_Swish.wav"
@@ -28,12 +28,13 @@ effects() {
   $Q -i $N/Sumi/Run_Loop.wav -filter_complex "[0]asplit[a][b];[a]atrim=start=0:end=0.12,asetpts=PTS-STARTPTS[h];[b]atrim=start=0.12,asetpts=PTS-STARTPTS[t];[t][h]acrossfade=d=0.12:c1=tri:c2=tri,volume=8dB,alimiter=limit=.9[o]" -map "[o]" -ac 1 voice_run.wav
 }
 
-# song <folder> <slot>: melody, chords and voices in music.<slot>, drums, bass and brass in music.<slot>.beat. Together they are the song as it was written.
+# song <folder> <id>: groups the stems of a song into up to seven layers of equal length, Music/<id>.<layer>.mp3. Played together they are the song as it was written.
+# Music.json says which of them sound when, counted in bars.
+layer() { local id=$1 name=$2; shift 2; local a=(); for f in "$@"; do [ -f "$f" ] && a+=(-i "$f"); done; [ ${#a[@]} -gt 0 ] || return; $Q "${a[@]}" -filter_complex "amix=inputs=$((${#a[@]}/2)):normalize=0,volume=-1.5dB,alimiter=limit=.97:level=0" -ar 48000 -ac 2 -c:a libmp3lame -q:a 1 "Music/$id.$name.mp3"; }
 song() {
-  a=(); b=(); while IFS= read -r f; do case "$f" in *Drums*|*Bass*|*Percussion*|*Brass*) b+=(-i "$f");; *) a+=(-i "$f");; esac; done < <(ls New/"$1"*Stems*/*.mp3)
-  $Q "${a[@]}" -filter_complex "amix=inputs=$((${#a[@]}/2)):normalize=0,volume=-2.5dB,alimiter=limit=.95" -ar 48000 -c:a libmp3lame -b:a 256k "music.$2.mp3" &
-  $Q "${b[@]}" -filter_complex "amix=inputs=$((${#b[@]}/2)):normalize=0,volume=-2.5dB,alimiter=limit=.95" -ar 48000 -c:a libmp3lame -b:a 256k "music.$2.beat.mp3" &
+  local d; d=$(ls -d New/"$1"*Stems*); local n=(); for x in "Drums|Percussion" "Bass" "Strings|Synth" "Guitar|Keyboard" "Woodwinds" "Brass|Other" "Lead Vocals|Backing Vocals"; do n+=("$x"); done; local names=(drums bass strings pluck winds brass voice)
+  for k in 0 1 2 3 4 5 6; do local f=(); while IFS= read -r g; do f+=("$g"); done < <(ls "$d"/*.mp3 | grep -E "/[0-9]+ (${n[$k]})\.mp3$"); layer "$2" "${names[$k]}" "${f[@]}" & done; wait
 }
-music() { song "Empty Wind" title; song "Flower Dance" valley; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; wait; }
+music() { mkdir -p Music; song "Awakening of the Goddess" goddess; song "Origami Fox" fox; song "Flower Dance" flower; song "Empty Wind" wind; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; }
 
 case "$1" in effects) effects;; music) music;; *) effects; music;; esac

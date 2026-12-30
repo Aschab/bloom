@@ -1,0 +1,60 @@
+{ "volume": 0.75, "songs": [
+  { "id": "goddess", "first": 0.290, "bar": 2.35294, "grid": 2, "parts": [
+    { "id": "koto", "from": 6, "to": 14, "back": 6, "play": "pluck" },
+    { "id": "run", "from": 6, "to": 14, "back": 6, "play": "pluck strings:.55 drums" },
+    { "id": "brush", "from": 14, "to": 25, "back": 15, "play": "pluck strings bass:.6 drums" },
+    { "id": "blue", "from": 14, "to": 25, "back": 15, "play": "pluck strings bass:.8 drums winds" },
+    { "id": "yellow", "from": 25, "to": 33, "back": 25, "play": "pluck:1.25 strings:.8 bass:.7 drums" },
+    { "id": "red", "from": 25, "to": 33, "back": 25, "play": "pluck strings:.8 bass drums:.9@50" },
+    { "id": "blue yellow", "from": 32, "to": 40, "back": 32, "play": "pluck:1.2 strings winds drums" },
+    { "id": "blue red", "from": 32, "to": 40, "back": 32, "play": "pluck strings winds drums:.9@50" },
+    { "id": "yellow red", "from": 49, "to": 56, "back": 49, "play": "pluck:1.25 strings bass drums" },
+    { "id": "all", "from": 48, "to": 60, "back": 48, "play": "pluck strings bass drums winds brass" },
+    { "id": "deer", "from": 40, "to": 44, "back": 40, "play": "pluck strings:.5" },
+    { "id": "shadows", "from": 44, "to": 56, "back": 49, "play": "pluck strings bass drums brass" },
+    { "id": "white", "from": 56, "to": 60, "back": 56, "play": "strings bass drums winds brass" },
+    { "id": "hand", "from": 60, "to": 63, "back": 61, "play": "pluck" },
+    { "id": "title", "from": 63, "to": 68, "play": "pluck strings bass drums winds brass" },
+
+    { "id": "wolf0", "from": 14, "to": 25, "back": 15, "play": "pluck strings winds bass:.4", "heat": "bass drums:.9@49" },
+    { "id": "wolf1", "from": 25, "to": 33, "back": 25, "play": "pluck strings bass winds", "heat": "drums@50" },
+    { "id": "wolf2", "from": 32, "to": 48, "back": 40, "play": "pluck strings winds brass voice drums:.5@49", "heat": "drums@49" },
+    { "id": "wolf3", "from": 48, "to": 60, "back": 48, "play": "pluck strings bass winds brass voice drums:.8", "heat": "drums:1.1" },
+    { "id": "end", "from": 60, "to": 68, "play": "pluck strings bass drums winds brass voice" } ] },
+
+  { "id": "fox", "first": 1.712, "bar": 2.92683, "grid": 2, "parts": [
+    { "id": "title", "from": 0, "to": 51, "back": 8, "play": "pluck strings winds bass drums brass" },
+    { "id": "wheel", "from": 10, "to": 26, "back": 10, "play": "pluck strings winds:.6 bass:.5" },
+    { "id": "scroll", "from": 19, "to": 27, "back": 19, "play": "pluck strings winds" } ] },
+
+  { "id": "flower", "first": 1.726, "bar": 1.76382, "grid": 4, "parts": [
+    { "id": "0", "from": 0, "to": 13, "back": 5, "play": "pluck strings winds", "heat": "bass drums brass" },
+    { "id": "1", "from": 13, "to": 29, "back": 13, "play": "pluck strings winds bass", "heat": "drums brass" },
+    { "id": "2", "from": 29, "to": 49, "back": 31, "play": "pluck strings winds bass drums:.55", "heat": "drums brass" },
+    { "id": "3", "from": 49, "to": 69, "back": 53, "play": "pluck strings winds bass drums:.8 brass:.7 voice", "heat": "drums brass" },
+    { "id": "end", "from": 73, "to": 82, "play": "pluck strings winds bass drums brass voice" } ] },
+
+  { "id": "wind", "first": 0.094, "bar": 1.76548, "grid": 4, "parts": [
+    { "id": "0", "from": 0, "to": 18, "back": 4, "play": "pluck strings winds", "heat": "bass drums" },
+    { "id": "1", "from": 18, "to": 26, "back": 10, "play": "pluck strings winds bass", "heat": "drums" },
+    { "id": "2", "from": 26, "to": 42, "back": 26, "play": "pluck strings winds bass voice drums:.55", "heat": "drums" },
+    { "id": "3", "from": 42, "to": 58, "back": 50, "play": "pluck strings winds bass voice drums:.8 brass", "heat": "drums" },
+    { "id": "end", "from": 59, "to": 71, "play": "pluck strings winds bass voice drums brass" } ] },
+
+  { "id": "general", "first": 0.438, "bar": 1.73940, "grid": 2, "parts": [
+    { "id": "0", "from": 0, "to": 63, "back": 21, "play": "pluck strings winds bass drums brass" },
+    { "id": "1", "from": 69, "to": 78, "next": "storm", "play": "pluck strings winds bass drums brass voice" },
+    { "id": "storm", "from": 88, "to": 101, "next": "1", "play": "pluck strings winds bass drums brass voice" },
+    { "id": "end", "from": 101, "to": 110, "play": "pluck strings winds bass drums brass voice" } ] },
+
+  { "id": "serpent", "first": 1.207, "bar": 1.73950, "grid": 2, "parts": [
+    { "id": "0", "from": 0, "to": 56, "back": 10, "play": "pluck strings winds bass drums brass voice" },
+    { "id": "1", "from": 57, "to": 107, "back": 90, "play": "pluck strings winds bass drums brass voice" },
+    { "id": "end", "from": 107, "to": 115, "play": "pluck strings winds bass drums brass" } ] },
+
+  { "id": "wolf", "first": 0.384, "bar": 1.75182, "grid": 2, "parts": [
+    { "id": "0", "from": 0, "to": 47, "back": 15, "play": "pluck strings winds bass drums brass voice:.7" },
+    { "id": "1", "from": 47, "to": 71, "back": 52, "play": "pluck strings winds bass drums brass" },
+    { "id": "2", "from": 72, "to": 94, "back": 76, "play": "pluck strings winds bass drums brass voice" },
+    { "id": "end", "from": 95, "to": 99, "play": "pluck strings winds bass drums brass" } ] }
+] }

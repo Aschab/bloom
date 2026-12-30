@@ -23,11 +23,11 @@ namespace BloomGame.EditorTools
             var slots = Rows().Select(r => r[0]).ToArray(); var from = Files(Source); if (from.Length > 0) Directory.CreateDirectory(Folder);
             foreach (var f in from) { if (!slots.Any(s => Fits(f, s))) { Debug.LogError($"BLOOM sound {Path.GetFileName(f)} matches no slot in Sounds.csv"); continue; } string to = Folder + Path.GetFileName(f); if (!File.Exists(to) || File.GetLastWriteTimeUtc(f) > File.GetLastWriteTimeUtc(to)) { File.Copy(f, to, true); File.SetLastWriteTimeUtc(to, DateTime.UtcNow); } }
             foreach (var f in Files(Folder)) if (!File.Exists(Source + Path.GetFileName(f))) AssetDatabase.DeleteAsset(f);
+            Directory.CreateDirectory(Folder + "Music"); foreach (var f in Files(Source + "Music")) { string to = Folder + "Music/" + Path.GetFileName(f); if (!File.Exists(to) || new FileInfo(f).Length != new FileInfo(to).Length) File.Copy(f, to, true); } foreach (var f in Files(Folder + "Music")) if (!File.Exists(Source + "Music/" + Path.GetFileName(f))) AssetDatabase.DeleteAsset(f);
         }
 
         public static SoundGroup[] Groups()
         {
-            foreach (var f in Files("Assets/ThirdParty/UltimateGameMusic").Concat(Files(Folder).Where(f => Path.GetFileName(f).StartsWith("music.")))) Stream(f);
             var pack = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/ThirdParty" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray(); var own = Files(Folder);
             return Rows().Select(r =>
             {
@@ -36,10 +36,10 @@ namespace BloomGame.EditorTools
             }).ToArray();
         }
 
-        /// <summary>Music streams from disk; otherwise every track would sit uncompressed in memory.</summary>
-        static void Stream(string f)
+        /// <summary>The layers of the songs, Share/Audio/Music/song.layer.mp3. They stay compressed in memory while their song plays: many files read from disk at once would stutter.</summary>
+        public static AudioClip[] Stems() => Files(Folder + "Music").Select(f =>
         {
-            var i = (AudioImporter)AssetImporter.GetAtPath(f); var s = i.defaultSampleSettings; if (s.loadType == AudioClipLoadType.Streaming) return; s.loadType = AudioClipLoadType.Streaming; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = .6f; i.defaultSampleSettings = s; i.SaveAndReimport();
-        }
+            var i = (AudioImporter)AssetImporter.GetAtPath(f); var s = i.defaultSampleSettings; if (s.loadType != AudioClipLoadType.CompressedInMemory || s.preloadAudioData || !i.loadInBackground) { s.loadType = AudioClipLoadType.CompressedInMemory; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = .55f; s.preloadAudioData = false; i.defaultSampleSettings = s; i.loadInBackground = true; i.SaveAndReimport(); } return AssetDatabase.LoadAssetAtPath<AudioClip>(f);
+        }).ToArray();
     }
 }

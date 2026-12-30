@@ -1,6 +1,6 @@
 {"chapters": [
  {
-  "id": "pass",
+  "id": "pass", "music": "flower",
   "quest": "banner",
   "reward": "",
   "halfX": 122,
@@ -78,7 +78,7 @@
   ]
  },
  {
-  "id": "river",
+  "id": "river", "music": "wind",
   "quest": "well",
   "reward": "",
   "halfX": 140,
@@ -156,7 +156,7 @@
   ]
  },
  {
-  "id": "lake",
+  "id": "lake", "music": "goddess wolf",
   "quest": "tree",
   "reward": "masterpiece",
   "halfX": 152,

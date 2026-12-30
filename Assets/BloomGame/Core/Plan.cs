@@ -16,7 +16,7 @@ namespace BloomGame.Core
     /// <summary>One map as written in World.json: what is fixed, and what each run may arrange anew.</summary>
     [Serializable] public sealed class ChapterDef
     {
-        public string id, quest, reward = ""; public float halfX, halfZ, startX, startZ, questInk = 30; public int needed = 2, breath = 25; public string crowd = "", edge = "Pine";
+        public string id, quest, reward = "", music = "flower"; public float halfX, halfZ, startX, startZ, questInk = 30; public int needed = 2, breath = 25; public string crowd = "", edge = "Pine";
         public string[] colours, guards, hidden, waves = Array.Empty<string>(), arrival = Array.Empty<string>(); public int[] population; public SiteDef gate; public SpotDef[] spots, finds; public CampDef[] camps; public PropDef[] props = Array.Empty<PropDef>(); public ScatterDef[] scatter = Array.Empty<ScatterDef>(); public LineDef[] water = Array.Empty<LineDef>(), roads = Array.Empty<LineDef>(); public PoolDef[] pools = Array.Empty<PoolDef>();
         public string paper = "F3E6CA", sun = "CB2E31"; public float night, ranks = 1; public int Index { get; set; }
     }
