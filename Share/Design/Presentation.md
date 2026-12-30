@@ -10,8 +10,9 @@ Resolve saved locale → supported system locale → en. A missing entry falls b
 ## Flow and focus
 | Surface | Presentation and first focus | Exit |
 |---|---|---|
-| Title | Continue if there is a saved run. Begin a scroll, Learn the brush, Free painting, Gallery, Settings, Quit. The first run starts with the lessons | Nothing |
-| Lessons | 13 short lessons. The world stops until the player uses the control on the card, then runs so they can try it. Menu offers to skip | Pause menu |
+| Title | Continue if there is a saved run. Begin a scroll, The colour wheel, Free painting, Gallery, Settings, Quit | Nothing |
+| Tabi's cards | One short line and the button, at the moment it is needed (`Tabi.md`). Basic ones stop the world until the button is pressed | Pause menu, "I know this already" |
+| Colour wheel | Twelve colours in a ring, Tabi as a butterfly on the chosen one, its boost and two variations, ink left (`Run.md`) | Back to results or title |
 | Workshop | Brush rack, gallery, sketchbook, seal, scroll. List equivalent to walking | Back to title |
 | Field | Top left HP, portrait, white diamonds. Map top right. Bottom left three wells with glyphs, triangle R, leaf G, wave B. Ink slash, Inspiration flower, current pair preview. | Menu pauses, View opens map |
 | Reward | Compare candidate to current with branch path, formulas, tags and replace costs. Focus first card. | Back banks, confirm commits once |

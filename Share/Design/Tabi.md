@@ -14,6 +14,13 @@ A sheet of paper that keeps Sumi company and folds itself into whatever the mome
 
 A form is kept for at least 1.6 s, or 0.5 s when danger, water or a transformation calls. The dragon opens up where he would hide Sumi.
 
+## Tabi teaches
+There is no tutorial. Tabi explains each thing at the moment it is needed, once, on a small card tied to Tabi with a thread of ink. `Core/Teacher.cs` decides what and when, the profile remembers what is known.
+- The first colours, dodging and countering stop the world until the button is pressed. Everything else is said while the game goes on.
+- Banners, wells and trees are explained when she stands next to one. These go before other lessons.
+- Guardians: Tabi says what each new move wants the first time it is seen, again when the same move has hurt her twice, and again after losing to that guardian more than once. Texts are the `tip.*` keys in `English.csv`.
+- The pause menu has "I know this already". Settings can turn Tabi's explanations off, and on again from the beginning.
+
 ## How the folding works
 Every model is cut into 26 to 48 flat **facets**. Facets never bend. Each one is hinged on a neighbour along the edge they share, so together they form a tree that starts at one facet in the middle of the body.
 

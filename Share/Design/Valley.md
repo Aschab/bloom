@@ -4,8 +4,11 @@ World X east, Z north. Build 240 × 200 m around origin. South entrance (0,-88),
  
 ## In the game now
 Where this section and the brief below differ, this section is right. Layout, waves and population live in `Assets/BloomGame/Resources/Data/Valley.json`.
-- Order: arrival at the south, General at the bridge, any two of three wells (west red, east blue, south green), Serpent at the river as soon as one well is restored, then the Wolf at the lake.
-- A well has five waves. The next wave comes when 3 soldiers are left, and the last one also ends at 3. Then stand in the ring until the colour returns to that part of the land.
+- Order: arrival at the south, **two of three war banners**, General at the bridge, **two of three wells**, Serpent at the river as soon as one well is restored, **two of three sleeping cherry trees**, Wolf at the lake.
+- These small tasks teach the colours the next fight uses. Banners are red, yellow and blue. Wells are orange (west), purple (east) and green (south). Trees are teal, amber and magenta.
+- **Banners** and **trees** are painted while their guards fight back. Three strokes of the right colour are enough; any other colour works too, only slower. A **well** is filled the same way once its waves are beaten, or slowly by standing in the ring.
+- Banners and trees heal 8% and give 30 ink, wells heal 30%. The third banner and the third tree are optional and help in the fight that follows: the General arrives without his helmet, and Sumi meets the Wolf with one more white charge.
+- A well has five waves. The next wave comes when 3 soldiers are left, and the last one also ends at 3.
 - Every cleared place gives one choice of three cards and saves the run. After a defeat the player may try again from the last cleared place, with cards and strokes kept. This is on purpose more lenient than the brief.
 - Roofs, trees and gates open up when they hide Sumi. Plants bow around her.
 - Not built yet: shrine, grove, idle reinforcement files from open wells, "explore or enter" choice before the lake.

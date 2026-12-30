@@ -1,41 +1,38 @@
 # Progress
 
-**Now:** the user finished the chapter on the third try and finds the difficulty right. This round answers their second playtest: no more floating after a counter, a visible moment of protection after each hit, healing with white, bug reports, a scroll painted from left to right with different endings. The user's second set of 132 paintings is in the game, chosen by season, hour and how they fought. The girl, her brush and all five soldier types are now Tripo models.
+**Now:** the big round after the user's third playtest is built and waits for them to play it. Sumi has a name and a voice and paints with red, yellow and blue. Colours are learned from guardian to guardian. Tabi folds between eight forms and teaches instead of a tutorial. Each guardian has its own colour game. The user's exact words are in `Share/Design/Notes/2026-12-30.md`.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
-- Title: Continue, Begin a scroll, Learn the brush, Free painting, Gallery, Settings, Quit.
-- 13 lessons, each stops the world until the control is used. They run before the first chapter and can be skipped.
-- Chapter: army, General, two of three inkwells, River Serpent, Moon Devourer. Three cards after each place but the last, saved each time. Defeat allows a retry from the last cleared place.
-- After a hit she is blank paper for a second and cannot be hurt. Soldiers beaten with white give back a little life.
-- Pause menu or F8 saves a bug report: the last minute, replayed exactly with `-bloomreport`. The game saves one itself when something impossible happens.
-- Each boss is painted by the brushes that hit it, ends with a chosen final stroke, and opens its part of the painting. Finished paintings hang in the gallery with their timelapse.
+- Title: Continue, Begin a scroll, The colour wheel, Free painting, Gallery, Settings, Quit.
+- 39 three-colour phrases, each with its own move and shape. Beaten enemies become ink that gives small buffs for a few seconds (`Colour.md`).
+- Chapter: two of three banners, General, two of three wells, River Serpent, two of three cherry trees, Moon Devourer. Three cards after each guardian and well, saved each time. The colour wheel afterwards, bought with ink (`Run.md`, `Valley.md`).
+- Guardians: the General's painted armour, prison and forbidden colour; the Serpent's coloured rushes, hardening scales and spiral; a Wolf that keeps its paint and shakes it off (`Guardians.md`).
+- The user's models are all in: girl, brush, five soldiers with their weapons, General, the Serpent's head and Tabi. The Wolf and the Serpent's body are still ours.
 
 ## Checked
-- 37 rule tests pass, among them: she never floats away in random play, a report replays byte for byte, the scroll runs left to right, winning and falling end differently.
-- The real game was driven with a simulated controller, silent: lessons, painting, a run to the end, and bug reports. None failed. Four reports replayed to the same tick and place.
-- Filmed and looked at: protection, white healing, won, lost, unfinished and free scrolls, timelapse, gallery.
-- M4 Pro, 1920 wide, army of 300: 4.0 to 4.2 ms median per frame, 5.7 at the 99th percentile (3.4 to 4.1 and 5.1 with the old models). Not measured on a mid-range PC or Steam Deck.
-- Not judged by anyone yet: how long protection should last, how much white heals, pace of the long scroll.
+- 48 rule tests pass. The real game was driven with a simulated controller, silent: lessons, painting, a run to the end, bug reports. No failures.
+- An automated player pressing random colours needs 44 to 50 s for the General, 68 to 77 s for the Serpent, 104 to 114 s for the Wolf. That is longer than before.
+- Filmed and looked at: every guardian's new moves, banners, trees, wheel, Tabi's forms and lessons, the new models.
+- M4 Pro, army of 300, while another program used about ten cores: 4.8 ms median and 6.5 at the 99th percentile at 1920 wide; 4.0 and 5.2 at 1280. Not measured on a mid-range PC or Steam Deck.
+- Not judged by anyone yet: sounds and songs, how colour combat feels, strength of buffs, wheel prices, length and difficulty of the guardians, pace of Tabi's lessons.
 
 ## Waiting for the user
-- Paintings: `Fallen` first, then `Victory` (`Share/Art/PROMPTS.md`). Everything else is delivered.
-- Sounds: their notes on 1 to 22 are in their browser only. They need to press "Copy my review" in `Share/Audio/Review.html` and paste it. Music stays as it is until theirs is ready.
-- 3D models, on the Tripo website since the credits ran out: again `Club`, `Bow`, `SerpentHead` with an open mouth; then the list at the top of `Share/Models/README.md`.
+- Play the round and say how it feels.
 - Should scrolls where she falls hang in the gallery too? Today only winning ones do.
+- 3D models, best first: Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw, then the valley (`Share/Models/README.md`).
 
 ## Next
-1. Fix what the playtest shows, then tune difficulty.
-2. Act on the sound notes.
-3. Better combat animation for the new girl. The owned packs hold none. Then the Goddess model, bosses and valley as models arrive.
-4. Optional shrine and grove, technique evolutions, button rebinding.
-5. Time it on Windows and Steam Deck.
-6. Decide the full-game scope.
+1. Fix what the playtest shows, then tune difficulty, buffs and prices.
+2. The Goddess model, then a better Wolf.
+3. Button rebinding, optional shrine and grove.
+4. Time it on Windows and Steam Deck.
+5. Decide the full-game scope: the guardians of the later worlds from the user's notes.
 
 ## Open risks
 - Long fights leave dense plants and colour; the girl can still be hard to find.
-- Wolf and Serpent are still our rough models. Soldiers have ragged sleeve edges up close, the General a few spikes at the elbow.
-- The first scroll after starting the game took 1.3 s to load once from a cold disk (0.02 s after that).
+- Banner texts sit over the guardian for a moment.
+- Soldiers have ragged sleeve edges up close, the General a few spikes at the elbow.
 - White pigment is weak on cream paper.
 - Buttons cannot be rebound yet. Saving a 4K picture freezes the screen for a moment.
 - IL2CPP Windows builds need a Windows machine.
