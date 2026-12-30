@@ -34,6 +34,9 @@ namespace BloomGame.Core
         public bool Buffed(Pigment p) => Buff[(int)p] > 0;
         /// <summary>How many strokes of a phrase mix: 1 with primaries only, 2 once secondary colours are learned, 3 with tertiary ones.</summary>
         public int Tier = 3;
+        /// <summary>The primaries in her brush, as bits (red 1, yellow 2, blue 4). Without its pigment a stroke is dry: it moves like any other and leaves nothing. Grip: the ones she can hold for a heavy stroke.</summary>
+        public int Palette = 7, Grip;
+        static bool In(int set, Pigment c) => (set >> c.Digit() - 1 & 1) != 0;
 
         // counter: after a perfect dodge the next strike is black and goes where the player points, or back at the attacker
         public Vector3 Rival; public bool RivalIsBoss; public float CounterYaw; public int KillsThisStrike; public bool Countering => Mode == HeroMode.Strike && Shown == Pigment.K; float lunge;
@@ -209,15 +212,16 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ strikes
         bool StartStrike(Pigment c, in InputFrame i, Battle b, bool surfed)
         {
-            StrikeDef d; Pigment shown; bool primary = false;
-            if (i.White && White > 0 && Grounded) { White--; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
+            StrikeDef d; Pigment shown; bool primary = false, dryStroke = false;
+            if (!In(Palette, c)) { if (!Grounded) { if (airStrike) return false; airStrike = true; } d = Grounded ? Technique(Follow(c)) : data.Strikes["Air" + c]; next = Follow(c); shown = Pigment.None; dryStroke = true; }
+            else if (i.White && White > 0 && Grounded) { White--; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
             else if (Ink > 0) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; }
             else if (!Grounded) { if (airStrike) return false; airStrike = true; d = data.Strikes["Air" + c]; shown = Tier > 1 && phraseExpire > 0 ? Pigments.Mix(last, c) : c; }
             else
             {
                 primary = true; next = Follow(c); d = Technique(next); shown = d.Pigment;
             }
-            Begin(d, c, shown, primary, i, b, surfed);
+            Begin(d, c, shown, primary, i, b, surfed); if (dryStroke) Damage = Poise = 0;
             return true;
         }
 
@@ -275,6 +279,7 @@ namespace BloomGame.Core
             {
                 var w = i; w.White = true; StartStrike(Base, w, b, false); return;
             }
+            if (Primary && In(Grip, Base) && holdT >= GameData.Ticks(r.holdMs) && Grounded) { Begin(data.Strikes["H" + Base], Base, Base, false, i, b); return; }
             if (WantsStrike) StartStrike(Wanted, i, b, false);
             else if (want == Want.Jump && Grounded) Jump(b, Vector3.zero);
             else if (into > R * .75f && i.Move.sqrMagnitude > .25f) To(HeroMode.Free);
@@ -329,6 +334,8 @@ namespace BloomGame.Core
         public void Mend(float hp, Vector3 at, Battle b) { if (Mode == HeroMode.Dead || Hp >= MaxHp) return; Heal(hp); b.Emit(EventKind.Mend, Pigment.W, at, size: hp); }
         /// <summary>The ink of a beaten soldier reaches her: five more seconds of what its colour gives.</summary>
         public void Soak(Pigment p) { if (p is not (Pigment.None or Pigment.W)) Buff[(int)p] = GameData.Ticks(data.Buff.ms); }
+        /// <summary>Stands still, whatever she was doing.</summary>
+        public void Rest() { Vel = Vector3.zero; Pos.y = 0; Grounded = true; Sprint = 0; Used(); if (Mode != HeroMode.Dead) To(HeroMode.Free); }
         public void Refresh() { Dodges = r.dodges; refill = 0; }
 
         public void Take(string card) { float before = MaxHp; Build.Take(card); Hp += MaxHp - before; }

@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BloomGame.Core
+{
+    public enum Beat : byte { Dark, Follow, Brush, Paths, Deer, Fight, Hand, Done }
+
+    /// <summary>
+    /// The First Stroke: she wakes in the dark, finds Tabi and her brush, takes back three pigments in any order, and gives a deer its colours again.
+    /// It holds what has happened and what may be pressed. A scene is a short stretch in which she acts by herself; Tabi's lines wait in Lines until Heard.
+    /// </summary>
+    public sealed class Prologue
+    {
+        public const int Lanterns = 3, Roots = 3; const int Lit = 300; const float Walk = .36f; const int All = 7;
+        public readonly Plan Plan; public readonly Queue<string> Lines = new(); public readonly List<string> Cues = new();      // Cues: what happened in this tick, for pictures and sound
+        public Beat Beat { get; private set; }
+        public int T, Got, Did;      // Got: pigments that came back to her, Did: those she has used where they belong. Bits as in Bit
+        public string Scene = ""; public int SceneT;
+        public bool Armed, Current; public Vector3 Guide, Calf; public float Lead, Seen;      // Current: the stream runs over the broken crossing. Guide: where the fox runs, Calf: the small deer. Seen: how far the walk has uncovered the land
+        public readonly int[] Light = new int[Lanterns]; public readonly float[] Cut = new float[Roots]; public bool Steady;      // Steady: the lanterns no longer go out
+        public string Hint = ""; int still, idle, wait, told, failed, dry, ran, stand; bool rode, over; int side; Vector3 dryAt, goal; float face; bool going, looks; readonly float[] miles; readonly Vector2[] path;
+
+        public Prologue(Plan p) { Plan = p; path = p.Roads[0]; miles = new float[path.Length]; for (int k = 1; k < path.Length; k++) miles[k] = miles[k - 1] + (path[k] - path[k - 1]).magnitude; Guide = On(0); }
+
+        public static int Bit(Pigment p) => p == Pigment.R ? 1 : p == Pigment.Y ? 2 : p == Pigment.B ? 4 : 0;
+        public bool Has(Pigment p) => (Got & Bit(p)) != 0; public bool Knows(Pigment p) => (Did & Bit(p)) != 0;
+        public Vector3 this[string mark] => Array.Find(Plan.Def.marks, m => m.id == mark).Pos;
+        public bool Busy => Scene != "";
+        public string Colours { get { var s = new List<string>(3); if (Has(Pigment.B)) s.Add("blue"); if (Has(Pigment.Y)) s.Add("yellow"); if (Has(Pigment.R)) s.Add("red"); return string.Join(" ", s); } }
+        public Deer Deer { get; private set; }
+
+        /// <summary>Puts her where a saved prologue goes on: beside the pool with what she had, or before the deer.</summary>
+        public void Load(int got, int did, Battle b)
+        {
+            Beat = Beat.Paths; Armed = true; Seen = 1; Got = got; Did = did; for (int k = 0; k < Lanterns; k++) Light[k] = Knows(Pigment.Y) ? Lit : 0; Steady = Knows(Pigment.Y); if (Knows(Pigment.R)) Array.Fill(Cut, 1); Current = Knows(Pigment.B); Lead = miles[^1]; Guide = On(Lead); dry = 9; b.Hero.Pos = this["brush"] + Vector3.back * 7; b.Hero.Yaw = 0; Equip(b);
+        }
+
+        void Equip(Battle b) { b.Hero.Palette = Got; b.Hero.Grip = Got & 1; b.Hero.Tier = 2; }
+
+        // ------------------------------------------------------------ what may be pressed
+        /// <summary>What the player pressed, as far as this moment allows it. In a scene she acts by herself.</summary>
+        public InputFrame Filter(InputFrame i, Battle b)
+        {
+            if (Busy)
+            {
+                var f = new InputFrame { CameraYaw = i.CameraYaw }; if (!going) return f; var to = goal - b.Hero.Pos; to.y = 0; if (to.magnitude < .12f) going = false; else f.Move = to.normalized * Mathf.Min(Walk, to.magnitude); return f;
+            }
+            if (Beat == Beat.Dark) return new InputFrame { CameraYaw = i.CameraYaw, Move = T < 150 ? Vector3.zero : i.Move * Walk };
+            if (Beat == Beat.Brush && i.Jump && Near(b, this["brush"], 3.4f)) { Play("take", b); return new InputFrame { CameraYaw = i.CameraYaw }; }
+            if (!Armed) return new InputFrame { CameraYaw = i.CameraYaw, Move = i.Move }; i.Goddess = false; if (!Has(Pigment.B)) i.HoldDodge = false; if (Got != All) i.White = false; return i;
+        }
+
+        static bool Near(Battle b, Vector3 at, float d) { at -= b.Hero.Pos; at.y = 0; return at.magnitude < d; }
+        void Say(params string[] lines) { foreach (var l in lines) Lines.Enqueue("intro." + l); }
+        void Cue(string c) => Cues.Add(c);
+        /// <summary>The line on screen has been read, or its time is over.</summary>
+        public void Heard() { if (Lines.Count > 0) Lines.Dequeue(); }
+
+        void To(Beat b) { Beat = b; T = 0; idle = 0; Hint = ""; Cue("beat"); }
+        void Play(string scene, Battle b) { Scene = scene; SceneT = 0; going = looks = false; Hint = ""; b.Hero.Rest(); Cue("scene"); }
+        void End() { Scene = ""; Cue("end"); }
+
+        /// <summary>Runs a scene to its end at once. What it changes in the world stays the same.</summary>
+        public void Skip(Battle b) { Cues.Clear(); string s = Scene; for (int n = 0; n < 6000 && Scene == s && s != ""; n++) { Lines.Clear(); SceneT++; Act(b); if (going) { b.Hero.Pos = goal; going = false; } } Lines.Clear(); }
+
+        // ------------------------------------------------------------ every tick
+        public void Step(Battle b)
+        {
+            Cues.Clear(); T++; var h = b.Hero; h.Hp = Mathf.Max(h.Hp, h.MaxHp * .35f); if (Busy) { SceneT++; Act(b); if (looks) h.Yaw = Mathf.MoveTowardsAngle(h.Yaw, face, 4); Shore(b); return; } Shore(b); idle = h.Vel.sqrMagnitude < .5f && h.Mode == HeroMode.Free ? idle + 1 : 0;
+            switch (Beat)
+            {
+                case Beat.Dark: Hint = T > 150 + 480 && idle > 200 ? "move" : ""; if (Near(b, this["tree"], 2.6f)) Play("tree", b); break;
+                case Beat.Follow: Follow(b); break;
+                case Beat.Brush: if (T == 30) Say("brush.01"); Hint = Near(b, this["brush"], 3.4f) ? "take" : ""; break;
+                case Beat.Paths: Paths(b); break;
+                case Beat.Fight: Fight(b); break;
+            }
+        }
+
+        void Follow(Battle b)
+        {
+            var h = b.Hero; float gap = Flat(Guide - h.Pos).magnitude; if (gap < 5.5f) stand = 1; else if (gap > 8.5f) stand = 0; if (stand == 1) Lead = Mathf.Min(miles[^1] + 6, Lead + Mathf.Max(7.8f, h.Vel.magnitude + 1.2f) / 60); Guide = On(Lead); Seen = Mathf.Max(Seen, Along(h.Pos) / miles[^1]); ran = h.Sprint > 90 ? ran + 1 : ran;
+            if (told == 0 && (ran >= 40 || Seen > .42f)) { told = 1; Say("follow.01"); } if (Seen > .74f && told == 1) { told = 2; Say("follow.02"); } Hint = idle > 420 ? "move" : "";
+            if (Near(b, this["brush"], 21) || Seen > .985f) { Seen = 1; Lead = miles[^1]; To(Beat.Brush); }
+        }
+
+        /// <summary>A point on the trail, and how far along it somebody is.</summary>
+        Vector3 On(float far) { int k = 1; while (k < path.Length - 1 && miles[k] < far) k++; float u = Mathf.Clamp01((far - miles[k - 1]) / Mathf.Max(.01f, miles[k] - miles[k - 1])); var p = Vector2.Lerp(path[k - 1], path[k], u); return new Vector3(p.x, 0, p.y); }
+        float Along(Vector3 at) { float best = 1e9f, far = 0; for (int k = 1; k < path.Length; k++) { float d = Plan.Segment(new Vector2(at.x, at.z), path[k - 1], path[k], out float u); if (d < best) { best = d; far = Mathf.Lerp(miles[k - 1], miles[k], u); } } return best < 14 ? far : 0; }
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        // ------------------------------------------------------------ the three pigments
+        void Paths(Battle b)
+        {
+            var h = b.Hero; if (dry < 9) { if (dry == 0 && T > 300) dry = 1; if (dry == 0) foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive) dry = 1; if (dry > 0 && ++dry == 9) Say("brush.02", "brush.03", "brush.04"); Hint = dry == 0 && T > 70 ? "swing" : ""; }
+            else Hint = "";
+            if (!Has(Pigment.B) && Near(b, this["bridge"], 2.6f)) { Play("blue", b); return; }
+            if (!Has(Pigment.R) && Near(b, this["grove"], 5)) { Play("red", b); return; }
+            if (!Has(Pigment.Y) && Near(b, this["fire"], 7)) { if (++wait == 1) { Say("yellow.01"); Cue("scatter"); } bool calm = h.Vel.sqrMagnitude < .3f && h.Grounded && h.Mode == HeroMode.Free; if (!calm && still > 20) Cue("scatter"); still = calm ? still + 1 : 0; Hint = still == 0 && wait > 150 ? "still" : ""; if (still >= 90 || wait > 420) { Play("yellow", b); return; } } else if (!Has(Pigment.Y)) { wait = Mathf.Min(wait, 1); still = 0; }
+            if (Has(Pigment.B) && !Knows(Pigment.B)) Stream(b); if (Has(Pigment.Y) && !Knows(Pigment.Y)) Lamps(b); if (Has(Pigment.R) && !Knows(Pigment.R)) Grove(b);
+            if (Did == All && Near(b, this["brush"], 15) && h.Grounded) { To(Beat.Deer); Play("deer", b); }
+        }
+
+        void Learn(Pigment p, params string[] lines) { Did |= Bit(p); Cue("did " + p); Say(lines); }
+
+        void Stream(Battle b)
+        {
+            var h = b.Hero; bool here = Near(b, this["ripple"], 24); if (!Current) { if (here) Hint = "blue"; if (Struck(b, Pigment.B, this["ripple"], 2.5f)) { Current = true; Cue("current"); } return; }
+            if (here) Hint = h.Mode == HeroMode.Surf ? "" : "surf"; int now = h.Pos.x > this["ripple"].x ? 1 : -1; bool land = Wet(h.Pos) > .3f; if (land && h.Mode != HeroMode.Surf && h.Grounded) { if (rode && now != side) { Learn(Pigment.B, "blue.02"); return; } side = now; rode = false; } if (h.Mode == HeroMode.Surf && !land) rode = true;
+        }
+
+        void Lamps(Battle b)
+        {
+            if (Near(b, this["fire"], 16)) Hint = "yellow"; int on = 0; bool lost = false; for (int k = 0; k < Lanterns; k++) if (Light[k] > 0 && !Steady && --Light[k] == 0) lost = true; if (lost) { Cue("dark"); Array.Clear(Light, 0, Lanterns); if (++failed >= 2) Steady = true; }
+            for (int k = 0; k < Lanterns; k++) if (Struck(b, Pigment.Y, this["lantern" + k], .8f) && Light[k] == 0) { Cue("lit " + k); Light[k] = Lit; for (int j = 0; j < Lanterns; j++) if (Light[j] > 0) Light[j] = Lit; } foreach (int l in Light) if (l > 0) on++; if (on < Lanterns) return; Steady = true; Learn(Pigment.Y, "yellow.02");
+        }
+
+        void Grove(Battle b)
+        {
+            if (Near(b, this["grove"], 16)) Hint = "hold"; int open = 0; for (int k = 0; k < Roots; k++) { if (Cut[k] < 1 && Struck(b, Pigment.R, this["root" + k], 1.6f)) { bool big = b.Hero.Strike.id == "HR"; Cut[k] = Mathf.Min(1, Cut[k] + (big ? 1 : .2f)); Cue((Cut[k] >= 1 ? "cut " : "nick ") + k); } if (Cut[k] >= 1) open++; } if (open == Roots) Learn(Pigment.R, "red.03");
+        }
+
+        /// <summary>Whether a stroke of this colour came down on something in this tick.</summary>
+        static bool Struck(Battle b, Pigment p, Vector3 at, float radius)
+        {
+            foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive && b.Hero.Base == p && e.Pigment != Pigment.None) { var d = Flat(at - e.Pos); float m = d.magnitude - radius; if (m < e.Size && (m < 1.4f || e.Strike.Shape == Shape.Disc || Mathf.Abs(Mathf.DeltaAngle(e.Yaw, Hero.YawOf(d))) < Mathf.Max(e.Strike.angle * .5f, 26))) return true; }
+            return false;
+        }
+
+        // ------------------------------------------------------------ water
+        /// <summary>Distance to the river, below zero in it. Planks are dry.</summary>
+        public float Wet(Vector3 at) { foreach (var m in Plan.Def.marks) if (m.kind == "deck" && Mathf.Abs(at.x - m.x) < m.radius && Mathf.Abs(at.z - m.z) < 2.6f) return 1; return Plan.River(new Vector2(at.x, at.z)); }
+
+        /// <summary>Only a stream of her own colour carries her over the river. Anyone who falls in is back on the bank with wet feet.</summary>
+        void Shore(Battle b)
+        {
+            var h = b.Hero; float w = Wet(h.Pos); if (w > .35f) { if (h.Grounded && h.Mode != HeroMode.Surf) dryAt = h.Pos; over = !h.Grounded || h.Mode is HeroMode.Surf or HeroMode.Dodge; return; } if (!h.Grounded || Current && h.Mode is HeroMode.Surf or HeroMode.Dodge) { over = true; return; }
+            if (w < -1.2f || h.Mode == HeroMode.Surf) { h.Pos = dryAt; if (over || h.Mode == HeroMode.Surf) { h.Rest(); Cue("splash"); } over = false; return; }
+            var g = new Vector3(Wet(h.Pos + Vector3.right * .3f) - Wet(h.Pos - Vector3.right * .3f), 0, Wet(h.Pos + Vector3.forward * .3f) - Wet(h.Pos - Vector3.forward * .3f)); h.Pos = g.sqrMagnitude < 1e-4f ? dryAt : h.Pos + g.normalized * (.35f - w);
+        }
+
+        // ------------------------------------------------------------ the deer
+        void Fight(Battle b)
+        {
+            var d = Deer; if (d.Dead) { if (d.Fallen > 150) { To(Beat.Hand); Calf = d.Pos; Play("hand", b); } return; } if (d.Dying) { Hint = "final"; return; }
+            Hint = d.Covered ? b.Hero.White > 0 ? "white" : "three" : T < 420 ? "mix" : d.Move?.id is "rush" && b.Hero.Ink == 0 && T < 3000 ? "dodge" : b.Hero.Ink > 0 ? "black" : "";
+        }
+
+        // ------------------------------------------------------------ scenes
+        bool At(int t) => SceneT == t;
+        /// <summary>Holds a scene at this moment until everything has been said.</summary>
+        bool Hold(int t) { if (SceneT != t || Lines.Count == 0) return false; SceneT--; return true; }
+        void Go(Vector3 to) { goal = to; goal.y = 0; going = true; looks = false; }
+        void Look(Battle b, Vector3 at) { looks = true; face = Hero.YawOf(Flat(at - b.Hero.Pos)); }
+
+        void Act(Battle b)
+        {
+            var h = b.Hero; switch (Scene)
+            {
+                case "tree":
+                    if (At(1)) Look(b, this["tree"]); if (At(60)) Cue("reach"); if (At(110)) Say("tree.01"); if (Hold(150)) return; if (At(151)) Go(this["tree"] + Flat(h.Pos - this["tree"]).normalized * 1.35f); if (At(200)) { Look(b, this["tree"]); Cue("her hand"); }
+                    if (At(250)) { Cue("touch"); Say("tree.02", "tree.03", "tree.04", "tree.05"); } if (Hold(300)) return; if (At(310)) Cue("fold"); if (At(400)) { End(); To(Beat.Follow); Lead = 7; Guide = On(Lead); } break;
+                case "take":
+                    if (At(1)) Go(this["brush"] + new Vector3(-.15f, 0, -1.15f)); if (At(70)) { h.Pos = this["brush"] + new Vector3(-.15f, 0, -1.15f); Look(b, this["brush"] + Vector3.right * .3f); Cue("grasp"); } if (At(120)) { Armed = true; Cue("loose"); Equip(b); } if (At(168)) Cue("drop"); if (At(176)) Cue("wash");
+                    if (At(300)) Cue("ways"); if (At(420)) { End(); To(Beat.Paths); Cue("save"); } break;
+                case "blue": Take(b, Pigment.B, "blue.01", this["ripple"]); break;
+                case "yellow": Take(b, Pigment.Y, null, this["fire"]); break;
+                case "red": Take(b, Pigment.R, "red.01", this["leaf"]); break;
+                case "deer":
+                    if (At(1)) { Go(this["brush"] + new Vector3(0, 0, -7)); Cue("breathe"); } if (At(150)) { Look(b, this["deer"]); Cue("rub"); } if (At(260)) Say("deer.01", "deer.02", "deer.03"); if (Hold(320)) return; if (At(330)) Cue("outline"); if (At(400)) { Go(this["deer"] + Vector3.back * 7); Say("deer.04", "deer.05", "deer.06"); } if (Hold(520)) return; if (At(520) && going) { SceneT--; return; }
+                    if (At(530)) { Look(b, this["deer"]); Cue("crane"); } if (At(560)) Cue("swell"); if (At(640)) { Cue("shed"); Shed(b); } if (At(700)) { End(); To(Beat.Fight); } break;
+                case "hand":
+                    if (At(1)) { looks = false; Look(b, Calf); } var gap = Flat(h.Pos - Calf); if (At(91) && gap.magnitude > 1.25f) { Calf += gap.normalized * (1.6f / 60); Look(b, Calf); SceneT--; return; }
+                    if (At(100)) Cue("kneel"); if (At(170)) { Cue("hand"); Say("restore.01"); } if (Hold(330)) return; if (At(340)) Cue("lift"); if (At(580)) { Scene = ""; To(Beat.Done); } break;
+            }
+        }
+
+        /// <summary>A pigment comes back to the brush: she reaches out, it climbs into the bristles, and the land remembers it.</summary>
+        void Take(Battle b, Pigment p, string line, Vector3 from)
+        {
+            if (At(1)) { Look(b, from); Cue("call " + p); if (line != null) Say(line); } if (At(60)) Cue("ribbon " + p); if (Hold(190)) return; if (At(200) && p == Pigment.R) Say("red.02"); if (At(210)) { Got |= Bit(p); Equip(b); Cue("got " + p); } if (Hold(330)) return; if (At(350)) { End(); still = wait = 0; rode = false; Cue("save"); }
+        }
+
+        void Shed(Battle b)
+        {
+            Deer = (Deer)Boss.Make(Array.Find(b.Data.Bosses, x => x.id == "deer"), this["deer"], Plan.Seed); b.Boss = Deer; b.Hero.White = 0; for (int k = 0; k < 6; k++) b.SpawnBlock(Deer.Pos + Hero.Dir(k * 60 + 30) * 3.5f, 180, "Blot 1", 1, false); Equip(b);
+        }
+    }
+}

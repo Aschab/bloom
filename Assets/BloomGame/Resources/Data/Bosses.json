@@ -1,4 +1,7 @@
 { "bosses": [
+  { "id": "deer", "hp": 1900, "poise": 1500, "reelMs": 1700, "reelPoise": 0.1, "phases": [1], "patterns": ["rush wave rush rush wave"], "moves": [
+    { "id": "rush", "windup": 1250, "active": 520, "recovery": 2300, "damage": 60 },
+    { "id": "wave", "windup": 1300, "active": 1000, "recovery": 1700, "damage": 55 } ] },
   { "id": "general", "hp": 14000, "poise": 1500, "reelMs": 1300, "reelPoise": 0.22, "mark": 0.09, "phases": [1, 0.5], "patterns": ["slash fan leap prison order", "sequence double prison leap fan order"], "moves": [
     { "id": "slash", "windup": 800, "active": 200, "recovery": 1000, "damage": 85 },
     { "id": "double", "windup": 800, "active": 800, "recovery": 1100, "damage": 80 },

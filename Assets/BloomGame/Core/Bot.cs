@@ -52,6 +52,33 @@ namespace BloomGame.Core
             return i;
         }
 
+        int road = -1, bend, stroke;
+
+        /// <summary>Plays the prologue. Order is the way through the three pigments, for example "BYR".</summary>
+        public InputFrame Dream(Prologue p, Battle b, float yaw, string order)
+        {
+            tick++; var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; if (p.Busy) return f; Vector3 To(Vector3 at) { at -= h.Pos; at.y = 0; return at; } void Go(Vector3 at) { var d = To(at); f.Move = d.normalized * Mathf.Min(1, d.magnitude); }
+            void Along(int r, bool back = false) { var l = p.Plan.Roads[r]; if (road != r) { road = r; bend = 0; } var at = l[back ? l.Length - 1 - bend : bend]; if (To(new Vector3(at.x, 0, at.y)).magnitude < 2.5f && bend < l.Length - 1) bend++; Go(new Vector3(at.x, 0, at.y)); }
+            switch (p.Beat)
+            {
+                case Beat.Dark: Go(p["tree"]); return f;
+                case Beat.Follow: Along(0); return f;
+                case Beat.Brush: Go(p["brush"]); f.Jump = tick % 30 == 0; return f;
+                case Beat.Fight:
+                    if (!(p.Deer.Covered && !p.Deer.Dying)) return Next(b, yaw); var to = To(p.Deer.Pos); if (to.magnitude > 4) { Go(p.Deer.Pos); return f; } f.Move = to.normalized * .2f; if (tick % 24 != 0) return f; if (h.White > 0) f.White = f.R = true; else switch (stroke++ % 3) { case 0: f.R = true; break; case 1: f.Y = true; break; default: f.B = true; break; } return f;
+            }
+            if (road is 2 or 4 or 6 && p.Knows(road == 2 ? Pigment.B : road == 4 ? Pigment.Y : Pigment.R)) { road++; bend = 0; } if (road is 3 or 5 or 7) { var e = p.Plan.Roads[road][^1]; if (To(new Vector3(e.x, 0, e.y)).magnitude < 3) road = -1; else { Along(road); return f; } }
+            foreach (char c in order)
+            {
+                var k = Pigments.Parse(c.ToString()); if (p.Knows(k)) continue; int way = k == Pigment.B ? 2 : k == Pigment.Y ? 4 : 6; var goal = p[k == Pigment.B ? "bridge" : k == Pigment.Y ? "fire" : "grove"];
+                if (!p.Has(k)) { if (k == Pigment.Y && To(goal).magnitude < 6) return f; if (To(goal).magnitude < 7) Go(goal); else Along(way); return f; }
+                if (k == Pigment.B) { if (!p.Current) { f.Move = To(p["ripple"]).normalized * .1f; f.B = tick % 40 == 0; } else { f.Move = Vector3.left; f.HoldDodge = h.Pos.x > -64; f.Dodge = h.Mode == HeroMode.Free && h.Pos.x > -56 && tick % 30 == 0; } return f; }
+                if (k == Pigment.Y) { for (int n = 0; n < Prologue.Lanterns; n++) if (p.Light[n] == 0) { var d = To(p["lantern" + n]); f.Move = d.normalized * (d.magnitude > 4.5f ? 1 : .1f); f.Y = d.magnitude < 5 && tick % 12 == 0; return f; } return f; }
+                for (int n = 0; n < Prologue.Roots; n++) if (p.Cut[n] < 1) { var d = To(p["root" + n]); f.Move = d.normalized * (d.magnitude > 4 ? 1 : .1f); if (d.magnitude < 5) { f.R = tick % 90 == 0; f.HoldR = tick % 90 < 70; } return f; } return f;
+            }
+            Go(p["brush"]); return f;
+        }
+
         /// <summary>Where the chapter wants the player next, or zero while there is something to fight here.</summary>
         static Vector3 Goal(Battle b, Chapter c, float nearest)
         {

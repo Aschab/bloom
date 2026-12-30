@@ -243,7 +243,7 @@ namespace BloomGame.Core
         void Finale(in InputFrame i)
         {
             finaleT++; var press = i.R ? Pigment.R : i.Y ? Pigment.Y : i.B ? Pigment.B : Pigment.None; var last = Pigment.None;
-            if (first == Pigment.None) { if (press != Pigment.None && finaleT > 20) { first = press; firstT = finaleT; } else if (finaleT > 300) last = Boss.Tint is Pigment.None or Pigment.K ? Pigment.R : Boss.Tint; }
+            if (first == Pigment.None) { if (press != Pigment.None && finaleT > 20) { first = press; firstT = finaleT; if (Boss.Patient) last = press; } else if (finaleT > 300 && !Boss.Patient) last = Boss.Tint is Pigment.None or Pigment.K ? Pigment.R : Boss.Tint; }
             else if (press != Pigment.None) last = Pigments.Mix(first, press); else if (finaleT > firstT + 48) last = first;
             if (last == Pigment.None) return;
             first = Pigment.None; finaleT = 0; Boss.Dead = true; Boss.Tint = last; Hero.Finish(last, Flat(Boss.Pos - Hero.Pos), this); Emit(EventKind.FinalStroke, last, Boss.Pos, foe: Boss.Id); Emit(EventKind.BossDown, last, Boss.Pos, foe: Boss.Id);

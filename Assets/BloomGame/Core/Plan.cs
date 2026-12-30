@@ -10,21 +10,22 @@ namespace BloomGame.Core
     [Serializable] public sealed class SpotDef { public float x, z; }
     [Serializable] public sealed class LineDef { public float width; public float[] path; }      // a river or a road: half its width, then x and z of every bend
     [Serializable] public sealed class PoolDef { public float x, z, r; }
-    /// <summary>Things strewn over the map. r: how much of the way one of size 1 blocks. gap: free ground kept towards roads and water. where: "shore" and "road" keep close to those, "water" floats on it.</summary>
-    [Serializable] public sealed class ScatterDef { public string id, where = ""; public int n; public float low = 1, high = 1, r, gap = 2; }
+    /// <summary>Things strewn over the map. r: how much of the way one of size 1 blocks. gap: free ground kept towards roads and water. where: "shore" and "road" keep close to those, "water" floats on it. around: only this far from x and z.</summary>
+    [Serializable] public sealed class ScatterDef { public string id, where = ""; public int n; public float low = 1, high = 1, r, gap = 2, x, z, around; }
 
     /// <summary>One map as written in World.json: what is fixed, and what each run may arrange anew.</summary>
     [Serializable] public sealed class ChapterDef
     {
         public string id, quest, reward = "", music = "flower"; public float halfX, halfZ, startX, startZ, questInk = 30; public int needed = 2, breath = 25; public string crowd = "", edge = "Pine";
-        public string[] colours, guards, hidden, waves = Array.Empty<string>(), arrival = Array.Empty<string>(); public int[] population; public SiteDef gate; public SpotDef[] spots, finds; public CampDef[] camps; public PropDef[] props = Array.Empty<PropDef>(); public ScatterDef[] scatter = Array.Empty<ScatterDef>(); public LineDef[] water = Array.Empty<LineDef>(), roads = Array.Empty<LineDef>(); public PoolDef[] pools = Array.Empty<PoolDef>();
+        public string[] colours = Array.Empty<string>(), guards = Array.Empty<string>(), hidden = Array.Empty<string>(), waves = Array.Empty<string>(), arrival = Array.Empty<string>(); public int[] population; public SiteDef gate; public SpotDef[] spots = Array.Empty<SpotDef>(), finds = Array.Empty<SpotDef>(); public CampDef[] camps = Array.Empty<CampDef>(); public SiteDef[] marks = Array.Empty<SiteDef>(); public PropDef[] props = Array.Empty<PropDef>(); public ScatterDef[] scatter = Array.Empty<ScatterDef>(); public LineDef[] water = Array.Empty<LineDef>(), roads = Array.Empty<LineDef>(); public PoolDef[] pools = Array.Empty<PoolDef>();
         public string paper = "F3E6CA", sun = "CB2E31"; public float night, ranks = 1; public int Index { get; set; }
     }
 
     [Serializable] public sealed class WorldDef
     {
-        public ChapterDef[] chapters;
-        public static WorldDef Parse(string json) { var w = JsonUtility.FromJson<WorldDef>(json); for (int k = 0; k < w.chapters.Length; k++) w.chapters[k].Index = k; return w; }
+        public ChapterDef[] chapters; public ChapterDef prologue;
+        public ChapterDef this[int at] => at < 0 ? prologue : chapters[at];
+        public static WorldDef Parse(string json) { var w = JsonUtility.FromJson<WorldDef>(json); for (int k = 0; k < w.chapters.Length; k++) w.chapters[k].Index = k; w.prologue.Index = -1; return w; }
     }
 
     /// <summary>A map as this run finds it. Roads, water and the guardian's place are always the same; the run's seed decides where the side quests and the hidden things are, and how the woods grew.</summary>
@@ -71,19 +72,23 @@ namespace BloomGame.Core
         {
             for (int k = 0, tries = 0; k < s.n && tries < s.n * (s.where == "water" ? 60 : 12); tries++)
             {
-                var p = new Vector2(r.Range(-Def.halfX, Def.halfX), r.Range(-Def.halfZ, Def.halfZ)); if (s.where == "water") { if (Wet(p) > -1.2f) continue; } else if (s.where != "") { var lines = s.where == "shore" ? Water : Roads; var l = lines[r.Range(0, lines.Length)]; int i = r.Range(1, l.Length); var dir = (l[i] - l[i - 1]).normalized; float wide = (s.where == "shore" ? Def.water : Def.roads)[Array.IndexOf(lines, l)].width; p = l[i] + new Vector2(dir.y, -dir.x) * ((r.Value < .5f ? 1 : -1) * (wide + r.Range(.3f, s.gap))); if (Mathf.Abs(p.x) > Def.halfX || Mathf.Abs(p.y) > Def.halfZ) continue; if (s.where == "shore" && Wet(p) < 0) continue; }
+                var p = s.around > 0 ? Around(s, ref r) : new Vector2(r.Range(-Def.halfX, Def.halfX), r.Range(-Def.halfZ, Def.halfZ)); if (s.where == "water") { if (Wet(p) > -1.2f) continue; } else if (s.where != "") { var lines = s.where == "shore" ? Water : Roads; var l = lines[r.Range(0, lines.Length)]; int i = r.Range(1, l.Length); var dir = (l[i] - l[i - 1]).normalized; float wide = (s.where == "shore" ? Def.water : Def.roads)[Array.IndexOf(lines, l)].width; p = l[i] + new Vector2(dir.y, -dir.x) * ((r.Value < .5f ? 1 : -1) * (wide + r.Range(.3f, s.gap))); if (Mathf.Abs(p.x) > Def.halfX || Mathf.Abs(p.y) > Def.halfZ) continue; if (s.where == "shore" && Wet(p) < 0) continue; }
                 else if (Wet(p) < s.gap || Off(p) < s.gap) continue; float size = r.Range(s.low, s.high), block = s.r * size; if (!Free(p, block)) continue; bool clear = true; if (block > 0) foreach (var o in props) if (o.r > 0 && (new Vector2(o.x, o.z) - p).magnitude < o.r + block + 2.2f) { clear = false; break; } if (!clear) continue;
                 props.Add(new PropDef { id = s.id, x = p.x, z = p.y, yaw = r.Range(0f, 360f), s = size, r = block }); k++;
             }
         }
 
+        static Vector2 Around(ScatterDef s, ref Rng r) { var d = Hero.Dir(r.Range(0f, 360f)) * (s.around * Mathf.Sqrt(r.Value)); return new Vector2(s.x + d.x, s.z + d.z); }
+
         bool Free(Vector2 p, float block)
         {
-            foreach (var s in Sites) if ((new Vector2(s.x, s.z) - p).magnitude < (block > 0 ? s.radius + block + 2 : 3)) return false; foreach (var c in Def.camps) if (block > 0 && (new Vector2(c.x, c.z) - p).magnitude < 9) return false; return block == 0 || (new Vector2(Def.startX, Def.startZ) - p).magnitude > 12;
+            foreach (var s in Sites) if ((new Vector2(s.x, s.z) - p).magnitude < (block > 0 ? s.radius + block + 2 : 3)) return false; foreach (var m in Def.marks) if ((new Vector2(m.x, m.z) - p).magnitude < m.radius + block) return false; foreach (var c in Def.camps) if (block > 0 && (new Vector2(c.x, c.z) - p).magnitude < 9) return false; return block == 0 || (new Vector2(Def.startX, Def.startZ) - p).magnitude > 12;
         }
 
         /// <summary>Distance to the water, below zero inside it.</summary>
         public float Wet(Vector2 p) { float d = Along(p, Water, Def.water); foreach (var o in Def.pools) d = Mathf.Min(d, (new Vector2(o.x, o.z) - p).magnitude - o.r); return d; }
+        /// <summary>The same for running water only.</summary>
+        public float River(Vector2 p) => Along(p, Water, Def.water);
         /// <summary>Distance to the nearest road, below zero on it.</summary>
         public float Off(Vector2 p) => Along(p, Roads, Def.roads);
         static float Along(Vector2 p, Vector2[][] lines, LineDef[] defs) { float d = 1e9f; for (int k = 0; k < lines.Length; k++) for (int i = 1; i < lines[k].Length; i++) d = Mathf.Min(d, Segment(p, lines[k][i - 1], lines[k][i], out _) - defs[k].width); return d; }

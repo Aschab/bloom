@@ -41,7 +41,7 @@ namespace BloomGame.Core
             foreach (var e in b.Events)
                 switch (e.Kind)
                 {
-                    case EventKind.StrikeActive:
+                    case EventKind.StrikeActive when e.Pigment != Pigment.None:
                         strikeId = e.StrikeId; strikeMark = Marks.Count;
                         Marks.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Shape = e.Strike.Shape, Pos = Flat(e.Pos), Yaw = e.Yaw, Reach = e.Size, Angle = e.Strike.angle, Weight = 24 }); break;
                     case EventKind.StrikeHit when e.StrikeId == strikeId && strikeMark >= 0:

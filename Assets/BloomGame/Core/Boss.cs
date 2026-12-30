@@ -73,10 +73,14 @@ namespace BloomGame.Core
         /// <summary>What Tabi could say about this moment, or null. The texts are "tip.{boss}.{advice}".</summary>
         public virtual string Advice => null;
         protected virtual float Leash => 26;
+        /// <summary>Whether a blow that takes the last of its strength ends the fight.</summary>
+        protected virtual bool Yields(Battle b, Pigment tint) => true;
+        /// <summary>The last stroke waits for the player as long as it takes, and one colour is enough.</summary>
+        public virtual bool Patient => false;
 
         protected Boss(BossDef d, Vector3 home, uint seed) { Def = d; Hp = d.hp; Poise = d.poise; Pos = Home = home; rng = new Rng(seed); }
 
-        public static Boss Make(BossDef d, Vector3 home, uint seed) => d.id switch { "general" => new General(d, home, seed), "serpent" => new Serpent(d, home, seed), "wolf" => new Wolf(d, home, seed), _ => throw new ArgumentException(d.id) };
+        public static Boss Make(BossDef d, Vector3 home, uint seed) => d.id switch { "general" => new General(d, home, seed), "serpent" => new Serpent(d, home, seed), "wolf" => new Wolf(d, home, seed), "deer" => new Deer(d, home, seed), _ => throw new ArgumentException(d.id) };
 
         public void Step(Battle b)
         {
@@ -128,7 +132,7 @@ namespace BloomGame.Core
         /// <summary>False when this was the end of a phase or of the fight.</summary>
         protected bool Lose(Battle b, float hp, Pigment tint, int how)
         {
-            Hp -= hp; Flash = 7; Tint = tint; b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: hp, count: how);
+            Hp -= hp; Flash = 7; Tint = tint; if (Hp <= 0 && !Yields(b, tint)) { Hp = 1; b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: hp, count: how); return false; } b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: hp, count: how);
             if (Hp <= 0) { Hp = 0; Dying = true; b.Hazards.Clear(); Hush(); b.Emit(EventKind.FinalOffer, tint, Pos, foe: Id); return false; }
             if (Phase + 1 >= Def.phases.Length || Share >= Def.phases[Phase + 1]) return true; Phase++; at = 0; b.Hazards.Clear(); Hush(); if (Broken == 0) Finish(70); b.Emit(EventKind.BossPhase, tint, Pos, foe: Id, count: Phase); return false;
         }
