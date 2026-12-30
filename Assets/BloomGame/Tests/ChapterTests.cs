@@ -70,19 +70,19 @@ namespace BloomGame.Tests
 
         [Test] public void TabiStopsForEachThingOnceAndWaitsForTheRightButton()
         {
-            var known = new List<string>(); var english = Load("English.csv"); var stops = new List<string>(); int from = 0; var pupil = new Bot(); bool Said(string key) => english.Contains("\n" + key + ",");
+            var known = new List<string>(); var english = Load("English.csv"); var stops = new List<string>(); int from = 0, last = -999; var pupil = new Bot(); bool Said(string key) => english.Contains("\n" + key + ",");
             for (int chapter = 0; chapter < 3; chapter++)
             {
                 var b = new Battle(Data(), 4); var c = new Chapter(Map(chapter, 4)); c.Enter(b); var t = new Teacher(known, new List<string>()); float yaw = 0;
                 for (int k = 0; k < 60 * 60 * 14 && !c.Finished; k++)
                 {
                     if (t.Now != null) { Assert.IsTrue(Said("learn." + t.Now.Id), t.Now.Id); Assert.IsTrue(Said("learn." + t.Now.Id + ".text"), t.Now.Id); Assert.IsTrue(t.Now.Told || Said("learn." + t.Now.Id + ".try"), t.Now.Id); } if (t.Tip != null) { Assert.IsTrue(Said(t.Tip), "no text for " + t.Tip); Assert.IsTrue(Said(t.Tip.Replace("tip.", "tip.title.")), "no title for " + t.Tip); }
-                    if (t.Reading) { stops.Add(t.Tip ?? t.Now.Id); Assert.IsFalse(t.Offer(new InputFrame { R = true, Dodge = true }), "the card closed by itself"); t.Read(); Assert.IsFalse(t.Reading); continue; }
+                    if (t.Reading) { stops.Add(t.Tip ?? t.Now.Id); Assert.IsTrue(t.Tip != null || t.Now.Here || t.Now.Moment != null || k - last > 50, stops[^1] + " came right after another card"); last = k; Assert.IsFalse(t.Offer(new InputFrame { R = true, Dodge = true }), "the card closed by itself"); t.Read(); Assert.IsFalse(t.Reading); continue; }
                     var i = pupil.Learn(t, b, yaw, c); yaw = i.CameraYaw == yaw ? Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f) : i.CameraYaw; i.CameraYaw = yaw;
                     if (t.Holding) { Assert.IsFalse(t.Offer(new InputFrame { CameraYaw = yaw }), t.Now.Id + " let an empty input through"); if (!t.Offer(i)) continue; }
                     b.Events.Clear(); b.Step(i); c.Step(b); t.Step(b, c); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); b.Hero.Take(b.Build.Offer(c.Reward(s), c.RewardSeed(s))[0]); }
                 }
-                CollectionAssert.AllItemsAreUnique(stops.Skip(from), "a card opened twice in one chapter"); from = stops.Count;
+                CollectionAssert.AllItemsAreUnique(stops.Skip(from), "a card opened twice in one chapter"); from = stops.Count; last = -999;
             }
             Debug.Log("Tabi taught " + string.Join(" ", known) + "; stopped for " + string.Join(" ", stops)); CollectionAssert.AllItemsAreUnique(known); CollectionAssert.AreEqual(Teacher.Basics, known.Take(2)); CollectionAssert.IsSubsetOf(new[] { "dodge", "black", "smoke", "banner", "ink", "mix", "well", "third", "tree" }, known);
         }

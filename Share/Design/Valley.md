@@ -3,15 +3,36 @@
 World X east, Z north. Build 240 × 200 m around origin. South entrance (0,-88), low unobstructed banks along x ±38. North lake radius 35 centred (0,60). Provide three 12 m approaches to central bridge, two bypasses around each well, one 18 m uninterrupted surf line south to lake. Towers and bamboo fade near camera. Place encounter anchors from Data/Field.json. Show next two required marks on map immediately. Optional subjects appear within 45 m. Return player to last safe anchor if outside boundary for 1 s. Preserve hypothesis of scale until controller runs measure travel.
  
 ## In the game now
-Where this section and the brief below differ, this section is right. Layout, waves and population live in `Assets/BloomGame/Resources/Data/Valley.json`.
-- Order: arrival at the south, **two of three war banners**, General at the bridge, **two of three wells**, Serpent at the river as soon as one well is restored, **two of three sleeping cherry trees**, Wolf at the lake.
-- These small tasks teach the colours the next fight uses. Banners are red, yellow and blue. Wells are orange (west), purple (east) and green (south). Trees are teal, amber and magenta.
-- **Banners** and **trees** are painted while their guards fight back. Three strokes of the right colour are enough; any other colour works too, only slower. A **well** is filled the same way once its waves are beaten, or slowly by standing in the ring.
-- Banners and trees heal 8% and give 30 ink, wells heal 30%. The third banner and the third tree are optional and help in the fight that follows: the General arrives without his helmet, and Sumi meets the Wolf with one more white charge.
-- A well has five waves. The next wave comes when 3 soldiers are left, and the last one also ends at 3.
-- Every cleared place gives one choice of three cards and saves the run. After a defeat the player may try again from the last cleared place, with cards and strokes kept. This is on purpose more lenient than the brief.
-- Roofs, trees and gates open up when they hide Sumi. Plants bow around her.
-- Not built yet: shrine, grove, idle reinforcement files from open wells, "explore or enter" choice before the lake.
+Where this section and the brief below differ, this section is right. The valley is now three maps, one per guardian. Everything about them is in `Assets/BloomGame/Resources/Data/World.json`; `Core/Plan.cs` lays them out.
+
+| | The Banner Pass | The Dry River | The Sleeping Lake |
+|---|---|---|---|
+| Size | 244 x 224 m | 280 x 252 m | 304 x 276 m |
+| Look | warm paper, tents, castle gate | pale mist, water, reeds, bamboo | night, moon, cedars, wide lake |
+| To do, two of three | paint war banners (red, yellow, blue) | win and fill inkwells (orange, purple, green) | wake cherry trees (teal, amber, magenta) |
+| What shows the way | coloured smoke from their signal fires | dark veins of ink in the ground | petals drifting on the wind |
+| Guardian | General: red smoke at the gate | Serpent: mist over the basin | Wolf: a pillar of moonlight |
+| Own minions | War Drummer | Kappa, Toad | Shadow Wolf, Lantern Ghost |
+
+- **Every run is laid out anew.** The three quests take three of eight possible places, the hidden things five to seven of ten to twelve. The same seed always gives the same map.
+- **No arrows, no distances.** The top of the screen says what to do and what to look for, for nine seconds after it changes; the pause menu repeats it. After about 75 seconds without progress Tabi turns into the lantern and leads the way.
+- **Hidden things**, all opened with any stroke: a *jar* holds ink and a colour buff, a *shrine* heals half and gives a white charge, a *scroll* offers a card.
+- Three strokes of the right colour are enough for a banner or tree; any other colour works too, only slower. A well is filled the same way once its three waves are beaten, or slowly by standing in the ring. The next wave comes when 3 soldiers are left.
+- Banners and trees heal 8%, wells 30%. The third one is optional and helps in the fight that follows: the General arrives without his helmet, and Sumi meets the Wolf with one more white charge.
+- When the second tree wakes, a masterpiece is offered, so that it helps against the Wolf.
+- Camps are asleep until she comes near, and only those around her exist. That keeps a big map as cheap as a small one.
+- Every cleared place saves the run. After a defeat the player may try again from the last one, with cards and strokes kept.
+
+**Enemies.** Everywhere: Ashigaru and *Ink Blots*, small drops that jump at her and die from one stroke. Numbers are in `Enemies.csv`.
+- *War Drummer* (pass): hurts nobody, but his beat makes everyone around him faster. Beat him first.
+- *Kappa* (river): curls up and rolls in a long line, then sits dizzy.
+- *Toad* (river): big and heavy, leaps on the place where she stands. The ring shows where it lands.
+- *Shadow Wolf* (lake): circles quickly and pounces from the side.
+- *Lantern Ghost* (lake): floats close and bursts. Beaten in time, it does not.
+- The Parasol belongs to the pass, the Tengu to the pass, the Oni to the lake.
+
+## The guardians as a long tutorial
+The user's idea, and the plan: these three chapters teach. The General teaches single colours and the counter, the Serpent mixtures and jumping, the Wolf three-colour phrases. The real challenge starts after them, with guardians that ask for everything at once (`World.md`).
 
 ## Objective state machine
 Hidden → available → engaged → resolved → claimed. Entry inside radius starts. Leaving suspends local progress and resets active enemy positions after 20 s without damage. Never reset completed waves or issue duplicate rewards. Once a well is claimed, adjacent forces may threaten it but never revoke it.

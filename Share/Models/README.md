@@ -5,7 +5,7 @@ In order of how much each one improves the game.
 - **In the game:** Girl, Brush (our own bristles), Ashigaru, Spear, Umbrella, Oni, Crow, CrowWing (Tripo made a whole crow, we use its two wings), General, Katana.
 - **Good, waiting for a use:** Goddess, Fan, Wolf (plain, without the hollow in the chest; ours stays for now).
 - **From the second delivery (`New/`), in the game:** Bow, Club, SerpentHead (came without colour, so its paint is copied from your pictures; the jaw, tongue and lower teeth open and close) and the eight forms of Tabi. A file in `New/` wins over an older one with the same name.
-- **Still to make, best first:** Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw, then the valley in part 6.
+- **Still to make, best first:** the six small enemies in part 5b (ours are rough), Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw, then the valley in part 6.
 
 ## How to work
 1. **Pictures give better results than words.** The concept art is already cut into views in `Reference/`. They are small, so first ask your image AI to redraw them large and clean with the *picture prompt*, using our view as the reference image.
@@ -88,6 +88,18 @@ The umbrella is a man holding a parasol in the game today. Your concept, a float
 | `SerpentTail` | `Serpent` | dragon tail tip ending in a fan of white and blue water-like fins, straight |
 | `SerpentClaw` | `Serpent` | dragon foreleg with four curved claws, pale blue scales, white fur at the elbow |
 | `Wolf` | `../Art/GirlBlue.png` | giant majestic white wolf standing straight on four separate legs, head raised, mouth slightly open, thick pointed fur in large clumps, dark grey back, red eyes, dark round hollow with a gold rim in the chest |
+
+## 5b. The new small enemies
+Seen by the dozen and mostly from above, so the outline matters more than detail. Pictures of our rough versions: `Reference/Minions.png`. Keep the size and the pose, change the look as you like.
+| File | Tripo prompt |
+|---|---|
+| `Blot` | small round drop of black ink with two white round eyes, tiny pointed tail on top, two stubby feet, glossy, cute and mischievous |
+| `Drummer` | stocky Japanese war drummer in T-pose, dark armor, straw hat, headband, empty hands |
+| `TaikoDrum` | round red Japanese taiko drum with gold studs and rope, one drum only; he carries it in front of his belly |
+| `Kappa` | chubby Japanese kappa river spirit in T-pose, turtle shell on the back, water dish on the head with a ring of hair, short beak, green skin, webbed hands |
+| `Toad` | huge fat warty toad sitting, wide mouth, small eyes, rope belt with paper charms, dark green and purple |
+| `ShadowWolf` | lean wolf made of black ink standing on four separate legs, ragged brush-stroke fur, white eyes, mouth slightly open |
+| `Chochin` | haunted Japanese paper lantern, torn open like a mouth with a long tongue, one big eye, wooden top and bottom ring |
 
 ## 6. The valley
 | File | Tripo prompt |

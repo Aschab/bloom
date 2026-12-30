@@ -27,3 +27,7 @@ Dialogue priority story > tutorial > chatter. Pin lines to a safe margin with sp
  
 ## Nonverbal score
 Original instrumental layers only. Workshop dry brush and sparse plucked notes. Valley bed is bamboo wind and water, add low drums at first well, string tremolo as river rises and wide resonant percussion at eclipse. Crossfade layers at phrase boundaries without scheduling combat to music. R wood impact, G reed crack, B water sweep, M echo, Y bell, C whirl, K brief silence, W breath of air. Prioritise threats over score, duck music 4 dB for major attacks. Aggregate fodder impacts per 60 ms window. Separate master, music, environment, combat, narrative cue and UI buses. Provide optional visual sound-direction markers. No vocal stems or music in default share exports.
+
+## In the game now
+- No arrows or distances to a goal. The aim is one line, what to look for a smaller one below it, shown for nine seconds when it changes.
+- Lesson cards stop the game, show a clip and wait (`Tabi.md`). Everything is readable at 1280x800 and works with a controller.

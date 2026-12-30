@@ -8,6 +8,9 @@ The artist can imagine every consequence before she makes a mark. To recover sur
 - Across subsequent runs collect seven guardian sketches, one per distinct win. Offer at least one unseen landscape at each fork while possible. Once complete, the workshop presents the optional Empty Canvas. No reset or power gate.
 - Epilogue. The Goddess copies the player's three most used techniques by saved counts, stable ID ties. Begin with immaculate geometric versions. Under half HP replay the player's own imperfect marks behind her. At one HP both lower their brushes. Present story.first over the archived work, then story.reveal and story.end. A loss returns to workshop with immediate retry. Credits roll through prior works with skip. A blank starter remains available forever. Keep all progress.
  
+## Order
+The Valley's three guardians are the long tutorial (`Valley.md`). The worlds below are where the real challenge starts: each guardian asks for all twelve colours, the counter, the jump and the surf together, and each world brings two or three minions of its own beside the ink blots.
+
 ## Expansion atlas
 | Landscape and influence | Two subjects and player control | Guardian and challenge | Composition |
 |---|---|---|---|

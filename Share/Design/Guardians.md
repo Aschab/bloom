@@ -10,6 +10,7 @@ Where this section and the rest differ, this section is right. Health, timing, d
 **Rules for every guardian**
 - Any colour does 100%. A fitting colour does 150%. The perfect answer does 250% and shakes its poise. Only a colour it has hardened against does less (60%).
 - Nobody has to know colour theory. What fits is always shown: on the armour, above the head or under the health bar, and a mixture shows the two colours it is made of. Tabi explains it the first time, and again to somebody who struggles.
+- Each guardian calls its own minions: the General a War Drummer with his spearmen, the Serpent Kappas, the Wolf Shadow Wolves with its howl.
 - Moments that ask for a colour are short, announced, and always have another way out.
 - Warnings on the ground: red means dodge, orange with rolling lines can be jumped, blue is a mirrored attack.
 - A counter makes any guardian reel: it drops its move, stands open for a little over a second and loses about a fifth of its poise.

@@ -3,12 +3,13 @@ One chapter is one coherent painting. Start with Scarlet Crescent, Awakening Spr
  
 ## In the game now
 Where this section and the rest differ, this section is right.
-- One chapter. General, wells and Serpent each offer three cards, chosen with the battle paused. The General teaches secondary colours and the Serpent tertiary ones (`Colour.md`). Wells offer one evolution for each primary colour. The offer is saved before it is shown, so leaving and returning never rerolls it.
-- **Ink** is what beaten enemies leave. It is kept between runs, also after a fall. Each banner and tree gives 30 more. Free painting earns none.
-- **The colour wheel** opens after each chapter and from the title. Each of the twelve colours has a boost with three ranks (80, 160, 280 ink for a primary, about 20% and 50% more for secondary and tertiary ones) and two variations (220, 260 or 300), of which one is in use. Changing between owned variations is free.
+- Three chapters make one run: the pass, the river, the lake (`Valley.md`). The General, each well and the Serpent offer three cards, chosen with the battle paused, and so do hidden scrolls. Two woken trees offer a masterpiece. The General teaches secondary colours and the Serpent tertiary ones (`Colour.md`). Wells offer techniques, the Serpent an evolution. The offer is saved before it is shown, so leaving and returning never rerolls it.
+- One painting is made of all three chapters. She enters the next one with at least 80% health.
+- **Ink** is what beaten enemies leave. It is kept between runs, also after a fall. A banner gives 30 more, a well 40, a tree 50, and a hidden jar twice as much. Free painting earns none.
+- **The colour wheel** opens between two chapters, after the last one and from the title. Each of the twelve colours has a boost with three ranks (80, 160, 280 ink for a primary, about 20% and 50% more for secondary and tertiary ones) and two variations (220, 260 or 300), of which one is in use. Changing between owned variations is free.
 - **What the hand remembers** (900, then 1800 ink) lets every new scroll start with secondary, then tertiary colours.
 - Everything together costs 18 690 ink. Prices and effects are in `Resources/Data/Wheel.json`; the rules in `Core/Wheel.cs`.
-- Not built yet: Inspiration, replacing cards at a cap, Masterpieces, difficulty levels.
+- Not built yet: Inspiration, replacing cards at a cap, difficulty levels.
 
 ## Rewards
 No kill XP. Each objective issues one idempotent reward keyed by run, chapter and objective ID. Bank offers without interrupting combat. Resolve oldest first at player request or before guardian. Freeze simulation while choosing. Save offer IDs before showing. Reopening never rerolls. Use a separate seeded random stream per reward. Draw distinct eligible options without replacement. If fewer than three remain, offer heal 20% or add one white as fallback. No unwanted auto-replacement.

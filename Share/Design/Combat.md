@@ -45,7 +45,12 @@ A colour adds one stroke to the phrase; the strike is the one named after the ph
 ## Special actions
 White costs one. R Falling Heaven deals 540 within 8 m, Y Sacred Garden pulls 12 m inward for 3 pulses of 115, B White Dragon travels 20 m hitting once for 400 in 3 m radius. Start 0.15 s, resolve over 0.6 s, recover 0.25 s. Immune during active only. Black consumes token. R Sever deals 280 in 8 m cone and breaks guards, Y Bind deals 140 within 9 m and roots for 2 s, B Vanish pierces 12 m for 215 after 0.25 s. Start 0.08 s, active 0.3 s, recovery 0.2 s. Air black plunges to ground then applies same effect. Ink and white do not overwrite primary memory. Every soldier a white stroke beats returns 4 health, a giant 35: drops of light fly back to her.
  
-Three white charges enable Goddess. Spend all on activation. For 15 gameplay seconds retain moveset, +40% reach and +35% damage, ground glide with teleport dodge using same invulnerability. No charge gain or re-entry until end. One 10 m seal burst for 400, visual stamp once. End on death without burst. Seal never overrides chosen boss finish.
+**The Goddess** is the answer to a guardian or a crowd that is too much. She costs all three white charges and lasts 15 seconds:
+- Rising heals 35% and strikes everything within 15 m.
+- **Every stroke holds every colour**: armour, scales, cages and forbidden colours give way.
+- **Strokes fly on** for 12 m with 45% of their damage. Reach +40%, damage +35%.
+- **Everyone she beats heals her** by 14, she takes only 35% of any damage, and nothing throws her over.
+- No white is earned until she is done. The bar in the middle shows what she gives and the seconds left. When three charges are ready, they pulse with the button beside them.
  
 ## Reactions
 Sumi 1000 HP. Hit grants 0.45 s immunity. No repeated stun within 0.8 s. Fodder launch 1 s, drag 0.35 s, knockback 6 m. First two bodies struck by a launched target take 30 damage, no recursion. Poise breaks for 1.2 s then refills, bosses expose a weak point instead. Hit-stop once per swing, 25/55/80 ms light/heavy/finisher, 100 ms counter. Use presentation clock, cap total at 120 ms per 500 ms. Simulation timers and enemy strikes freeze together. Reduced impact mode disables camera impulse.

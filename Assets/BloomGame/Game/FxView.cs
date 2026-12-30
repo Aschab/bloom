@@ -24,7 +24,7 @@ namespace BloomGame
             var ps = new GameObject(name).AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var m = ps.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 3200; m.gravityModifier = gravity; m.playOnAwake = false; m.loop = true;
             var e = ps.emission; e.enabled = false; var s = ps.sizeOverLifetime; s.enabled = true; s.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .5f), new Keyframe(.12f, 1), new Keyframe(1, 0)));
-            var r = ps.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
+            var r = ps.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.maxParticleSize = .07f;      // nothing that drifts past the camera may hide the fight
             if (stretch) { r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = .028f; r.lengthScale = 1; }
             else { var n = ps.noise; n.enabled = true; n.strength = .9f; n.frequency = .5f; var ro = ps.rotationOverLifetime; ro.enabled = true; ro.z = new ParticleSystem.MinMaxCurve(-4, 4); }
             ps.Play(); return ps;

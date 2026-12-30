@@ -36,6 +36,8 @@ namespace BloomGame.Core
         public bool News; int t, done, pause = 20, praise, clock, tipT, calm; float walked, turned, surfed, lastYaw; Vector3 lastPos;
 
         public bool Knows(string id) => known.Contains(id);
+        /// <summary>Still to be taught, and not put off for a while.</summary>
+        bool Due(string id) => !Knows(id) && !(later.TryGetValue(id, out int at) && clock < at);
         bool Ready => Array.TrueForAll(Basics, Knows);
 
         public Teacher(List<string> alreadyKnown, IList<string> lostTo)
@@ -88,13 +90,13 @@ namespace BloomGame.Core
             clock++; var h = b.Hero; walked += Flat(h.Pos - lastPos) is var m && m < 1 ? m : 0; lastPos = h.Pos; turned += Mathf.Abs(Mathf.DeltaAngle(lastYaw, b.CameraYaw)); lastYaw = b.CameraYaw; if (h.Mode == HeroMode.Surf) surfed++; if (calm > 0) calm--;
             bool polite = !Ready, hold = !Knows("move"), changed = b.Peaceful != polite || c != null && c.Wait != hold; b.Peaceful = polite; if (c != null) c.Wait = hold; if (!Knows("black") && h.Hp < h.MaxHp * .5f && h.Mode != HeroMode.Dead) { h.Hp = h.MaxHp * .5f; changed = true; }
             if (praise > 0 && --praise == 0) Learned = null; if (Frozen || h.Mode == HeroMode.Dead) return changed;
-            bool urgent = Ready && (!Knows("dodge") && Now?.Id != "dodge" && Incoming(b) || !Knows("black") && Now?.Id != "black" && black.When(b, c)), here = false; if (Ready && !urgent) foreach (var l in Lessons) here |= l.Here && Now != l && !Knows(l.Id) && !(later.TryGetValue(l.Id, out int w) && clock < w) && l.When(b, c);
+            bool urgent = Ready && (Due("dodge") && Now?.Id != "dodge" && Incoming(b) || Due("black") && Now?.Id != "black" && black.When(b, c)), here = false; if (Ready && !urgent) foreach (var l in Lessons) here |= l.Here && Now != l && Due(l.Id) && l.When(b, c);
             if ((urgent || here) && Now is { Here: false } && (Now.Moment == null || here && b.Hero.Ink == 0 && Foes(b, 9) == 0)) { later[Now.Id] = clock + 300; Now = null; pause = 0; }      // a blow or a place does not wait for the end of another lesson
             if (Now != null) { Progressing(b, c); return changed; } if (tipT > 0) { if (--tipT == 0 || b.Boss is not { Dead: false, Dying: false }) { tipT = 0; Tip = null; pause = Gap / 2; } return changed; } if (pause > 0) { pause--; if (!urgent && !here) return changed; }
             if (b.Boss is { Dead: false } boss) { if (!boss.Dying) Advise(b, boss); if (Tip != null) return changed; }
             foreach (var l in Lessons)
             {
-                if (Knows(l.Id) || later.TryGetValue(l.Id, out int at) && clock < at || polite && Array.IndexOf(Basics, l.Id) < 0 || b.Boss is { Dead: false } && l.Id is not ("dodge" or "black" or "goddess") || !l.When(b, c)) continue;
+                if (!Due(l.Id) || (urgent || here) && !l.Here && l.Moment == null || polite && Array.IndexOf(Basics, l.Id) < 0 || b.Boss is { Dead: false } && l.Id is not ("dodge" or "black" or "goddess") || !l.When(b, c)) continue;
                 Now = l; Progress = 0; Reading = true; Learned = null; praise = 0; if (!read.Add(l.Id) && !l.Told) Read(); break;      // the card opens once; after that a reminder is enough
             }
             return changed;
@@ -108,7 +110,7 @@ namespace BloomGame.Core
             bool basic = Array.IndexOf(Basics, Now.Id) >= 0; if (basic ? false : t > (Now.Id == "dodge" ? 900 : Now.Id == "black" ? 150 : Patience)) { later[Now.Id] = clock + (Now.Moment != null ? 60 : Again); Now = null; pause = 30; }
         }
 
-        void Learn(string id, bool well) { known.Add(id); News = true; if (well) { Learned = id; praise = 70; } Now = null; pause = Array.IndexOf(Basics, id) >= 0 ? 50 : id == "dodge" ? 0 : Gap; }
+        void Learn(string id, bool well) { known.Add(id); News = true; if (well) { Learned = id; praise = 70; } Now = null; pause = Array.IndexOf(Basics, id) >= 0 ? 50 : id == "dodge" ? 60 : Gap; }
 
         /// <summary>Hints about a guardian: what it is doing now, the first time it does it; how to avoid what has hurt her twice; and all of it again for someone who fell to it before.</summary>
         void Advise(Battle b, Boss boss)
