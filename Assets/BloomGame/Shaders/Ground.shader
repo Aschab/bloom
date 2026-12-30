@@ -16,14 +16,8 @@ Shader "BloomGame/Ground"
             #include "Common.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_BloomPaint); SAMPLER(sampler_BloomPaint); float4 _BloomPaintArea;       // half size, texel
-            float4 _BloomWash[4]; float _BloomWorld;                                          // restored wells: x, z, radius, pigment
-
-            // Distance to the water of the valley: river, stream, pool and lake. Valley.cs has the same curves.
-            float Shore(float2 w)
-            {
-                float river = abs(w.y + 50 + 10 * sin(w.x * .03)) - 6.5, stream = max(abs(w.x - 30 * sin((w.y - 6) * .055)) - 4, max(-50 - w.y, w.y - 62));
-                float pool = length(w - float2(0, 6)) - 16, lake = length((w - float2(0, 62)) * float2(1, 1.2)) - 30; return min(min(river, stream), min(pool, lake)) + (Fbm(w * .21) - .5) * 4;
-            }
+            TEXTURE2D(_BloomLand); SAMPLER(sampler_BloomLand); float _BloomLandHalf;           // distance to water, road and the nearest vein, then which vein and how far along it
+            float4 _BloomWash[4], _BloomVeins[4];                                             // restored wells: x, z, radius, pigment. Their veins: how much has filled, pigment, length
 
             float3 Water(float2 w, float3 paper, float d)
             {
@@ -49,7 +43,19 @@ Shader "BloomGame/Ground"
                     float4 s = _BloomWash[k]; if (s.z <= .1) continue; float r = distance(w, s.xy) + (Fbm(w * .11 + k * 9) - .5) * 20, in_ = smoothstep(s.z, s.z - 5, r), rim_ = exp(-pow((r - s.z + 1.5) * .7, 2)); float3 pig = _BloomPigments[(uint)s.w].rgb;
                     paper = lerp(paper, paper * lerp(1, pig * 1.25 + .12, .62), in_ * (.50 + .35 * smoothstep(.35, .7, wash))); paper *= 1 - rim_ * .16 * (1 - pig);
                 }
-                float shore = _BloomWorld > .5 ? Shore(w) : 100; if (shore < 1.2) paper = Water(w, paper, shore);
+                float4 land = SAMPLE_TEXTURE2D_LOD(_BloomLand, sampler_BloomLand, w / (_BloomLandHalf * 2) + .5, 0); float shore = land.x + (Fbm(w * .21) - .5) * 4, road = land.y + (Fbm(w * .33 + 5) - .5) * 3.2;
+                if (road < 1.4 && shore > -.5)      // trodden earth: a dry wash with ruts, and a broken line where the brush stopped
+                {
+                    float on = smoothstep(.9, -.7, road), rut = smoothstep(.52, .70, Noise(w * float2(1.7, 1.7) + Noise(w * .4) * 3)), pebble = smoothstep(.80, .86, Noise(w * 3.3)); paper = lerp(paper, paper * float3(.83, .765, .68), on * (.72 + .28 * wash)); paper *= 1 - on * (.13 * rut + .16 * pebble); paper *= 1 - .30 * exp(-pow((road - .1) * 2.4, 2)) * smoothstep(.42, .60, Noise(w * .7 + 9));
+                }
+                if (land.z < 2.6 && shore > -1)      // the bed that once carried a well's ink to the river. Drops still creep towards the well, until it is full again
+                {
+                    uint n = (uint)land.w; float u = frac(land.w), bank = land.z + (Fbm(w * .8 + 31) - .5) * 1.5; float4 vein = _BloomVeins[min(n, 3)]; float3 pig = _BloomPigments[(uint)vein.y].rgb; float in_ = smoothstep(1.35, .75, bank), crack = smoothstep(.50, .44, abs(Noise(w * 1.9) - .5) * 9 + .1);
+                    paper = lerp(paper, paper * float3(.60, .57, .60) * (1 - .35 * crack), in_ * .80); paper *= 1 - .42 * exp(-pow((bank - 1.1) * 3.2, 2));
+                    float run = frac(u * vein.z / 8.5 - _BloomTime * .16 + Noise(w * .3) * .12), drop_ = smoothstep(.30, .05, abs(run - .5) * 2) * smoothstep(.62, .30, land.z + (Noise(w * 2.2) - .5) * .5), full = smoothstep(1 - vein.x - .03, 1 - vein.x + .03, u) * step(.001, vein.x);
+                    paper = lerp(paper, pig * 1.05 + .03, drop_ * .85 * (1 - full)); float flow = Noise(float2(u * vein.z * .8 + _BloomTime * 1.1, land.z * 3)); paper = lerp(paper, lerp(pig, 1, .18 + .40 * smoothstep(.62, .75, flow)), full * in_ * .92);
+                }
+                if (shore < 1.2) paper = Water(w, paper, shore);
                 float2 uv = w / (_BloomPaintArea.x * 2) + .5; float t = _BloomPaintArea.y;
                 float2 bleed = (float2(Noise(w * 2.6), Noise(w * 2.6 + 40)) - .5) * t * 5;
                 float4 p = SAMPLE_TEXTURE2D(_BloomPaint, sampler_BloomPaint, uv + bleed);

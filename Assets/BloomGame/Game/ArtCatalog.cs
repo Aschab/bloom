@@ -41,15 +41,19 @@ namespace BloomGame
             Hex(0xF08A24), Hex(0x7D3F9F), Hex(0xE4532A), Hex(0xF5A31C), Hex(0x9CC23C), Hex(0x3A3B9E) };      // in the order of Pigment
         public static Color Of(Core.Pigment p) => pigments[(int)p];
 
+        public static Color Hex(string h) => Hex(System.Convert.ToInt32(h, 16));
         static Color Hex(int h) => new((h >> 16 & 255) / 255f, (h >> 8 & 255) / 255f, (h & 255) / 255f);
 
         public static void Apply()
         {
-            Shader.SetGlobalVector("_BloomPaper", Paper.linear);
+            Shader.SetGlobalVector("_BloomPaper", Paper.linear); Shader.SetGlobalVector("_BloomSheet", Paper.linear);
             Shader.SetGlobalVector("_BloomInk", Ink.linear);
             Shader.SetGlobalVector("_BloomFog", new Vector4(22, 105, .93f, 0));
             Shader.SetGlobalVectorArray("_BloomPigments", Array.ConvertAll(pigments, c => (Vector4)c.linear));
         }
+
+        /// <summary>The paper a chapter is painted on. Fog is that paper showing through, so it changes too.</summary>
+        public static void Mood(Core.ChapterDef d) => Shader.SetGlobalVector("_BloomPaper", Hex(d.paper).linear);
     }
 
     /// <summary>Player-facing text by key. English only for now.</summary>

@@ -5,6 +5,7 @@ bl() { n=$1; shift; /Applications/Blender.app/Contents/MacOS/Blender -b --factor
 bl girl girl.py --
 for k in Ashigaru Parasol Tengu Oni General; do bl $k soldiers.py -- --kind $k; done
 for k in Serpent Wolf; do bl $k bosses.py -- --kind $k; done
+for k in Blot Drummer Kappa Toad ShadowWolf Chochin; do bl $k minions.py -- --kind $k; done
 bl props props.py --
 for k in Crane Fox Tree Koi Lantern Butterfly Lotus Dragon; do bl tabi$k tabi.py -- $k; done
 bl textures textures.py --

@@ -79,7 +79,7 @@ Shader "BloomGame/Painting"
                     a = smoothstep(.06, .24, e) * (.62 + .55 * Fbm(q * 5 + 9)) + pool * .28; c *= 1 - pool * .25;
                 }
                 else if (kind == 2) { float w = max(fwidth(v) * 2, .22); a = smoothstep(0, w, edge) * smoothstep(0, .25, ends + .12) * (.84 + .16 * Noise(q * 60)); }
-                else if (kind == 3) { a = smoothstep(0, 1, edge + (Fbm(q * 3) - .5) * .8) * (.7 + .5 * Fbm(q * 6 + 4)) * smoothstep(0, 1.2, ends); c *= paper / _BloomPaper.rgb; }
+                else if (kind == 3) { a = smoothstep(0, 1, edge + (Fbm(q * 3) - .5) * .8) * (.7 + .5 * Fbm(q * 6 + 4)) * smoothstep(0, 1.2, ends); c *= paper / _BloomSheet.rgb; }
                 else if (kind == 4)
                 {
                     float2 d = i.uv.xy * 2 - 1; float r = length(d) + (Fbm(q * 13) - .5) * .16 * saturate(i.time.w * 14), aa = max(fwidth(r), .03);
@@ -91,7 +91,7 @@ Shader "BloomGame/Painting"
                     c = lerp(s.rgb, i.color.rgb * hi * 1.2, smoothstep(.25, .6, sat) * i.time.z) * lerp(1, paper, .85);
                     float front = i.uv.y * .55 + (seed > 500 ? i.uv.x : 1 - i.uv.x) * .45 + (Fbm(p * 9 + seed) - .5) * .45; a = s.a * smoothstep(0, .16, t * 1.45 - .02 - front);
                 }
-                a = saturate(a) * i.color.a; c *= lerp(1, paper / max(_BloomPaper.rgb, .1), .5);
+                a = saturate(a) * i.color.a; c *= lerp(1, paper / max(_BloomSheet.rgb, .1), .5);
                 return float4(c * a, a);
             }
             ENDHLSL

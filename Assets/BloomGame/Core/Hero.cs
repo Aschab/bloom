@@ -52,7 +52,7 @@ namespace BloomGame.Core
         public Vector3 Forward => Dir(Yaw);
         public static Vector3 Dir(float yaw) => new(Mathf.Sin(yaw * Mathf.Deg2Rad), 0, Mathf.Cos(yaw * Mathf.Deg2Rad));
         public static float YawOf(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-        public bool IsDivine => Divine > 0;
+        public bool IsDivine => Divine > 0; int before;      // the count of beaten soldiers when she became the Goddess
         /// <summary>The colours pressed so far, at most three, as in Pigments.Phrase.</summary>
         public int Phrase => phraseExpire > 0 ? phrase : 0;
         public Pigment LastPigment => phraseExpire > 0 ? lastShown : Pigment.None;
@@ -80,9 +80,9 @@ namespace BloomGame.Core
             if (Mode == HeroMode.Dead) { Move(Vector3.zero, b); if (++ModeT > 150 && b.Rank < 0) Revive(b); return; }
             Buffer(i);
 
-            if (i.Goddess && White >= r.whiteMax && Divine == 0 && Grounded && Mode != HeroMode.Hurt)
+            if (i.Goddess && White >= r.whiteMax && Divine == 0 && Grounded)
             {
-                White = 0; Divine = GameData.Ticks(r.goddessMs);
+                White = 0; Divine = GameData.Ticks(r.goddessMs); Heal(MaxHp * r.goddessHeal); before = b.Kills;
                 Begin(data.Strikes["Ascend"], Pigment.W, Pigment.W, false, i, b);
                 b.Emit(EventKind.Ascend, Pigment.W, Pos);
             }
@@ -110,7 +110,7 @@ namespace BloomGame.Core
             }
             if (immune > 0) immune--; if (Mercy > 0) Mercy--;
             if (Ink > 0) Ink--;
-            if (Divine > 0 && --Divine == 0) b.Emit(EventKind.Descend, Pigment.W, Pos);
+            if (Divine > 0 && --Divine == 0) { b.Emit(EventKind.Descend, Pigment.W, Pos, size: 13, count: b.Kills - before); b.Farewell(Pos); }
             if (Mode != HeroMode.Dodge && Dodges < r.dodges && ++refill >= GameData.Ticks(r.refillMs)) { Dodges = r.dodges; refill = 0; }
             if (wantT > 0 && --wantT == 0) want = Want.None;
             coyote = Grounded ? 5 : Mathf.Max(0, coyote - 1);
@@ -310,12 +310,12 @@ namespace BloomGame.Core
                 return false;
             }
             if (Immune) return false;
-            bool heavy = dmg >= 90; if (!heavy && Buffed(Pigment.T)) { Buff[(int)Pigment.T] = 0; immune = 30; b.Emit(EventKind.Shield, Pigment.T, Pos, (from - Pos).normalized); return false; }
+            if (IsDivine) dmg *= r.goddessGuard; bool heavy = dmg >= 90 && !IsDivine; if (!heavy && Buffed(Pigment.T)) { Buff[(int)Pigment.T] = 0; immune = 30; b.Emit(EventKind.Shield, Pigment.T, Pos, (from - Pos).normalized); return false; }
             Hp -= dmg; Mercy = GameData.Ticks(heavy ? r.mercyHeavyMs : r.mercyMs);
             var dir = Pos - from; dir.y = 0; dir = dir.sqrMagnitude > .01f ? dir.normalized : -Forward;
             b.Emit(EventKind.HeroHurt, Pigment.None, Pos, dir, size: dmg);
             if (Hp <= 0) { Hp = 0; Vel = Vector3.zero; Divine = 0; To(HeroMode.Dead); b.Emit(EventKind.HeroDead, Pigment.None, Pos); return true; }
-            if (heavy || (Mode != HeroMode.Strike && Mode != HeroMode.Surf)) { Vel = dir * (heavy ? 13 : 5); To(HeroMode.Hurt); }
+            if (heavy || (Mode != HeroMode.Strike && Mode != HeroMode.Surf && !IsDivine)) { Vel = dir * (heavy ? 13 : 5); To(HeroMode.Hurt); }
             return true;
         }
 

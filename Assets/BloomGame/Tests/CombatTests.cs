@@ -118,13 +118,14 @@ namespace BloomGame.Tests
         /// <summary>A bug report is only useful if playing it again gives exactly the same battle.</summary>
         [Test] public void AReportReplaysExactly()
         {
-            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")); var place = ChapterDef.Parse(Load("Valley.json"));
-            foreach (var cleared in new[] { new string[0], new[] { "bridge" }, new[] { "bridge", "west", "east", "river" } })
+            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")); var world = WorldDef.Parse(Load("World.json"));
+            foreach (var (chapter, cleared) in new[] { (0, new string[0]), (0, new[] { "banner0", "banner1" }), (1, new[] { "well0" }), (1, new[] { "well0", "well1" }), (2, new[] { "tree0", "tree1" }) })
             {
-                var b = new Battle(d, 9); var c = new Chapter(place, 9); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && site.Def.kind != "well") b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("evo.mist.a");
+                var place = new Plan(world.chapters[chapter], 9, d);
+                var b = new Battle(d, 9); var c = new Chapter(place); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && !site.Find) b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("evo.mist.a");
                 for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, Y = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, White = p > 20, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); if (k == 900) { b.Hero.Take("wide"); rec.Cut(); } b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
-                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), d, place); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
-                byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(d, place).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), cleared.Length + " places cleared");
+                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs, there) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), d, world); Assert.AreEqual(chapter, there.Def.Index); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
+                byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(d, x == b ? place : there).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), place.Def.id + ", " + cleared.Length + " places cleared");
             }
         }
 

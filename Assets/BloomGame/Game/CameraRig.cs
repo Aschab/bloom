@@ -12,7 +12,7 @@ namespace BloomGame
 
         public CameraRig(Camera c) { cam = c; cam.fieldOfView = 55; }
 
-        public float Tense;      // 0 to 1: leans in while time is slow
+        public float Tense, Close = 1;      // Tense, 0 to 1: leans in while time is slow. Close: brings every shot nearer, for clips
 
         /// <summary>Lets an automated player turn the view.</summary>
         public void Turn(float to) => yaw = to;
@@ -52,14 +52,14 @@ namespace BloomGame
             float k = 1 - Mathf.Exp(-dt * speed); focus = Vector3.Lerp(focus, at, k); yaw = Mathf.LerpAngle(yaw, toYaw, k); pitch = Mathf.Lerp(pitch, toPitch, k); dist = Mathf.Lerp(dist, toDist, k); pitchOffset = Mathf.Lerp(pitchOffset, 0, k); vel = Vector3.zero; Set(dt, 0);
         }
 
-        public void Cut(Vector3 at, float toYaw, float toPitch, float toDist) { focus = at; yaw = toYaw; pitch = toPitch; dist = toDist; pitchOffset = 0; vel = Vector3.zero; trauma = kick = 0; }
+        public void Cut(Vector3 at, float toYaw, float toPitch, float toDist, float tilt = 0) { focus = at; yaw = toYaw; pitch = toPitch; dist = toDist; pitchOffset = tilt; vel = Vector3.zero; trauma = kick = 0; }
 
         void Set(float dt, float wide)
         {
             trauma = Mathf.Max(0, trauma - dt * 2.1f); kick = Mathf.Lerp(kick, 0, 1 - Mathf.Exp(-dt * 9)); seed += dt * 26;
             float s = trauma * trauma; var n = new Vector3(Mathf.PerlinNoise(seed, 1) - .5f, Mathf.PerlinNoise(2, seed) - .5f, Mathf.PerlinNoise(seed, seed + 5) - .5f) * s;
             n *= Store.Settings.shake; var rot = Quaternion.Euler(Mathf.Clamp(pitch + pitchOffset, -4, 70), yaw, 0);
-            var t = cam.transform; var pos = focus - rot * Vector3.forward * (dist * (1 - .13f * Tense) - kick * .8f); pos.y = Mathf.Max(pos.y, .35f);
+            var t = cam.transform; var pos = focus - rot * Vector3.forward * (dist * Close * (1 - .13f * Tense) - kick * .8f); pos.y = Mathf.Max(pos.y, .35f);
             t.SetPositionAndRotation(pos + rot * n * .9f, rot * Quaternion.Euler(n.y * 7, n.x * 7, n.z * 10));
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 55 + wide - kick * 5 - Tense * 7, 1 - Mathf.Exp(-dt * 8));
         }

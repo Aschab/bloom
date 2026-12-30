@@ -26,10 +26,11 @@ Shader "BloomGame/Fx"
                     return float4(Aerial(i.color.rgb * (.85 + .3 * i.uv.y), i.ws, 1), a * i.color.a);
                 }
                 float2 d = i.uv.xy, half_ = i.ex.xy; float p = i.uv.z, kind = i.uv.w, disc = length(d);
-                if (kind > 4.5)      // beacon: a tall brush stroke standing over a place
+                if (kind > 4.5)      // smoke or mist: puffs that climb, spread and lean with the wind. Fog does not hide it
                 {
-                    float up = (d.y + 1) * .5, x = (d.x + (Noise(float2(d.y * 4 + i.ex.w, _BloomTime * .15)) - .5) * .55) / lerp(.95, .35, up), brush = Noise(float2(x * 7 + i.ex.w, d.y * 1.6 - _BloomTime * .3)) * .65 + Noise(float2(x * 17, d.y * 3)) * .35;
-                    float b = smoothstep(1, .6, abs(x)) * smoothstep(.36, .56, brush + .22 * (1 - up)) * smoothstep(1, .3, up) * smoothstep(0, .02, up); return float4(lerp(i.color.rgb, _BloomInk.rgb, .22 * brush), b * i.color.a);
+                    float up = (d.y + 1) * .5, seed = i.ex.w, t = _BloomTime * .11, sway = (Noise(float2(up * 3.2 - t * 1.6, seed)) - .5) * 1.1 * up, wide = lerp(.20, .92, pow(up, .50)), x = (d.x + sway) / wide, rise = up * i.ex.x / i.ex.y * .5 - t * 3.4;
+                    float puff = Noise(float2(x * 1.2 + seed, rise)) * .6 + Noise(float2(x * 2.9 + seed * 3, rise * 2.3)) * .4, a = smoothstep(1, .30, abs(x) + (.5 - puff) * 1.5) * smoothstep(.26, .56, puff + .20 * (1 - up)) * smoothstep(1, .38, up) * smoothstep(0, .02, up);
+                    return float4(Drain(lerp(i.color.rgb, lerp(_BloomPaper.rgb, i.color.rgb, .35), smoothstep(.45, .75, puff) * .7), 0), a * i.color.a);
                 }
                 // Everything below is measured in metres from the border, so a wide lane and a small disc get the same line. m > 0 is inside.
                 float m, fill = 0, ang = atan2(d.x, d.y);

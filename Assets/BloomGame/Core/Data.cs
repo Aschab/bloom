@@ -9,7 +9,7 @@ namespace BloomGame.Core
     {
         public float hp, run, sprint, sprintMs, accel, brake, turn, jump, gravity, dodge, dodgeMs, immuneMs, perfectMs, refillMs;
         public int dodges, whiteMax;
-        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, cancel, dawn;
+        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, goddessHeal, goddessMend, goddessGuard, goddessWave, cancel, dawn;
         public float mercyMs, mercyHeavyMs, whiteHeal, whiteHealGiant; public HeroRules Copy() => (HeroRules)MemberwiseClone();      // dawn: life for spending a white charge. mercy: how long nothing can hurt her after a hit. whiteHeal: life for each soldier beaten with white
     }
 
@@ -57,7 +57,7 @@ namespace BloomGame.Core
     public sealed class EnemyDef
     {
         public string Id, Key;
-        public float Hp, Poise, Speed, Range, Damage, Scale, Weight;
+        public Style Style; public float Hp, Poise, Speed, Range, Size, Damage, Scale, Weight;      // Range: how far away it starts an attack. Size: how much ground that attack covers
         public int Windup, Active, Recovery, Cost;
         public float Radius => .42f * Scale;
     }
@@ -105,8 +105,8 @@ namespace BloomGame.Core
                 float N(int k) => float.Parse(c[k], CultureInfo.InvariantCulture);
                 d.Enemies[i - 1] = new EnemyDef
                 {
-                    Id = c[0], Key = c[0].ToLowerInvariant(), Hp = N(1), Poise = N(2), Speed = N(3), Range = N(4), Windup = Ticks(N(5)), Active = Ticks(N(6)),
-                    Recovery = Ticks(N(7)), Damage = N(8), Scale = N(9), Weight = N(10), Cost = (int)N(11)
+                    Id = c[0], Key = c[0].ToLowerInvariant(), Style = (Style)Enum.Parse(typeof(Style), c[1], true), Hp = N(2), Poise = N(3), Speed = N(4), Range = N(5), Size = N(6), Windup = Ticks(N(7)), Active = Ticks(N(8)),
+                    Recovery = Ticks(N(9)), Damage = N(10), Scale = N(11), Weight = N(12), Cost = (int)N(13)
                 };
             }
             return d;

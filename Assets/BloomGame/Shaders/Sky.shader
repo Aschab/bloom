@@ -1,6 +1,6 @@
 Shader "BloomGame/Sky"
 {
-    Properties { _Sun("Sun", Color) = (.80,.13,.09,1) _Eclipse("Eclipse", Range(0,1)) = 0 }
+    Properties { _Sun("Sun", Color) = (.80,.13,.09,1) _Eclipse("Eclipse", Range(0,1)) = 0 _Night("Night", Range(0,1)) = 0 }
     SubShader
     {
         Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" } Cull Off ZWrite Off
@@ -10,7 +10,7 @@ Shader "BloomGame/Sky"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Common.hlsl"
-            float4 _Sun; float _Eclipse;
+            float4 _Sun; float _Eclipse, _Night;
             struct V { float4 cs : SV_POSITION; float3 d : TEXCOORD0; };
             V Vert(float3 p : POSITION) { V o; o.cs = TransformObjectToHClip(p); o.d = p; return o; }
             float4 Frag(V i) : SV_Target
@@ -19,9 +19,10 @@ Shader "BloomGame/Sky"
                 float cloud = Fbm(q * float2(.9, 2.2) + 5 + Fbm(q * 1.7) * .8);
                 float3 c = _BloomPaper.rgb * lerp(1, .88, h);
                 c = lerp(c, c * float3(.72, .69, .72), smoothstep(.50, .78, cloud) * smoothstep(.02, .25, h) * .55);
+                c *= lerp(1, lerp(float3(.98, .98, 1), float3(.46, .50, .68), smoothstep(-.02, .45, d.y)), _Night); float star = step(.9965, Hash(floor(q * 46))) * smoothstep(.12, .3, h) * _Night; c = lerp(c, float3(1, .97, .86), star * (.5 + .5 * sin(_BloomTime * 2 + Hash(floor(q * 46) + 3) * 40)));
                 float3 s = normalize(float3(-.32, .30, 1)); float a = acos(saturate(dot(d, s)));
                 float disc = smoothstep(.098, .094, a + (Noise(q * 7) - .5) * .004) * (1 - .45 * smoothstep(.45, .75, cloud));
-                c = lerp(c, _Sun.rgb * (.82 + .3 * Noise(q * 9)), disc * .92);
+                c = lerp(c, _Sun.rgb * (.82 + .3 * Noise(q * 9)), disc * .92); c += exp(-max(0, a - .094) * 7) * float3(.34, .33, .26) * _Night * (1 - _Eclipse);
                 if (_Eclipse > 0)      // the wolf has the moon: a black disc with a burning edge, and a darker sky
                 {
                     c *= lerp(1, float3(.62, .56, .66), _Eclipse * smoothstep(0, .35, d.y + .1)); float ring = exp(-abs(a - .097) * 90), glow = exp(-max(0, a - .097) * 9);

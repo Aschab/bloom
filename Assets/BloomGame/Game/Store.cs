@@ -8,14 +8,15 @@ namespace BloomGame
 {
     [Serializable] public sealed class Settings { public float sound = .9f, music = .6f, shake = 1, look = 1; public bool flashes = true, rumble = true, hints = true, teach = true, invert; }
 
-    /// <summary>A run in progress, written after every cleared place. Reward: a place whose cards are still to be chosen.</summary>
-    [Serializable] public sealed class RunSave { public uint seed; public float hp = 1e9f, seconds; public int white, kills, best; public List<string> cards = new(), cleared = new(); public string chronicle = "", reward = ""; }
+    /// <summary>A run in progress, written after every cleared place. Cleared belongs to the current chapter. Reward: a place whose cards are still to be chosen.</summary>
+    [Serializable] public sealed class RunSave { public uint seed; public int chapter; public float hp = 1e9f, seconds; public int white, kills, best; public List<string> cards = new(), cleared = new(); public string chronicle = "", reward = ""; }
 
     [Serializable] public sealed class Work { public string title, date; [NonSerialized] public string File; }
 
     /// <summary>Everything kept between sessions: settings, the profile with its ink, one run, and the gallery. Off during automated runs, so they never touch the player's files.</summary>
     public static class Store
     {
+        const int Lessons = 2;      // raise this when Tabi has something new to say about everything
         public static bool Off; public static string Dir; public static Settings Settings = new(); public static Profile Profile = new();
 
         public static void Open()
@@ -23,6 +24,7 @@ namespace BloomGame
             var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-bloomdata"); Dir = i >= 0 ? a[i + 1] : Application.persistentDataPath; if (i < 0 && Array.IndexOf(a, "-bloomcapture") >= 0) Off = true;
             if (!Off) Settings = Read<Settings>("settings.json") ?? new Settings(); if (!Off) Profile = Read<Profile>("profile.json") ?? new Profile();
             Profile.tier = Mathf.Max(Profile.tier, Profile.chapters > 0 || Profile.known.Contains("third") ? 3 : Profile.known.Contains("mix") ? 2 : 1);      // builds before the three maps never wrote down the colours a player had learned
+            if (Profile.lessons < Lessons) { Profile.lessons = Lessons; Profile.known.Clear(); }
         }
 
         public static void SaveSettings() => Write("settings.json", JsonUtility.ToJson(Settings, true));

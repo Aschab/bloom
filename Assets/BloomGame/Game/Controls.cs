@@ -36,7 +36,7 @@ namespace BloomGame
             Oni = Button("Oni", "<Gamepad>/dpad/right", "<Keyboard>/o"); Clear = Button("Clear", "<Gamepad>/dpad/left", "<Keyboard>/p");
             navigate = map.AddAction("Navigate", InputActionType.Value, "<Gamepad>/leftStick"); navigate.AddBinding("<Gamepad>/dpad"); navigate.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow").With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
             navigate.AddCompositeBinding("2DVector").With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s").With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d"); point = map.AddAction("Point", InputActionType.Value, "<Mouse>/position");
-            Confirm = Button("Confirm", "<Gamepad>/buttonSouth", "<Keyboard>/enter", "<Keyboard>/space"); Cancel = Button("Cancel", "<Gamepad>/buttonEast", "<Keyboard>/escape"); Click = Button("Click", "<Mouse>/leftButton");
+            Confirm = Button("Confirm", "<Gamepad>/buttonSouth", "<Keyboard>/space", "<Keyboard>/enter"); Cancel = Button("Cancel", "<Gamepad>/buttonEast", "<Keyboard>/escape"); Click = Button("Click", "<Mouse>/leftButton");
             map.Enable();
         }
 
@@ -56,6 +56,8 @@ namespace BloomGame
             navT -= dt; if (n == Vector2Int.zero) { navLast = n; return n; } if (n != navLast) { navLast = n; navT = .38f; return n; } if (navT > 0) return Vector2Int.zero; navT = .10f; return n;
         }
 
+        /// <summary>A button of the fight went down in this frame.</summary>
+        public bool Pressed => r.WasPressedThisFrame() || y.WasPressedThisFrame() || b.WasPressedThisFrame() || jump.WasPressedThisFrame() || dodge.WasPressedThisFrame() || goddess.WasPressedThisFrame();
         public bool WhiteHeld => white.IsPressed();
         public Vector2 Pointer => point.ReadValue<Vector2>();
         public bool PointerMoved => Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 0;

@@ -16,9 +16,11 @@ namespace BloomGame
         static Row Toggle(string key, Func<bool> get, Action<bool> set) => new() { Label = () => Loc.Get(key), Value = () => Loc.Get(get() ? "common.on" : "common.off"), Adjust = _ => { set(!get()); Store.SaveSettings(); } };
         static Row Slide(string key, Func<float> get, Action<float> set, float max = 1) => new() { Label = () => Loc.Get(key), Value = () => $"{get() * 100:0}%", Adjust = d => { set(Mathf.Clamp(Mathf.Round((get() + d * .1f) * 10) / 10, 0, max)); Store.SaveSettings(); } };
 
-        void Fresh(Mode m, uint s)
+        Plan Place(int at, uint s) => plan is { } p && p.Def.Index == at && p.Seed == s ? p : new Plan(world.chapters[at], s, rules);
+
+        void Fresh(Mode m, uint s, Plan at = null)
         {
-            Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); if (use != data) { data = use; recorder = new Recorder(data, place); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; place.Shape(battle); battle.Hero.Pos = new Vector3(place.startX, 0, place.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
+            Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); at ??= Place(0, 7); if (use != data || at != plan) { data = use; plan = at; recorder = new Recorder(data, plan); valley.Build(plan); strokes.Cover(plan.Def); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; plan.Shape(battle); battle.Hero.Pos = new Vector3(plan.Def.startX, 0, plan.Def.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
             focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f); tabi.Reset();
         }
 
@@ -50,20 +52,26 @@ namespace BloomGame
 
         void Pause()
         {
-            var p = new Page { Title = Loc.Get("pause.title"), Back = screens.Pop, Rows = { Do("pause.resume", screens.Pop) } }; if (teacher is { } t && (t.Now != null || t.Tip != null)) p.Rows.Add(Do("pause.skip", () => { screens.Pop(); t.Skip(); })); if (mode == Mode.Free) p.Rows.Add(Do("pause.finish", () => { screens.Clear(); FinishFree(); }));
+            var p = new Page { Title = Loc.Get("pause.title"), Text = chapter is { Finished: false } ? $"{Loc.Get("chapter." + plan.Def.id)}\n{Hud.Aim(chapter)}   {Hud.Clue(chapter)}" : "", Back = screens.Pop, Rows = { Do("pause.resume", screens.Pop) } }; if (teacher is { } t && (t.Now != null || t.Tip != null)) p.Rows.Add(Do("pause.skip", () => { screens.Pop(); t.Skip(); })); if (mode == Mode.Free) p.Rows.Add(Do("pause.finish", () => { screens.Clear(); FinishFree(); }));
             if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("report.save", Complain)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
         }
 
         // ------------------------------------------------------------ modes
-        public void Free() { Fresh(Mode.Free, NextSeed()); battle.Hero.Pos = from = wake = new Vector3(0, 0, -26); battle.Population = 150; rig.Cut(from + Vector3.up * 1.25f, 0, 20, 8.5f); }
+        public void Free() { Fresh(Mode.Free, NextSeed()); battle.Weights = null; battle.Hero.Pos = from = wake = new Vector3(0, 0, -26); battle.Population = 150; rig.Cut(from + Vector3.up * 1.25f, 0, 20, 8.5f); }
+
+        /// <summary>A single guardian in its own place, for captures and tests.</summary>
+        public void Arena(string who, int phase, uint s)
+        {
+            int n = Array.FindIndex(world.chapters, c => c.gate.kind == who); Fresh(Mode.Free, s, Place(n, s)); battle.Hero.Tier = n + 1; battle.Boss = Boss.Make(Array.Find(data.Bosses, x => x.id == who), plan.Def.gate.Pos, s); battle.Boss.Phase = phase; battle.Hero.Pos = from = wake = plan.Def.gate.Pos + Vector3.back * 14; rig.Cut(from + Vector3.up * 1.25f, 0, 20, 8.5f);
+        }
 
         void FinishFree() { painting.Again = true; Show(null); }
 
         /// <summary>Starts or continues a run. Cards are taken again in order, which rebuilds the same build.</summary>
         public void Chapter_(RunSave r)
         {
-            Fresh(Mode.Chapter, r.seed + (uint)r.cleared.Count * 97); run = r; foreach (var c in r.cards) battle.Hero.Take(c); chapter = new Chapter(place, r.seed); chapter.Load(r.cleared); if (Store.Settings.teach && bot is not { Alone: true }) teacher = new Teacher(Store.Profile.known, Store.Profile.falls); battle.Kills = r.kills; if (r.chronicle != "") log = Chronicle.FromJson(r.chronicle); else log.Count("chapter");
-            battle.Hero.Hp = Mathf.Min(r.hp, battle.Hero.MaxHp); battle.Hero.White = r.white; chapter.Enter(battle); if (r.reward != "") { chapter.Rewards.Enqueue(chapter[r.reward]); rewardT = .8f; } from = wake = battle.Hero.Pos; valley.Reset(chapter); rig.Cut(from + Vector3.up * 1.25f, 0, 18, 7.5f); if (r.cleared.Count == 0) { hud.Line("story.start"); Save(""); }
+            Fresh(Mode.Chapter, r.seed + (uint)(r.cleared.Count * 97 + r.chapter * 1013), Place(r.chapter, r.seed)); run = r; foreach (var c in r.cards) battle.Hero.Take(c); chapter = new Chapter(plan); chapter.Load(r.cleared); if (Store.Settings.teach && bot is not { Alone: true }) teacher = new Teacher(Store.Profile.known, Store.Profile.falls); battle.Kills = r.kills; if (r.chronicle != "") log = Chronicle.FromJson(r.chronicle); else log.Count("chapter");
+            battle.Hero.Hp = Mathf.Min(r.hp, battle.Hero.MaxHp); battle.Hero.White = r.white; chapter.Enter(battle); if (r.reward != "") { chapter.Rewards.Enqueue(chapter[r.reward]); rewardT = .8f; } if (chapter.Finished) endT = 1; from = wake = battle.Hero.Pos; valley.Reset(chapter); rig.Cut(from + Vector3.up * 1.25f, 0, 18, 7.5f); if (r.cleared.Count == 0) { hud.Banner("chapter." + plan.Def.id, Look.Ink); hud.Line("story." + plan.Def.id); Save(""); }
         }
 
         void Save(string reward)
@@ -76,20 +84,20 @@ namespace BloomGame
         {
             switch (n.Kind)
             {
-                case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.meet" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
-                case NewsKind.Opened: if (n.Site.Def.kind == "wolf") sfx.Play("howl", .5f); break;
-                case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {place.waves.Length}"); } break;
-                case NewsKind.Done: if (n.Site.Def.kind == "well") { log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); sfx.Play("ascend", .7f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.river"); else if (n.Site.Canvas) Blossomed(n.Site); rewardT = 1.4f; break;
+                case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.return" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
+                case NewsKind.Opened: if (n.Site != chapter.Gate) break; hud.Line("open." + n.Site.Def.kind); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind, .55f); rig.Shake(.25f); break;
+                case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {chapter.Def.waves.Length}"); } break;
+                case NewsKind.Done: if (n.Site.Def.kind == "well") { log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); sfx.Play("ascend", .7f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.after"); else if (n.Site.Find) Found(n.Site); else if (n.Site.Canvas) Blossomed(n.Site); rewardT = 1.4f; break;
                 case NewsKind.Painted: Painted(n); break;
                 case NewsKind.Reward: Save(n.Site.Def.reward == "" ? "" : n.Site.Def.id); hud.Note(Loc.Get("note.saved")); break;
-                case NewsKind.Finished: endT = 2.6f; hud.Line("story.end"); break;
+                case NewsKind.Finished: endT = 2.6f; if (Last) hud.Line("story.end"); break;
                 case NewsKind.Lost: endT = 1.5f; if (battle.Boss is { Dead: false } by) { Store.Profile.falls.Add(by.Id); Store.SaveProfile(); } break;
             }
         }
 
         void Painted(in News n)
         {
-            var at = n.Site.Pos + Vector3.up * (n.Site.Def.kind == "banner" ? 4.5f : n.Site.Def.kind == "tree" ? 3 : 1.2f); fx.Splash(at, Vector3.up, n.Pigment, n.Site.Right ? 40 : 14, n.Site.Right ? 1.7f : 1); signs.Splat(at, Look.Of(n.Pigment), n.Site.Right ? 3.4f : 1.6f, clock, .35f); sfx.Play("splat"); if (!n.Site.Right) return;
+            var at = n.Site.Pos + Vector3.up * (n.Site.Def.kind == "banner" ? 4.5f : n.Site.Def.kind == "tree" ? 3 : 1.2f); if (n.Site.Find) { fx.Splash(at, Vector3.up, n.Pigment, 16, 1); sfx.Play("splat"); return; } fx.Splash(at + Vector3.up * .1f, Vector3.up, n.Pigment, 2, 1); fx.Splash(at, Vector3.up, n.Pigment, n.Site.Right ? 40 : 14, n.Site.Right ? 1.7f : 1); signs.Splat(at, Look.Of(n.Pigment), n.Site.Right ? 3.4f : 1.6f, clock, .35f); sfx.Play("splat"); if (!n.Site.Right) return;
             sfx.Play("water", .8f); sfx.Play("pop", 1, 1 + n.Site.Hold * .7f); rig.Shake(.18f); rig.Kick(.35f);
         }
 
@@ -99,12 +107,28 @@ namespace BloomGame
             bool tree = s.Def.kind == "tree"; var top = s.Pos + Vector3.up * (tree ? 4 : 6.5f); hud.Banner(tree ? "banner.tree" : "banner.flag", Look.Of(s.Pigment)); sfx.Play(tree ? "flow" : "blast"); sfx.Play("ascend", .5f); rig.Kick(1); rig.Shake(.3f); fx.Petals(top, 3.5f, s.Pigment, 110); fx.Splash(top, Vector3.up, s.Pigment, 50, 1.8f); flock.Butterflies(top, s.Pigment, 14, clock); flock.Gifts(top, 12, clock, s.Pigment); strokes.Blot(s.Pos, Look.Of(s.Pigment), 6, .8f);
         }
 
+        /// <summary>Something hidden was found: ink out of a jar, rest at a shrine, a card in a scroll.</summary>
+        void Found(Site s)
+        {
+            var at = s.Pos + Vector3.up; log.Count("finds"); rig.Kick(.5f); hud.Note(Loc.Get("find." + s.Def.kind));
+            if (s.Def.kind == "jar") { sfx.Play("jar"); sfx.Play("splat"); fx.Splash(at, Vector3.up, Pigment.K, 70, 1.6f); flock.Gifts(at, 14, clock, Pigment.K); strokes.Blot(s.Pos, Look.Ink, 3.4f, .9f); for (int k = 0; k < 7; k++) strokes.Blot(s.Pos + Hero.Dir(k * 51) * rng.Range(2.4f, 4.6f), Look.Ink, rng.Range(.4f, 1.1f)); return; }
+            sfx.Play("find"); fx.Petals(at, 1.6f, Pigment.W, 50); flock.Butterflies(at, s.Def.kind == "shrine" ? Pigment.W : Pigment.Y, 9, clock); if (s.Def.kind == "shrine") { hud.Mend(); hero.Flash(.6f); flock.Gifts(at, 12, clock); }
+        }
+
+        bool Last => plan.Def.Index == world.chapters.Length - 1;
+
+        /// <summary>The way on: first the colour wheel, then the next map. The run is saved in between.</summary>
+        void Onward()
+        {
+            Save(""); run.chapter++; run.cleared.Clear(); run.hp = Mathf.Max(run.hp, battle.Hero.MaxHp * .8f); Store.SaveRun(run); var r = run; if (bot != null) Chapter_(r); else Wheel(() => veil.Through(() => Chapter_(r)));
+        }
+
         /// <summary>Things that wait a moment after the event that caused them.</summary>
         void Follow(float dt)
         {
             if (chapter == null) return; run.seconds += dt; run.best = Mathf.Max(run.best, battle.Combo);
             if (chapter.Rewards.Count > 0 && (rewardT -= dt) <= 0) { var s = chapter.Rewards.Dequeue(); screens.Choose(battle.Build.Offer(s.Def.reward, chapter.RewardSeed(s)), Describe, id => { battle.Hero.Take(id); recorder.Cut(); Save(""); hud.Note(Describe(id).Item3); }); return; }
-            if (endT <= 0 || (endT -= dt) > 0) return; painting.Again = false; log.Stats[chapter.Finished ? "won" : "lost"] = 1; if (chapter.Finished) { var final = run; Store.Profile.chapters++; Show(() => Wheel(() => Finished(final))); painting.Hang(); Store.DropRun(); } else Show(Lost);
+            if (endT <= 0 || (endT -= dt) > 0) return; if (chapter.Finished && !Last) { Onward(); return; } painting.Again = false; log.Stats[chapter.Finished ? "won" : "lost"] = 1; if (chapter.Finished) { var final = run; Store.Profile.chapters++; Show(() => Wheel(() => Finished(final))); painting.Hang(); Store.DropRun(); } else Show(Lost);
         }
 
         (Pigment, string, string, string) Describe(string id)
@@ -128,8 +152,18 @@ namespace BloomGame
         }
 
         // ------------------------------------------------------------ automated runs
+        /// <summary>An empty stage for a lesson: a map with one place to visit, or a guardian that keeps doing the same moves.</summary>
+        public void Stage(int map, string site, string boss, string moves, int phase, float near)
+        {
+            if (boss != "") { Arena(boss, phase, 7); var d = battle.Boss.Def; d.patterns = new[] { moves, moves, moves }; if (battle.Boss is General g && moves.StartsWith("chest")) { d.patterns = new[] { "slash" }; for (int k = 0; k < 3; k++) g.Crack[k] = 1; } if (battle.Boss is Wolf w && phase < 0) { w.Phase = 0; for (int k = 0; k < Wolf.Parts; k++) { w.Soak[k] = k == 0 ? .75f : 1; w.Dye[k] = Pigments.Primaries[k % 3]; } } }
+            else if (site == "") { Fresh(Mode.Free, 7, Place(map, 7)); battle.Rank = 0; }
+            else { var r = new RunSave { seed = 7, chapter = map }; var free = Place(map, 7); r.cleared.Add(Array.Find(free.Sites, s => s.kind == free.Def.quest && s.id != site).id); Chapter_(r); battle.Count = 0; chapter.Shield = 99999; if (moves.Contains("empty")) chapter.Disband(); if (moves.Contains("full")) chapter[site].State = SiteState.Waiting; }
+            battle.Population = 0; rig.Close = near;
+        }
+        public void Aim(Vector3 at, float yaw, float tilt, bool shown) { from = wake = at; rig.Cut(at + Vector3.up * 1.25f, yaw, 18, 7.5f, tilt); hud.Show(shown); }
+
         public void ShowTitle() => Title();
-        public bool Over => bot != null && chapter is { Finished: true } && painting.Open;
+        public bool Over => bot != null && chapter is { Finished: true } && painting.Open; public int At => plan.Def.Index;
         int asked;
 
         /// <summary>Chooses cards for the automated player after leaving them on screen for a moment.</summary>

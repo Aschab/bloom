@@ -233,12 +233,82 @@ def warcrest(m, r):
         ring = [(1.5 + math.cos(a) * .82, 6.7 + math.sin(a) * .82, side) for a in [2 * math.pi * k / 20 for k in range(19)]]; m.tube([(p, .13 if 3 < i < 15 else .08, .05) for i, p in enumerate(ring)], srgb('ffffff'), 'x', 5); m.tube([((.95, 6.15, side), .05, .04), ((1.5, 6.75, side), .16, .05), ((2.1, 7.2, side), .04, .04)], srgb('ffffff'), 'x', 5)
 
 
+def gate(m, r):
+    """The castle gate the General guards, the landmark of the first map: two storeys, 13 m high, front on -z, open doors."""
+    for x in (-1, 1):
+        for k in range(5):
+            y = .55 + 1.1 * k; m.box((x * (8.4 - .16 * k), y, 0), (7.6 - .32 * k, 1.08, 5.6 - .30 * k), STONE if k % 2 else STONE2, 'x')
+        for k in range(9): m.box((x * r.uniform(5.2, 11), r.uniform(.4, 4.6), -2.78 + .02 * k), (r.uniform(.9, 1.7), r.uniform(.5, .8), .16), (STONE, STONE2, srgb('686370'))[k % 3], 'x')
+        m.tube([((x * 4.3, 0, -1.6), .52, .52), ((x * 4.3, 6.3, -1.6), .46, .46)], VERM, 'x', 9); m.tube([((x * 4.3, 0, 1.6), .46, .46), ((x * 4.3, 6.3, 1.6), .42, .42)], VERM, 'x', 9)
+        m.box((x * 3.5, 2.7, -3.0), (.24, 5.2, 3.0), srgb('5a2f28'), 'x', (0, x * 14, 0))
+        for k in range(3): m.box((x * 3.48, 1.2 + 1.5 * k, -3.0), (.34, .16, 3.1), GOLD, 'x', (0, x * 14, 0))
+        m.tube([((x * 6.3, 5.0, -3.0), .03, .03), ((x * 6.3, 4.6, -3.0), .30, .30), ((x * 6.3, 3.6, -3.0), .30, .30), ((x * 6.3, 3.4, -3.0), .16, .16)], srgb('ffb050', .5), 'x', 8)
+    m.box((0, 6.0, 0), (15.0, .66, 4.6), DARK, 'x'); m.box((0, 6.0, -2.36), (9.6, .9, .3), VERM, 'x'); m.box((0, 7.5, 0), (13.6, 2.4, 4.0), PAPER, 'x')
+    for k in range(8): m.box((-6.3 + 1.8 * k, 7.5, -2.06), (.26, 2.5, .2), VERM, 'x'); m.box((-6.3 + 1.8 * k, 7.5, 2.06), (.26, 2.5, .2), VERM, 'x')
+    for k in range(7): m.box((-5.4 + 1.8 * k, 7.5, -2.06), (.9, 1.2, .12), DARK, 'x')
+    T, T2 = srgb('2f2b38'), srgb('4a4553'); roof(m, 8.7, 18.4, 8.6, 1.9, 11.4, 1.3, T, T2, 6); m.box((0, 10.5, 0), (8.6, 1.3, 2.8), PAPER, 'x')
+    for k in range(6): m.box((-3.75 + 1.5 * k, 10.5, -1.46), (.2, 1.3, .16), VERM, 'x')
+    roof(m, 11.1, 13.0, 6.0, 1.8, 7.4, 1.1, T, T2, 6); m.tube([((-4.3, 13.3, 0), .14, .14), ((-3.6, 12.9, 0), .24, .28), ((3.6, 12.9, 0), .24, .28), ((4.3, 13.3, 0), .14, .14)], T2, 'x', 7)
+    for x in (-1, 1): m.tube([((x * 4.2, 13.2, 0), .20, .20), ((x * 4.0, 13.8, 0), .12, .12), ((x * 4.4, 14.4, 0), .01, .01)], GOLD, 'x', 6)
+
+
+def tent(m, r):
+    """A soldier's tent of dark cloth, entrance on +z."""
+    C, C2 = srgb('8d8375'), srgb('5b5363'); w, h, d = 1.9, 2.5, 2.3
+    for z0, z1, c in ((-d, -d * .33, C), (-d * .33, d * .33, C2), (d * .33, d, C)):
+        for x in (-1, 1): m.sheet([[(x * w * (1 - t) * (1 + .10 * math.sin(t * 3)), h * t - .16 * math.sin(t * math.pi), z0 + (z1 - z0) * k / 2) for k in range(3)] for t in (0, .25, .5, .75, 1)], c, 'x', .03)
+    m.sheet([[(x * w * (1 - t), h * t, -d) for x in (-1, 0, 1)] for t in (0, .5, 1)], C2, 'x', .03)
+    for z in (-1, 1): m.tube([((0, 0, z * (d + .05)), .06, .06), ((0, h + .35, z * (d + .05)), .05, .05)], BARK, 'x', 6)
+    m.tube([((0, h + .04, -d - .3), .05, .05), ((0, h + .04, d + .3), .05, .05)], BARK, 'x', 6); m.box((.95, .30, d + .9), (.7, .6, .6), BARK, 'x', (0, 20, 0))
+    for k in range(3): m.tube([((-1.5 + .16 * k, 0, d + .8), .03, .03), ((-1.2 + .10 * k, 2.4, d + .5), .02, .02)], DARK, 'x', 4); m.tube([((-1.2 + .10 * k, 2.35, d + .5), .06, .03), ((-1.16 + .10 * k, 2.75, d + .46), .004, .004)], STONE, 'x', 4)
+
+
+def jar(m, r):
+    """A tall jar of ink with a paper seal, to be broken."""
+    G, G2 = srgb('4b5a78'), srgb('33405c'); prof = [(0, .34), (.10, .46), (.45, .66), (.85, .70), (1.15, .56), (1.32, .34), (1.42, .33), (1.52, .42)]
+    m.tube([((0, y, 0), a, a) for y, a in prof], G, 'x', 14); m.tube([((0, .60, 0), .705, .705), ((0, .78, 0), .722, .722)], PAPER, 'x', 14, cap=(False, False)); m.ball((0, 1.54, 0), (.38, .16, .38), PAPER, 'x', 10, 4); m.tube([((0, 1.40, 0), .37, .37), ((0, 1.47, 0), .37, .37)], VERM, 'x', 10)
+    for k in range(3): a = 2.1 * k; m.sheet([[(math.sin(a + u) * (.70 + .03), .98 - .30 * t, math.cos(a + u) * (.70 + .03)) for u in (-.13, .13)] for t in (0, .5, 1)], VERM, 'x', .01)
+    m.ball((.72, .14, .40), (.30, .14, .24), INK, 'x', 8, 3); m.ball((-.50, .05, .66), (.34, .05, .26), INK, 'x', 8, 3)
+
+
+def shrine(m, r):
+    """A wayside shrine for a rest: a stone foot, a little house with a glowing window, a red apron of rope."""
+    m.box((0, .22, 0), (1.9, .44, 1.7), STONE, 'x'); m.box((0, .62, 0), (1.3, .40, 1.2), STONE2, 'x'); m.box((0, 1.40, 0), (1.12, 1.16, .96), srgb('6d4a37'), 'x'); m.box((0, 1.40, .50), (.62, .78, .06), srgb('ffd27a', .55), 'x')
+    for x in (-1, 1): m.box((x * .54, 1.40, .50), (.12, 1.2, .12), VERM, 'x'); m.box((x * .10, 1.40, .55), (.04, .80, .04), DARK, 'x')
+    roof(m, 1.98, 2.3, 2.0, .62, 1.1, .26, DARK, srgb('3f3a47'), 4); m.tube([((-.66, 1.88, .66), .05, .05), ((0, 1.74, .72), .09, .09), ((.66, 1.88, .66), .05, .05)], srgb('d8c49a'), 'x', 6)
+    for k in range(4): x = -.42 + .28 * k; m.sheet([[(x - .05, 1.76, .72), (x + .05, 1.76, .72)], [(x - .01, 1.62, .75), (x + .09, 1.62, .75)], [(x - .06, 1.48, .72), (x + .04, 1.48, .72)]], PAPER, 'x', .01)
+    for x in (-1, 1): m.tube([((x * .72, .44, .66), .08, .08), ((x * .72, .66, .66), .10, .10), ((x * .72, .70, .66), .02, .02)], PAPER, 'x', 7); m.ball((x * .85, .10, -.62), (.28, .16, .24), MOSS, 'x', 7, 3)
+
+
+def scroll(m, r):
+    """A scroll on a stand, half unrolled."""
+    for x in (-1, 1): m.tube([((x * .62, 0, .18), .05, .05), ((x * .62, 1.15, 0), .05, .05)], VERM, 'x', 6); m.tube([((x * .62, 0, -.30), .05, .05), ((x * .62, 1.12, -.02), .05, .05)], VERM, 'x', 6)
+    m.box((0, 1.10, 0), (1.44, .10, .12), DARK, 'x'); m.tube([((-.82, 1.26, 0), .06, .06), ((-.66, 1.26, 0), .06, .06), ((-.65, 1.26, 0), .15, .15), ((.65, 1.26, 0), .15, .15), ((.66, 1.26, 0), .06, .06), ((.82, 1.26, 0), .06, .06)], PAPER, 'x', 10)
+    m.sheet([[(x, 1.18 - .30 * t, .16 + .05 * math.sin(t * 5)) for x in (-.54, -.18, .18, .54)] for t in (0, .5, 1, 1.5, 2.0, 2.5)], PAPER, 'x', .015); m.tube([((-.60, .42, .20), .07, .07), ((.60, .42, .20), .07, .07)], GOLD, 'x', 7)
+    ring = [(math.cos(a) * .20, .82 + math.sin(a) * .20, .24) for a in [2 * math.pi * k / 14 for k in range(12)]]; m.tube([(p, .035 if 2 < i < 9 else .018, .012) for i, p in enumerate(ring)], INK, 'x', 5)
+
+
+def brazier(m, r):
+    """An iron basket of embers on three legs, the foot of a column of smoke."""
+    for k in range(3): a = 2.094 * k; m.tube([((math.sin(a) * .62, 0, math.cos(a) * .62), .06, .06), ((math.sin(a) * .34, 1.05, math.cos(a) * .34), .05, .05)], DARK, 'x', 5)
+    m.tube([((0, .95, 0), .20, .20), ((0, 1.05, 0), .46, .46), ((0, 1.40, 0), .60, .60)], DARK, 'x', 10); m.ball((0, 1.38, 0), (.52, .16, .52), srgb('ff7a30', .7), 'x', 9, 4)
+    for k in range(5): a = 1.26 * k; m.box((math.sin(a) * .24, 1.50, math.cos(a) * .24), (.12, .10, .52), BARK, 'x', (20, math.degrees(a), 0))
+
+
 KIT = dict(Torii=torii, Lantern=lantern, Banner=banner, RockA=rock, RockB=rock, Pine=pine, Lily=lily, Bamboo=bamboo, Wave=wave, Grass=grass, Rank=rank, MountainA=mountain, MountainB=mountain, Bridge=bridge, Well=well, House=house, Cedar=cedar, Reeds=reeds, Boat=boat,
-           Cherry=cherry, Blossom=blossom, WarPole=warpole, WarFlag=warflag, WarCrest=warcrest)
+           Cherry=cherry, Blossom=blossom, WarPole=warpole, WarFlag=warflag, WarCrest=warcrest,
+           Gate=gate, Tent=tent, Jar=jar, Shrine=shrine, Scroll=scroll, Brazier=brazier)
 reset(); obs = []
 for i, (n, fn) in enumerate(KIT.items()):
     m = Mesh(); fn(m, random.Random(i * 7 + 3)); ob = m.build(n); export(n, [ob]); ob.hide_render = True; obs.append(ob)
     if i > 12: print('EXPORTED size', n, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons), 'dimensions', [round(x, 2) for x in ob.dimensions])
+if '--new' in sys.argv:
+    out = sys.argv[sys.argv.index('--new') + 1]; import subprocess; fs = []
+    for ob, y, d in zip(obs[-6:], (6.5, 1.3, .8, 1.3, .8, .9), (40, 9.5, 4.6, 6.8, 4.2, 4.6)):
+        ob.hide_render = False
+        for yaw, pitch in ((0, 8), (215, 14)): f = f'{out}/_n{len(fs)}.png'; preview(f, [None], (0, y, 0), d, yaw, pitch, 420, 1); fs.append(f)
+        ob.hide_render = True
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/_n%d.png', '-vf', 'tile=4x3', '-frames:v', '1', out + '/props_finds.png']); [os.remove(f) for f in fs]
 if '--preview' in sys.argv:
     out = sys.argv[sys.argv.index('--preview') + 1]
     x = 0

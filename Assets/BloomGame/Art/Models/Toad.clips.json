@@ -1,0 +1,58 @@
+{
+ "fps": 30,
+ "clips": [
+  {
+   "name": "Idle",
+   "start": 0,
+   "end": 50,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "March",
+   "start": 55,
+   "end": 81,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Attack",
+   "start": 86,
+   "end": 150,
+   "loop": false,
+   "marks": [
+    22,
+    40,
+    64
+   ]
+  },
+  {
+   "name": "Stagger",
+   "start": 155,
+   "end": 173,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Air",
+   "start": 178,
+   "end": 196,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Down",
+   "start": 201,
+   "end": 203,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "GetUp",
+   "start": 208,
+   "end": 230,
+   "loop": false,
+   "marks": []
+  }
+ ]
+}

@@ -81,12 +81,6 @@ work.sketch,Sketchbook,work
 work.seal,Choose a seal,work
 work.brush,Brush rack,work
 work.route,Choose a landscape,work
-map.wells,Inkwells restored {count}/2,map
-map.river,Follow the River Serpent,map
-map.lake,Approach the lake,map
-map.shrine,Try three different moves,map
-map.grove,Protect the cranes,map
-map.bridge,Meet the General,map
 hud.hits,Hits {count},hud
 hud.counter,Counter,hud
 hud.form,Become the Goddess,hud
@@ -141,10 +135,6 @@ name.ashigaru,Ink Ashigaru,name
 name.parasol,Karakasa,name
 name.tengu,Karasu Tengu,name
 name.oni,Oni,name
-story.start,Someone left a brush here.,Dialogue
-story.meet,Have we met before?,Dialogue
-story.return,There you are. I kept the bridge for you.,Dialogue
-story.river,So this is where the river goes.,Dialogue
 story.wolf,Why does it feel like you're waiting for me?,Dialogue
 story.loss,I'll leave this part open.,Dialogue
 story.repeat,I drew a different path for you this time.,Dialogue
@@ -209,32 +199,6 @@ aim.left,Left,slice
 aim.stand,Stand by the inkwell and let the colour return,slice
 learn.good,Good!,slice
 final.text,Press one colour. Press a second one quickly to mix them.,slice
-learn.move,Walk,slice
-learn.move.text,I am Tabi! Walk a little with {Move}. I will keep up.,slice
-learn.look,Look around,slice
-learn.look.text,Turn the view with {Look}. See the army? They cannot see how good you are yet.,slice
-learn.red,Red,slice
-learn.red.text,"{Red} paints a wide, heavy arc. Show them!",slice
-learn.yellow,Yellow,slice
-learn.yellow.text,"{Yellow} is quick and straight, like a needle.",slice
-learn.blue,Blue,slice
-learn.blue.text,"{Blue} flows right through them. Three strokes make one phrase, and the third is the strongest.",slice
-learn.mix,Mix two colours,slice
-learn.mix.text,"The colours run together now! {Red}, then {Yellow} makes orange. Try any two.",slice
-learn.harmony,Harmony,slice
-learn.harmony.text,"Land three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge.",slice
-learn.white,White,slice
-learn.white.text,Hold {White} and press a colour to spend a white charge. Whoever it beats gives you life back.,slice
-learn.jump,Jump stroke,slice
-learn.jump.text,"{Jump}, then any colour while you are in the air.",slice
-learn.dodge,Dodge,slice
-learn.dodge.text,"It is about to land! {Dodge}, right now!",slice
-learn.black,Counter,slice
-learn.black.text,Your brush drank black ink. Point at someone with {Move} and press any colour.,slice
-learn.surf,Surf,slice
-learn.surf.text,It is a long way. Press {Dodge} and keep holding it to ride your own ink.,slice
-learn.goddess,Goddess,slice
-learn.goddess.text,Three white charges. Press {Goddess} and I will show you who I really am.,slice
 kind.tech,New technique,slice
 kind.evo,Evolution,slice
 kind.keep,Stronger colour,slice
@@ -275,9 +239,7 @@ gallery.free,Free painting,slice
 note.saved,Progress saved,slice
 banner.well,COLOUR RETURNS,slice
 banner.broken,BROKEN,slice
-boss.general,Keeper of the bridge,slice
 boss.serpent,Coils of the river,slice
-boss.wolf,It has swallowed the moon,slice
 report.save,Save a bug report,slice
 report.title,Report saved,slice
 report.text,"The last minute of play is in it, up to the moment you paused.",slice
@@ -307,8 +269,6 @@ wheel.title,The colour wheel,wheel
 wheel.foes,On enemies:,wheel
 wheel.her,Its ink gives you:,wheel
 wheel.unknown,A colour you have not met,wheel
-wheel.locked.2,You learn it when the General gives way at the bridge.,wheel
-wheel.locked.3,You learn it when the River Serpent shows you the depths.,wheel
 wheel.memory,What the hand remembers,wheel
 wheel.memory.text,Start every scroll with colours you have already learned.,wheel
 wheel.full,Full,wheel
@@ -431,50 +391,11 @@ node.K.a.text,Its ink makes counters hit 25% harder.,wheel
 node.K.b,Ink Blade,wheel
 node.K.b.text,Counters heal 9 for every enemy hit.,wheel
 aim.pour,Paint the inkwell {colour},quest
-aim.banners,Paint the war banners {count}/2,quest
-aim.trees,Wake the sleeping cherry trees {count}/2,quest
 aim.banner,Paint the banner {colour},quest
 aim.tree,Wake the tree with {colour},quest
 banner.flag,THE BANNER FALLS,quest
 banner.tree,IT BLOOMS,quest
-learn.ink,Their ink is yours,tabi
-learn.ink.text,"Everyone you beat turns into ink, and each colour helps for a moment. The drops under your life show what you have.",tabi
-learn.mend,Careful!,tabi
-learn.mend.text,You are hurt. Hold {White} and press a colour: enemies beaten with white heal you.,tabi
-learn.banner,War banner,tabi
-learn.banner.text,The banners keep the General strong. Paint this one in the colour of its crest.,tabi
-learn.well,Dry inkwell,tabi
-learn.well.text,It is thirsty for one colour. The drops above show what to press. Stand close and paint it.,tabi
-learn.third,Mix three,tabi
-learn.third.text,"Now the third stroke mixes too. {Red}, {Blue}, {Blue} makes indigo. More of one colour pulls it that way.",tabi
-learn.tree,Sleeping tree,tabi
-learn.tree.text,It dreams of one colour. Press the three drops above in any order to wake it.,tabi
 settings.teach,Tabi explains (on starts over),tabi
-tip.title,Tabi,tabi
-tip.general.slash,"His blade covers all in front of him. Go through him with {Dodge} at the last moment, then hit his back.",tabi
-tip.general.double,"He cuts twice: first in front, then behind. Dodge the first and do not stay at his back.",tabi
-tip.general.leap,"Watch the circle, not him. Leave it when he comes down, then strike while he is on one knee.",tabi
-tip.general.order,He is calling a charge down that lane. Step to the side and he stands open.,tabi
-tip.serpent.rush,See the colour of its head? Meet the rush with that colour and it stops dead. Or just step aside.,tabi
-tip.serpent.tail,Rolling lines mean you can jump it. {Jump} when the tail comes around.,tabi
-tip.serpent.mirror,"The river repeats what it does. After the first rush, watch for the blue one from the side.",tabi
-tip.serpent.coil,It closes around you. Jump as the ring reaches you.,tabi
-tip.wolf.paw,"The paw lands where the circle is. Dodge late, then paint the paw while it stays down.",tabi
-tip.wolf.sweep,The sweep is low. {Jump} over it.,tabi
-tip.wolf.bite,It bites straight ahead and its muzzle stays down for a while. Step aside and strike.,tabi
-tip.wolf.lanes,"Two lanes, one after the other. Stand clear of the first, then walk into the place it left.",tabi
-tip.wolf.reflection,"Three paws in a row: the real one, its mirror, and one more for you. Keep moving.",tabi
-tip.general.armour,"Each piece of his armour is painted. A stroke in the same colour cracks it, and every lost piece makes him weaker.",tabi
-tip.general.chest,"Look, only his chest plate is left! Hit it in its own colour.",tabi
-tip.general.prison,A cage of ink! Paint one wall in its own colour to break out before he lands.,tabi
-tip.general.fan,"He forbids a colour. Use another one, or use it on purpose and dodge his answer.",tabi
-tip.general.sequence,"He is writing three strokes. Write the same three, in order, and he loses his balance!",tabi
-tip.general.answer,That was the forbidden colour. Dodge his answer late and strike back in black.,tabi
-tip.serpent.scales,"Its scales got used to one colour. Any other works, and the opposite one shatters them.",tabi
-tip.serpent.spiral,"Rings of water! Run through the gaps or jump, and strike the head in the middle.",tabi
-tip.wolf.paint,"Its coat takes your colour. Cover every part of it: painted paws hit softer, painted legs are slower.",tabi
-tip.wolf.shake,"It is almost covered! It will shake the paint off, and that costs it dearly. Then watch your feet.",tabi
-tip.wolf.heart,"Its heart is open! Red, yellow and blue together fill it with white.",tabi
 part.helmet,Helmet broken,boss
 part.shoulders,Shoulders broken,boss
 part.gauntlets,Gauntlets broken,boss
@@ -503,3 +424,142 @@ spot.legs,legs,boss
 spot.eyes,eyes,boss
 spot.tail,tail,boss
 spot.back,back,boss
+chapter.pass,The Banner Pass,map
+chapter.river,The Dry River,map
+chapter.lake,The Sleeping Lake,map
+story.pass,Someone left a brush here.,Dialogue when the first map begins
+story.river,The river has lost its colours. Where did it take them?,Dialogue when the second map begins
+story.lake,It is so quiet here. Even the trees are dreaming.,Dialogue when the third map begins
+story.return,There you are. I kept the gate for you.,Dialogue
+story.after,So this is where the river goes.,Dialogue
+aim.banners,War banners {count}/{all},quest
+aim.banners.hint,Look for coloured smoke,quest
+aim.wells,Dry inkwells {count}/{all},quest
+aim.wells.hint,Follow the dark veins in the ground,quest
+aim.trees,Sleeping trees {count}/{all},quest
+aim.trees.hint,Their petals ride on the wind,quest
+aim.general,The General,quest
+aim.general.hint,He waits at the castle gate,quest
+aim.serpent,The River Serpent,quest
+aim.serpent.hint,Mist rises where it sleeps,quest
+aim.wolf,The Moon Devourer,quest
+aim.wolf.hint,"Go where the moon stands, something is eating it",quest
+open.general,His banners are gone. The castle gate is lit.,quest
+open.serpent,Water moves under the mist. It is awake.,quest
+open.wolf,The moon is getting darker. Follow its light.,quest
+tabi.lead,You have been looking for a while. Follow my light!,tabi
+find.jar,"A jar full of ink! That is yours now.",quest
+find.shrine,"A shrine. You feel rested, and a white charge is waiting.",quest
+find.scroll,A hidden scroll. It teaches you something.,quest
+name.blot,Ink Blot,name
+name.drummer,War Drummer,name
+name.kappa,Kappa,name
+name.toad,Inkwell Toad,name
+name.shadowwolf,Shadow Wolf,name
+name.chochin,Chochin,name
+memory.toad,An Inkwell Toad burst here,Caption in the timelapse
+note.descend,The Goddess beat {count},note
+wheel.locked.2,You learn it when the General gives way.,wheel
+wheel.locked.3,You learn it when the River Serpent shows you the depths.,wheel
+learn.move,Walk and look around,lesson
+learn.move.text,I am Tabi! Walk with {Move} and turn the view with {Look}. I will keep up.,lesson
+learn.move.try,Walk a little and look around,lesson: what to try now
+learn.strokes,Three colours,lesson
+learn.strokes.text,"{Red} is a wide arc. {Yellow} is a quick thrust. {Blue} rushes right through them. Three strokes make one phrase, and the third is the strongest.",lesson
+learn.strokes.try,Hit someone with each colour,lesson: what to try now
+learn.dodge,Dodge,lesson
+learn.dodge.text,"See the shape on the ground? It fills up, and then the blow lands. Press {Dodge} just before that and time slows down.",lesson
+learn.dodge.try,Wait for the blow,lesson: what to try now
+learn.black,Counter,lesson
+learn.black.text,A late dodge fills your brush with black ink. Point at someone with {Move} and press any colour before it dries: the strongest blow you have.,lesson
+learn.black.try,"Any colour, right now!",lesson: what to try now
+learn.smoke,Look for smoke,lesson
+learn.smoke.text,"Nobody marks the way here. The General burns a signal fire at each war banner, so look around for coloured smoke and go there. If you are lost for a while, I will light the way.",lesson
+learn.veins,Follow the veins,lesson
+learn.veins.text,"The inkwells ran dry and left dark veins in the ground. Drops still creep along them, away from the river and towards the well. Find a vein and follow it.",lesson
+learn.petals,Watch the wind,lesson
+learn.petals.text,"Somewhere here cherry trees are sleeping. The wind carries their petals away. When petals cross your path, walk against the wind.",lesson
+learn.banner,War banner,lesson
+learn.banner.text,The banners keep the General strong. Paint this one in the colour of its crest: three strokes are enough.,lesson
+learn.banner.try,Paint it in its own colour,lesson: what to try now
+learn.well,Dry inkwell,lesson
+learn.well.text,It is thirsty for one colour. The drops at the top show what to press. Stay close and paint it.,lesson
+learn.well.try,Paint the well in its colour,lesson: what to try now
+learn.tree,Sleeping tree,lesson
+learn.tree.text,It dreams of one colour. The drops at the top show the three strokes that make it. Any order wakes it.,lesson
+learn.tree.try,Paint the tree in its colour,lesson: what to try now
+learn.find,Something hidden,lesson
+learn.find.text,"Jars are full of ink, shrines give you rest and a white charge, and scrolls teach you something. One stroke of any colour opens them. Look behind things!",lesson
+learn.mix,Mix two colours,lesson
+learn.mix.text,"The colours run together now! {Red}, then {Yellow} makes orange. Red and blue make purple, yellow and blue make green.",lesson
+learn.mix.try,Use two different colours in a row,lesson: what to try now
+learn.third,Mix three,lesson
+learn.third.text,"Now the third stroke mixes too. {Red}, {Blue}, {Blue} makes indigo. More of one colour pulls it that way.",lesson
+learn.third.try,Mix with all three strokes,lesson: what to try now
+learn.goddess,Become the Goddess,lesson
+learn.goddess.text,"Three white charges and {Goddess}: for 15 seconds you are the one who painted all this.\n<b>Every stroke holds every colour</b>, so armour, scales and cages give way. <b>Strokes fly on</b> through the crowd. <b>Whoever you beat heals you</b>, and nothing can stop you. Keep her for a guardian or a crowd that is too much.",lesson
+learn.goddess.try,You are ready. Do it now!,lesson: what to try now
+learn.jump,Jump stroke,lesson
+learn.jump.text,"{Jump}, then any colour while you are in the air. Red crashes down on everyone below.",lesson
+learn.jump.try,Strike from the air,lesson: what to try now
+learn.ink,Their ink is yours,lesson
+learn.ink.text,"Everyone you beat turns into ink, and each colour helps you for a moment. The drops under your life show what you have. Keep fighting to keep them.",lesson
+learn.white,White,lesson
+learn.white.text,"Hold {White} and press a colour to spend a white charge. It strikes all around you, and whoever it beats gives you life back.",lesson
+learn.white.try,Spend a white charge,lesson: what to try now
+learn.harmony,Harmony,lesson
+learn.harmony.text,"Hit with three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge. Three charges can do something wonderful.",lesson
+learn.harmony.try,Three different colours in a row,lesson: what to try now
+learn.surf,Surf,lesson
+learn.surf.text,"It is a long way. Press {Dodge} and keep holding it to ride your own ink. You run through soldiers, too.",lesson
+learn.surf.try,Keep holding to surf,lesson: what to try now
+tip.title.general.slash,The wide cut,hint
+tip.general.slash,"His blade covers all in front of him. Go through him with {Dodge} at the last moment, then hit his back.",hint
+tip.title.general.double,"Front, then back",hint
+tip.general.double,"He cuts twice: first in front, then behind. Dodge the first and do not stay at his back.",hint
+tip.title.general.leap,He jumps,hint
+tip.general.leap,"Watch the circle, not him. Leave it when he comes down, then strike while he is on one knee.",hint
+tip.title.general.order,His order,hint
+tip.general.order,He is calling a charge down that lane. Step to the side and he stands open.,hint
+tip.title.general.armour,Painted armour,hint
+tip.general.armour,"Each piece of his armour has a colour. Strokes in the same colour crack it, and every lost piece makes him weaker. The drops under his life show what is left.",hint
+tip.title.general.chest,The last piece,hint
+tip.general.chest,"Look, only his chest plate is left! Hit it in its own colour.",hint
+tip.title.general.prison,A cage of ink,hint
+tip.general.prison,Paint one wall in its own colour to break out before he lands.,hint
+tip.title.general.fan,A forbidden colour,hint
+tip.general.fan,"He forbids the crossed out colour. Use another one, or use it on purpose and dodge his answer.",hint
+tip.title.general.sequence,He writes,hint
+tip.general.sequence,"He is writing three strokes in the air. Write the same three, in order, and he loses his balance!",hint
+tip.title.general.answer,His answer,hint
+tip.general.answer,That was the forbidden colour. Dodge his answer late and strike back in black.,hint
+tip.title.serpent.rush,Stop the rush,hint
+tip.serpent.rush,See the colour at its head? Meet the rush with that colour and it stops dead. Or just step aside.,hint
+tip.title.serpent.tail,Jump the tail,hint
+tip.serpent.tail,Rolling lines mean you can jump it. {Jump} when the tail comes around.,hint
+tip.title.serpent.mirror,The river repeats,hint
+tip.serpent.mirror,"The river repeats what it does. After the first rush, watch for the blue one from the side.",hint
+tip.title.serpent.coil,The ring closes,hint
+tip.serpent.coil,It closes around you. {Jump} as the ring reaches you.,hint
+tip.title.serpent.scales,Hard scales,hint
+tip.serpent.scales,"Its scales got used to one colour. Any other works, and the opposite one shatters them.",hint
+tip.title.serpent.spiral,Rings of water,hint
+tip.serpent.spiral,"Run through the gaps or jump the rings, and strike the head in the middle.",hint
+tip.title.wolf.paw,The paw,hint
+tip.wolf.paw,"The paw lands where the circle is. Dodge late, then paint the paw while it stays down.",hint
+tip.title.wolf.sweep,The low sweep,hint
+tip.wolf.sweep,Rolling lines again: the sweep is low. {Jump} over it.,hint
+tip.title.wolf.bite,The bite,hint
+tip.wolf.bite,It bites straight ahead and its muzzle stays down for a while. Step aside and strike.,hint
+tip.title.wolf.lanes,Two lanes,hint
+tip.wolf.lanes,"Two lanes, one after the other. Stand clear of the first, then walk into the place it left.",hint
+tip.title.wolf.reflection,Three paws,hint
+tip.wolf.reflection,"Three paws in a row: the real one, its mirror, and one more for you. Keep moving.",hint
+tip.title.wolf.paint,Its white coat,hint
+tip.wolf.paint,"Its coat takes your colour. Cover every part of it: painted paws hit softer, painted legs are slower.",hint
+tip.title.wolf.shake,It will shake,hint
+tip.wolf.shake,"It is almost covered! It will shake the paint off, and that costs it dearly. Then watch your feet.",hint
+tip.title.wolf.heart,Its open heart,hint
+tip.wolf.heart,"Its heart is open! Red, yellow and blue together fill it with white.",hint
+learn.go,Go on,lesson
+goddess.gifts,All colours at once   ·   Foes heal you   ·   Nothing stops you,hud

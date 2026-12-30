@@ -8,7 +8,7 @@ namespace BloomGame
     /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n] [-bloompaint n]. With -bloomreport folder it replays a bug report, with -bloomreport file.json it paints that battle again.</summary>
     public sealed class AutoPlay
     {
-        readonly Game game; readonly string dir, script, mode, cleared, cards, report; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army; int tick, frame, at, shots, idle; RenderTexture rt; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
+        readonly Game game; readonly string dir, script, mode, cleared, cards, report; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army, at0; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
 
         public static AutoPlay FromCommandLine(Game g)
         {
@@ -18,27 +18,29 @@ namespace BloomGame
         AutoPlay(Game g, string[] a, string d)
         {
             string Arg(string n, string def) { int i = Array.IndexOf(a, n); return i < 0 ? def : a[i + 1]; }
-            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); cards = Arg("-bloomcards", ""); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
+            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); cards = Arg("-bloomcards", ""); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
             int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0;
         }
 
+        public bool Turns => act != null;
         /// <summary>Plays without Tabi's lessons.</summary>
         public bool Alone => mode != "lessons";
 
-        /// <summary>Opens what the capture asked for: free (default), title, lessons, chapter, pause, cards, wheel, or boss with its name as -bloomcleared (a + after it for its second phase). A chapter can start after some places are cleared.</summary>
+        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomcards), title, lessons, chapter, pause, cards, wheel, or boss with its name as -bloomcleared (a + after it for its second phase). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared.</summary>
         public void Start()
         {
             switch (mode)
             {
                 case "title": game.ShowTitle(); break;
+                case "clip": act = new Rehearsal(game, cards); break;
                 case "report": game.Open(report); break;
                 case "painting": game.Recall(report); break;
                 case "lessons": game.Chapter_(new RunSave { seed = seed }); break;
-                case "cards": var q = new RunSave { seed = seed, reward = "bridge" }; q.cleared.Add("bridge"); game.Chapter_(q); break;
+                case "cards": var q = new RunSave { seed = seed, reward = "gate" }; q.cleared.AddRange(new[] { "banner0", "banner1", "gate" }); game.Chapter_(q); break;
                 case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 2; pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b" }); pr.off.Add("B.a"); game.ShowTitle(); game.Wheel(null); break;
-                case "boss": game.Free(); var arena = game.Battle; arena.Population = 0; string who = cleared.TrimEnd('+'); arena.Hero.Tier = who == "general" ? 1 : who == "serpent" ? 2 : 3; arena.Boss = Boss.Make(Array.Find(arena.Data.Bosses, x => x.id == who), new Vector3(0, 0, 10), seed); arena.Boss.Phase = cleared.Length - who.Length; arena.Hero.Pos = new Vector3(0, 0, -4); break;
+                case "boss": string who = cleared.TrimEnd('+'); game.Arena(who, cleared.Length - who.Length, seed); break;
                 case "tabi": game.Free(); game.Battle.Population = 0; break;
-                case "chapter": var r = new RunSave { seed = seed }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); r.cards.AddRange(cards.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
+                case "chapter": var r = new RunSave { seed = seed, chapter = at0 }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); r.cards.AddRange(cards.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
                 default: game.Free(); game.Battle.Population = army; break;
             }
         }
@@ -46,7 +48,7 @@ namespace BloomGame
         /// <summary>Script letters: R Y B strike, J jump, D dodge, S surf for a second, W white modifier for the next strike, F goddess, K black ink, P waits for an attack and dodges it, . wait. Without a script it plays on its own.</summary>
         public InputFrame Next(Battle b, float yaw)
         {
-            if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
+            if (act != null) return act.Next(b, yaw); if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
             tick++; if (game.Replay is { } r) return at < r.Length ? r[at++] : default; if (game.Teacher != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Learn(game.Teacher, b, yaw, game.Chapter); } if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (script.Length == 0) return player.Next(b, yaw);
             if (mode == "boss") b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; var near = Vector3.zero; float best = 1e9f; for (int k = 0; k < b.Count; k++) { var d = b.Agents[k].Pos - h.Pos; d.y = 0; if (Battle.Hittable(b.Agents[k]) && d.sqrMagnitude < best) { best = d.sqrMagnitude; near = d; } }
             if (best > 16) f.Move = near.normalized; if (tick < 100) return f;
@@ -76,6 +78,7 @@ namespace BloomGame
                 shots = frame / every; var old = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = old;
                 File.WriteAllBytes($"{dir}/{shots:0000}.jpg", t.EncodeToJPG(88)); UnityEngine.Object.Destroy(t);
             }
+            if (act != null && frame >= act.Frames) { act.Write(dir); Application.Quit(); return; }
             if (frame >= ticks || game.Over || mode == "painting" && frame > 90 || game.Replay is { } r && at >= r.Length) { Paint(); times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\ntick {game.Battle.Tick} at {game.Battle.Hero.Pos.x:0.00};{game.Battle.Hero.Pos.y:0.00};{game.Battle.Hero.Pos.z:0.00}\n"); Application.Quit(); }
             watch.Restart();
         }

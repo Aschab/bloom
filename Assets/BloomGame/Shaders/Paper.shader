@@ -75,7 +75,7 @@ Shader "BloomGame/Paper"
             float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Open(i.ws); float3 n = normalize(i.n) * (front ? 1 : -1), view = normalize(_WorldSpaceCameraPos - i.ws), paint = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv).rgb;
-                float3 base = front ? paint * 1.12 : _BloomPaper.rgb * (.86 + .10 * Noise(i.uv * 60));      // the back of the sheet is bare paper
+                float3 base = front ? paint * 1.12 : _BloomSheet.rgb * (.86 + .10 * Noise(i.uv * 60));      // the back of the sheet is bare paper
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws)); float lit = dot(n, sun.direction) * .5 + .5; lit = min(lit, .34 + .66 * sun.shadowAttenuation) + (Fbm(i.ws.xz * 3 + i.ws.y * 3) - .5) * .06;
                 float3 col = base * lerp(float3(.62, .58, .68), 1, smoothstep(.36, .56, lit)); col = lerp(col, col * 1.10 + .03, smoothstep(.76, .84, lit)); col *= .95 + .08 * Noise(i.cs.xy * .55);
                 float rim = pow(1 - saturate(dot(n, view)), 3); col += _Mood.z * float3(1, .62, .22) * (.20 + .9 * dot(base, float3(.3, .5, .2))) + rim * _Mood.z * float3(1, .7, .3);

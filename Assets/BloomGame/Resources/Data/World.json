@@ -1,0 +1,239 @@
+{"chapters": [
+ {
+  "id": "pass",
+  "quest": "banner",
+  "reward": "",
+  "halfX": 122,
+  "halfZ": 112,
+  "startX": 0,
+  "startZ": -102,
+  "questInk": 30,
+  "needed": 2,
+  "breath": 22,
+  "crowd": "Ashigaru 66, Blot 17, Parasol 8, Tengu 7, Drummer 2",
+  "edge": "Pine",
+  "paper": "F3E6CA",
+  "sun": "CB2E31",
+  "night": 0,
+  "ranks": 1,
+  "colours": ["R", "Y", "B"],
+  "guards": ["Ashigaru 16, Parasol 2", "Ashigaru 18, Drummer 1", "Ashigaru 14, Tengu 3"],
+  "hidden": ["jar", "jar", "jar", "shrine", "scroll"],
+  "waves": [],
+  "arrival": ["Ashigaru 18", "Ashigaru 26, Blot 10", "Ashigaru 32, Parasol 3, Tengu 2"],
+  "population": [34, 72, 105, 120],
+  "gate": {"id": "gate", "kind": "general", "reward": "regular", "pigment": "", "guard": "", "x": 0, "z": 74, "radius": 15},
+  "spots": [
+   {"x": -80, "z": -62}, {"x": 76, "z": -72}, {"x": -94, "z": 2}, {"x": 92, "z": -8}, {"x": -34, "z": -14},
+   {"x": 42, "z": 14}, {"x": -70, "z": 66}, {"x": 80, "z": 58}
+  ],
+  "finds": [
+   {"x": -108, "z": -96}, {"x": 108, "z": -100}, {"x": -112, "z": -32}, {"x": 112, "z": 28}, {"x": -106, "z": 92},
+   {"x": 104, "z": 96}, {"x": -48, "z": 32}, {"x": 58, "z": -34}, {"x": -28, "z": -84}, {"x": 30, "z": 46}
+  ],
+  "camps": [
+   {"x": -30, "z": -52, "yaw": 150, "who": "Ashigaru 24"},
+   {"x": 34, "z": -48, "yaw": 210, "who": "Ashigaru 22, Tengu 3"},
+   {"x": -62, "z": -30, "yaw": 120, "who": "Ashigaru 24, Drummer 1"},
+   {"x": 64, "z": -22, "yaw": 240, "who": "Ashigaru 20, Parasol 5"},
+   {"x": -18, "z": 22, "yaw": 170, "who": "Ashigaru 26, Drummer 1"},
+   {"x": 24, "z": 34, "yaw": 190, "who": "Ashigaru 24, Parasol 4, Tengu 2"},
+   {"x": -88, "z": 36, "yaw": 130, "who": "Blot 26"},
+   {"x": 90, "z": 26, "yaw": 230, "who": "Ashigaru 24, Drummer 1"},
+   {"x": -40, "z": 82, "yaw": 100, "who": "Ashigaru 22, Tengu 4"},
+   {"x": 48, "z": 84, "yaw": 260, "who": "Ashigaru 22, Parasol 5"}
+  ],
+  "roads": [
+   {"width": 4.2, "path": [0, -112, 3, -86, -8, -58, 4, -30, 12, -2, 2, 24, 0, 50, 0, 80]},
+   {"width": 2.8, "path": [-8, -58, -40, -66, -76, -56, -96, -22, -90, 10, -66, 34, -30, 30, 2, 24]},
+   {"width": 2.8, "path": [4, -30, 34, -34, 66, -60, 94, -44, 96, -6, 74, 20, 40, 22, 2, 24]},
+   {"width": 2.4, "path": [-66, 34, -74, 62, -44, 80, 0, 80]},
+   {"width": 2.4, "path": [74, 20, 84, 52, 56, 78, 0, 80]}
+  ],
+  "water": [
+   {"width": 6, "path": [-122, 58, -90, 46, -52, 52, -18, 44, 0, 46, 24, 50, 58, 40, 92, 44, 122, 34]}
+  ],
+  "pools": [],
+  "props": [
+   {"id": "Torii", "x": 0, "z": -94, "yaw": 0, "s": 1.5, "r": 0}, {"id": "Bridge", "x": 0, "z": 46, "yaw": 0, "s": 1.05, "r": 0}, {"id": "Gate", "x": 0, "z": 100, "yaw": 0, "s": 1.5, "r": 0},
+   {"id": "Lantern", "x": -6.5, "z": -72, "yaw": 0, "s": 1.2, "r": 0.6}, {"id": "Lantern", "x": 6, "z": -72, "yaw": 0, "s": 1.2, "r": 0.6}, {"id": "Lantern", "x": -6.5, "z": 34, "yaw": 0, "s": 1.2, "r": 0.6},
+   {"id": "Lantern", "x": 6.5, "z": 34, "yaw": 0, "s": 1.2, "r": 0.6}, {"id": "Lantern", "x": -7, "z": 58, "yaw": 0, "s": 1.2, "r": 0.6}, {"id": "Lantern", "x": 7, "z": 58, "yaw": 0, "s": 1.2, "r": 0.6},
+   {"id": "Lantern", "x": -9, "z": 84, "yaw": 0, "s": 1.2, "r": 0.6}, {"id": "Lantern", "x": 9, "z": 84, "yaw": 0, "s": 1.2, "r": 0.6}, {"id": "WarFlag", "x": -13, "z": 70, "yaw": 20, "s": 1.1, "r": 0},
+   {"id": "WarFlag", "x": 13, "z": 70, "yaw": -20, "s": 1.1, "r": 0}, {"id": "WarFlag", "x": -15, "z": 80, "yaw": 10, "s": 1.1, "r": 0}, {"id": "WarFlag", "x": 15, "z": 80, "yaw": -10, "s": 1.1, "r": 0},
+   {"id": "WarFlag", "x": -19, "z": 90, "yaw": 0, "s": 1.1, "r": 0}, {"id": "WarFlag", "x": 19, "z": 90, "yaw": 0, "s": 1.1, "r": 0}, {"id": "House", "x": -98, "z": -78, "yaw": 60, "s": 1, "r": 5.8},
+   {"id": "House", "x": -104, "z": 54, "yaw": 110, "s": 1.1, "r": 6.2}, {"id": "House", "x": 104, "z": -62, "yaw": 290, "s": 1, "r": 5.8}, {"id": "House", "x": 106, "z": 66, "yaw": 250, "s": 1.1, "r": 6.2},
+   {"id": "House", "x": 36, "z": -92, "yaw": 340, "s": 1, "r": 5.8}, {"id": "House", "x": -46, "z": -96, "yaw": 20, "s": 1, "r": 5.8}, {"id": "Tent", "x": -24, "z": -60, "yaw": 40, "s": 1, "r": 2.4},
+   {"id": "Tent", "x": 40, "z": -56, "yaw": 300, "s": 1, "r": 2.4}, {"id": "Tent", "x": -70, "z": -24, "yaw": 110, "s": 1, "r": 2.4}, {"id": "Tent", "x": 72, "z": -16, "yaw": 250, "s": 1, "r": 2.4},
+   {"id": "Tent", "x": -46, "z": 90, "yaw": 130, "s": 1, "r": 2.4}, {"id": "Tent", "x": 56, "z": 92, "yaw": 220, "s": 1, "r": 2.4}, {"id": "Tent", "x": -26, "z": 30, "yaw": 150, "s": 1, "r": 2.4},
+   {"id": "Tent", "x": 34, "z": 40, "yaw": 210, "s": 1, "r": 2.4}
+  ],
+  "scatter": [
+   {"id": "RockA", "n": 26, "low": 0.9, "high": 1.9, "r": 1.05, "gap": 3, "where": ""},
+   {"id": "RockB", "n": 26, "low": 0.8, "high": 1.8, "r": 1.05, "gap": 3, "where": ""},
+   {"id": "Pine", "n": 44, "low": 1, "high": 1.7, "r": 0.5, "gap": 3.5, "where": ""},
+   {"id": "Bamboo", "n": 30, "low": 0.9, "high": 1.5, "r": 0, "gap": 3, "where": ""},
+   {"id": "Grass", "n": 150, "low": 0.7, "high": 1.5, "r": 0, "gap": 1, "where": ""},
+   {"id": "Reeds", "n": 70, "low": 0.8, "high": 1.3, "r": 0, "gap": 2.2, "where": "shore"},
+   {"id": "WarPole", "n": 16, "low": 0.8, "high": 1.1, "r": 0, "gap": 3, "where": "road"}
+  ]
+ },
+ {
+  "id": "river",
+  "quest": "well",
+  "reward": "",
+  "halfX": 140,
+  "halfZ": 126,
+  "startX": -6,
+  "startZ": -116,
+  "questInk": 40,
+  "needed": 2,
+  "breath": 26,
+  "crowd": "Ashigaru 58, Blot 22, Kappa 17, Toad 3",
+  "edge": "Cedar",
+  "paper": "E6EBDD",
+  "sun": "D9693B",
+  "night": 0.12,
+  "ranks": 0.5,
+  "colours": ["O", "P", "G"],
+  "guards": [""],
+  "hidden": ["jar", "jar", "jar", "jar", "shrine", "scroll"],
+  "waves": ["Ashigaru 34, Kappa 3", "Ashigaru 28, Blot 14, Kappa 5", "Ashigaru 34, Kappa 5, Toad 2"],
+  "arrival": [],
+  "population": [60, 105, 145, 165],
+  "gate": {"id": "basin", "kind": "serpent", "reward": "evolution", "pigment": "", "guard": "", "x": 0, "z": 74, "radius": 17},
+  "spots": [
+   {"x": -92, "z": -62}, {"x": 84, "z": -28}, {"x": -108, "z": 20}, {"x": 108, "z": 52}, {"x": -78, "z": 92},
+   {"x": 76, "z": 104}, {"x": -40, "z": -28}, {"x": 58, "z": -98}
+  ],
+  "finds": [
+   {"x": -126, "z": -110}, {"x": 124, "z": -112}, {"x": -128, "z": -20}, {"x": 128, "z": 8}, {"x": -122, "z": 112},
+   {"x": 124, "z": 116}, {"x": -52, "z": 48}, {"x": 46, "z": 24}, {"x": -62, "z": -104}, {"x": 20, "z": -80},
+   {"x": 56, "z": 58}
+  ],
+  "camps": [
+   {"x": -26, "z": -78, "yaw": 150, "who": "Ashigaru 26, Blot 8"},
+   {"x": 24, "z": -58, "yaw": 200, "who": "Ashigaru 20, Kappa 6"},
+   {"x": -70, "z": -34, "yaw": 120, "who": "Ashigaru 24, Toad 1"},
+   {"x": 56, "z": -14, "yaw": 230, "who": "Ashigaru 24, Kappa 4"},
+   {"x": -64, "z": 24, "yaw": 130, "who": "Kappa 12"},
+   {"x": 30, "z": 4, "yaw": 200, "who": "Ashigaru 26, Toad 1"},
+   {"x": -36, "z": 62, "yaw": 110, "who": "Ashigaru 24, Kappa 5"},
+   {"x": 72, "z": 60, "yaw": 250, "who": "Ashigaru 24, Toad 2"},
+   {"x": -108, "z": 62, "yaw": 120, "who": "Blot 30"},
+   {"x": 104, "z": -68, "yaw": 240, "who": "Ashigaru 24, Kappa 5"},
+   {"x": 24, "z": 108, "yaw": 190, "who": "Ashigaru 22, Kappa 6"}
+  ],
+  "water": [
+   {"width": 7.5, "path": [4, 126, 0, 74, -22, 44, 6, 14, -14, -20, 10, -46, 52, -62, 96, -54, 140, -66]}
+  ],
+  "pools": [{"x": 0, "z": 74, "r": 27}, {"x": -116, "z": -78, "r": 11}, {"x": 118, "z": 84, "r": 12}],
+  "roads": [
+   {"width": 3.4, "path": [-6, -126, -10, -96, -30, -64, -26, -36, -44, -4, -38, 26, -34, 56]},
+   {"width": 2.6, "path": [-30, -64, -66, -72, -100, -46, -112, 0, -96, 40, -84, 76, -40, 100]},
+   {"width": 2.6, "path": [-10, -96, 30, -90, 76, -84, 104, -26, 84, 8, 94, 46, 72, 92, 36, 104]},
+   {"width": 2.4, "path": [-26, -36, 10, -26, 48, -30, 84, 8]}
+  ],
+  "props": [
+   {"id": "Torii", "x": -7, "z": -108, "yaw": 0, "s": 1.5, "r": 0}, {"id": "Torii", "x": 0, "z": 40, "yaw": 0, "s": 1.9, "r": 0}, {"id": "Bridge", "x": -14, "z": -20, "yaw": 90, "s": 1.1, "r": 0},
+   {"id": "Bridge", "x": 51, "z": -62, "yaw": 0, "s": 1.1, "r": 0}, {"id": "Lantern", "x": -14, "z": -92, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Lantern", "x": -4, "z": -92, "yaw": 0, "s": 1.25, "r": 0.6},
+   {"id": "Lantern", "x": -34, "z": -42, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Lantern", "x": -20, "z": -42, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Lantern", "x": -8, "z": 38, "yaw": 0, "s": 1.25, "r": 0.6},
+   {"id": "Lantern", "x": 8, "z": 38, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Lantern", "x": -30, "z": 60, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Lantern", "x": 30, "z": 60, "yaw": 0, "s": 1.25, "r": 0.6},
+   {"id": "Lantern", "x": -31, "z": 88, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Lantern", "x": 31, "z": 88, "yaw": 0, "s": 1.25, "r": 0.6}, {"id": "Boat", "x": 18, "z": 60, "yaw": 40, "s": 1.2, "r": 0},
+   {"id": "Boat", "x": -16, "z": 90, "yaw": 200, "s": 1.2, "r": 0}, {"id": "Boat", "x": 12, "z": -44, "yaw": 95, "s": 1.1, "r": 0}, {"id": "Boat", "x": -4, "z": 14, "yaw": 70, "s": 1.1, "r": 0},
+   {"id": "Boat", "x": 118, "z": 84, "yaw": 20, "s": 1, "r": 0}, {"id": "Boat", "x": 92, "z": -55, "yaw": 85, "s": 1.1, "r": 0}, {"id": "House", "x": -116, "z": -52, "yaw": 60, "s": 1.1, "r": 6.2},
+   {"id": "House", "x": -124, "z": 50, "yaw": 100, "s": 1, "r": 5.8}, {"id": "House", "x": 122, "z": -34, "yaw": 280, "s": 1.1, "r": 6.2}, {"id": "House", "x": 120, "z": 28, "yaw": 250, "s": 1, "r": 5.8},
+   {"id": "House", "x": 30, "z": -112, "yaw": 350, "s": 1, "r": 5.8}, {"id": "House", "x": -88, "z": 112, "yaw": 160, "s": 1, "r": 5.8}, {"id": "House", "x": -52, "z": -116, "yaw": 20, "s": 1, "r": 5.8}
+  ],
+  "scatter": [
+   {"id": "RockA", "n": 30, "low": 0.9, "high": 2, "r": 1.05, "gap": 3, "where": ""},
+   {"id": "RockB", "n": 30, "low": 0.8, "high": 1.9, "r": 1.05, "gap": 3, "where": ""},
+   {"id": "Bamboo", "n": 96, "low": 0.9, "high": 1.8, "r": 0, "gap": 2.5, "where": ""},
+   {"id": "Pine", "n": 26, "low": 1, "high": 1.7, "r": 0.5, "gap": 4, "where": ""},
+   {"id": "Lily", "n": 60, "low": 0.8, "high": 1.6, "r": 0, "gap": 0, "where": "water"},
+   {"id": "Grass", "n": 140, "low": 0.7, "high": 1.5, "r": 0, "gap": 1, "where": ""},
+   {"id": "Reeds", "n": 190, "low": 0.8, "high": 1.5, "r": 0, "gap": 2.8, "where": "shore"},
+   {"id": "Lantern", "n": 10, "low": 1, "high": 1.2, "r": 0.6, "gap": 2.4, "where": "road"}
+  ]
+ },
+ {
+  "id": "lake",
+  "quest": "tree",
+  "reward": "",
+  "halfX": 152,
+  "halfZ": 138,
+  "startX": 0,
+  "startZ": -128,
+  "questInk": 50,
+  "needed": 2,
+  "breath": 28,
+  "crowd": "Ashigaru 50, Blot 16, ShadowWolf 20, Chochin 9, Oni 5",
+  "edge": "Cedar",
+  "paper": "AEB6CF",
+  "sun": "F6F1DC",
+  "night": 0.62,
+  "ranks": 0,
+  "colours": ["T", "A", "M"],
+  "guards": ["Ashigaru 14, ShadowWolf 5", "Ashigaru 14, Oni 1", "Ashigaru 12, Chochin 6"],
+  "hidden": ["jar", "jar", "jar", "jar", "shrine", "shrine", "scroll"],
+  "waves": [],
+  "arrival": [],
+  "population": [70, 125, 165, 180],
+  "gate": {"id": "moon", "kind": "wolf", "reward": "masterpiece", "pigment": "", "guard": "", "x": 0, "z": 88, "radius": 17},
+  "spots": [
+   {"x": -98, "z": -74}, {"x": 92, "z": -82}, {"x": -122, "z": 8}, {"x": 118, "z": -10}, {"x": -50, "z": -20},
+   {"x": 56, "z": 20}, {"x": -96, "z": 80}, {"x": 100, "z": 84}
+  ],
+  "finds": [
+   {"x": -138, "z": -122}, {"x": 136, "z": -124}, {"x": -140, "z": -40}, {"x": 138, "z": 34}, {"x": -134, "z": 124},
+   {"x": 134, "z": 126}, {"x": -70, "z": 38}, {"x": 74, "z": -40}, {"x": -34, "z": -92}, {"x": 28, "z": -56},
+   {"x": 60, "z": 58}, {"x": -16, "z": 34}
+  ],
+  "camps": [
+   {"x": -24, "z": -84, "yaw": 150, "who": "Ashigaru 24, ShadowWolf 5"},
+   {"x": 28, "z": -90, "yaw": 210, "who": "Ashigaru 24, Chochin 4"},
+   {"x": -74, "z": -48, "yaw": 130, "who": "ShadowWolf 14"},
+   {"x": 72, "z": -54, "yaw": 230, "who": "Ashigaru 24, Oni 2"},
+   {"x": -18, "z": -36, "yaw": 170, "who": "Ashigaru 24, Chochin 6"},
+   {"x": 26, "z": -10, "yaw": 190, "who": "Ashigaru 24, Oni 1"},
+   {"x": -84, "z": 36, "yaw": 120, "who": "Ashigaru 24, ShadowWolf 7"},
+   {"x": 88, "z": 46, "yaw": 240, "who": "Ashigaru 22, Chochin 8"},
+   {"x": -28, "z": 26, "yaw": 160, "who": "Ashigaru 26, Oni 1"},
+   {"x": 124, "z": -54, "yaw": 250, "who": "Blot 32"},
+   {"x": -126, "z": 56, "yaw": 110, "who": "Ashigaru 22, Oni 2"},
+   {"x": -54, "z": 106, "yaw": 110, "who": "ShadowWolf 14"},
+   {"x": 58, "z": 112, "yaw": 250, "who": "Ashigaru 24, Oni 1"}
+  ],
+  "water": [
+   {"width": 4.5, "path": [152, -30, 116, -36, 80, -14, 52, -24, 30, 8, 18, 44, 6, 62]},
+   {"width": 4, "path": [-152, 26, -112, 30, -70, 14, -42, 46, -14, 64]}
+  ],
+  "pools": [{"x": 0, "z": 88, "r": 40}, {"x": -76, "z": -104, "r": 12}, {"x": 126, "z": 62, "r": 11}],
+  "roads": [
+   {"width": 3.4, "path": [0, -138, 4, -110, -10, -74, -34, -46, -20, -6, 2, 20, 0, 46]},
+   {"width": 2.6, "path": [-10, -74, -52, -80, -92, -52, -116, -14, -100, 22, -92, 56, -60, 88]},
+   {"width": 2.6, "path": [4, -110, 44, -100, 84, -62, 104, -28, 98, 24, 84, 62, 58, 90]},
+   {"width": 2.4, "path": [-20, -6, 24, -26, 64, -32, 104, -28]}
+  ],
+  "props": [
+   {"id": "Torii", "x": 0, "z": -118, "yaw": 0, "s": 1.6, "r": 0}, {"id": "Torii", "x": 0, "z": -66, "yaw": 8, "s": 1.5, "r": 0}, {"id": "Torii", "x": 0, "z": 50, "yaw": 0, "s": 2.1, "r": 0},
+   {"id": "Bridge", "x": 82, "z": -15, "yaw": 78, "s": 1, "r": 0}, {"id": "Bridge", "x": -70, "z": 14, "yaw": 90, "s": 1, "r": 0}, {"id": "Lantern", "x": -6, "z": -104, "yaw": 0, "s": 1.3, "r": 0.6},
+   {"id": "Lantern", "x": 12, "z": -104, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": -18, "z": -66, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": -2, "z": -66, "yaw": 0, "s": 1.3, "r": 0.6},
+   {"id": "Lantern", "x": -30, "z": -12, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": -10, "z": -12, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": -9, "z": 46, "yaw": 0, "s": 1.3, "r": 0.6},
+   {"id": "Lantern", "x": 9, "z": 46, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": -42, "z": 70, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": 42, "z": 70, "yaw": 0, "s": 1.3, "r": 0.6},
+   {"id": "Lantern", "x": -44, "z": 100, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Lantern", "x": 44, "z": 100, "yaw": 0, "s": 1.3, "r": 0.6}, {"id": "Boat", "x": 22, "z": 74, "yaw": 40, "s": 1.2, "r": 0},
+   {"id": "Boat", "x": -24, "z": 106, "yaw": 200, "s": 1.2, "r": 0}, {"id": "Boat", "x": 12, "z": 118, "yaw": 300, "s": 1.2, "r": 0}, {"id": "House", "x": -130, "z": -92, "yaw": 60, "s": 1, "r": 5.8},
+   {"id": "House", "x": 130, "z": -96, "yaw": 300, "s": 1, "r": 5.8}, {"id": "House", "x": 134, "z": 10, "yaw": 260, "s": 1.1, "r": 6.2}, {"id": "House", "x": -138, "z": 96, "yaw": 110, "s": 1, "r": 5.8}
+  ],
+  "scatter": [
+   {"id": "Cedar", "n": 150, "low": 1, "high": 2, "r": 0.55, "gap": 3.2, "where": ""},
+   {"id": "Pine", "n": 50, "low": 1.1, "high": 1.9, "r": 0.5, "gap": 3.2, "where": ""},
+   {"id": "RockA", "n": 30, "low": 1, "high": 2.1, "r": 1.05, "gap": 3, "where": ""},
+   {"id": "RockB", "n": 30, "low": 0.9, "high": 2, "r": 1.05, "gap": 3, "where": ""},
+   {"id": "Bamboo", "n": 40, "low": 0.9, "high": 1.6, "r": 0, "gap": 2.5, "where": ""},
+   {"id": "Lily", "n": 70, "low": 0.8, "high": 1.7, "r": 0, "gap": 0, "where": "water"},
+   {"id": "Grass", "n": 150, "low": 0.7, "high": 1.5, "r": 0, "gap": 1, "where": ""},
+   {"id": "Reeds", "n": 120, "low": 0.8, "high": 1.4, "r": 0, "gap": 2.6, "where": "shore"},
+   {"id": "Lantern", "n": 14, "low": 1, "high": 1.25, "r": 0.6, "gap": 2.4, "where": "road"}
+  ]
+ }
+]}

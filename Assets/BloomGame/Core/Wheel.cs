@@ -26,7 +26,7 @@ namespace BloomGame.Core
     /// <summary>What a player keeps between runs: ink, the wheel, and what Tabi has already explained.</summary>
     [Serializable] public sealed class Profile
     {
-        public float ink; public int tier = 1, chapters; public List<string> owned = new(), off = new(), known = new(), falls = new();
+        public float ink; public int tier = 1, chapters, lessons; public List<string> owned = new(), off = new(), known = new(), falls = new();
 
         public int Rank(string id) => owned.Count(x => x == id);
         public List<string> InUse => owned.Where(x => !off.Contains(x)).ToList();

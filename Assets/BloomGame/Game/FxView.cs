@@ -22,7 +22,7 @@ namespace BloomGame
         static ParticleSystem Make(string name, Material mat, float gravity, bool stretch)
         {
             var ps = new GameObject(name).AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var m = ps.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 2500; m.gravityModifier = gravity; m.playOnAwake = false; m.loop = true;
+            var m = ps.main; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 3200; m.gravityModifier = gravity; m.playOnAwake = false; m.loop = true;
             var e = ps.emission; e.enabled = false; var s = ps.sizeOverLifetime; s.enabled = true; s.size = new ParticleSystem.MinMaxCurve(1, new AnimationCurve(new Keyframe(0, .5f), new Keyframe(.12f, 1), new Keyframe(1, 0)));
             var r = ps.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
             if (stretch) { r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = .028f; r.lengthScale = 1; }
@@ -49,6 +49,9 @@ namespace BloomGame
             }
         }
 
+        /// <summary>One petal on the wind.</summary>
+        public void Blow(Vector3 at, Vector3 wind, Pigment p) => petals.Emit(new ParticleSystem.EmitParams { position = at + new Vector3(rng.Range(-1.5f, 1.5f), rng.Range(-.6f, .9f), rng.Range(-1.5f, 1.5f)), velocity = wind * rng.Range(.7f, 1.3f) + Vector3.up * rng.Range(-.2f, .7f), startSize = rng.Range(.24f, .44f), startLifetime = rng.Range(2.4f, 4f), startColor = Color.Lerp(Look.Of(p), Color.white, rng.Value * .25f), rotation = rng.Range(0f, 360f) }, 1);
+
         public void Arrow(in SimEvent e, float now) => shots.Add(new Shot { A = e.Pos, B = e.Dir, T0 = now, Dur = e.Count / 60f });
 
         public void Draw(Battle b, Chapter chapter, Camera cam, float now, float ahead)
@@ -56,11 +59,9 @@ namespace BloomGame
             v.Clear(); uv.Clear(); ex.Clear(); col.Clear(); tri.Clear();
             for (int k = 0; k < b.Count; k++)
             {
-                ref var a = ref b.Agents[k]; if (a.State != AgentState.Attack) continue; var d = b.Data.Enemies[a.Type]; float t = a.T + ahead * 60; if (t > d.Windup + d.Active + (d.Range > 10 ? 10 : 0)) continue;
-                float p = Mathf.Clamp01(t / d.Windup), vis = Mathf.Clamp01(t / 10); var f = Hero.Dir(a.Yaw);
-                if (d.Range > 10) Quad(a.Mark, Vector3.forward, 1.25f, 1.25f, p, 0, vis);
-                else if (d.Cost > 1) Quad(a.Pos + f * 2.2f, f, d.Range, d.Range, p, 0, vis);
-                else Quad(a.Pos + f * (d.Range * .5f + .3f), f, .62f, d.Range * .5f, p, 1, vis * .8f);
+                ref var a = ref b.Agents[k]; if (a.State != AgentState.Attack) continue; var d = b.Data.Enemies[a.Type]; float t = a.T + ahead * 60; if (d.Style == Style.Drum) continue; var r = b.Reach(a); bool runs = d.Style is Style.Pounce or Style.Roll; if (t > (runs ? d.Windup + d.Active : r.Lands + 8)) continue;
+                float p = Mathf.Clamp01(t / (runs ? d.Windup : r.Lands)), vis = Mathf.Clamp01(t / 10), low = r.Low ? 1 : 0; var f = Hero.Dir(r.Yaw);
+                if (r.Shape == Zone.Disc) Quad(r.Pos, f, r.Size, r.Size, p, 0, vis, low); else Quad(r.Pos + f * (r.Size * .5f + .2f), f, runs ? r.Width : r.Width * .73f, r.Size * .5f, p, 1, vis * .8f, low);
             }
             bool spray = now > sprayed + .033f; if (spray || now < sprayed) sprayed = now;
             foreach (var h in b.Hazards)
@@ -76,12 +77,12 @@ namespace BloomGame
                 if (spray && h.Live && h.Shape == Zone.Ring && h.EndSize > 0) for (int k = 0; k < 7; k++) { float turn = (h.Gap * .5f + Random.value * (360 - h.Gap)) + h.GapYaw; var way = Hero.Dir(turn); Splash(h.Pos + way * h.Reach + Vector3.up * .2f, way * (h.EndSize > h.Size ? .6f : -.6f), h.Tint == Pigment.None ? Pigment.B : h.Tint, 2, .9f); }      // the ring is a wave
                 if (h.Tint != Pigment.None) { var c = Look.Of(h.Tint).linear; for (int k = first; k < col.Count; k++) { c.a = col[k].a; col[k] = c; } }
             }
-            if (chapter != null) foreach (var s in chapter.Sites) Place(s, b, cam);
+            if (chapter != null && b.Boss is not { Dead: false }) foreach (var s in chapter.Sites) Sign(s, cam, now);
             warnings.Clear();
             if (v.Count > 0)
             {
                 warnings.SetVertices(v); warnings.SetUVs(0, uv); warnings.SetUVs(1, ex); warnings.SetColors(col); warnings.SetTriangles(tri, 0);
-                Graphics.RenderMesh(new RenderParams(warn) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 300) }, warnings, 0, Matrix4x4.identity);
+                Graphics.RenderMesh(new RenderParams(warn) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, warnings, 0, Matrix4x4.identity);
             }
             for (int k = shots.Count - 1; k >= 0; k--)
             {
@@ -93,13 +94,25 @@ namespace BloomGame
 
         public static Color Tint(Site s) => s.Pigment != Pigment.None ? Look.Of(s.Pigment) : s.Def.kind switch { "serpent" => Look.Of(Pigment.T), "wolf" => Look.Of(Pigment.Y), _ => Look.Ink };
 
-        /// <summary>A ring on the ground and a tall brush stroke above every place that can be entered.</summary>
-        void Place(Site s, Battle b, Camera cam)
+        /// <summary>What can be seen from far away: the signal fires beside the war banners and at the General's gate, mist over the Serpent's basin, moonlight where the Wolf waits. Only a well that is being fought for has a ring, because standing in it matters.</summary>
+        void Sign(Site s, Camera cam, float now)
         {
-            if (b.Boss is { Dead: false } || s.State is SiteState.Hidden or SiteState.Done || s.State == SiteState.Fighting && s.Def.kind != "well") return; var c = Tint(s).linear; float r = s.Def.radius; bool open = s.State != SiteState.Fighting;
-            c.a = open ? 1 : .45f; int from = col.Count; Quad(s.Pos, Vector3.forward, r, r, s.Hold, 4, 1); for (int k = from; k < col.Count; k++) col[k] = c; if (!open) return;
-            var to = s.Pos - cam.transform.position; to.y = 0; float m = to.magnitude; if (m < 4) return; var side = new Vector3(to.z, 0, -to.x) / m * (2.2f + m * .012f); int i = v.Count; c.a = Mathf.Clamp01((m - 14) / 14) * .8f;
-            for (int k = 0; k < 4; k++) { float x = k is 0 or 3 ? -1 : 1, y = k < 2 ? -1 : 1; v.Add(s.Pos + side * x + Vector3.up * ((y + 1) * 21)); uv.Add(new Vector4(x, y, 0, 5)); ex.Add(new Vector4(0, 0, 0, s.Def.x * .37f + s.Def.z)); col.Add(c); }
+            if (s.State is SiteState.Hidden or SiteState.Done) return; var c = Tint(s).linear; if (s.Def.kind == "well" && s.State != SiteState.Open) { c.a = s.State == SiteState.Waiting ? 1 : .45f; int from = col.Count; Quad(s.Pos, Vector3.forward, s.Def.radius, s.Def.radius, s.Hold, 4, 1); for (int k = from; k < col.Count; k++) col[k] = c; return; }
+            switch (s.Def.kind)
+            {
+                case "banner": c.a = .95f; Smoke(s.Pos + Fire, c, 46, 3.4f, cam); break;
+                case "general": for (int k = -1; k < 2; k += 2) { c = Look.Of(Pigment.R).linear * .55f; c.a = 1; Smoke(s.Pos + new Vector3(k * 11, 1.4f, 12), c, 60, 4.6f, cam); } break;
+                case "serpent": c = Look.Of(Pigment.W).linear; c.a = .85f; for (int k = 0; k < 3; k++) Smoke(s.Pos + Hero.Dir(k * 120 + 20) * 13, c, 40, 8, cam); break;
+                case "wolf": c = Look.Of(Pigment.Y).linear; c.a = .6f; Smoke(s.Pos + Vector3.forward * 6, c, 70, 7, cam); break;
+            }
+        }
+
+        public static readonly Vector3 Fire = new(-3.4f, 1.3f, 1.6f);      // where the brazier stands beside a banner
+
+        void Smoke(Vector3 at, Color c, float high, float wide, Camera cam)
+        {
+            var to = at - cam.transform.position; to.y = 0; float m = to.magnitude; if (m < 3) return; c.a *= Mathf.Clamp01((m - 3) / 9); var side = new Vector3(to.z, 0, -to.x) / m * (wide * (1 + m * .004f)); var lean = new Vector3(.22f, 0, .10f) * high; int i = v.Count;
+            for (int k = 0; k < 4; k++) { float x = k is 0 or 3 ? -1 : 1, y = k < 2 ? 0 : 1; v.Add(at + side * x + (Vector3.up * high + lean) * y); uv.Add(new Vector4(x, y * 2 - 1, 0, 5)); ex.Add(new Vector4(high, wide, 0, at.x * .37f + at.z)); col.Add(c); }
             tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i); tri.Add(i + 3); tri.Add(i + 2);
         }
 

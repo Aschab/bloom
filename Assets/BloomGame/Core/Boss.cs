@@ -121,7 +121,7 @@ namespace BloomGame.Core
         /// <summary>Pressed: the button behind a stroke, or none for whatever a stroke left behind. Part: the index in Body.</summary>
         public void Hurt(Battle b, float dmg, float poise, Pigment tint, Pigment pressed = Pigment.None, int part = -1)
         {
-            if (Dying || Dead) return; float k = Broken > 0 ? 1.35f : Reeling > 0 ? 1.2f : Weak; int how = Judge(b, tint, pressed, part);
+            if (Dying || Dead) return; bool all = b.Hero.IsDivine && pressed != Pigment.None; float k = Broken > 0 ? 1.35f : Reeling > 0 ? 1.2f : Weak; int how = Judge(b, all ? Pigment.W : tint, pressed, part); if (all && how <= 0) how = 1;      // whatever the Goddess paints with holds every colour
             if (how == 1) k *= Def.match; else if (how == 2) { k *= Def.perfect; poise += Def.poise * Def.shock; } else if (how < 0) k *= .6f; if (Lose(b, dmg * k, tint, how)) Wear(b, poise, tint);
         }
 
@@ -223,7 +223,7 @@ namespace BloomGame.Core
             if (move == "fan") { Face(b, 4); if (T == Move.W) { Hush(); var used = b.Hero.Base; Call(used.Primary() ? used : Pigments.Primaries[rng.Range(0, 3)]); Forbids = true; ban = Banned; calm = 30; Tell(b, "forbidden", Calls[0]); } return; }
             if (!Locked) { Face(b, 4); if (main != null) { if (move == "leap") main.Pos = to = new Vector3(b.Hero.Pos.x, 0, b.Hero.Pos.z); else { main.Pos = Pos; main.Yaw = Yaw; } } }
             if (move == "leap") Fly(1.6f); if (move is "slash" or "double" or "answer" && T > Move.W && T <= Move.W + 10) Pos += Hero.Dir(Yaw) * .28f;
-            if (move == "order" && T == Move.W - 14) b.SpawnFile(Pos + Hero.Dir(Yaw + 180) * 4 + Hero.Dir(Yaw + 90) * 2, 0, 10);
+            if (move == "order" && T == Move.W - 14) { var at = Pos + Hero.Dir(Yaw + 180) * 4 + Hero.Dir(Yaw + 90) * 2; b.SpawnFile(at, 0, 10); b.Summon("Drummer", at + Hero.Dir(Yaw + 180) * 3, 1, 3); }
         }
 
         void Fly(float short_) { float u = Mathf.Clamp01((T - (Move.W - 26)) / 26f); if (T > Move.W) { Pos.y = 0; return; } var stop = to + (from - to).normalized * short_; stop.y = 0; Pos = Vector3.Lerp(from, stop, u); Pos.y = Mathf.Sin(u * Mathf.PI) * 6; }
@@ -238,8 +238,8 @@ namespace BloomGame.Core
         protected override void Tend(Battle b)
         {
             if (calm > 0) calm--; if (Forbids && --ban <= 0) Hush(); if (Caged && Move?.id != "prison") Caged = false; bool stroke = Stroke(b); var h = b.Hero; if (Caged && T > 12) Fence(h, b, stroke); if (!stroke || Stunned) return;
-            if (Forbids) { if (h.Base == Calls[0] && calm == 0 && !Attacking && ToHero(b).magnitude < 14) { calm = 100; Start(b, "answer"); } return; }
-            if (Move?.id != "sequence" || T >= Move.W) return; if (h.Base != Calls[written]) { written = 0; Array.Clear(Met, 0, 3); } if (h.Base != Calls[written]) return; Met[written++] = true; Tell(b, "", h.Base); if (written < 3) return;
+            if (Forbids) { if (!h.IsDivine && h.Base == Calls[0] && calm == 0 && !Attacking && ToHero(b).magnitude < 14) { calm = 100; Start(b, "answer"); } return; }
+            if (Move?.id != "sequence" || T >= Move.W) return; if (!h.IsDivine) { if (h.Base != Calls[written]) { written = 0; Array.Clear(Met, 0, 3); } if (h.Base != Calls[written]) return; } Met[written++] = true; Tell(b, "", h.Base); if (written < 3) return;
             Tell(b, "sequence", h.Shown); Wear(b, Def.poise * 2, h.Shown);
         }
 
@@ -250,7 +250,7 @@ namespace BloomGame.Core
             if (!Inside) return; var o = h.Pos - CageAt; o.y = 0; float m = o.magnitude;
             if (stroke)
             {
-                var tip = o + Hero.Dir(h.StrikeYaw) * h.Reach; int k = Side(tip); if (tip.magnitude > Cage - .8f && Hole[k] < 1) { Hole[k] = Mathf.Min(1, Hole[k] + (h.Shown == Pigment.K ? 1 : Wall[k].Suits(h.Shown, h.Base) ? .5f : .17f)); b.Emit(EventKind.BossPart, h.Shown, CageAt + Hero.Dir(k * 60) * Cage, foe: Hole[k] >= 1 ? "wall" : "", count: k); }
+                var tip = o + Hero.Dir(h.StrikeYaw) * h.Reach; int k = Side(tip); if (tip.magnitude > Cage - .8f && Hole[k] < 1) { Hole[k] = Mathf.Min(1, Hole[k] + (h.Shown == Pigment.K || h.IsDivine ? 1 : Wall[k].Suits(h.Shown, h.Base) ? .5f : .17f)); b.Emit(EventKind.BossPart, h.Shown, CageAt + Hero.Dir(k * 60) * Cage, foe: Hole[k] >= 1 ? "wall" : "", count: k); }
             }
             if (m <= Cage - .7f) return; if (Hole[Side(o)] < 1) { var p = CageAt + o / m * (Cage - .7f); h.Pos = new Vector3(p.x, h.Pos.y, p.z); } else if (m > Cage + .5f) Inside = false;
         }
@@ -287,7 +287,7 @@ namespace BloomGame.Core
             if (tint is Pigment.None or Pigment.K or Pigment.W) return 0; if (pressed != Pigment.None) { for (int k = 0; k < habit.Length; k++) if (k != (int)tint) habit[k] *= .85f; if (++habit[(int)tint] >= Used && Scale == Pigment.None) { Scale = tint; fade = 900; Tell(b, "harden", tint); } } return tint.Tier() > 1 ? 1 : 0;
         }
 
-        protected override void Tend(Battle b) { if (Scale != Pigment.None && --fade <= 0) { Scale = Pigment.None; Array.Clear(habit, 0, habit.Length); } }
+        protected override void Tend(Battle b) { if (Scale != Pigment.None && --fade <= 0) { Scale = Pigment.None; Array.Clear(habit, 0, habit.Length); } if (Phase > 0 && Age % 420 == 0) b.Summon("Kappa", Home + Hero.Dir(rng.Range(0f, 360f)) * 20, 2, 4); }
         void Swim(float speed, float yaw, float rate) { Yaw = Mathf.MoveTowardsAngle(Yaw, yaw, rate); Pos += Hero.Dir(Yaw) * (speed / 60); }
 
         protected override void Stalk(Battle b)
@@ -421,7 +421,7 @@ namespace BloomGame.Core
                 case "sweep": if (!Locked) { Face(b, 2.5f); main.Pos = Pos; main.Yaw = Yaw; } Ease(.2f, .5f); break;
                 case "bite":
                     if (!Locked) { Face(b, 3); main.Pos = Pos; main.Yaw = Yaw; from = Pos; to = Pos + Hero.Dir(Yaw) * (Full(1) ? 5 : 8); } if (T >= Move.W && T <= Move.W + 18) Pos = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, (T - Move.W) / 18f)); Ease(T > Move.W - 10 ? 1 : .1f, T < Move.W ? .8f : .7f); break;
-                case "howl": Ease(-1, 0); if (T == Move.W) for (int k = 0; k < 2; k++) b.SpawnFile(b.Hero.Pos + Hero.Dir(Yaw + (k == 0 ? 70 : -70)) * 15, 0, 12); break;
+                case "howl": Ease(-1, 0); if (T == Move.W) for (int k = 0; k < 2; k++) b.Summon("ShadowWolf", b.Hero.Pos + Hero.Dir(Yaw + (k == 0 ? 70 : -70)) * 15, 4, 10); break;
                 case "shake": Ease(.5f, .8f); if (T == Move.W) Shake(b); break;
                 case "lanes": Ease(-.2f, .9f); Face(b, 1); break;
                 case "heart": Ease(-.8f, 1); break;      // rears its head back and shows the eclipse on its chest

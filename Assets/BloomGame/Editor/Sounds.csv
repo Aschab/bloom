@@ -62,3 +62,6 @@ music.serpent;0.75;3;Boss Battle 1;The River Serpent, looped;Awakening Universe:
 music.serpent.beat;0.75;3;Boss Battle 1;The same song: drums, bass, percussion and brass;Same length as music.serpent, starts in the same instant
 music.wolf;0.75;3;Epic Combat;The Moon Devourer, looped;Celestial Wolf Eclipse: voices, melody and chords
 music.wolf.beat;0.75;3;Epic Combat;The same song: drums, bass, percussion and brass;Same length as music.wolf, starts in the same instant
+drum;0.7;3;IMPACT_Stone_Deep;A drummer beats the war drum and the soldiers around go faster (from the General's pass on);A war drum, one dry deep stroke with skin on it. It repeats, so it must stay short. 0.4 s
+jar;0.7;4;IMPACT_Wood;Sumi breaks a hidden jar full of ink;A clay jar cracking and ink running out. 0.6 s
+find;0.6;4;MUSIC_EFFECT_Solo_Harp_Positive_14;Sumi finds a shrine or a hidden scroll;Three soft plucked notes going up, curious and warm. 1 s

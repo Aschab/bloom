@@ -33,21 +33,18 @@ namespace BloomGame.Core
         /// <summary>Plays like Next, but does what Tabi asks as soon as Tabi asks it, and does not dodge or counter before being told how.</summary>
         public InputFrame Learn(Teacher t, Battle b, float yaw, Chapter c)
         {
-            var n = t.Now; if (n == null || n.Tell > 0) { var f = Next(b, yaw, c); if (!t.Knows("dodge") && !f.HoldDodge) f.Dodge = false; if (!t.Knows("black") && b.Hero.Ink > 0) f.R = f.Y = f.B = false; return f; } if (held != n.Id) { held = n.Id; since = 0; } else since++; var i = new InputFrame { CameraYaw = yaw }; bool On(int every, int at = 0) => since % every == at; if (!t.Frozen && n.Id is not ("move" or "look" or "surf")) i.Move = Next(b, yaw, c).Move;
+            var n = t.Now; if (n == null || t.Reading) { var f = Next(b, yaw, c); if (!t.Knows("dodge") && !f.HoldDodge) f.Dodge = false; if (!t.Knows("black") && b.Hero.Ink > 0) f.R = f.Y = f.B = false; return f; } if (held != n.Id) { held = n.Id; since = 0; } else since++; var i = new InputFrame { CameraYaw = yaw }; bool On(int every, int at = 0) => since % every == at; if (!t.Holding && n.Id is not ("move" or "surf")) i.Move = Next(b, yaw, c).Move;
             switch (n.Id)
             {
-                case "move": i.Move = Vector3.forward; break;
-                case "look": i.CameraYaw = yaw + 2; break;
-                case "red": i.R = On(20); break;
-                case "yellow": i.Y = On(20); break;
-                case "blue": i.B = On(20); break;
+                case "move": i.Move = Vector3.forward; i.CameraYaw = yaw + 2; break;
+                case "strokes": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "mix": i.R = On(60); i.Y = On(60, 20); break;
                 case "third": i.R = On(80); i.B = On(80, 20) || On(80, 40); break;
                 case "harmony": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "white": i.White = true; i.R = On(60); break;
                 case "jump": i.Jump = On(90); i.R = On(90, 10); break;
-                case "dodge": i.Dodge = t.Frozen; break;
-                case "black": i.R = t.Frozen || On(30); break;
+                case "dodge": if (!t.Holding) { i = Next(b, yaw, c); if (!i.HoldDodge) i.Dodge = false; } else i.Dodge = true; break;
+                case "black": i.R = t.Holding || On(30); break;
                 case "surf": i.Dodge = On(120); i.HoldDodge = true; i.Move = Hero.Dir(since * 2); break;
                 case "goddess": i.Goddess = On(30); break;
                 default: return Next(b, yaw, c);
@@ -60,7 +57,7 @@ namespace BloomGame.Core
         {
             if (c == null || !c.Arrived) return Vector3.zero; var h = b.Hero; Vector3 To(Site s) { var d = s.Pos - h.Pos; d.y = 0; return d; }
             if (c.Active is { } a) { if (a.State == SiteState.Waiting) return To(a).magnitude > 4.5f ? To(a) : Vector3.forward * .01f; return To(a).magnitude > 30 ? To(a) : Vector3.zero; }
-            Site pick = null; foreach (var s in c.Sites) if (s.State == SiteState.Open && (pick == null || s.Def.kind == "serpent" || pick.Def.kind != "serpent" && To(s).magnitude < To(pick).magnitude)) pick = s; if (pick == null) return Vector3.zero;
+            Site pick = null; if (c.Ready) pick = c.Gate; else foreach (var s in c.Sites) if (s.State == SiteState.Open && !s.Find && (pick == null || To(s).magnitude < To(pick).magnitude)) pick = s; if (pick == null) return Vector3.zero;
             return To(pick).magnitude > 4 ? To(pick) : Vector3.forward * .01f;
         }
     }

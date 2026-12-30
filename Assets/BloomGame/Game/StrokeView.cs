@@ -14,7 +14,7 @@ namespace BloomGame
             public float Born, Dur, Fade, Painted, Paint; public Pigment Pigment; public bool Live;
         }
 
-        const int Size = 4096; public const float Half = 118;
+        const int Size = 4096;
         readonly Stroke[] pool = new Stroke[40]; readonly Material mat; readonly RenderTexture paint; readonly CommandBuffer cmd = new() { name = "Bloom paint" }; readonly FloraView flora;
         readonly List<Vector3> v = new(); readonly List<Vector2> uv = new(), data = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
         readonly List<Vector3> bv = new(); readonly List<Vector2> bu = new(), bd = new(); readonly List<Color> bc = new(); readonly List<int> bt = new(); readonly Mesh blots = new() { name = "Blots" };
@@ -25,11 +25,13 @@ namespace BloomGame
         {
             mat = art.stroke; flora = f; for (int k = 0; k < pool.Length; k++) { pool[k] = new Stroke(); pool[k].Mesh.MarkDynamic(); }
             paint = new RenderTexture(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Ground painting", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; paint.Create();
-            Shader.SetGlobalTexture("_BloomPaint", paint); Shader.SetGlobalVector("_BloomPaintArea", new Vector4(Half, 1f / Size, 0, 0));
+            Shader.SetGlobalTexture("_BloomPaint", paint);
         }
 
         public void Dispose() { paint.Release(); cmd.Release(); }
         public void Clear() { clear = true; flora.Clear(); }
+        /// <summary>Stretches the picture over the whole map.</summary>
+        public void Cover(ChapterDef d) => Shader.SetGlobalVector("_BloomPaintArea", new Vector4(Mathf.Max(d.halfX, d.halfZ) + 10, 1f / Size, 0, 0));
 
         // ------------------------------------------------------------ shapes
         Stroke Open(Pigment p, float born, float dur, float fade, float paintAmount)

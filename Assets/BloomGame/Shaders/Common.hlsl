@@ -3,7 +3,8 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
 // Set once by Look.cs
-float4 _BloomPaper, _BloomInk, _BloomFog;       // fog: start, length, strength
+float4 _BloomPaper, _BloomInk, _BloomFog;       // the paper of this chapter. Fog: start, length, strength
+float4 _BloomSheet;                             // the paper of paintings and of Tabi, always the same
 float4 _BloomPigments[15];
 float _BloomTime;
 float4 _BloomFocus;                             // x: how far the world has drained to ink wash around a dodge, y: 1 during the black and white frame of a counter

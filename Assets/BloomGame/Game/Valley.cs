@@ -1,39 +1,40 @@
+using System.Collections.Generic;
 using BloomGame.Core;
 using UnityEngine;
 
 namespace BloomGame
 {
-    /// <summary>The Valley of a Thousand Moons: scenery from Valley.json, a wild edge around it, and the inkwells that colour the land again.</summary>
+    /// <summary>The scenery of a chapter: everything in its plan, a wild edge around it, its light, and the inkwells that colour the land again.</summary>
     public sealed class Valley
     {
-        readonly ArtCatalog art; readonly FloraView flora; readonly Transform root = new GameObject("Scenery").transform; readonly ChapterDef def; readonly Vector4[] wash = new Vector4[4]; readonly MaterialPropertyBlock[] ink; readonly Mesh disc; readonly Material sky; float eclipse; Rng rng = new(77);
+        const int Small = 9; const float Washed = 46;      // Small: a layer for things that need not be drawn far away
+        readonly ArtCatalog art; readonly FloraView flora; readonly Land land = new(); readonly Transform root = new GameObject("Scenery").transform; readonly Vector4[] wash = new Vector4[4], veins = new Vector4[4]; readonly MaterialPropertyBlock[] ink; readonly Mesh disc; readonly Material sky; readonly Light sun; readonly Color daylight; readonly float bright; Plan plan; readonly List<Site> wells = new(); float eclipse, calm; Rng rng = new(77);
 
-        /// <summary>Middle of the river at x. The same curve is in Ground.shader.</summary>
-        public static float River(float x) => -50 - 10 * Mathf.Sin(x * .03f);
-        static float Stream(float z) => 30 * Mathf.Sin((z - 6) * .055f);
-
-        public Valley(ArtCatalog a, FloraView f, ChapterDef d)
+        public Valley(ArtCatalog a, FloraView f, Camera cam)
         {
-            art = a; flora = f; def = d; sky = new Material(a.sky); RenderSettings.skybox = sky; ink = System.Array.ConvertAll(wash, _ => new MaterialPropertyBlock()); disc = Disc(); var r = new Rng(41);
-            var g = GameObject.CreatePrimitive(PrimitiveType.Plane); Object.Destroy(g.GetComponent<Collider>()); g.name = "Paper"; g.transform.localScale = Vector3.one * 80; g.GetComponent<Renderer>().sharedMaterial = a.ground;
-            foreach (var p in d.props) Put(p.id, new Vector3(p.x, 0, p.z), p.yaw, Vector3.one * p.s);
+            art = a; flora = f; sky = new Material(a.sky); RenderSettings.skybox = sky; ink = System.Array.ConvertAll(wash, _ => new MaterialPropertyBlock()); disc = Disc(); foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) sun = l; daylight = sun.color; bright = sun.intensity;
+            var g = GameObject.CreatePrimitive(PrimitiveType.Plane); Object.Destroy(g.GetComponent<Collider>()); g.name = "Paper"; g.transform.localScale = Vector3.one * 84; g.GetComponent<Renderer>().sharedMaterial = a.ground; var far = new float[32]; far[Small] = 125; cam.layerCullDistances = far;
+        }
+
+        /// <summary>Builds the place unless it stands already.</summary>
+        public void Build(Plan p)
+        {
+            if (p == plan) return; plan = p; var d = p.Def; for (int k = root.childCount - 1; k >= 0; k--) Object.Destroy(root.GetChild(k).gameObject); flora.Bare(); land.Draw(p); Look.Mood(d); sky.SetColor("_Sun", Look.Hex(d.sun)); sky.SetFloat("_Night", d.night); sun.color = Color.Lerp(daylight, new Color(.62f, .70f, 1), d.night); sun.intensity = bright; var r = new Rng(p.Seed * 7919 + 41);
+            foreach (var o in p.Props) Put(o.id, new Vector3(o.x, 0, o.z), o.yaw, Vector3.one * o.s); foreach (var s in p.Sites) if (s.kind == "well") Put("Well", s.Pos, s.x < 0 ? 180 : 0, Vector3.one * 1.15f);
             Vector3 Edge(float u, float outside)      // walks around the border of the map
             {
                 float hx = d.halfX + outside, hz = d.halfZ + outside, t = Mathf.Repeat(u, 1) * 4; float v = (t % 1) * 2 - 1; return (int)t switch { 0 => new Vector3(v * hx, 0, hz), 1 => new Vector3(hx, 0, -v * hz), 2 => new Vector3(-v * hx, 0, -hz), _ => new Vector3(-hx, 0, v * hz) };
             }
-            for (int k = 0; k < 150; k++) { var at = Edge(k / 150f + r.Range(-.002f, .002f), r.Range(5f, 13f)); if (Wet(at, 3)) continue; float s = r.Range(1.3f, 2.3f); string n = (k % 7) switch { 0 or 3 => "RockA", 5 => "RockB", 1 or 4 => "Pine", _ => "Cedar" }; Put(n, at, r.Range(0f, 360f), n[0] == 'R' ? new Vector3(s * 1.5f, s * r.Range(.9f, 1.6f), s * 1.5f) : Vector3.one * s * .85f); }
-            for (int k = 0; k < 18; k++) { float a0 = k * 20 + 6; Put(k % 2 == 0 ? "MountainA" : "MountainB", Hero.Dir(a0) * r.Range(205f, 250f), a0 + 180, new Vector3(1.5f, r.Range(1.1f, 2.3f), 1.3f)); }
-            for (int k = 0; k < 230; k++) { float x = r.Range(-104f, 104f); int side = r.Value < .5f ? 1 : -1; if (Mathf.Abs(x) > 7) Put("Reeds", new Vector3(x, 0, River(x) + side * r.Range(6.4f, 8.6f)), r.Range(0f, 360f), Vector3.one * r.Range(.8f, 1.4f)); }
-            for (int k = 0; k < 60; k++) { float a0 = r.Range(0f, 6.283f); Put("Reeds", new Vector3(Mathf.Cos(a0) * r.Range(30f, 32.5f), 0, 62 + Mathf.Sin(a0) * r.Range(25f, 27f)), r.Range(0f, 360f), Vector3.one * r.Range(.9f, 1.5f)); }
-            for (int row = 0; row < 14; row++) for (int k = 0; k < 210; k++) { var at = Edge((k + .5f) / 210, 17 + row * 2.7f); if (!Wet(at, 2) && r.Value < .96f) flora.PlaceRank(at + new Vector3(r.Range(-.3f, .3f), 0, r.Range(-.3f, .3f)), Hero.YawOf(-at), r.Range(.95f, 1.1f)); }
-            Shader.SetGlobalFloat("_BloomWorld", 1); Reset(null);
+            bool Clear(Vector3 at, float m) => p.Wet(new Vector2(at.x, at.z)) > m && p.Off(new Vector2(at.x, at.z)) > m; int trees = (int)((d.halfX + d.halfZ) * .74f), rows = 210; string other = d.edge == "Pine" ? "Cedar" : "Pine";
+            for (int k = 0; k < trees; k++) { var at = Edge(k / (float)trees + r.Range(-.002f, .002f), r.Range(5f, 13f)); if (!Clear(at, 3)) continue; float s = r.Range(1.3f, 2.3f); string n = (k % 7) switch { 0 or 3 => "RockA", 5 => "RockB", 1 => other, _ => d.edge }; Put(n, at, r.Range(0f, 360f), n[0] == 'R' ? new Vector3(s * 1.5f, s * r.Range(.9f, 1.6f), s * 1.5f) : Vector3.one * s * .85f); }
+            for (int k = 0; k < 20; k++) { float a0 = k * 18 + 6; Put(k % 2 == 0 ? "MountainA" : "MountainB", Hero.Dir(a0) * r.Range(d.halfX + 105, d.halfX + 150), a0 + 180, new Vector3(1.6f, r.Range(1.1f, 2.4f), 1.4f)); }
+            for (int row = 0; row < 14 && d.ranks > 0; row++) for (int k = 0; k < rows; k++) { var at = Edge((k + .5f) / rows, 17 + row * 2.7f); if (Clear(at, 2) && r.Value < .96f * d.ranks) flora.PlaceRank(at + new Vector3(r.Range(-.3f, .3f), 0, r.Range(-.3f, .3f)), Hero.YawOf(-at), r.Range(.95f, 1.1f)); }
         }
-
-        static bool Wet(Vector3 p, float m) => Mathf.Abs(p.z - River(p.x)) < 6.5f + m || p.z > -50 && p.z < 60 && Mathf.Abs(p.x - Stream(p.z)) < 4 + m;
 
         void Put(string n, Vector3 p, float yaw, Vector3 s)
         {
-            var o = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); o.transform.SetParent(root); o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.transform.localScale = s; o.GetComponent<MeshFilter>().sharedMesh = art.Prop(n); var m = o.GetComponent<MeshRenderer>(); m.sharedMaterial = n.StartsWith("Mountain") || n == "Reeds" ? art.inkTwoSided : art.ink; if (n == "Reeds") m.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var o = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); o.transform.SetParent(root); o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.transform.localScale = s; o.GetComponent<MeshFilter>().sharedMesh = art.Prop(n); var m = o.GetComponent<MeshRenderer>(); bool leaf = n is "Reeds" or "Grass" or "Lily"; if (leaf || n is "Bamboo" or "Lantern" or "RockB" or "WarPole") o.layer = Small;
+            m.sharedMaterial = n.StartsWith("Mountain") || leaf || n is "Tent" or "WarFlag" or "Bamboo" ? art.inkTwoSided : art.ink; if (leaf) m.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         static Mesh Disc()
@@ -43,20 +44,23 @@ namespace BloomGame
         }
 
         /// <summary>Puts the land back to how far a chapter has come.</summary>
-        public void Reset(Chapter c) { int n = 0; foreach (var s in def.sites) if (s.kind == "well") { bool done = c != null && c[s.id].State == SiteState.Done; wash[n++] = new Vector4(s.x, s.z, done ? 46 : 0, (int)Pigments.Parse(s.pigment)); } eclipse = 0; }
+        public void Reset(Chapter c)
+        {
+            wells.Clear(); System.Array.Clear(wash, 0, 4); System.Array.Clear(veins, 0, 4); eclipse = 0; if (c == null) return;
+            foreach (var s in c.Sites) if (s.Def.kind == "well" && wells.Count < 4) { int n = wells.Count; bool done = s.State == SiteState.Done; float all = 0; var v = c.Plan.Veins[n]; for (int k = 1; k < v.Length; k++) all += (v[k] - v[k - 1]).magnitude; wash[n] = new Vector4(s.Def.x, s.Def.z, done ? Washed : 0, (int)s.Pigment); veins[n] = new Vector4(done ? 1.1f : 0, (int)s.Pigment, all, 0); wells.Add(s); }
+        }
 
         public void Update(Chapter c, Boss boss, float now, float dt)
         {
-            int n = 0;
-            foreach (var s in def.sites)
+            for (int n = 0; n < wells.Count; n++)
             {
-                if (s.kind != "well") continue; var state = c?[s.id].State ?? SiteState.Hidden; var w = wash[n]; var p = (Pigment)(int)w.w;
-                if (state == SiteState.Done && w.z < 46) { float before = w.z; w.z = Mathf.MoveTowards(w.z, 46, dt * Mathf.Lerp(26, 7, w.z / 46)); wash[n] = w; for (int k = 0; k < 9 && before < 38; k++) { var at = s.Pos + Hero.Dir(rng.Range(0f, 360f)) * Mathf.Lerp(before, w.z, rng.Value) * rng.Range(.75f, 1f); if (w.z > 3) flora.Grow(p, at, now, ref rng); } }
-                float level = state == SiteState.Done ? 1 : c != null && state == SiteState.Waiting ? c[s.id].Hold : 0; var col = Color.Lerp(Look.Ink, Look.Of(p), level); ink[n].SetColor("_Tint", col.linear);
-                Graphics.RenderMesh(new RenderParams(art.ink) { matProps = ink[n], receiveShadows = true }, disc, 0, Matrix4x4.TRS(s.Pos + Vector3.up * (.86f + level * .1f), Quaternion.identity, Vector3.one * 1.5f)); n++;
+                var s = wells[n]; var w = wash[n]; var p = s.Pigment; bool done = s.State == SiteState.Done;
+                if (done && w.z < Washed) { float before = w.z; w.z = Mathf.MoveTowards(w.z, Washed, dt * Mathf.Lerp(26, 7, w.z / Washed)); wash[n] = w; for (int k = 0; k < 9 && before < 38; k++) { var at = s.Pos + Hero.Dir(rng.Range(0f, 360f)) * Mathf.Lerp(before, w.z, rng.Value) * rng.Range(.75f, 1f); if (w.z > 3) flora.Grow(p, at, now, ref rng); } }
+                if (done) veins[n].x = Mathf.MoveTowards(veins[n].x, 1.1f, dt * 16 / Mathf.Max(8, veins[n].z)); float level = done ? 1 : s.State == SiteState.Waiting ? s.Hold : 0; var col = Color.Lerp(Look.Ink, Look.Of(p), level); ink[n].SetColor("_Tint", col.linear);
+                Graphics.RenderMesh(new RenderParams(art.ink) { matProps = ink[n], receiveShadows = true }, disc, 0, Matrix4x4.TRS(s.Pos + Vector3.up * (.86f + level * .1f), Quaternion.identity, Vector3.one * 1.5f));
             }
-            Shader.SetGlobalVectorArray("_BloomWash", wash);
-            eclipse = Mathf.MoveTowards(eclipse, boss is Wolf { Dead: false } ? 1 : 0, dt * .5f); sky.SetFloat("_Eclipse", Mathf.SmoothStep(0, 1, eclipse));
+            Shader.SetGlobalVectorArray("_BloomWash", wash); Shader.SetGlobalVectorArray("_BloomVeins", veins);
+            eclipse = Mathf.MoveTowards(eclipse, boss is Wolf { Dead: false } ? 1 : 0, dt * .5f); sky.SetFloat("_Eclipse", Mathf.SmoothStep(0, 1, eclipse)); calm = eclipse; sun.intensity = bright * (1 - .12f * calm);
         }
     }
 }

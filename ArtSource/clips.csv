@@ -1,0 +1,44 @@
+id;map;tier;white;place;who;boss;moves;phase;seconds;hud;near;turn;script
+move;0;1;0;-8,-66,20;;;;0;5;0;0.8;-15;MLLMM
+strokes;0;1;0;0,-40,0;Ashigaru 22@6/Ashigaru 22@11/Ashigaru 22@16;;;0;6.4;0;0.9;-18;R.R.R..Y.Y.Y..B.B.B....
+dodge;0;1;0;0,-40,0;Ashigaru 5@5;;;0;4.6;0;0.72;-28;D....R.
+black;0;1;0;0,-40,0;Ashigaru 14@5;;;0;5;0;0.8;-24;D.R.......
+jump;0;1;0;0,-40,0;Ashigaru 30@6;;;0;4.4;0;0.9;-18;UJR...UJR....
+harmony;0;1;0;0,-40,0;Ashigaru 26@6;;;0;5;1;0.85;-18;.R.Y.B....R.Y.B.
+white;0;1;3;0,-40,0;Ashigaru 30@6/Ashigaru 30@12;;;0;5;1;0.9;-18;.WR...UWB....
+ink;0;1;0;0,-40,0;Ashigaru 30@6;;;0;5.5;1;0.85;-18;R.R.R.Y.Y.Y.B.B.B
+surf;0;1;0;-6,-70,0;Ashigaru 12@16;;;0;4.6;0;0.95;-10;MSS
+goddess;0;1;3;0,-40,0;Ashigaru 40@9/Ashigaru 24@15;;;0;8.5;1;1;-14;.F.R.B.Y.R.R.B.B.Y.R.R.
+smoke;0;1;0;banner0,62;;;empty;0;6;0;1;-34/-13;LMSS
+veins;1;2;0;well0,60;;;empty;0;6;0;1.05;0;V
+petals;2;3;0;tree0,40;;;empty;0;6;0;0.9;0/-8;MMMSS
+banner;0;1;0;banner0,9;Ashigaru 5@18;;;0;5.2;1;1.1;-14;UNNN....
+well;1;2;0;well0,8;;;empty full;0;5.6;1;1.05;-14;UNNN....
+tree;2;3;0;tree0,9;;;empty;0;6.4;1;1.15;-14;UNNN.....
+find;0;1;0;jar0,8;;;empty;0;4;0;0.8;-20;U.R....
+mix;1;2;0;0,-40,0;Ashigaru 26@6;;;0;5;1;0.85;-18;R.Y..Y.B..R.B...
+third;2;3;0;0,-60,0;Ashigaru 30@6;;;0;5.4;1;0.85;-18;R.B.B...Y.Y.R...
+tip.general.slash;0;1;0;;;general;slash;0;5;1;0.8;0;U.R.R..D
+tip.general.double;0;1;0;;;general;double;0;5.6;1;0.8;0;UDR.R.
+tip.general.leap;0;1;0;;;general;leap;0;5;1;0.85;0;D.UR.R.
+tip.general.order;0;1;0;;;general;order;0;5.4;1;0.95;0;D.UB.B.
+tip.general.armour;0;1;0;;;general;slash;0;6;1;0.78;0;UN.N.DN.N.
+tip.general.chest;0;1;0;;;general;chest;0;5;1;0.78;0;UN.N.DN.N.
+tip.general.prison;0;1;0;;;general;prison;0;6;1;0.95;0;H......N.N.EE
+tip.general.fan;0;1;0;;;general;fan slash;0;6;1;0.85;0;H.....UN.N.N
+tip.general.answer;0;1;0;;;general;answer;0;5;1;0.8;0;U.R...
+tip.general.sequence;0;1;0;;;general;sequence;1;6;1;0.85;0;H.N.N.N.....
+tip.serpent.rush;1;1;0;;;serpent;rush;0;5.6;1;0.9;0;HN....UR.
+tip.serpent.tail;1;1;0;;;serpent;tail;0;4;1;0.95;0;DUR.R.
+tip.serpent.mirror;1;1;0;;;serpent;mirror;1;6;1;1;0;DD.UB.
+tip.serpent.coil;1;1;0;;;serpent;coil;0;6;1;1;0;D.UR.R.
+tip.serpent.scales;1;2;0;;;serpent;tail;0;7;1;0.9;0;UR.R.R.R..N.N.
+tip.serpent.spiral;1;1;0;;;serpent;spiral;1;6.4;1;1;0;DUR.R.D
+tip.wolf.paw;2;1;0;;;wolf;paw;0;5;1;0.85;0;D.UR.R.
+tip.wolf.sweep;2;1;0;;;wolf;sweep;0;4.3;1;0.9;0;D.UB.B.
+tip.wolf.bite;2;1;0;;;wolf;bite;0;5;1;0.9;0;D.UR.R.
+tip.wolf.lanes;2;1;0;;;wolf;lanes;1;6;1;0.95;0;DD.UR.
+tip.wolf.reflection;2;1;0;;;wolf;reflection;1;7;1;0.95;0;DDD.
+tip.wolf.paint;2;1;0;;;wolf;paw;0;6.4;1;0.85;0;UR.R.R.Y.Y.Y.B.B.
+tip.wolf.shake;2;1;0;;;wolf;paw;-1;6.4;1;0.95;0;UR.R.R..DD
+tip.wolf.heart;2;1;0;;;wolf;heart;1;6.4;1;0.85;0;UH...N.N.N....
