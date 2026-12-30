@@ -9,10 +9,10 @@ namespace BloomGame
         const int Layer = 6; const float Size = 210;
         readonly PaperView paper; readonly Sfx sfx; readonly Camera cam; readonly RawImage picture; readonly RenderTexture target; Vector2 at, vel; float open, phase, clock, rest; static readonly Vector3 stage = new(0, -400, 0);
 
-        public Butterfly(ArtCatalog a, Ui ui, Sfx s)
+        public Butterfly(ArtCatalog a, Ui ui, Sfx s, bool onPaper = false)
         {
             paper = new PaperView(a); sfx = s; target = new RenderTexture(420, 420, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; cam = new GameObject("Paper stage", typeof(Camera)).GetComponent<Camera>(); cam.enabled = false; cam.targetTexture = target; cam.orthographic = true; cam.orthographicSize = .85f; cam.cullingMask = 1 << Layer; cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, 0); cam.farClipPlane = 12; cam.transform.SetPositionAndRotation(stage + new Vector3(0, .5f, 5), Quaternion.Euler(0, 180, 0)); picture = new GameObject("Butterfly", typeof(RawImage)).GetComponent<RawImage>(); picture.transform.SetParent(ui.Root, false); picture.texture = target; picture.raycastTarget = false; Hide();
+            cam.backgroundColor = onPaper ? new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, 0) : new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, 0); cam.farClipPlane = 12; cam.transform.SetPositionAndRotation(stage + new Vector3(0, .5f, 5), Quaternion.Euler(0, 180, 0)); picture = new GameObject("Butterfly", typeof(RawImage)).GetComponent<RawImage>(); picture.transform.SetParent(ui.Root, false); picture.texture = target; picture.raycastTarget = false; Hide();
         }
 
         public void Dispose() { if (cam) cam.targetTexture = null; target.Release(); Object.Destroy(target); }

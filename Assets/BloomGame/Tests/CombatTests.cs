@@ -10,7 +10,7 @@ namespace BloomGame.Tests
         static Battle Arena(int dummies)
         {
             string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n);
-            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json")), 7) { Population = 0, Peaceful = true };
+            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")), 7) { Population = 0, Peaceful = true };
             for (int k = 0; k < dummies; k++) { b.SpawnFile(new Vector3(0, 0, 2.5f), 3, 1); b.Agents[k].Hp = 1e6f; b.Agents[k].Poise = 1e6f; }
             return b;
         }
@@ -118,7 +118,7 @@ namespace BloomGame.Tests
         /// <summary>A bug report is only useful if playing it again gives exactly the same battle.</summary>
         [Test] public void AReportReplaysExactly()
         {
-            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json")); var place = ChapterDef.Parse(Load("Valley.json"));
+            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")); var place = ChapterDef.Parse(Load("Valley.json"));
             foreach (var cleared in new[] { new string[0], new[] { "bridge" }, new[] { "bridge", "west", "east", "river" } })
             {
                 var b = new Battle(d, 9); var c = new Chapter(place, 9); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && site.Def.kind != "well") b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("evo.mist.a");

@@ -161,13 +161,13 @@ namespace BloomGame.Core
                 if (light && a.State != AgentState.Air)
                 {
                     int root = Mathf.Max(h.Shown == Pigment.Y ? GameData.Ticks(Build.YellowStun) : 0, h.Evo != null ? GameData.Ticks(h.Evo.root) : 0); if (root > 0) { if (a.State != AgentState.Stagger) Set(ref a, AgentState.Stagger); a.Root = root; }
-                    if (h.Shown == Pigment.B && Build.BluePull > 0 && m > 2) { a.Vel = to / -m * (Build.BluePull * 5); a.Drag = 12; }
+                    float pull = Data.Gift.Pull[(int)h.Shown] + (h.Shown == Pigment.B ? Build.BluePull : 0); if (pull > 0 && m > 2) { a.Vel = to / -m * (pull * 5); a.Drag = 12; }
                 }
             }
             if (Boss is { Dying: false, Dead: false } && Boss.HitId != id)
                 foreach (var p in Boss.Body) if (Touches(h, p, p.w, q, sweep)) { Boss.HitId = id; hits++; at += (Vector3)p; foe = Boss.Id; Boss.Hurt(this, h.Damage, h.Poise * (breaks ? 1.5f : 1), h.Shown); if (h.Countering) Boss.Reel(this, h.Shown); break; }
             if (hits == 0) return; if (h.Countering && h.HitsThisStrike == 0) { Daze(at / hits); Emit(EventKind.CounterHit, h.Base, at / hits, f, count: hits, foe: foe); }
-            h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Evo is { heal: > 0 }) h.Heal(h.Evo.heal * Mathf.Min(hits, 8)); if (h.Evo is { dodge: true }) h.Refresh(); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
+            h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Evo is { heal: > 0 }) h.Heal(h.Evo.heal * Mathf.Min(hits, 8)); if (h.Evo is { dodge: true } || Data.Gift.Fresh[(int)h.Shown] > 0) h.Refresh(); h.Heal(Data.Gift.Heal[(int)h.Shown] * Mathf.Min(hits, 8)); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
             if (h.Primary && h.Shown != h.Base && Build.MixedEcho > 0 && h.HitsThisStrike == hits) blasts.Add(new Blast { Pos = Flat(at / hits), Radius = 4, Damage = h.Damage * Build.MixedEcho, At = Tick + 30, Pigment = h.Shown });
             h.Connected(this);
             Events.Add(new SimEvent { Kind = EventKind.StrikeHit, Pigment = h.Shown, Pos = at / hits, Dir = f, Count = hits, Strike = d, StrikeId = h.StrikeId, Size = d.id[0] == 'A' ? 1 : 0, Foe = foe });
@@ -248,7 +248,7 @@ namespace BloomGame.Core
 
         void Hurt(ref Agent a, float dmg, float poise, Effect e, Vector3 dir, float power, Pigment tint, Vector3 from, bool breaks)
         {
-            var d = Def(a); if (a.Daze > 0) dmg *= Data.Crowd.dazeDamage; if (a.Stain == Pigment.P) dmg *= Data.Stain.vulnerable;
+            var d = Def(a); if (a.Daze > 0) dmg *= Data.Crowd.dazeDamage; if (a.Stain == Pigment.P) dmg *= Data.Stain.vulnerable; else if (a.Stain == Pigment.Y) dmg *= Data.Stain.dazzled;
             if (d.Id == "Parasol" && !breaks && a.Poise > 0 && a.State is AgentState.March or AgentState.Wait or AgentState.Attack && Mathf.Abs(Mathf.DeltaAngle(a.Yaw, Hero.YawOf(Flat(from - a.Pos)))) < 60)
             {
                 a.Poise -= poise; a.Vel = dir * 5; a.Drag = 6; a.Flash = 5; a.Tint = Pigment.None; dmg *= .2f; a.Hp -= dmg;
@@ -257,7 +257,7 @@ namespace BloomGame.Core
             }
             a.Hp -= dmg; a.Poise -= poise; a.Flash = 8; a.Tint = tint; Emit(EventKind.Touch, tint, a.Pos, dir, size: d.Scale);
             bool dead = a.Hp <= 0, heavy = d.Cost > 1, broken = a.Poise <= 0;
-            if (a.Asleep) Wake(a.Group); if (dead) { Kills++; if (a.Stain == Pigment.O) Burst(a.Pos); a.StainT = 0; a.Stain = Pigment.None; Emit(EventKind.Kill, tint, a.Pos, dir, count: a.Type); }
+            if (a.Asleep) Wake(a.Group); if (dead) { Kills++; if (a.Stain == Pigment.O) Burst(a.Pos, Pigment.O, Data.Stain.burst); else if (a.Stain == Pigment.T && Data.Stain.shatter > 0) Burst(a.Pos, Pigment.T, Data.Stain.shatter); a.StainT = 0; a.Stain = Pigment.None; Emit(EventKind.Kill, tint, a.Pos, dir, count: a.Type); }
             if (heavy && !dead)
             {
                 if (broken) { a.Poise = d.Poise; Set(ref a, AgentState.Stagger); a.Cool = 40; a.Vel = dir * 3; a.Drag = 8; }

@@ -12,9 +12,9 @@ namespace BloomGame.Core
         struct Line { public InputFrame In; public Vector3 Pos, Vel; public float Yaw, Hp; public HeroMode Mode; public bool Grounded; public string Strike; public int Tick, ModeT, StrikeT, Safe, Ink, White, Divine, Dodges, Count; public ulong Events; }
         sealed class Copy { public int At = -1; public readonly MemoryStream Bytes = new(1 << 18); }
 
-        readonly Line[] lines = new Line[Minute]; readonly Copy[] copies = new Copy[Copies]; readonly State state; int at, since, nextCopy, first; bool fresh = true;
+        readonly Line[] lines = new Line[Minute]; readonly Copy[] copies = new Copy[Copies]; readonly State state; readonly string bought; int at, since, nextCopy, first; bool fresh = true;
 
-        public Recorder(GameData d, ChapterDef place) { state = new State(d, place); for (int k = 0; k < Copies; k++) copies[k] = new Copy(); }
+        public Recorder(GameData d, ChapterDef place) { state = new State(d, place); bought = string.Join(" ", d.Bought); for (int k = 0; k < Copies; k++) copies[k] = new Copy(); }
 
         /// <summary>Something outside the rules changed the battle: a card, a new fight, a test control. Playing on from an older copy would no longer be true.</summary>
         public void Cut() => fresh = true;
@@ -38,7 +38,7 @@ namespace BloomGame.Core
         /// <summary>The oldest copy that is still useful, and every input since.</summary>
         public void Save(Stream to)
         {
-            Copy from = null; foreach (var x in copies) if (x.At >= Mathf.Max(first, at - Minute) && (from == null || x.At < from.At)) from = x; using var w = new BinaryWriter(to); w.Write(Mark); w.Write(State.Layout); w.Write(from == null ? 0 : (int)from.Bytes.Length); if (from == null) return;
+            Copy from = null; foreach (var x in copies) if (x.At >= Mathf.Max(first, at - Minute) && (from == null || x.At < from.At)) from = x; using var w = new BinaryWriter(to); w.Write(Mark); w.Write(State.Layout); w.Write(bought); w.Write(from == null ? 0 : (int)from.Bytes.Length); if (from == null) return;
             w.Write(from.Bytes.GetBuffer(), 0, (int)from.Bytes.Length); w.Write(at - from.At); for (int k = from.At; k < at; k++) { var i = lines[k % Minute].In; w.Write(i.Move.x); w.Write(i.Move.z); w.Write(i.CameraYaw); w.Write((ushort)Bits(i)); }
         }
 
@@ -46,7 +46,7 @@ namespace BloomGame.Core
 
         public static (Battle battle, Chapter chapter, InputFrame[] inputs) Load(Stream from, GameData d, ChapterDef place)
         {
-            using var r = new BinaryReader(from); if (r.ReadInt32() != Mark) throw new InvalidDataException("Not a Bloom report"); uint layout = r.ReadUInt32(); if (layout != State.Layout) throw new InvalidDataException("This report was written by another version of the game"); int n = r.ReadInt32(); if (n == 0) throw new InvalidDataException("This report holds no battle");
+            using var r = new BinaryReader(from); if (r.ReadInt32() != Mark) throw new InvalidDataException("Not a Bloom report"); uint layout = r.ReadUInt32(); if (layout != State.Layout) throw new InvalidDataException("This report was written by another version of the game"); d = d.With(r.ReadString().Split(' ', StringSplitOptions.RemoveEmptyEntries)); int n = r.ReadInt32(); if (n == 0) throw new InvalidDataException("This report holds no battle");
             using var bytes = new BinaryReader(new MemoryStream(r.ReadBytes(n))); var o = new State(d, place).Read(bytes, 2); var inputs = new InputFrame[r.ReadInt32()];
             for (int k = 0; k < inputs.Length; k++) { float x = r.ReadSingle(), z = r.ReadSingle(), yaw = r.ReadSingle(); int b = r.ReadUInt16(); bool On(int bit) => (b & bit) != 0; inputs[k] = new InputFrame { Move = new Vector3(x, 0, z), CameraYaw = yaw, R = On(1), Y = On(2), B = On(4), Jump = On(8), Dodge = On(16), Goddess = On(32), HoldR = On(64), HoldY = On(128), HoldB = On(256), HoldDodge = On(512), White = On(1024) }; }
             return ((Battle)o[0], (Chapter)o[1], inputs);

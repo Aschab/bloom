@@ -210,7 +210,7 @@ namespace BloomGame.Core
         bool StartStrike(Pigment c, in InputFrame i, Battle b, bool surfed)
         {
             StrikeDef d; Pigment shown; bool primary = false;
-            if (i.White && White > 0 && Grounded) { White--; d = data.Strikes["W" + c]; shown = Pigment.W; }
+            if (i.White && White > 0 && Grounded) { White--; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
             else if (Ink > 0) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; }
             else if (!Grounded) { if (airStrike) return false; airStrike = true; d = data.Strikes["Air" + c]; shown = Tier > 1 && phraseExpire > 0 ? Pigments.Mix(last, c) : c; }
             else
@@ -226,9 +226,9 @@ namespace BloomGame.Core
             Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; StrikeT = 0; HitsThisStrike = KillsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
             StrikeId = b.NextId(); var buff = data.Buff; S = Mathf.Max(3, Mathf.RoundToInt(d.S * (Buffed(Pigment.Y) ? buff.speed : 1))); R = Mathf.RoundToInt(d.R * (Buffed(Pigment.Y) ? buff.speed : 1) * (Buffed(Pigment.B) ? buff.recovery : 1));
             Finisher = primary && d.id.Length == 3; Evo = primary ? Build.For(c, d.id.Length) : null; float grow = (IsDivine ? r.goddessReach : 1) * (Buffed(Pigment.O) ? buff.reach : 1);
-            Reach = d.reach * grow * (primary ? Build.Reach : 1) * (Evo?.reach ?? 1);
+            Reach = d.reach * grow * (primary ? Build.Reach : 1) * (Evo?.reach ?? 1) * data.Gift.Reach[(int)shown];
             Width = d.width * grow * (Evo?.width ?? 1);
-            Damage = d.damage * (IsDivine ? r.goddessDamage : 1) * (Evo?.damage ?? 1) * Build.Colour[(int)shown] * (shown == Pigment.W ? Build.White : shown == Pigment.K ? Build.Black * (Buffed(Pigment.K) ? buff.counter : 1) : 1)
+            Damage = d.damage * (IsDivine ? r.goddessDamage : 1) * (Evo?.damage ?? 1) * Build.Colour[(int)shown] * data.Gift.Damage[(int)shown] * (shown == Pigment.W ? Build.White : shown == Pigment.K ? Build.Black * (Buffed(Pigment.K) ? buff.counter : 1) : 1)
                 * (d.id.StartsWith("Air") ? Build.Air : 1) * (surfed ? Build.Surf : 1) * (Finisher && shown == c ? Build.Mono : 1) * (Buffed(Pigment.R) ? buff.damage : 1);
             Crit = Buffed(Pigment.P) && b.Rng.Value < buff.crit; if (Crit) Damage *= buff.critDamage;
             Poise = d.poise * Build.Poise * (Evo?.poise ?? 1); Pulses = Evo is { pulses: > 0 } ? Evo.pulses : d.pulses; Effect = Evo != null && Evo.effect != "" ? (Effect)System.Enum.Parse(typeof(Effect), Evo.effect, true) : d.Effect;

@@ -13,6 +13,10 @@ namespace BloomGame.Core
         public static int Digit(this Pigment p) => p == Pigment.R ? 1 : p == Pigment.Y ? 2 : 3;
         public static int Phrase(string s) { int n = 0; foreach (char c in s) n = n * 4 + "RYB".IndexOf(c) + 1; return n; }
         public static int Strokes(int phrase) => phrase == 0 ? 0 : phrase < 4 ? 1 : phrase < 16 ? 2 : 3;
+        /// <summary>The buttons that make a colour, in the order that is easiest to say: "RY" for orange, "RRB" for magenta.</summary>
+        public static string Recipe(this Pigment p) => p switch { Pigment.O => "RY", Pigment.G => "YB", Pigment.P => "RB", Pigment.V => "RRY", Pigment.A => "YYR", Pigment.H => "YYB", Pigment.T => "BBY", Pigment.I => "BBR", Pigment.M => "RRB", Pigment.W => "RYB", _ => p.ToString() };
+        /// <summary>When a colour is learned: 1 from the start, 2 after the General, 3 after the Serpent.</summary>
+        public static int Tier(this Pigment p) => p is Pigment.O or Pigment.G or Pigment.P ? 2 : p is Pigment.V or Pigment.A or Pigment.H or Pigment.T or Pigment.I or Pigment.M ? 3 : 1;
         public static bool Primary(this Pigment p) => p is Pigment.R or Pigment.Y or Pigment.B;
 
         /// <summary>The colour of a phrase such as "RYY". Only the proportions matter, never the order.</summary>

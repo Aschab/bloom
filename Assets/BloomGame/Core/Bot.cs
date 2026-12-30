@@ -22,32 +22,35 @@ namespace BloomGame.Core
             if (h.White >= 3 && h.Divine == 0 && tick % 200 < 20) f.Goddess = true;
             if (threat && h.Mode is HeroMode.Free or HeroMode.Strike && h.Dodges > 0) { f.Dodge = true; f.Move = Quaternion.Euler(0, 80, 0) * near.normalized; return f; }
             if (goal != Vector3.zero) { if (goal.magnitude > 14) { surf = 30; if (h.Mode == HeroMode.Free) f.Dodge = true; } if (surf-- > 0) f.HoldDodge = true; if (best > 30) return f; }
+            foreach (var s in c?.Sites ?? System.Array.Empty<Site>()) if (s.Thirsty && (s.Pos - h.Pos).magnitude < 5.5f) { var way = s.Pos - h.Pos; way.y = 0; if (way.magnitude > .4f) f.Move = way.normalized * (way.magnitude > 3.2f ? 1 : .3f); string recipe = s.Pigment.Recipe(); if (tick % 18 == 0) switch (recipe[tick / 18 % recipe.Length]) { case 'R': f.R = true; break; case 'Y': f.Y = true; break; default: f.B = true; break; } return f; }
             if (tick % 9 == 0 && best < 100) switch ("RRRYBRYBBBRYYYBRRYYBRBBYYRB"[tick / 9 % 27]) { case 'R': f.R = true; break; case 'Y': f.Y = true; break; default: f.B = true; break; }
             if (c == null && tick % 700 > 610) { f.HoldDodge = true; if (tick % 700 == 611) f.Dodge = true; f.R = f.Y = f.B = false; f.Move = Hero.Dir(tick * 1.4f); }
             return f;
         }
 
-        string held = ""; int since;
+        int since; string held = "";
 
-        /// <summary>Takes the lessons: waits until the world stops, presses the right thing, then keeps at it.</summary>
-        public InputFrame Learn(Tutorial t, float yaw)
+        /// <summary>Plays like Next, but does what Tabi asks as soon as Tabi asks it, and does not dodge or counter before being told how.</summary>
+        public InputFrame Learn(Teacher t, Battle b, float yaw, Chapter c)
         {
-            var i = new InputFrame { CameraYaw = yaw }; string id = t.Now.Id; since = t.Frozen || id != held ? 0 : since + 1; if (t.Frozen) held = id; if (held != id) return i; bool On(int every, int at = 0) => since % every == at;
-            switch (id)
+            var n = t.Now; if (n == null || n.Tell > 0) { var f = Next(b, yaw, c); if (!t.Knows("dodge") && !f.HoldDodge) f.Dodge = false; if (!t.Knows("black") && b.Hero.Ink > 0) f.R = f.Y = f.B = false; return f; } if (held != n.Id) { held = n.Id; since = 0; } else since++; var i = new InputFrame { CameraYaw = yaw }; bool On(int every, int at = 0) => since % every == at; if (!t.Frozen && n.Id is not ("move" or "look" or "surf")) i.Move = Next(b, yaw, c).Move;
+            switch (n.Id)
             {
                 case "move": i.Move = Vector3.forward; break;
-                case "look": i.CameraYaw = yaw + (t.Frozen ? 6 : 2); break;
+                case "look": i.CameraYaw = yaw + 2; break;
                 case "red": i.R = On(20); break;
                 case "yellow": i.Y = On(20); break;
                 case "blue": i.B = On(20); break;
                 case "mix": i.R = On(60); i.Y = On(60, 20); break;
+                case "third": i.R = On(80); i.B = On(80, 20) || On(80, 40); break;
                 case "harmony": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "white": i.White = true; i.R = On(60); break;
                 case "jump": i.Jump = On(90); i.R = On(90, 10); break;
                 case "dodge": i.Dodge = t.Frozen; break;
-                case "black": i.R = On(60); break;
-                case "surf": i.Dodge = t.Frozen; i.HoldDodge = true; i.Move = Hero.Dir(since * 3); break;
-                case "goddess": i.Goddess = t.Frozen; i.R = On(30, 20); break;
+                case "black": i.R = t.Frozen || On(30); break;
+                case "surf": i.Dodge = On(120); i.HoldDodge = true; i.Move = Hero.Dir(since * 2); break;
+                case "goddess": i.Goddess = On(30); break;
+                default: return Next(b, yaw, c);
             }
             return i;
         }
@@ -56,7 +59,7 @@ namespace BloomGame.Core
         static Vector3 Goal(Battle b, Chapter c, float nearest)
         {
             if (c == null || !c.Arrived) return Vector3.zero; var h = b.Hero; Vector3 To(Site s) { var d = s.Pos - h.Pos; d.y = 0; return d; }
-            if (c.Active is { } a) { if (a.State == SiteState.Waiting) return To(a).magnitude > 4 ? To(a) : Vector3.forward * .01f; return To(a).magnitude > 30 ? To(a) : Vector3.zero; }
+            if (c.Active is { } a) { if (a.State == SiteState.Waiting) return To(a).magnitude > 4.5f ? To(a) : Vector3.forward * .01f; return To(a).magnitude > 30 ? To(a) : Vector3.zero; }
             Site pick = null; foreach (var s in c.Sites) if (s.State == SiteState.Open && (pick == null || s.Def.kind == "serpent" || pick.Def.kind != "serpent" && To(s).magnitude < To(pick).magnitude)) pick = s; if (pick == null) return Vector3.zero;
             return To(pick).magnitude > 4 ? To(pick) : Vector3.forward * .01f;
         }

@@ -9,16 +9,16 @@ namespace BloomGame.Core
     {
         public float hp, run, sprint, sprintMs, accel, brake, turn, jump, gravity, dodge, dodgeMs, immuneMs, perfectMs, refillMs;
         public int dodges, whiteMax;
-        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, cancel;
-        public float mercyMs, mercyHeavyMs, whiteHeal, whiteHealGiant;      // mercy: how long nothing can hurt her after a hit. whiteHeal: life for each soldier beaten with white
+        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, cancel, dawn;
+        public float mercyMs, mercyHeavyMs, whiteHeal, whiteHealGiant; public HeroRules Copy() => (HeroRules)MemberwiseClone();      // dawn: life for spending a white charge. mercy: how long nothing can hurt her after a hit. whiteHeal: life for each soldier beaten with white
     }
 
     [Serializable] public sealed class CrowdRules { public int[] attackers, archerMs, stageKills; public float bodyHit, rankHp, rankDamage, dazeMs, dazeHeavyMs, dazeNearMs, dazeReach, dazeDamage; }      // daze: what a counter does to everyone it hits, to giants, and to those standing near
 
     /// <summary>What each colour leaves on whoever it touches. Damage is per half second.</summary>
-    [Serializable] public sealed class StainRules { public float ms, bleed, burn, poison, slow, rootMs, freezeMs, vulnerable, burst, burstRadius, chain, chainReach, spreadReach, pull, share, shareRadius; }
+    [Serializable] public sealed class StainRules { public float ms, bleed, burn, poison, slow, rootMs, freezeMs, vulnerable, burst, burstRadius, chain, chainReach, spreadReach, pull, share, shareRadius, dazzled = 1, jumps = 2, shatter; public StainRules Copy() => (StainRules)MemberwiseClone(); }      // dazzled: damage taken while blinded. jumps: how far lightning goes on. shatter: what a frozen foe does to its neighbours when it breaks
     /// <summary>What the ink of beaten enemies gives. One strength for each colour: more kills only make it last.</summary>
-    [Serializable] public sealed class BuffRules { public float ms, damage, speed, recovery, reach, regen, crit, critDamage, leech, move, ink, windowMs, counter; public int phantom; }
+    [Serializable] public sealed class BuffRules { public float ms, damage, speed, recovery, reach, regen, crit, critDamage, leech, move, ink, windowMs, counter; public int phantom; public BuffRules Copy() => (BuffRules)MemberwiseClone(); }
 
     /// <summary>Something more that happens with a strike. Blast: share of its damage, a moment later. Zone: damage per half second to whoever stands there.</summary>
     [Serializable] public class Extra { public float blast, blastRadius, blastLength, blastAhead, blastMs, zone, zoneMs, zoneRadius; }
@@ -63,7 +63,7 @@ namespace BloomGame.Core
     }
 
     /// <summary>All tuning, parsed once from Resources/Data.</summary>
-    public sealed class GameData
+    public sealed partial class GameData
     {
         [Serializable] sealed class File { public HeroRules hero; public CrowdRules crowd; public StainRules stain; public BuffRules buff; public EvoDef[] evolutions; public CardDef[] cards; public StrikeDef[] strikes; }
 
@@ -79,7 +79,7 @@ namespace BloomGame.Core
 
         public static int Ticks(float ms) => Mathf.CeilToInt(ms * .06f - .001f);
 
-        public static GameData Parse(string combatJson, string enemiesCsv, string bossesJson)
+        public static GameData Parse(string combatJson, string enemiesCsv, string bossesJson, string wheelJson)
         {
             var f = JsonUtility.FromJson<File>(combatJson);
             var d = new GameData { Hero = f.hero, Crowd = f.crowd, Stain = f.stain, Buff = f.buff, Evos = f.evolutions, Cards = f.cards };
@@ -94,6 +94,8 @@ namespace BloomGame.Core
             foreach (var e in f.evolutions) e.Pigment = Pigments.Parse(e.pigment);
 
             d.Bosses = JsonUtility.FromJson<BossFile>(bossesJson).bosses; foreach (var x in d.Bosses) foreach (var m in x.moves) { m.W = Ticks(m.windup); m.A = Ticks(m.active); m.R = Ticks(m.recovery); }
+
+            d.Nodes = JsonUtility.FromJson<WheelRules>(wheelJson).nodes; foreach (var n in d.Nodes) n.Pigment = n.colour == "" ? Pigment.None : Pigments.Parse(n.colour);
 
             var rows = enemiesCsv.Trim().Split('\n');
             d.Enemies = new EnemyDef[rows.Length - 1];

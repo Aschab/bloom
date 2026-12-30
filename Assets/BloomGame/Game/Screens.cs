@@ -12,7 +12,7 @@ namespace BloomGame
     /// <summary>Menu pages, the choice of a reward, and the gallery. Works with a controller, a keyboard or a mouse.</summary>
     public sealed class Screens
     {
-        const int Max = 9, Cards = 3, Shelf = 6;
+        const int Max = 10, Cards = 3, Shelf = 6;
         readonly Ui ui = new("Screens", 3); readonly Sfx sfx; readonly Butterfly tabi; readonly Image dim, wash, panel, border, bar; readonly Text title, text, foot; readonly Text[] label = new Text[Max], value = new Text[Max]; readonly Stack<Page> pages = new(); readonly Vector2 mid = new(.5f, .5f), left = new(0, .5f);
         sealed class Card { public Image Back, Edge, Blob; public RawImage Picture; public Text Kind, Name, Body; }
         readonly Card[] cards = new Card[Shelf]; string[] offer; Action<string> chosen; Func<string, (Pigment, string, string, string)> describe; List<Work> works; readonly List<Texture2D> previews = new(); Action<Work> watch; Action leave; int at, first; float wait, shown;

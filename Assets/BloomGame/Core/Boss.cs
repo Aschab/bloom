@@ -56,6 +56,8 @@ namespace BloomGame.Core
         public string Doing => Stunned ? "broken" : Move?.id ?? "";
         /// <summary>0..1 through the wind-up, 1..2 through the strike, 2..3 through the recovery.</summary>
         public float Beat => Move == null ? 0 : T < Move.W ? (float)T / Move.W : T < Move.W + Move.A ? 1 + (T - Move.W) / (float)Move.A : 2 + (T - Move.W - Move.A) / (float)Mathf.Max(1, Move.R);
+        /// <summary>What Tabi could say about this moment, or null. The texts are "tip.{boss}.{advice}".</summary>
+        public virtual string Advice => null;
         protected virtual float Leash => 26;
 
         protected Boss(BossDef d, Vector3 home, uint seed) { Def = d; Hp = d.hp; Poise = d.poise; Pos = Home = home; rng = new Rng(seed); }

@@ -9,7 +9,7 @@ namespace BloomGame.Tests
     public class ChapterTests
     {
         static string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n);
-        static GameData Data() => GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"));
+        static GameData Data() => GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json"));
         static ChapterDef Valley() => ChapterDef.Parse(Load("Valley.json"));
 
         [TestCase(1u)] [TestCase(2u)]
@@ -36,27 +36,33 @@ namespace BloomGame.Tests
             var english = Load("English.csv"); foreach (var id in ids.Where(i => !i.StartsWith("keep."))) { string key = id.Contains('.') ? id : "upgrade." + id; Assert.IsTrue(english.Contains("\n" + key + ","), "no name for " + key); Assert.IsTrue(english.Contains("\neffect." + id + ","), "no text for effect." + id); }
         }
 
+        [Test] public void EveryColourOnTheWheelWorksAndIsPaidOnce()
+        {
+            var d = Data(); var english = Load("English.csv"); foreach (var n in d.Nodes) { var ids = Enumerable.Repeat(n.id, n.cost.Length).ToArray(); Assert.DoesNotThrow(() => d.With(ids), n.id); foreach (var end in new[] { "", ".text" }) Assert.IsTrue(english.Contains("\nnode." + n.id + end + ","), "no text for " + n.id); }
+            Assert.Greater(d.With(new[] { "R.a" }).Stain.bleed, d.Stain.bleed); Assert.Greater(d.With(new[] { "O.boost" }).Gift.Damage[(int)Pigment.O], 1); Assert.AreEqual(1, d.With(new[] { "O.boost" }).Gift.Damage[(int)Pigment.R]);
+            var p = new Profile { ink = 500 }; NodeDef a = d.Nodes.First(n => n.id == "R.a"), b = d.Nodes.First(n => n.id == "R.b"); Assert.IsTrue(p.Take(a)); Assert.IsTrue(p.Take(b)); float left = p.ink; Assert.AreEqual(500 - a.cost[0] - b.cost[0], left); CollectionAssert.AreEqual(new[] { "R.b" }, p.InUse);
+            Assert.IsTrue(p.Take(a)); Assert.AreEqual(left, p.ink); CollectionAssert.AreEqual(new[] { "R.a" }, p.InUse); Assert.IsFalse(p.Take(d.Nodes.First(n => n.id == "memory"))); Assert.AreEqual(left, p.ink);
+        }
+
         [Test] public void OffersNeverReroll() { var b = new Build(Data()); foreach (var k in new[] { "regular", "technique", "evolution", "masterpiece" }) CollectionAssert.AreEqual(b.Offer(k, 5), b.Offer(k, 5)); }
 
         [Test] public void AContinuedChapterRemembersWhatWasDone()
         {
-            var b = new Battle(Data(), 3); var c = new Chapter(Valley(), 3); c.Load(new[] { "bridge", "west" }); c.Enter(b); Assert.IsTrue(c.Arrived); Assert.AreEqual(1, c.Wells); Assert.AreEqual(SiteState.Open, c["river"].State); Assert.AreEqual(SiteState.Hidden, c["lake"].State); Assert.AreEqual(0, c.Rewards.Count);
+            var b = new Battle(Data(), 3); var c = new Chapter(Valley(), 3); c.Load(new[] { "flagred", "flagblue", "bridge", "west" }); c.Enter(b); Assert.IsTrue(c.Arrived); Assert.AreEqual(1, c.Wells); Assert.AreEqual(SiteState.Open, c["river"].State); Assert.AreEqual(SiteState.Hidden, c["lake"].State); Assert.AreEqual(0, c.Rewards.Count);
             var log = new Chronicle(); log.Do("general", Pigment.Y, Vector3.one); log.Marks.Add(new Mark { Tick = 5, Pigment = Pigment.R, Weight = 9, Foe = "general" }); log.Count("kills", 7); var back = Chronicle.FromJson(log.ToJson()); Assert.AreEqual("general", back.Deeds[0].Name); Assert.AreEqual("general", back.Marks[0].Foe); Assert.AreEqual(7, back["kills"]);
         }
 
-        [Test] public void TheTutorialStopsForEveryControlAndEnds()
+        [Test] public void TabiTeachesEachThingOnceAndWaitsForTheRightButton()
         {
-            var b = new Battle(Data(), 4) { Population = 0 }; var t = new Tutorial(); var pupil = new Bot(); var stops = new List<string>(); int step = 0; float yaw = 0;
-            for (int k = 0; k < 60 * 240 && !t.Finished; k++)
+            var b = new Battle(Data(), 4); var c = new Chapter(Valley(), 4); c.Enter(b); var known = new List<string>(); var t = new Teacher(known, new List<string>()); var pupil = new Bot(); var stops = new List<string>(); float yaw = 0; var english = Load("English.csv");
+            for (int k = 0; k < 60 * 60 * 14 && !c.Finished; k++)
             {
-                var i = pupil.Learn(t, yaw); yaw = i.CameraYaw;
-                if (t.Frozen)
-                {
-                    string id = t.Now.Id; if (stops.LastOrDefault() != id) stops.Add(id); var wrong = new InputFrame { CameraYaw = yaw }; if (id != "look") Assert.IsFalse(t.Offer(ref wrong), id + " let an empty input through"); Assert.IsTrue(t.Offer(ref i), id);
-                }
-                b.Events.Clear(); b.Step(i); t.Step(b); step++;
+                if (t.Now != null) { Assert.IsTrue(english.Contains("\nlearn." + t.Now.Id + ","), t.Now.Id); Assert.IsTrue(english.Contains("\nlearn." + t.Now.Id + ".text,"), t.Now.Id); } if (t.Tip != null) Assert.IsTrue(english.Contains("\n" + t.Tip + ","), "no text for " + t.Tip);
+                var i = pupil.Learn(t, b, yaw, c); yaw = i.CameraYaw == yaw ? Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f) : i.CameraYaw; i.CameraYaw = yaw;
+                if (t.Frozen) { if (stops.LastOrDefault() != t.Now.Id) stops.Add(t.Now.Id); Assert.IsFalse(t.Offer(new InputFrame { CameraYaw = yaw }), t.Now.Id + " let an empty input through"); if (!t.Offer(i)) continue; }
+                b.Events.Clear(); b.Step(i); c.Step(b); t.Step(b, c); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); b.Hero.Take(b.Build.Offer(s.Def.reward, c.RewardSeed(s))[0]); }
             }
-            Assert.IsTrue(t.Finished, "stuck at " + t.Now.Id + " after " + string.Join(" ", stops)); CollectionAssert.AreEqual(t.Lessons.Select(l => l.Id), stops); Debug.Log($"tutorial took {step / 60} s of play");
+            Debug.Log("Tabi taught " + string.Join(" ", known) + "; stopped for " + string.Join(" ", stops)); CollectionAssert.AllItemsAreUnique(known); CollectionAssert.AreEqual(Teacher.Basics, known.Take(5)); CollectionAssert.IsSubsetOf(new[] { "dodge", "black", "banner", "ink", "mix", "well", "tree" }, known);
         }
     }
 }

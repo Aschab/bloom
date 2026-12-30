@@ -197,7 +197,44 @@ def boat(m, r):
     m.tube([((0, 1.92, 2.62), .07, .07), ((0, 1.86, 2.62), .15, .15), ((0, 1.56, 2.62), .15, .15), ((0, 1.50, 2.62), .07, .07)], srgb('ffd27a', .4), 'x', 7)
 
 
-KIT = dict(Torii=torii, Lantern=lantern, Banner=banner, RockA=rock, RockB=rock, Pine=pine, Lily=lily, Bamboo=bamboo, Wave=wave, Grass=grass, Rank=rank, MountainA=mountain, MountainB=mountain, Bridge=bridge, Well=well, House=house, Cedar=cedar, Reeds=reeds, Boat=boat)
+
+# QuestView.cs puts the blossoms at the same tips
+TIPS = [(-2.2, 3.5, .4), (2.3, 3.7, .7), (-.6, 4.6, -1.4), (.9, 5.0, -.1), (-1.2, 4.8, .9), (1.7, 4.4, -1.2), (-2.6, 4.0, -.9), (.2, 4.2, 1.8), (2.9, 3.1, -.3), (-.1, 5.5, .3)]
+
+
+def cherry(m, r):
+    """An old cherry tree in winter: a twisted trunk and bare branches."""
+    trunk = [(0, 0, 0), (.22, .7, .05), (-.05, 1.5, .12), (.12, 2.3, 0), (0, 3.0, .05)]; m.tube([(p, .46 - i * .06, .42 - i * .055) for i, p in enumerate(trunk)], BARK, 'x', 9)
+    for k in range(6): a = 1.05 * k + .3; m.tube([((math.cos(a) * .25, .35, math.sin(a) * .25), .17, .13), ((math.cos(a) * .95, .02, math.sin(a) * .95), .05, .03)], BARK, 'x', 5)
+    for x, y, z in TIPS:
+        y0 = r.uniform(1.9, 2.9); bend = (x * .45 + r.uniform(-.2, .2), y0 + (y - y0) * .35 + .25, z * .45 + r.uniform(-.2, .2)); m.tube([((x * .05, y0, z * .05), .17, .16), (bend, .11, .10), ((x, y, z), .035, .035)], BARK, 'x', 6)
+        for q in range(3): a = r.uniform(0, 6.28); m.tube([((x * .8, y0 + (y - y0) * .8, z * .8), .035, .035), ((x * .8 + math.cos(a) * .7, y + r.uniform(0, .4), z * .8 + math.sin(a) * .7), .010, .010)], BARK, 'x', 4)
+
+
+def blossom(m, r):
+    """One cloud of blossom, about two metres wide. White, so that the game can tint it."""
+    for i in range(7):
+        a = .9 * i; d = 0 if i == 0 else r.uniform(.45, .72); n = len(m.v); m.ball((math.cos(a) * d, r.uniform(-.10, .26) + (.18 if i == 0 else 0), math.sin(a) * d), (.52 if i else .70, .34 if i else .46, .52 if i else .70), srgb('ffffff') if i % 2 == 0 else srgb('e6dcdc'), 'x', 9, 5)
+        for j in range(n, len(m.v)): m.v[j] *= r.uniform(.93, 1.09)
+
+
+def warpole(m, r):
+    m.tube([((0, 0, 0), .16, .16), ((0, 9.6, 0), .10, .10)], DARK, 'x', 8); m.tube([((-.35, 9.1, 0), .08, .08), ((3.1, 9.1, 0), .07, .07)], VERM, 'x', 6); m.ball((0, 9.8, 0), (.22, .30, .22), GOLD, 'x', 8, 5)
+    for k in range(4): a = math.pi / 2 * k + .5; m.tube([((0, 2.1, 0), .03, .03), ((math.cos(a) * 1.5, 0, math.sin(a) * 1.5), .03, .03)], BARK, 'x', 4)
+
+
+def warflag(m, r):
+    m.sheet([[(.18 + 2.7 * k / 4, 8.95 - i * .62 - .05 * k, .16 * math.sin(i * .8 + k * .9)) for k in range(5)] for i in range(11)], srgb('ffffff'), 'x', .03)
+
+
+def warcrest(m, r):
+    """A ring with a stroke through it, on both sides of the cloth."""
+    for side in (-.24, .24):
+        ring = [(1.5 + math.cos(a) * .82, 6.7 + math.sin(a) * .82, side) for a in [2 * math.pi * k / 20 for k in range(19)]]; m.tube([(p, .13 if 3 < i < 15 else .08, .05) for i, p in enumerate(ring)], srgb('ffffff'), 'x', 5); m.tube([((.95, 6.15, side), .05, .04), ((1.5, 6.75, side), .16, .05), ((2.1, 7.2, side), .04, .04)], srgb('ffffff'), 'x', 5)
+
+
+KIT = dict(Torii=torii, Lantern=lantern, Banner=banner, RockA=rock, RockB=rock, Pine=pine, Lily=lily, Bamboo=bamboo, Wave=wave, Grass=grass, Rank=rank, MountainA=mountain, MountainB=mountain, Bridge=bridge, Well=well, House=house, Cedar=cedar, Reeds=reeds, Boat=boat,
+           Cherry=cherry, Blossom=blossom, WarPole=warpole, WarFlag=warflag, WarCrest=warcrest)
 reset(); obs = []
 for i, (n, fn) in enumerate(KIT.items()):
     m = Mesh(); fn(m, random.Random(i * 7 + 3)); ob = m.build(n); export(n, [ob]); ob.hide_render = True; obs.append(ob)
@@ -210,8 +247,8 @@ if '--preview' in sys.argv:
     preview(out + '/props.png', [None], target=(x / 2 - 1, 1.2, 0), dist=34, yaw=0, pitch=8, size=1500, cols=1)
     import subprocess; fs = []
     for ob in obs[:13]: ob.hide_render = True
-    for ob, y, d in zip(obs[13:], (1, 1.7, 3.6, 4.5, .8, .8), (26, 9, 24, 22, 4.6, 9.5)):
+    for ob, y, d in zip(obs[13:], (1, 1.7, 3.6, 4.5, .8, .8, 3, 0, 5, 5, 6.7), (26, 9, 24, 22, 4.6, 9.5, 20, 6, 28, 28, 9)):
         ob.hide_render = False; ob.scale = (1,) * 3; ob.location = (0, 0, 0)
         for yaw, pitch in ((180, 5), (225, 16)): f = f'{out}/_p{len(fs)}.png'; preview(f, [None], (0, y, 0), d, yaw, pitch, 420, 1); fs.append(f)
         ob.hide_render = True
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/_p%d.png', '-vf', 'tile=4x3', '-frames:v', '1', out + '/props_new.png']); [os.remove(f) for f in fs]
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/_p%d.png', '-vf', 'tile=6x4', '-frames:v', '1', out + '/props_new.png']); [os.remove(f) for f in fs]

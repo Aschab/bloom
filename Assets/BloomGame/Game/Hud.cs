@@ -10,7 +10,7 @@ namespace BloomGame
         readonly Ui ui;
         readonly Image hp, hpLag, ink, hurt, divine; readonly Image[] white = new Image[3], orb = new Image[3], preview = new Image[3]; readonly Image[] pip = new Image[3], buff = new Image[Pigments.Count];
         readonly Text hits, hitsLabel, kills, stats, banner, note, line, aim, aimSub, bossName; readonly Image bossBack, bossLag, bossHp, bossPoise, shade, plate, notePlate; readonly GameObject corner; readonly Card card; readonly Image[] mark = new Image[6]; readonly Text[] markText = new Text[6]; readonly Text[] glyph = new Text[4];
-        readonly Image frame, wound; readonly Image[] cue = new Image[3]; readonly Text[] cueText = new Text[3]; float woundT, focus, cueT;
+        readonly Image frame, wound, purseDrop; readonly Image[] recipe = new Image[3]; readonly Image thread; readonly Text purse; float purseShown = -1, pursePop; readonly Image[] cue = new Image[3]; readonly Text[] cueText = new Text[3]; float woundT, focus, cueT;
         float mendT, hitPop, hurtT, bannerT, noteT, lineT, shadeT; int lastCombo; readonly float[] orbPop = new float[3];
 
         public Hud(ArtCatalog a)
@@ -28,6 +28,8 @@ namespace BloomGame
             hits = ui.Txt(tl, new Vector2(110, -190), 76, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); hitsLabel = ui.Txt(tl, new Vector2(110, -250), 22, TextAnchor.MiddleCenter, Look.Of(Pigment.R), FontStyle.BoldAndItalic); hitsLabel.text = Loc.Get("hud.hitlabel");
             kills = ui.Txt(tr, new Vector2(-150, -44), 34, TextAnchor.MiddleRight, Look.Ink, FontStyle.BoldAndItalic); stats = ui.Txt(tr, new Vector2(-150, -80), 15, TextAnchor.MiddleRight, new Color(.16f, .12f, .16f), FontStyle.Normal);
 
+            purse = ui.Txt(tr, new Vector2(-184, -84), 24, TextAnchor.MiddleRight, Look.Ink, FontStyle.Bold); purseDrop = ui.Img(a.uiBlob, tr, new Vector2(-34, -84), new Vector2(26, 26), Look.Ink);
+
             // Orbs sit where the buttons are on the pad: blue left, yellow top, red right.
             var at = new[] { new Vector2(182, 108), new Vector2(118, 154), new Vector2(54, 108) };
             for (int k = 0; k < 3; k++)
@@ -44,7 +46,8 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             aim = ui.Txt(ct, new Vector2(0, -38), 26, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); aimSub = ui.Txt(ct, new Vector2(0, -70), 21, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
             bossName = ui.Txt(ct, new Vector2(0, -32), 26, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); bossBack = ui.Img(a.uiBar, ct, new Vector2(0, -64), new Vector2(480, 34), Look.Ink); bossLag = ui.Fill(a.uiBar, ct, new Vector2(0, -64), new Vector2(462, 20), new Color(.95f, .80f, .55f)); bossHp = ui.Fill(a.uiBar, ct, new Vector2(0, -64), new Vector2(462, 20), Look.Of(Pigment.R)); bossPoise = ui.Fill(a.uiBar, ct, new Vector2(0, -88), new Vector2(360, 9), new Color(.88f, .66f, .25f));
             for (int k = 0; k < mark.Length; k++) { mark[k] = ui.Img(a.uiBlob, bl, Vector2.zero, new Vector2(30, 30), Color.white); markText[k] = ui.Txt(bl, Vector2.zero, 16, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold); }
-            shade = ui.Img(null, cc, Vector2.zero, new Vector2(4000, 4000), Color.clear); card = new Card(ui, a);
+            for (int k = 0; k < 3; k++) recipe[k] = ui.Img(a.uiBlob, ct, new Vector2(0, -108), Vector2.one * 34, Color.clear);
+            shade = ui.Img(null, cc, Vector2.zero, new Vector2(4000, 4000), Color.clear); thread = ui.Img(a.uiBar, bl, Vector2.zero, Vector2.one, Color.clear); card = new Card(ui, a);
         }
 
         public void CaptureWith(Camera c) => ui.CaptureWith(c);
@@ -87,6 +90,12 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             var boss = b.Boss is { Dead: false } o ? o : null; bossName.enabled = bossBack.enabled = bossLag.enabled = bossHp.enabled = bossPoise.enabled = boss != null; if (boss != null) { bossName.text = Loc.Get("name." + boss.Id); bossHp.fillAmount = boss.Share; bossLag.fillAmount = Mathf.MoveTowards(Mathf.Max(bossLag.fillAmount, boss.Share), boss.Share, dt * .25f); bossPoise.fillAmount = boss.Broken > 0 ? 0 : boss.Poise / boss.Def.poise; bossHp.color = boss.Broken > 0 ? Look.Of(Pigment.Y) : Look.Of(Pigment.R); } else bossLag.fillAmount = 1;
             }
 
+        /// <summary>The ink that belongs to the player, counting up as drops arrive. Below zero hides it.</summary>
+        public void Purse(float ink, float dt)
+        {
+            purse.enabled = purseDrop.enabled = ink >= 0; if (ink < 0) { purseShown = -1; return; } if (purseShown < 0) purseShown = ink; if (ink > purseShown + .5f) pursePop = 1; purseShown = Mathf.MoveTowards(purseShown, ink, dt * Mathf.Max(20, Mathf.Abs(ink - purseShown) * 4)); pursePop = Mathf.MoveTowards(pursePop, 0, dt * 5); purse.text = $"{purseShown:0}"; purseDrop.rectTransform.localScale = Vector3.one * (1 + .35f * pursePop);
+        }
+
         /// <summary>The button to press right now, beside the girl: dodge or jump as a blow arrives, any colour while the brush holds black ink.</summary>
         public void Prompt(Battle b, Controls c, Camera cam, Vector3 hero, bool on, float dt)
         {
@@ -122,12 +131,16 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             t.SetPixels32(p); t.Apply(); return t;
         }
 
+        /// <summary>The colours to press, as drops of paint under the aim.</summary>
+        void Recipe(Pigment p) { string s = p == Pigment.None ? "" : p.Recipe(); for (int k = 0; k < 3; k++) { recipe[k].enabled = k < s.Length; if (k >= s.Length) continue; recipe[k].color = Look.Of(Pigments.Parse(s[k].ToString())); recipe[k].rectTransform.anchoredPosition = new Vector2((k - (s.Length - 1) * .5f) * 40, -108); } }
+
         /// <summary>What to do next, with an arrow of ink towards every open place.</summary>
         public void Guide(Chapter c, Battle b, Camera cam)
         {
-            foreach (var m in mark) m.enabled = false; foreach (var m in markText) m.enabled = false; aim.enabled = aimSub.enabled = c is { Finished: false } && b.Boss is not { Dead: false }; if (!aim.enabled) return;
-            var now = c.Active; string sub = ""; aim.text = now is { State: SiteState.Waiting } ? Loc.Get("aim.stand") : now is { Def: { kind: "well" } } ? Loc.Get("aim.waves") : !c.Arrived ? Loc.Get("aim.arrive") : c["bridge"].State != SiteState.Done ? Loc.Get("map.bridge") : c["river"].State == SiteState.Open ? Loc.Get("map.river") : c.Wells < c.Def.wellsNeeded ? Loc.Get("map.wells").Replace("{count}", c.Wells.ToString()) : Loc.Get("map.lake");
-            if (now is { State: SiteState.Fighting, Def: { kind: "well" } }) sub = $"{now.Wave} / {c.Def.waves.Length}      {Loc.Get("aim.left")} {now.Left}"; else if (now is { State: SiteState.Waiting }) sub = $"{now.Hold * 100:0}%"; aimSub.text = sub; if (now != null && now.State == SiteState.Fighting) return;
+            foreach (var m in mark) m.enabled = false; foreach (var m in markText) m.enabled = false; Recipe(Pigment.None); aim.enabled = aimSub.enabled = c is { Finished: false } && b.Boss is not { Dead: false }; if (!aim.enabled) return;
+            var now = c.Active; string sub = ""; aim.text = now is { State: SiteState.Waiting } ? Loc.Get("aim.pour").Replace("{colour}", Loc.Get("colour." + now.Pigment)) : now is { Def: { kind: "well" } } ? Loc.Get("aim.waves") : !c.Arrived ? Loc.Get("aim.arrive") : c["bridge"].State != SiteState.Done ? c["bridge"].State == SiteState.Hidden ? Loc.Get("aim.banners").Replace("{count}", c.Count("banner").ToString()) : Loc.Get("map.bridge") : c["river"].State == SiteState.Open ? Loc.Get("map.river") : c.Wells < c.Def.wellsNeeded ? Loc.Get("map.wells").Replace("{count}", c.Wells.ToString()) : c.Count("tree") < c.Def.treesNeeded ? Loc.Get("aim.trees").Replace("{count}", c.Count("tree").ToString()) : Loc.Get("map.lake");
+            Site easel = null; foreach (var s in c.Sites) if (s.Thirsty && (s.Pos - b.Hero.Pos).magnitude < s.Def.radius + 5) easel = s; if (easel != null) { if (easel.Canvas) aim.text = Loc.Get("aim." + easel.Def.kind).Replace("{colour}", Loc.Get("colour." + easel.Pigment)); Recipe(easel.Pigment); }
+            if (now is { State: SiteState.Fighting, Def: { kind: "well" } }) sub = $"{now.Wave} / {c.Def.waves.Length}      {Loc.Get("aim.left")} {now.Left}"; else if (now is { State: SiteState.Waiting }) sub = $"{now.Hold * 100:0}%"; else if (easel != null) sub = $"{easel.Hold * 100:0}%"; aimSub.text = sub; if (now != null && now.State == SiteState.Fighting) return;
             var size = ui.Size; int n = 0;
             foreach (var s in c.Sites)
             {
@@ -137,22 +150,30 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             }
         }
 
-        static readonly System.Collections.Generic.Dictionary<string, string> keys = new() { ["move"] = "Move", ["look"] = "Look", ["red"] = "Red", ["yellow"] = "Yellow", ["blue"] = "Blue", ["mix"] = "Red Yellow", ["harmony"] = "Red Yellow Blue", ["white"] = "White+ Red", ["jump"] = "Jump Red", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess" };
+        static readonly System.Collections.Generic.Dictionary<string, string> keys = new() { ["move"] = "Move", ["look"] = "Look", ["red"] = "Red", ["yellow"] = "Yellow", ["blue"] = "Blue", ["mix"] = "Red Yellow", ["third"] = "Red Blue Blue", ["harmony"] = "Red Yellow Blue", ["white"] = "White+ Red", ["mend"] = "White+ Red", ["jump"] = "Jump Red", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess" };
 
-        /// <summary>The lesson card. While the world is stopped the scene dims and the buttons pulse.</summary>
-        public void Teach(Tutorial t, Controls c, bool good, float dt)
+        static string Keys(string id) => keys.TryGetValue(id, out var k) ? k : "";
+
+        /// <summary>What Tabi says, with a thread of ink to wherever Tabi is. While the world is stopped the scene dims and the buttons pulse.</summary>
+        public void Teach(Teacher t, Controls c, Vector3 tabi, float dt)
         {
-            shadeT = Mathf.MoveTowards(shadeT, t is { Frozen: true } ? 1 : 0, dt * 6); if (t == null || t.Finished) { card.Hide(); return; } if (t.Waiting && !good) { card.Hide(); return; }
-            string id = good ? t.Lessons[t.At - 1].Id : t.Now.Id; card.Show(keys[id], Loc.Get("learn." + id), good ? Loc.Get("learn.good") : c.Fill(Loc.Get("learn." + id + ".text")), good ? 1 : t.Progress, c, t.Frozen, good, true); card.Foot($"{t.At + (good ? 0 : 1)} / {t.Lessons.Length}      {c.Label("Pause")}  {Loc.Get("learn.skip")}");
+            shadeT = Mathf.MoveTowards(shadeT, t is { Frozen: true } ? 1 : 0, dt * 6); thread.enabled = false; bool good = t is { Now: null, Tip: null, Learned: not null }; if (t == null || t.Now == null && t.Tip == null && !good) { card.Hide(); return; }
+            if (good) card.Show(Keys(t.Learned), Loc.Get("learn." + t.Learned), Loc.Get("learn.good"), 1, c, false, true, false, .8f);
+            else if (t.Tip != null) card.Show("", Loc.Get("tip.title"), c.Fill(Loc.Get(t.Tip)), -1, c, false, false, false, .86f);
+            else { string id = t.Now.Id; card.Show(Keys(id), Loc.Get("learn." + id), c.Fill(Loc.Get("learn." + id + ".text")), t.Now.Tell > 0 ? -1 : t.Progress, c, t.Frozen, false, t.Frozen, t.Frozen ? 1 : .86f); }
+            card.Foot(""); if (good || tabi.z < 0 || tabi.x is < .02f or > .98f || tabi.y is < .02f or > .98f) return; var from = card.Edge(ui.Size, tabi); var to = new Vector2(tabi.x, tabi.y) * ui.Size; var d = to - from; if (d.magnitude < 60) return; to -= d.normalized * 34; d = to - from;
+            thread.enabled = true; thread.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, .62f); Ui.Place(thread.rectTransform, Vector2.zero, (from + to) * .5f, new Vector2(d.magnitude, 5)); thread.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
         }
 
         /// <summary>The choice of the last colour against a boss.</summary>
-        public void Final(Battle b, Controls c) { shadeT = 1; card.Show("Red Yellow Blue", Loc.Get("hud.final"), Loc.Get("final.text"), b.FinaleLeft, c, true, false, false); card.Foot(""); }
+        public void Final(Battle b, Controls c) { shadeT = 1; thread.enabled = false; card.Show("Red Yellow Blue", Loc.Get("hud.final"), Loc.Get("final.text"), b.FinaleLeft, c, true, false, false, 1); card.Foot(""); }
 
         sealed class Card
         {
             readonly Image edge, back, track, fill; readonly Text title, text, foot; readonly Image[] key = new Image[4]; readonly Text[] name = new Text[4]; readonly RectTransform root; readonly Sprite round, flat;
-            public bool On => edge.enabled;
+            public bool On => edge.enabled; float high; bool top;
+            /// <summary>Where a thread towards a point of the view leaves the card.</summary>
+            public Vector2 Edge(Vector2 screen, Vector2 view) => new Vector2(screen.x * .5f + Mathf.Clamp((view.x - .5f) * screen.x, -240, 240) * root.localScale.x, (top ? screen.y - 140 : root.anchoredPosition.y) + (top ? -1 : 1) * high * .5f * root.localScale.y);
 
             public Card(Ui ui, ArtCatalog a)
             {
@@ -164,11 +185,12 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             public void Hide() { edge.enabled = back.enabled = track.enabled = fill.enabled = title.enabled = text.enabled = foot.enabled = false; for (int k = 0; k < 4; k++) key[k].enabled = name[k].enabled = false; }
             public void Foot(string s) { foot.enabled = s != ""; foot.text = s; }
 
-            public void Show(string list, string head, string body, float progress, Controls c, bool pulse, bool good, bool top)
+            public void Show(string list, string head, string body, float progress, Controls c, bool pulse, bool good, bool onTop, float size)
             {
-                Ui.Place(root, new Vector2(.5f, top ? 1 : 0), new Vector2(0, top ? -140 : 190), Vector2.zero);
-                edge.enabled = back.enabled = track.enabled = fill.enabled = title.enabled = text.enabled = true; title.text = head; text.text = body; title.color = good ? Look.Of(Pigment.G) : Look.Ink; fill.fillAmount = progress; fill.color = good ? Look.Of(Pigment.G) : Look.Of(Pigment.R);
-                var parts = list.Split(' '); float beat = pulse ? 1 + .09f * Mathf.Sin(Time.unscaledTime * 7) : 1, total = 0; for (int k = 0; k < parts.Length; k++) total += Wide(parts[k]) + 14; float x = -total * .5f;
+                bool keyed = list != ""; high = keyed ? 216 : 150; top = onTop; root.localScale = Vector3.one * size; Ui.Place(root, new Vector2(.5f, top ? 1 : 0), new Vector2(0, top ? -140 : 30 + high * .5f * size), Vector2.zero);
+                edge.rectTransform.sizeDelta = new Vector2(620, high); back.rectTransform.sizeDelta = new Vector2(612, high - 8); title.rectTransform.anchoredPosition = new Vector2(0, keyed ? 20 : 44); text.rectTransform.anchoredPosition = new Vector2(0, keyed ? -28 : -12); track.rectTransform.anchoredPosition = fill.rectTransform.anchoredPosition = new Vector2(0, keyed ? -86 : -62);
+                edge.enabled = back.enabled = title.enabled = text.enabled = true; track.enabled = fill.enabled = progress >= 0; title.text = head; text.text = body; title.color = good ? Look.Of(Pigment.G) : Look.Ink; fill.fillAmount = progress; fill.color = good ? Look.Of(Pigment.G) : Look.Of(Pigment.R);
+                var parts = keyed ? list.Split(' ') : System.Array.Empty<string>(); float beat = pulse ? 1 + .09f * Mathf.Sin(Time.unscaledTime * 7) : 1, total = 0; for (int k = 0; k < parts.Length; k++) total += Wide(parts[k]) + 14; float x = -total * .5f;
                 for (int k = 0; k < 4; k++)
                 {
                     bool on = k < parts.Length; key[k].enabled = name[k].enabled = on; if (!on) continue; string a = parts[k].TrimEnd('+'), s = c.Label(a); float w = Wide(parts[k]); bool ball = c.Gamepad && s.Length == 1; key[k].sprite = ball ? round : flat;

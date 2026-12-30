@@ -181,7 +181,6 @@ effect.evo.river.a,A second current follows every blue strike.,Card body
 effect.evo.river.b,Blue strikes are much wider and lift everyone.,Card body
 effect.evo.mist.a,Blue hits give your dodges back.,Card body
 effect.evo.mist.b,Every blue strike bursts again half a second later.,Card body
-title.learn,Learn the brush,slice
 title.free,Free painting,slice
 title.sub,A battle becomes a painting,slice
 common.select,Select,slice
@@ -196,7 +195,7 @@ new.no,Keep my scroll,slice
 pause.title,Paused,slice
 pause.controls,Controls,slice
 pause.painting,See the painting so far,slice
-pause.skip,Skip the lessons,slice
+pause.skip,I know this already,slice
 pause.finish,Finish the painting,slice
 settings.flashes,Damage flash,slice
 settings.rumble,Vibration,slice
@@ -209,34 +208,33 @@ aim.waves,Hold the inkwell,slice
 aim.left,Left,slice
 aim.stand,Stand by the inkwell and let the colour return,slice
 learn.good,Good!,slice
-learn.skip,Menu and skip,slice
 final.text,Press one colour. Press a second one quickly to mix them.,slice
 learn.move,Walk,slice
-learn.move.text,Use {Move} to walk a few steps.,slice
+learn.move.text,I am Tabi! Walk a little with {Move}. I will keep up.,slice
 learn.look,Look around,slice
-learn.look.text,Turn the view with {Look}.,slice
+learn.look.text,Turn the view with {Look}. See the army? They cannot see how good you are yet.,slice
 learn.red,Red,slice
-learn.red.text,{Red} sweeps a wide arc. Land three strikes. The third is the finisher.,slice
+learn.red.text,"{Red} paints a wide, heavy arc. Show them!",slice
 learn.yellow,Yellow,slice
-learn.yellow.text,{Yellow} thrusts quickly and straight. Land three strikes.,slice
+learn.yellow.text,"{Yellow} is quick and straight, like a needle.",slice
 learn.blue,Blue,slice
-learn.blue.text,{Blue} rushes through a line of soldiers. Land three strikes.,slice
+learn.blue.text,"{Blue} flows right through them. Three strokes make one phrase, and the third is the strongest.",slice
 learn.mix,Mix two colours,slice
-learn.mix.text,"Press {Red}, then {Yellow}. Two colours in a row make a new one with its own effect.",slice
+learn.mix.text,"The colours run together now! {Red}, then {Yellow} makes orange. Try any two.",slice
 learn.harmony,Harmony,slice
-learn.harmony.text,"Hit with three different colours: {Red}, {Yellow}, {Blue}. You earn a white charge.",slice
-learn.white,White strike,slice
-learn.white.text,Hold {White} and press a colour. It spends one white charge on a huge strike. Every soldier it beats heals you a little.,slice
-learn.jump,Jump strike,slice
-learn.jump.text,"Press {Jump}, then {Red} while you are in the air.",slice
+learn.harmony.text,"Land three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge.",slice
+learn.white,White,slice
+learn.white.text,Hold {White} and press a colour to spend a white charge. Whoever it beats gives you life back.,slice
+learn.jump,Jump stroke,slice
+learn.jump.text,"{Jump}, then any colour while you are in the air.",slice
 learn.dodge,Dodge,slice
-learn.dodge.text,The hit is about to land. Press {Dodge} now!,slice
+learn.dodge.text,"It is about to land! {Dodge}, right now!",slice
 learn.black,Counter,slice
-learn.black.text,Your brush is full of black ink. Point at an enemy with {Move} and press any colour to counter.,slice
+learn.black.text,Your brush drank black ink. Point at someone with {Move} and press any colour.,slice
 learn.surf,Surf,slice
-learn.surf.text,Press {Dodge} and keep holding it. Steer with {Move} and ride through them.,slice
+learn.surf.text,It is a long way. Press {Dodge} and keep holding it to ride your own ink.,slice
 learn.goddess,Goddess,slice
-learn.goddess.text,You have three white charges. Press {Goddess} and use everything you learned.,slice
+learn.goddess.text,Three white charges. Press {Goddess} and I will show you who I really am.,slice
 kind.tech,New technique,slice
 kind.evo,Evolution,slice
 kind.keep,Stronger colour,slice
@@ -305,3 +303,164 @@ colour.I,Indigo,slice
 colour.M,Magenta,slice
 colour.W,White,slice
 colour.K,Black,slice
+wheel.title,The colour wheel,wheel
+wheel.foes,On enemies:,wheel
+wheel.her,Its ink gives you:,wheel
+wheel.unknown,A colour you have not met,wheel
+wheel.locked.2,You learn it when the General gives way at the bridge.,wheel
+wheel.locked.3,You learn it when the River Serpent shows you the depths.,wheel
+wheel.memory,What the hand remembers,wheel
+wheel.memory.text,Start every scroll with colours you have already learned.,wheel
+wheel.full,Full,wheel
+wheel.use,Use this,wheel
+wheel.used,In use,wheel
+wheel.buy,Paint it,wheel
+node.memory,Memory of colour,wheel
+node.memory.text,Begin with the secondary colours.,wheel
+node.memory.text2,Begin with the tertiary colours too.,wheel
+foes.R,bleeding,wheel
+her.R,more damage,wheel
+node.R.boost,Deeper red,wheel
+node.R.boost.text,6% more damage. Its ink gives another 3% to every stroke.,wheel
+node.R.a,Open Wounds,wheel
+node.R.a.text,Bleeding hurts two and a half times as much.,wheel
+node.R.b,Red Tide,wheel
+node.R.b.text,Red strokes reach 18% further.,wheel
+foes.Y,"dazzled, they cannot attack",wheel
+her.Y,faster strokes,wheel
+node.Y.boost,Deeper yellow,wheel
+node.Y.boost.text,6% more damage. Its ink makes strokes 3% faster.,wheel
+node.Y.a,Sunburst,wheel
+node.Y.a.text,Dazzled enemies take 25% more damage.,wheel
+node.Y.b,Quicksilver,wheel
+node.Y.b.text,Its ink makes strokes another 10% faster.,wheel
+foes.B,slowed,wheel
+her.B,shorter recovery,wheel
+node.B.boost,Deeper blue,wheel
+node.B.boost.text,6% more damage. Its ink shortens recovery by 7%.,wheel
+node.B.a,Undertow,wheel
+node.B.a.text,Blue strokes drag soldiers towards you.,wheel
+node.B.b,Clear Water,wheel
+node.B.b.text,A blue hit gives all your dodges back.,wheel
+foes.O,they burst when beaten,wheel
+her.O,wider strokes,wheel
+node.O.boost,Deeper orange,wheel
+node.O.boost.text,6% more damage. Its ink widens strokes by 2%.,wheel
+node.O.a,Wildfire,wheel
+node.O.a.text,Bursts reach 40% further.,wheel
+node.O.b,Firecracker,wheel
+node.O.b.text,Bursts hit almost twice as hard.,wheel
+foes.G,rooted,wheel
+her.G,slow healing,wheel
+node.G.boost,Deeper green,wheel
+node.G.boost.text,6% more damage. Its ink heals 1.5 more each second.,wheel
+node.G.a,Thicket,wheel
+node.G.a.text,Roots hold twice as long.,wheel
+node.G.b,Spring,wheel
+node.G.b.text,Green strokes heal a little for every enemy hit.,wheel
+foes.P,they take more damage,wheel
+her.P,critical hits,wheel
+node.P.boost,Deeper purple,wheel
+node.P.boost.text,6% more damage. Its ink adds 3% critical hits.,wheel
+node.P.a,Bruise,wheel
+node.P.a.text,Marked enemies take another 20% more damage.,wheel
+node.P.b,Royal Edge,wheel
+node.P.b.text,Its ink adds 10% critical hits.,wheel
+foes.V,burning,wheel
+her.V,life for every hit,wheel
+node.V.boost,Deeper vermilion,wheel
+node.V.boost.text,6% more damage. Its ink gives a little more life for each hit.,wheel
+node.V.a,Slow Fire,wheel
+node.V.a.text,Burning hurts twice as much.,wheel
+node.V.b,Phoenix,wheel
+node.V.b.text,Its ink gives twice the life for each hit.,wheel
+foes.A,lightning jumps on,wheel
+her.A,faster running and surfing,wheel
+node.A.boost,Deeper amber,wheel
+node.A.boost.text,6% more damage. Its ink makes you 2% faster.,wheel
+node.A.a,Long Lightning,wheel
+node.A.a.text,Lightning jumps to two more enemies.,wheel
+node.A.b,Thunder,wheel
+node.A.b.text,Lightning hits almost twice as hard.,wheel
+foes.H,poison that spreads,wheel
+her.H,more ink,wheel
+node.H.boost,Deeper chartreuse,wheel
+node.H.boost.text,6% more damage. Its ink brings 8% more ink.,wheel
+node.H.a,Spores,wheel
+node.H.a.text,Poison spreads 70% further.,wheel
+node.H.b,Rich Ink,wheel
+node.H.b.text,Its ink brings 35% more ink.,wheel
+foes.T,frozen,wheel
+her.T,a shield for one small blow,wheel
+node.T.boost,Deeper teal,wheel
+node.T.boost.text,6% more damage. Ice holds a little longer.,wheel
+node.T.a,Black Ice,wheel
+node.T.a.text,Ice holds 70% longer.,wheel
+node.T.b,Shards,wheel
+node.T.b.text,Frozen enemies shatter and hurt those around them.,wheel
+foes.I,pulled together,wheel
+her.I,a longer perfect dodge,wheel
+node.I.boost,Deeper indigo,wheel
+node.I.boost.text,6% more damage. Its ink makes the perfect dodge a little easier.,wheel
+node.I.a,Maelstrom,wheel
+node.I.a.text,Enemies are pulled 70% further.,wheel
+node.I.b,Stillness,wheel
+node.I.b.text,Its ink makes the perfect dodge much easier.,wheel
+foes.M,damage passes to neighbours,wheel
+her.M,phantom strokes,wheel
+node.M.boost,Deeper magenta,wheel
+node.M.boost.text,6% more damage. Neighbours share 4% more of it.,wheel
+node.M.a,Shared Pain,wheel
+node.M.a.text,Damage reaches neighbours 60% further away.,wheel
+node.M.b,Twin Brush,wheel
+node.M.b.text,"Its ink repeats every fourth stroke, not every fifth.",wheel
+foes.W,staggered,wheel
+her.W,life,wheel
+node.W.boost,Deeper white,wheel
+node.W.boost.text,6% more damage. Enemies beaten with white heal you more.,wheel
+node.W.a,Dawn,wheel
+node.W.a.text,Spending a white charge heals 70.,wheel
+node.W.b,Halo,wheel
+node.W.b.text,The Goddess stays four seconds longer.,wheel
+foes.K,stunned,wheel
+her.K,stronger counters,wheel
+node.K.boost,Deeper black,wheel
+node.K.boost.text,6% more damage. Black ink waits a little longer for you.,wheel
+node.K.a,Long Night,wheel
+node.K.a.text,Its ink makes counters hit 25% harder.,wheel
+node.K.b,Ink Blade,wheel
+node.K.b.text,Counters heal 9 for every enemy hit.,wheel
+aim.pour,Paint the inkwell {colour},quest
+aim.banners,Paint the war banners {count}/2,quest
+aim.trees,Wake the sleeping cherry trees {count}/2,quest
+aim.banner,Paint the banner {colour},quest
+aim.tree,Wake the tree with {colour},quest
+banner.flag,THE BANNER FALLS,quest
+banner.tree,IT BLOOMS,quest
+learn.ink,Their ink is yours,tabi
+learn.ink.text,"Everyone you beat turns into ink, and each colour helps for a moment. The drops under your life show what you have.",tabi
+learn.mend,Careful!,tabi
+learn.mend.text,You are hurt. Hold {White} and press a colour: enemies beaten with white heal you.,tabi
+learn.banner,War banner,tabi
+learn.banner.text,The banners keep the General strong. Paint this one in the colour of its crest.,tabi
+learn.well,Dry inkwell,tabi
+learn.well.text,It is thirsty for one colour. The drops above show what to press. Stand close and paint it.,tabi
+learn.third,Mix three,tabi
+learn.third.text,"Now the third stroke mixes too. {Red}, {Blue}, {Blue} makes indigo. More of one colour pulls it that way.",tabi
+learn.tree,Sleeping tree,tabi
+learn.tree.text,It dreams of one colour. Press the three drops above in any order to wake it.,tabi
+settings.teach,Tabi explains (on starts over),tabi
+tip.title,Tabi,tabi
+tip.general.slash,"His blade covers all in front of him. Go through him with {Dodge} at the last moment, then hit his back.",tabi
+tip.general.double,"He cuts twice: first in front, then behind. Dodge the first and do not stay at his back.",tabi
+tip.general.leap,"Watch the circle, not him. Leave it when he comes down, then strike while he is on one knee.",tabi
+tip.general.order,He is calling a charge down that lane. Step to the side and he stands open.,tabi
+tip.serpent.rush,It rushes along the marked lane. Step aside; its head rests at the end and that is your chance.,tabi
+tip.serpent.tail,Rolling lines mean you can jump it. {Jump} when the tail comes around.,tabi
+tip.serpent.mirror,"The river repeats what it does. After the first rush, watch for the blue one from the side.",tabi
+tip.serpent.coil,It closes around you. Jump as the ring reaches you.,tabi
+tip.wolf.paw,"The paw lands where the circle is. Dodge late, then paint the paw while it stays down.",tabi
+tip.wolf.sweep,The sweep is low. {Jump} over it.,tabi
+tip.wolf.bite,It bites straight ahead and its muzzle stays down for a while. Step aside and strike.,tabi
+tip.wolf.lanes,"Two lanes, one after the other. Stand clear of the first, then walk into the place it left.",tabi
+tip.wolf.reflection,"Three paws in a row: the real one, its mirror, and one more for you. Keep moving.",tabi

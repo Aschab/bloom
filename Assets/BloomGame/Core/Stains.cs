@@ -21,19 +21,19 @@ namespace BloomGame.Core
                 case Pigment.M: if (nth <= 2) blasts.Add(new Blast { Pos = Flat(a.Pos), Radius = s.shareRadius, Damage = h.Damage * s.share, At = Tick + 5 + nth * 3, Pigment = p }); break;
                 case Pigment.W or Pigment.K or Pigment.None: return;
             }
-            if (a.Hp <= 0) { if (p == Pigment.O && nth <= 3) Burst(a.Pos); return; }
+            if (a.Hp <= 0) { if (p == Pigment.O && nth <= 3) Burst(a.Pos, p, s.burst); return; }
             a.Stain = p; a.StainT = GameData.Ticks(s.ms);
         }
 
         static void Hold(ref Agent a, float ms) { if (a.State != AgentState.Stagger) Set(ref a, AgentState.Stagger); a.Root = Mathf.Max(a.Root, GameData.Ticks(ms)); }
 
-        void Burst(Vector3 at) { if (blasts.Count < 8) blasts.Add(new Blast { Pos = Flat(at), Radius = Data.Stain.burstRadius, Damage = Data.Stain.burst, At = Tick + 10, Pigment = Pigment.O }); }
+        void Burst(Vector3 at, Pigment p, float damage) { if (blasts.Count < 8) blasts.Add(new Blast { Pos = Flat(at), Radius = Data.Stain.burstRadius, Damage = damage, At = Tick + 10, Pigment = p }); }
 
-        /// <summary>Lightning jumps to the two nearest others.</summary>
+        /// <summary>Lightning jumps to the nearest others.</summary>
         void Leap(int from, Vector3 at, float damage)
         {
             int last = -1;
-            for (int n = 0; n < 2; n++)
+            for (int n = 0; n < (int)Data.Stain.jumps; n++)
             {
                 int best = -1; float near = Data.Stain.chainReach * Data.Stain.chainReach;
                 for (int k = 0; k < Count; k++) { if (k == from || k == last || !Hittable(Agents[k]) || Agents[k].Stain == Pigment.A) continue; float m = Flat(Agents[k].Pos - at).sqrMagnitude; if (m < near) { near = m; best = k; } }

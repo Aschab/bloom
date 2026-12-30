@@ -4,11 +4,17 @@
  "arrival": ["Ashigaru 24", "Ashigaru 32, Parasol 3", "Ashigaru 40, Parasol 4, Tengu 2"],
  "waves": ["Ashigaru 40", "Ashigaru 32, Parasol 8", "Ashigaru 36, Tengu 8", "Ashigaru 40, Parasol 8, Oni 1", "Ashigaru 48, Parasol 8, Tengu 6, Oni 3"],
  "sites": [
+  {"id": "flagred", "kind": "banner", "pigment": "R", "x": -27, "z": -70, "radius": 8, "guard": "Ashigaru 16"},
+  {"id": "flagyellow", "kind": "banner", "pigment": "Y", "x": 27, "z": -73, "radius": 8, "guard": "Ashigaru 14, Parasol 2"},
+  {"id": "flagblue", "kind": "banner", "pigment": "B", "x": -25, "z": -29, "radius": 8, "guard": "Ashigaru 18"},
   { "id": "bridge", "kind": "general", "x": 0, "z": -28, "radius": 15, "reward": "regular" },
-  { "id": "west", "kind": "well", "pigment": "R", "x": -66, "z": 12, "radius": 13, "reward": "technique" },
-  { "id": "east", "kind": "well", "pigment": "B", "x": 66, "z": 8, "radius": 13, "reward": "technique" },
-  { "id": "south", "kind": "well", "pigment": "Y", "x": -58, "z": -68, "radius": 13, "reward": "technique" },
+  { "id": "west", "kind": "well", "pigment": "O", "x": -66, "z": 12, "radius": 13, "reward": "technique" },
+  { "id": "east", "kind": "well", "pigment": "P", "x": 66, "z": 8, "radius": 13, "reward": "technique" },
+  { "id": "south", "kind": "well", "pigment": "G", "x": -58, "z": -68, "radius": 13, "reward": "technique" },
   { "id": "river", "kind": "serpent", "x": 0, "z": 6, "radius": 16, "reward": "evolution" },
+  {"id": "treeteal", "kind": "tree", "pigment": "T", "x": 41, "z": 48, "radius": 8, "guard": "Ashigaru 18, Tengu 2"},
+  {"id": "treeamber", "kind": "tree", "pigment": "A", "x": -41, "z": 46, "radius": 8, "guard": "Ashigaru 18, Parasol 3"},
+  {"id": "treemagenta", "kind": "tree", "pigment": "M", "x": 17, "z": 27, "radius": 8, "guard": "Ashigaru 16, Tengu 2"},
   { "id": "lake", "kind": "wolf", "x": 0, "z": 62, "radius": 17, "reward": "masterpiece" }
  ],
  "camps": [

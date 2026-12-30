@@ -51750,12 +51750,16 @@ MonoBehaviour:
     mesh: {fileID: 4300000, guid: 042aad215800946dc8b7221fabfeb765, type: 2}
   - name: Banner
     mesh: {fileID: 4300000, guid: f98e3ff0586f54ba4ad75bcecf48e486, type: 2}
+  - name: Blossom
+    mesh: {fileID: 4300000, guid: 047800eb2ac9543738f0c44ad4af0cda, type: 2}
   - name: Boat
     mesh: {fileID: 4300000, guid: f74022e1340f9462fbf583bb11c9ec53, type: 2}
   - name: Bridge
     mesh: {fileID: 4300000, guid: 9c73ddc14b6e640dabf3cda9cbe39fb9, type: 2}
   - name: Cedar
     mesh: {fileID: 4300000, guid: 8a5db23571b4d4e9385c200b484d85d6, type: 2}
+  - name: Cherry
+    mesh: {fileID: 4300000, guid: deaf2aeb4448f4a36b87b1bb70ea0708, type: 2}
   - name: Grass
     mesh: {fileID: 4300000, guid: 911271d91181749018293a1fb99c62df, type: 2}
   - name: House
@@ -51790,6 +51794,12 @@ MonoBehaviour:
     mesh: {fileID: 4300000, guid: 7bae677b77cec4b9682c202bc24dd897, type: 2}
   - name: Torii
     mesh: {fileID: 4300000, guid: e7c8aca546dbe4d748f1d8aa994b4607, type: 2}
+  - name: WarCrest
+    mesh: {fileID: 4300000, guid: d3a80b4b1c7354d8897161824f6399aa, type: 2}
+  - name: WarFlag
+    mesh: {fileID: 4300000, guid: d7c6f797131744c6483112077b107b0c, type: 2}
+  - name: WarPole
+    mesh: {fileID: 4300000, guid: 57f1d2879385046d79dfcc120d203209, type: 2}
   - name: Wave
     mesh: {fileID: 4300000, guid: 671d55a28c02c4be291c16fbc0d0861c, type: 2}
   - name: Well
