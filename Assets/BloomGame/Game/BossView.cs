@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace BloomGame
 {
     /// <summary>
-    /// Poses the River Serpent and the Moon Wolf from rigid parts. They arrive as grey ink; every hit washes the nearest parts in the colour of the brush, so the player paints them.
+    /// Poses the River Serpent and the Moon Wolf from rigid parts. They arrive pale, like a first wash of ink; every hit washes the nearest parts in the colour of the brush, so the player paints them.
     /// The Wolf keeps its paint where it was put; the Serpent shows the colour it rushes with and the one its scales are used to.
     /// The General is a soldier model and is drawn by CrowdView, only his cage is drawn here.
     /// </summary>
@@ -14,7 +14,7 @@ namespace BloomGame
     {
         sealed class Part { public readonly MaterialPropertyBlock Block = new(); public Vector3 At; public Color Wash, Want; public float Painted = -100; }
 
-        static readonly Color grey = new(.62f, .60f, .66f, .82f);
+        static readonly Color grey = new(.62f, .60f, .66f, .82f), river = new(.62f, .64f, .72f, .30f);
         readonly ArtCatalog art; readonly Dictionary<string, Part> parts = new(); readonly Dictionary<string, Mesh> meshes = new(); readonly string[] link = new string[Serpent.Links], tail = { "t0", "t1", "t2" }; Boss last; public float Roar; readonly CageView cage; Color cover, call; float covered, calling, wet; float now, dt, dissolve, flash, stride, walked, glow; Color flashTint;
 
         public BossView(ArtCatalog a) { art = a; cage = new CageView(a); for (int k = 0; k < link.Length; k++) link[k] = "b" + k; foreach (var n in new[] { "SerpentHead", "SerpentJaw", "SerpentBody", "SerpentClaw", "SerpentTail", "WolfChest", "WolfHips", "WolfHead", "WolfJaw", "WolfThigh", "WolfShin", "WolfPaw", "WolfTail" }) meshes[n] = a.Prop(n); }
@@ -27,8 +27,9 @@ namespace BloomGame
 
         void Put(string key, string mesh, Vector3 at, Quaternion rot, float scale = 1)
         {
-            if (!parts.TryGetValue(key, out var p)) parts[key] = p = new Part { Wash = last is Serpent ? grey : new Color(grey.r, grey.g, grey.b, .25f), Want = last is Serpent ? grey : new Color(grey.r, grey.g, grey.b, .25f) };
-            bool face = key is "head" or "jaw"; var want = p.Want; if (!face && covered > 0) want = Color.Lerp(want, cover, covered);
+            if (!parts.TryGetValue(key, out var p)) parts[key] = p = new Part { Wash = last is Serpent ? river : new Color(grey.r, grey.g, grey.b, .25f), Want = last is Serpent ? river : new Color(grey.r, grey.g, grey.b, .25f) };
+            bool face = key is "head" or "jaw"; var want = p.Want; if (!face && covered > 0) want = Color.Lerp(want, cover, covered); if (face && last is Serpent) want.a *= .5f;      // eyes, teeth and antlers must survive the paint
+           
             if (last is Wolf dog) { int r = Region(key); float full = dog.Soak[r]; if (p.Painted < 0 && full > 0 && dog.Dye[r] != Pigment.None) want = Look.Of(dog.Dye[r]); want.a = Mathf.Lerp(.25f, .93f, full); }
             p.At = at; p.Wash = Color.Lerp(p.Wash, want, 1 - Mathf.Exp(-dt * 7)); var w = p.Wash.linear; w.a = p.Wash.a; var f = flashTint.linear; f.a = Mathf.Max(flash, key == "chest" ? glow : 0); if (key == "chest" && glow > flash) { f = new Color(1, .72f, .28f, glow); } if (face && calling > 0) { f = call.linear; f.a = calling; }
             p.Block.SetColor("_Wash", w); p.Block.SetVector("_Flash", f); p.Block.SetFloat("_Dissolve", dissolve);

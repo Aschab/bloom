@@ -57,13 +57,9 @@ def oni(rig):
         for s, (h, k, a, _) in legs.items():
             u, d = along(p, k, a); r += [(s + 'LowerLeg', (d < np.interp(y, [.18, .32], [.075, .112])) & (y < .37)), (s + 'Foot', (y < .125) & ((x < 0) == (s == 'Left')))]
         return pick(rig, p, r)
-    club = Mesh(); wood, gold, dark = srgb('5a3a28'), srgb('e0a83a'), srgb('3a2a26')      # Tripo made a plank of it
-    ring = lambda y, r: ((.9, .6 + y, 0), r, r, 'Weapon')
-    club.tube([ring(-.40, .028), ring(-.37, .046), ring(-.33, .032)], gold, sides=8); club.tube([ring(-.33, .030), ring(.18, .036)], dark, sides=8); club.tube([ring(.16, .050), ring(.22, .056)], gold, sides=8); club.tube([ring(.20, .055), ring(.40, .098), ring(.80, .128), ring(1.02, .134), ring(1.08, .100)], wood, sides=8)
-    for i in range(4):
-        for k in range(6): a = 2 * math.pi * (k + i * .5) / 6; q = .092 + i * .014; club.ball((.9 + math.cos(a) * q, .6 + .42 + i * .17, math.sin(a) * q), .030, gold, 'Weapon', 5, 3)
+    club = Mesh(); studs = tripo.tool('Club', rig, 1900, 1.55, (.9, .6 - .42, 0), .92, colour=lambda p, c: np.where((c[:, 0] - c[:, 2] > .34)[:, None], tone(c, 1.1, 1.0), tone(c, .95, 1.0)))
     tripo.legs(club, srgb('4a3a36'), 1.0)
-    return [tripo.soldier('Oni', rig, who, pose, 3600, 1.9, 1.95, lambda p, c, b: tone(c, 1.0, 1.15), 1.12), club.build('Club', rig)]
+    return [tripo.soldier('Oni', rig, who, pose, 3600, 1.9, 1.95, lambda p, c, b: tone(c, 1.0, 1.15), 1.12), club.build('Legs', rig), studs]
 
 
 def general(rig):
@@ -96,14 +92,13 @@ def tengu(rig):
         for s, (h, k, a, _) in legs.items():
             c = np.array((-.04, -.09) if s == 'Left' else (.27, .12)); r += [(s + 'UpperLeg', (np.hypot(x - c[0], z - c[1]) < .19) & (y < .46)), (s + 'LowerLeg', (along(p, k, a)[1] < .07) & (y < .36)), (s + 'Foot', (y < .125) & ((x < .2) == (s == 'Left')))]
         return pick(rig, p, r)
-    m = Mesh(); gold, dark, bone = srgb('d9a53a'), srgb('262230'), srgb('e8dcc4'); pts = [(-.66, -.16), (-.60, -.20), (-.46, .02), (-.2, .10), (0, .07), (.2, .10), (.46, .02), (.60, -.20), (.66, -.16)]
-    m.tube([((.9 + a, .6 + b, 0), r, r, 'Weapon') for (a, b), r in zip(pts, (.006, .014, .020, .022, .024, .022, .020, .014, .006))], dark, sides=6)
-    for a, b in ((-.46, .02), (-.2, .10), (.2, .10), (.46, .02)): m.tube([((.9 + a - .03, .6 + b - .012 * (1 if a < 0 else -1), 0), .028, .028, 'Weapon'), ((.9 + a + .03, .6 + b + .012 * (1 if a < 0 else -1), 0), .028, .028, 'Weapon')], gold, sides=6)
-    m.tube([((.9 - .60, .6 - .19, 0), .004, .004, 'Weapon'), ((.9 + .60, .6 - .19, 0), .004, .004, 'Weapon')], bone, sides=3)
+    m = Mesh(); bow = tripo.tool('Bow', rig, 620, 1.0, (0, 0, 0), colour=lambda p, c: tone(c, 1.15, 1.2), whole=False); q = tripo.points(bow.data)
+    tripo.put(bow.data, np.stack((.9 + (q[:, 1] - .36) * 1.55, .61 - (q[:, 2] + .105) * 1.55, -q[:, 0] * 1.9), 1))      # it lies along the weapon bone, held at the wrapped grip, its belly away from the archer
+    m.tube([((.9 + (y - .36) * 1.55, .61 - (.071 + .105) * 1.55, 0), .005, .005, 'Weapon') for y in (.12, .46, .80)], srgb('e8dcc4'), sides=3)
     w = tripo.load('CrowWing', 1.0); tripo.weld(w); tripo.paint_on(w, tripo.sample(w.data, tripo.picture(w))); tripo.reduce(w, 1500); p = tripo.points(w.data); tripo.drop(w, abs(p[:, 0]) < .15)      # a whole crow came out, we only want its wings
     p = tripo.points(w.data); side = np.sign(p[:, 0]); root = p[abs(p[:, 0]) < .22].mean(0); tripo.put(w.data, np.stack((p[:, 0] * .95 - side * .10, 1.20 + (p[:, 1] - root[1]) * .80, -.17 + (p[:, 2] - root[2]) * .6), 1)); w.data.update()
     c = tone(np.stack([tripo.marked(w, 'c%d' % k) for k in range(3)], 1), 1.5, 1.2, (.95, .95, 1.15)); [w.data.attributes.remove(w.data.attributes[n]) for n in ('c0', 'c1', 'c2')]; w.data.uv_layers.remove(w.data.uv_layers[0]); tripo.ink(w, c, .8); tripo.calm(w, 1); tripo.bind(w, rig, {'Chest': np.ones(len(w.data.vertices))}); tripo.legs(m, srgb('2b2630'), .6)
-    return [tripo.soldier('Crow', rig, who, pose, 2600, 1.8, 1.92, lambda p, c, b: tone(c, 1.15, 1.2), 1.14, lambda p: (p[:, 2] > .27) & ((p[:, 1] > 1.305) | ((p[:, 0] < .07) & (p[:, 1] > 1.2)))), m.build('Bow', rig), w]
+    return [tripo.soldier('Crow', rig, who, pose, 2600, 1.8, 1.92, lambda p, c, b: tone(c, 1.15, 1.2), 1.14, lambda p: (p[:, 2] > .27) & ((p[:, 1] > 1.305) | ((p[:, 0] < .07) & (p[:, 1] > 1.2)))), m.build('String', rig), bow, w]
 
 
 def umbrella(rig):

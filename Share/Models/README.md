@@ -4,7 +4,7 @@ In order of how much each one improves the game.
 **State.** 16 models were generated (the girl twice) before the Tripo credits ran out.
 - **In the game:** Girl, Brush (our own bristles), Ashigaru, Spear, Umbrella, Oni, Crow, CrowWing (Tripo made a whole crow, we use its two wings), General, Katana.
 - **Good, waiting for a use:** Goddess, Fan, Wolf (plain, without the hollow in the chest; ours stays for now).
-- **Please make again:** `Club` (came out as a plank), `Bow` (came out as a crossbow), `SerpentHead` (beautiful, but the mouth is shut and it must open to warn of the rush: ask for a **wide open mouth**, looking straight ahead, full mane).
+- **From the second delivery (`New/`), in the game:** Bow, Club, SerpentHead (came without colour, so its paint is copied from your pictures; the jaw, tongue and lower teeth open and close) and the eight forms of Tabi. A file in `New/` wins over an older one with the same name.
 - **Still to make, best first:** Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw, then the valley in part 6.
 
 ## How to work

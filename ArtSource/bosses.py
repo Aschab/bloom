@@ -2,6 +2,7 @@
 Pivots and sockets are printed at the end so that code and models agree."""
 import sys, os, math, random; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bloomrig import *
+import serpent, tripo
 INK, INK2, INK3, WATER, WATER2, FOAM, JADE, JADE2, BELLY, BELLY2, BONE, GOLD, EYE, RED, FUR, FUR2, FUR3 = map(srgb, (
     '1d1922', '34303c', '56515e', '2f6fd0', '39bebf', 'f4fbff', '4f9a78', '9fd6b4', 'eadcc0', 'c9b697', 'f2e8d2', 'c79a45', 'ffd27a', 'e0321f', 'fffaf0', 'e9e2da', '8a838c'))
 
@@ -74,90 +75,60 @@ def disc(m, at, look, r, thick, col, rim=None, sides=14):
 S_HINGE = (0, -.30, 1.25)
 
 
-def scales(up, i): return INK if up > .35 else INK2 if up > -.35 else BELLY
+DEEP, SEA, SKY, SKY2, PALE, PALE2 = map(srgb, ('1f3f8f', '2f6fd0', '9cc6ea', '78a8de', 'e8f0fa', 'c3d6f0'))      # the colours of the user's concept
 
 
 def serpent_head(m, r):
-    # skull and snout
-    loft(m, [(-.45, 0, .80, .80, .80), (0, 0, .93, .92, .92), (.55, .02, 1.02, .92, .88), (1.05, .08, 1.00, .84, .55), (1.45, .12, .84, .72, .38), (1.90, .10, .62, .50, .34), (2.50, .06, .52, .38, .30), (3.10, .05, .52, .40, .30), (3.55, .06, .54, .46, .32), (3.90, .02, .40, .36, .28), (4.08, -.02, .20, .18, .16)],
-         lambda up, i: (INK if i < 5 else INK2) if up > .1 else INK2 if i > 2 and up > -.5 else BELLY2, 12, .82)
-    m.tube([((0, .50, 1.75), .16, .10), ((0, .48, 2.6), .12, .10), ((0, .50, 3.35), .10, .06)], INK3, 'x', 6)      # nose ridge
+    """The user's model, with eyes that can be seen from across the river and long golden whiskers."""
     for x in (-1, 1):
-        # brow: three swept strokes over the eye
-        tuft(m, (x * .42, .62, 2.12), (x * .42, .34, -1), 1.85, .52, .26, INK, INK, (x * .28, .50, 0), (0, 1, .3), 1.0, .35)
-        tuft(m, (x * .62, .46, 1.95), (x * .62, .20, -1), 1.55, .38, .20, INK2, WATER2, (x * .38, .28, 0), (x * .3, 1, 0), 1.0, .35)
-        tuft(m, (x * .30, .74, 1.7), (x * .18, .62, -1), 1.3, .38, .20, INK, WATER, (0, .38, 0), (x * .2, 1, 0), 1.0, .5)
-        # eye: gold in a black socket
-        slant = Matrix.Rotation(math.radians(18), 3, 'X'); m.ball((x * .66, .33, 1.74), (.20, .26, .46), INK, 'x', 8, 4, rot=slant); m.ball((x * .76, .34, 1.80), (.14, .19, .36), EYE[:3] + (.25,), 'x', 8, 4, rot=slant); m.ball((x * .875, .34, 1.86), (.04, .17, .06), INK[:3] + (0,), 'x', 5, 3)
-        # nostril flare and lip
-        m.ball((x * .30, .42, 3.60), (.21, .17, .26), INK2, 'x', 7, 4); m.ball((x * .37, .46, 3.74), (.09, .07, .09), RED[:3] + (.3,), 'x', 5, 3)
-        strand(m, curve([(x * .84, -.12, 1.35), (x * .64, -.22, 2.0), (x * .55, -.17, 2.8), (x * .55, -.24, 3.5), (x * .30, -.22, 3.98)], 7), .10, .08, BELLY, BONE, 5)
-        for z, l, w in ((3.72, .52, .10), (3.40, .30, .07), (3.08, .26, .065), (2.76, .34, .075), (2.44, .24, .06), (2.14, .22, .06), (1.86, .20, .055)): cone(m, (x * (.42 if z > 3.6 else .50), -.22, z), (x * .10, -1, -.12), l, w, BONE, BONE, 4)
-        # whiskers: long calligraphic lines
-        strand(m, curve([(x * .48, .02, 3.62), (x * 1.25, .10, 4.15), (x * 2.05, .55, 3.70), (x * 2.35, .75, 2.55), (x * 2.10, .35, 1.35), (x * 2.45, .15, .30), (x * 3.05, .50, -.45)], 12), .085, .012, WATER, FOAM, 4)
-        strand(m, curve([(x * .44, -.12, 3.45), (x * .95, -.45, 3.60), (x * 1.35, -.75, 2.90), (x * 1.30, -.65, 2.05), (x * 1.65, -.90, 1.40)], 8), .055, .010, INK, WATER, 4)
-        # antlers
-        main = curve([(x * .42, .70, 1.00), (x * .72, 1.35, .72), (x * .92, 2.00, .10), (x * 1.45, 2.65, -.55), (x * 1.55, 3.30, -1.35)], 8); strand(m, main, .20, .035, JADE, JADE2, 6)
-        for k, d, l in ((2, (x * .35, .75, 1.0), .85), (4, (x * 1.0, .75, .35), 1.05), (5, (-x * .25, 1.0, .35), 1.10), (6, (x * 1.0, .25, -.45), .80)):
-            a = main[k]; e = V(*d).normalized(); strand(m, [a, a + e * l * .5 + V(0, .10, 0), a + e * l + V(0, .32, -.05)], .125, .015, JADE, JADE2, 4)
-        m.ball((x * .42, .74, 1.0), (.26, .17, .26), INK2, 'x', 7, 3)
-        # moon scale behind the jaw
-        disc(m, (x * .98, -.10, .62), (x, -.10, .10), .34, .07, FOAM[:3] + (.6,), GOLD); m.ball((x * 1.10, -.04, .66), (.03, .16, .16), GOLD[:3] + (.3,), 'x', 7, 3)
-    # mane: ink underneath, water over it, foam at the tips
-    for layer, (n, z, rad, l, w, c0, c1) in enumerate(((10, .75, .86, 1.9, .54, WATER, FOAM), (11, .35, .92, 2.25, .52, INK, WATER2), (11, -.05, .88, 2.6, .50, WATER, WATER2), (9, -.25, .80, 3.0, .46, INK2, FOAM))):
-        for k in range(n):
-            a = math.radians(-38 + 256 * (k + .5 * (layer % 2)) / (n - .5)); c, s = math.cos(a), math.sin(a); g = r.uniform(.82, 1.18)
-            if layer in (0, 3): flow(m, (c * rad, s * rad, z), (c * .60, s * .60 + .12, -1), (c, s + .15, 0), l * g * 1.1, w * 1.05, .20, c0, c1, .52 * g)
-            else: tuft(m, (c * rad, s * rad, z), (c * .56, s * .56 + .10, -1), l * g, w, .20, c0, c1, (c * .15, .55 + .25 * s + r.uniform(-.15, .15), 0), (c, s, 0), .95)
-    for k in range(5): tuft(m, (0, .78 - .02 * k, 1.35 - k * .38), (0, .85, -1), 1.05 + .16 * k, .30, .16, INK, WATER2, (0, .30, -.25), (1, 0, 0))      # crest
-    for x in (-1, 1):
-        for k in range(3): tuft(m, (x * (.62 + .10 * k), -.42 - .10 * k, .95 - .30 * k), (x * .55, -.45, -1), 1.15 + .2 * k, .36, .16, INK2, FOAM, (0, -.12, -.1), (x, -.5, 0))
+        e = V(*serpent.surface(x * .094, .500)) + V(*S_HINGE); slant = Matrix.Rotation(math.radians(x * 30), 3, 'Y') @ Matrix.Rotation(math.radians(x * -16), 3, 'Z')
+        m.ball(e + V(0, 0, -.06), (.30, .19, .11), INK, 'x', 10, 6, rot=slant); m.ball(e + V(x * .01, -.01, .02), (.24, .135, .07), srgb('4fd0ff', .2), 'x', 10, 6, rot=slant); m.ball(e + V(-x * .02, 0, .06), (.055, .11, .05), srgb('eafcff', .1), 'x', 6, 4, rot=slant)
+        n = V(*serpent.surface(x * .078, .425)) + V(*S_HINGE)
+        strand(m, curve([n, n + V(x * .75, .10, .30), n + V(x * 1.65, .70, -.10), n + V(x * 2.25, .95, -1.3), n + V(x * 2.30, .45, -2.6), n + V(x * 2.75, .15, -3.8), n + V(x * 3.50, .35, -4.9)], 30), .080, .012, GOLD, EYE, 5)
+        strand(m, curve([n + V(-x * .1, -.12, -.1), n + V(x * .55, -.55, .05), n + V(x * 1.05, -1.05, -.65), n + V(x * 1.15, -1.15, -1.6), n + V(x * 1.55, -1.45, -2.4)], 18), .050, .010, GOLD, EYE, 4)
+    m.ball((0, -.45, .75), (.70, .55, .75), srgb('3a1420'), 'x', 10, 6)      # the dark of the throat, seen when the jaw is half shut
+    return tripo.join('SerpentHead', [serpent.finish(serpent.load()[0], 14000, 0, S_HINGE), m.build('Whiskers')])
 
 
 def serpent_jaw(m, r):
-    """Pivot at the hinge, points forward."""
-    loft(m, [(-.25, 0, .55, .16, .34), (.15, -.02, .74, .14, .40), (.70, -.06, .56, .10, .32), (1.40, -.08, .45, .08, .26), (2.05, -.05, .44, .10, .24), (2.45, .00, .34, .08, .22), (2.62, .04, .15, .05, .12)], lambda up, i: RED[:3] + (.4,) if up > .5 else INK2 if up > -.5 else BELLY, 10, .85)
-    strand(m, [V(0, .12, .3), V(0, .20, 1.1), V(0, .15, 1.75), V(0, .30, 2.15)], .20, .05, RED, srgb('f0644c'), 6, .45)      # tongue
-    for x in (-1, 1):
-        for z, l, w in ((2.32, .46, .09), (1.98, .24, .06), (1.62, .24, .06), (1.26, .22, .055), (.90, .20, .055)): cone(m, (x * (.27 if z > 2.2 else .39), .02, z), (x * .12, 1, -.05), l, w, BONE, BONE, 5)
-        for k in range(3): tuft(m, (x * (.52 - .05 * k), -.16, .35 + .42 * k), (x * .55, -.75, -.75), .75 - .06 * k, .26, .12, INK, WATER2, (0, -.1, -.15), (x, 0, .3))
-    for k in range(5): x = (k - 2) * .13; tuft(m, (x, -.16, 2.30 - abs(x) * .8), (x * 1.6, -1, -.45), 1.25 - abs(x) * 1.6, .20, .12, INK, FOAM if k % 2 else WATER2, (x, -.10, -.30), (0, .3, 1))      # beard
+    """Pivot at the hinge, points forward, closed."""
+    return serpent.finish(serpent.load()[1], 2800, serpent.SHUT, (0, 0, 0))
 
 
 def serpent_body(m, r):
-    loft(m, [(-.85, 0, .80, .80, .76), (-.50, 0, .92, .91, .84), (0, 0, .95, .95, .87), (.50, 0, .92, .91, .84), (.85, 0, .80, .80, .76)], lambda up, i: INK if up > .2 else INK2 if up > -.45 else BELLY, 14)
+    loft(m, [(-.85, 0, .80, .80, .76), (-.50, 0, .92, .91, .84), (0, 0, .95, .95, .87), (.50, 0, .92, .91, .84), (.85, 0, .80, .80, .76)], lambda up, i: SEA if up > .2 else SKY2 if up > -.45 else PALE, 14)
     for row in range(4):      # shingled scales over the back and sides, each with a lighter lip
         z = .72 - row * .42
         for k in range(8):
             a = math.radians(-12 + 204 * (k + (.5 if row % 2 else 0)) / 7.5)
             if a > math.radians(196): continue
-            c, s = math.cos(a), math.sin(a); tuft(m, (c * .86, s * .86, z), (c * .20, s * .20, -1), .74, .50, .13, INK if row % 2 else INK2, WATER if (k + row) % 5 == 0 else INK3, (c * .03, s * .03, 0), (c, s, 0), 1.0)
-    for k in range(4): z = .66 - k * .42; m.tube([((x, -.60 - .33 * (1 - (x / .62) ** 2), z), .10, .24) for x in (-.62, -.32, 0, .32, .62)], BELLY if k % 2 else BELLY2, 'x', 5)      # belly plates
-    for k, (z, l) in enumerate(((.62, 1.15), (.20, 1.30), (-.22, 1.15))): tuft(m, (0, .80, z), (0, .95, -1), l, .52, .16, INK, WATER2 if k % 2 else FOAM, (0, .30, -.35), (1, 0, 0), .85)
+            c, s = math.cos(a), math.sin(a); tuft(m, (c * .86, s * .86, z), (c * .20, s * .20, -1), .74, .50, .13, SEA if (k * 3 + row * 5) % 7 == 0 else SKY2 if row % 2 else SKY, PALE if (k + row) % 3 else WATER2, (c * .03, s * .03, 0), (c, s, 0), 1.0)
+    for k in range(4): z = .66 - k * .42; m.tube([((x, -.60 - .33 * (1 - (x / .62) ** 2), z), .10, .24) for x in (-.62, -.32, 0, .32, .62)], PALE if k % 2 else PALE2, 'x', 5)      # belly plates
+    for k, (z, l) in enumerate(((.62, 1.15), (.20, 1.30), (-.22, 1.15))): tuft(m, (0, .80, z), (0, .95, -1), l, .52, .16, DEEP, SEA if k % 2 else FOAM, (0, .30, -.35), (1, 0, 0), .85)      # a wave along the back
     for x in (-1, 1):
-        for z in (.45, -.15): tuft(m, (x * .24, .82, z), (x * .35, .80, -1), .85, .34, .12, WATER, FOAM, (x * .12, .20, -.2), (1, -x * .4, 0), .85)
+        for z in (.45, -.15): tuft(m, (x * .24, .82, z), (x * .35, .80, -1), .85, .34, .12, DEEP, WATER2, (x * .12, .20, -.2), (1, -x * .4, 0), .85)
 
 
 def serpent_claw(m, r):
-    m.ball((0, -.05, 0), (.36, .40, .42), INK, 'x', 8, 5)
-    strand(m, [V(0, 0, 0), V(0, -.38, -.14), V(0, -.78, -.30)], .34, .19, INK, INK2, 7); strand(m, [V(0, -.70, -.32), V(0, -1.05, -.06), V(0, -1.44, .16)], .22, .13, INK2, INK, 7)
-    m.ball((0, -1.48, .18), (.24, .17, .26), INK, 'x', 7, 4)
+    m.ball((0, -.05, 0), (.36, .40, .42), SKY, 'x', 8, 5)
+    strand(m, [V(0, 0, 0), V(0, -.38, -.14), V(0, -.78, -.30)], .34, .19, SKY, SKY2, 7); strand(m, [V(0, -.70, -.32), V(0, -1.05, -.06), V(0, -1.44, .16)], .22, .13, SKY2, SKY, 7)
+    m.ball((0, -1.48, .18), (.24, .17, .26), SKY, 'x', 7, 4)
     for x, z, sx in ((-.17, .30, -.55), (0, .38, 0), (.17, .30, .55)):
-        k = V(x + sx * .22, -1.46, z + .26); strand(m, [V(x * .8, -1.48, z - .08), k, k + V(sx * .12, -.14, .14)], .11, .085, INK2, INK, 5); strand(m, [k + V(sx * .10, -.10, .10), k + V(sx * .20, -.20, .30), k + V(sx * .22, -.40, .36)], .085, .006, BONE, JADE, 5)
-    strand(m, [V(0, -1.46, .04), V(0, -1.52, -.22), V(0, -1.74, -.34)], .09, .006, BONE, JADE, 5)
-    for k in range(4): tuft(m, ((k % 2 - .5) * .2, -.45 - .10 * k, -.32), ((k % 2 - .5) * .5, .15 - .22 * k, -1), 1.0 - .12 * k, .30, .12, INK if k % 2 else WATER, FOAM if k % 2 == 0 else WATER2, (0, .22, 0), (1, 0, 0))
-    for x in (-1, 1): tuft(m, (x * .26, -.12, .05), (x * .3, -.55, -1), .8, .36, .10, INK2, INK3, (0, .1, 0), (x, 0, 0))
+        k = V(x + sx * .22, -1.46, z + .26); strand(m, [V(x * .8, -1.48, z - .08), k, k + V(sx * .12, -.14, .14)], .11, .085, SKY2, SKY, 5); strand(m, [k + V(sx * .10, -.10, .10), k + V(sx * .20, -.20, .30), k + V(sx * .22, -.40, .36)], .085, .006, JADE2, JADE, 5)
+    strand(m, [V(0, -1.46, .04), V(0, -1.52, -.22), V(0, -1.74, -.34)], .09, .006, JADE2, JADE, 5)
+    for k in range(4): tuft(m, ((k % 2 - .5) * .2, -.45 - .10 * k, -.32), ((k % 2 - .5) * .5, .15 - .22 * k, -1), 1.0 - .12 * k, .30, .12, DEEP if k % 2 else SEA, FOAM if k % 2 == 0 else WATER2, (0, .22, 0), (1, 0, 0))
+    for x in (-1, 1): tuft(m, (x * .26, -.12, .05), (x * .3, -.55, -1), .8, .36, .10, SKY, PALE, (0, .1, 0), (x, 0, 0))
 
 
 def serpent_tail(m, r):
     path = [(.35, 0, .80), (0, 0, .80), (-.70, .02, .64), (-1.40, .08, .46), (-2.10, .20, .29), (-2.70, .38, .15), (-3.05, .52, .05)]
-    loft(m, [(z, y, w, w, w * .95) for z, y, w in path], lambda up, i: INK if up > .1 else INK2 if up > -.5 else BELLY, 10)
+    loft(m, [(z, y, w, w, w * .95) for z, y, w in path], lambda up, i: SEA if up > .1 else SKY2 if up > -.5 else PALE, 10)
     for k in range(6):
-        z = .10 - k * .46; w = .72 - k * .105; tuft(m, (0, .05 * k + w * .9, z), (0, .95, -1), 1.15 - k * .06, .44 - k * .03, .14, INK, WATER2 if k % 2 else FOAM, (0, .28, -.3), (1, 0, 0), .85)
-        for x in (-1, 1): tuft(m, (x * w * .8, .05 * k + w * .3, z), (x * .25, .20, -1), .75, .40, .10, INK2, INK3, (0, 0, 0), (x, .4, 0), 1.0)
+        z = .10 - k * .46; w = .72 - k * .105; tuft(m, (0, .05 * k + w * .9, z), (0, .95, -1), 1.15 - k * .06, .44 - k * .03, .14, DEEP, WATER2 if k % 2 else FOAM, (0, .28, -.3), (1, 0, 0), .85)
+        for x in (-1, 1): tuft(m, (x * w * .8, .05 * k + w * .3, z), (x * .25, .20, -1), .75, .40, .10, SKY, PALE, (0, 0, 0), (x, .4, 0), 1.0)
     # the fin: breaking wave, big crest above, smaller below
     for i, (dy, dz, l, w, cy, cz) in enumerate(((1.0, -.55, 2.1, .62, .15, -1.05), (.80, -.85, 2.3, .56, .35, -.75), (.45, -1, 2.35, .52, .75, -.35), (.10, -1, 2.1, .46, .65, 0), (-.30, -1, 1.8, .44, .35, 0), (-.75, -1, 1.45, .42, .05, -.25))):
-        for x in (-1, 1): tuft(m, (x * .05, .30 + .03 * i, -2.25 - .06 * i), (x * .10, dy, dz), l, w, .15, INK if i % 2 else WATER, FOAM if i % 2 == 0 else WATER2, (x * .10, cy, cz), (1, 0, 0), .95)
+        for x in (-1, 1): tuft(m, (x * .05, .30 + .03 * i, -2.25 - .06 * i), (x * .10, dy, dz), l, w, .15, DEEP if i % 2 else SEA, FOAM if i % 2 == 0 else WATER2, (x * .10, cy, cz), (1, 0, 0), .95)
 
 
 # ---------------------------------------------------------------- Moon Devourer
@@ -273,7 +244,7 @@ kind = sys.argv[sys.argv.index('--kind') + 1]; only = sys.argv[sys.argv.index('-
 reset(); parts = {}
 for i, (n, fn) in enumerate(KITS[kind].items()):
     if only and n not in only and '--preview' not in sys.argv: continue
-    m = Mesh(); fn(m, random.Random(i * 11 + 5)); ob = m.build(kind + n); parts[n] = ob; export(kind + n, [ob]); ob.hide_render = True
+    m = Mesh(); ob = fn(m, random.Random(i * 11 + 5)) or m.build(kind + n); ob.name = ob.data.name = kind + n; parts[n] = ob; export(kind + n, [ob]); ob.hide_render = True
     lo = [min(c) for c in zip(*(v.co for v in ob.data.vertices))]; hi = [max(c) for c in zip(*(v.co for v in ob.data.vertices))]
     print('EXPORTED size', kind + n, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons), 'x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f' % (-hi[0], -lo[0], lo[2], hi[2], -hi[1], -lo[1]))
 print('EXPORTED sockets', kind, SOCKETS[kind])
@@ -292,7 +263,7 @@ if '--preview' in sys.argv:
         while shown: bpy.data.objects.remove(shown.pop())
     def put(*a, **k): t, o = place(*a, **k); shown.append(o); return t
     if kind == 'Serpent':
-        h = put('Head', (0, 0, 0)); put('Jaw', S_HINGE, -24, parent=h); shoot('serpent_head', VIEWS, (0, .8, .7), 14); clear()
+        h = put('Head', (0, 0, 0)); put('Jaw', S_HINGE, -8, parent=h); shoot('serpent_head', VIEWS, (0, .6, .7), 16); put('Jaw', S_HINGE, -36, parent=h); bpy.data.objects.remove(shown.pop(1)); shoot('serpent_roar', VIEWS, (0, .6, .7), 16); clear()
         for i, n in enumerate(('Body', 'Claw', 'Tail')): put(n, (0, (0, 1.0, 0)[i], (4.2, 0.6, -2.4)[i]))
         shoot('serpent_parts', ((270, 6), (235, 20)), (0, .3, -.4), 14, 900); clear()
         pts = [V(math.sin(i * .34) * 2.6, 2.6 + 1.7 * math.sin(i * .42 + .9), 9 - i * 1.22) for i in range(16)]

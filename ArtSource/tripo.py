@@ -10,7 +10,7 @@ SHARE = os.path.join(ROOT, 'Share/Models')
 
 def load(name, height, turn=0.0, up=None):
     """Tripo models look along +X. Returns the welded mesh standing on the ground at this height, looking forward."""
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{SHARE}/{name}/{name}.glb')
+    before = set(bpy.data.objects); path = f'{SHARE}/New/{name}/{name}.glb'; bpy.ops.import_scene.gltf(filepath=path if os.path.exists(path) else f'{SHARE}/{name}/{name}.glb')      # a newer delivery wins
     ob = next(o for o in bpy.data.objects if o not in before and o.type == 'MESH'); ob.parent = None; ob.name = ob.data.name = name + 'High'
     me = ob.data; me.transform(Matrix.Rotation(math.radians(turn - 90), 4, 'Z') @ ob.matrix_world); ob.matrix_world = Matrix()
     if up: me.transform(up)
@@ -234,9 +234,9 @@ def legs(m, rgb, fat=1.0, back=0.0):
         m.tube([((x * .09, .92, -back), .080 * fat, .080 * fat, s + 'UpperLeg'), ((x * .10, .68, -back * 1.3), .078 * fat, .078 * fat, s + 'UpperLeg'), ((x * .10, .47, -back * .3), .070 * fat, .070 * fat, s + 'UpperLeg')], rgb, sides=6); m.tube([((x * .10, .50, 0), .066 * fat, .066 * fat, s + 'LowerLeg'), ((x * .10, .08, 0), .045 * fat, .045 * fat, s + 'LowerLeg')], rgb, sides=6)
 
 
-def tool(name, rig, faces, length, at, thin=1.0, bone='Weapon', turn=None, colour=lambda p, c: c, line=.8):
-    """A weapon: stands upright, `length` long, its lowest point `at` in character space, thickness scaled by thin."""
-    hi = load(name, 1.0); weld(hi); paint_on(hi, sample(hi.data, picture(hi))); p = points(hi.data)
+def tool(name, rig, faces, length, at, thin=1.0, bone='Weapon', turn=None, colour=lambda p, c: c, line=.8, whole=True):
+    """A weapon: stands upright, `length` long, its lowest point `at` in character space, thickness scaled by thin. whole=False keeps only the largest piece."""
+    hi = load(name, 1.0); weld(hi); drop(hi, (islands(hi.data) > 0) & (not whole)); paint_on(hi, sample(hi.data, picture(hi))); p = points(hi.data)
     if turn is not None: p = p @ np.array(turn, float).T; p -= (p.min(0) + p.max(0)) / 2; p[:, 1] -= p[:, 1].min(); p /= p[:, 1].max()
     put(hi.data, p * np.array((thin, 1, thin)) * length + np.array(at)); reduce(hi, faces); c = colour(points(hi.data), np.stack([marked(hi, 'c%d' % k) for k in range(3)], 1))
     while hi.data.uv_layers: hi.data.uv_layers.remove(hi.data.uv_layers[0])
