@@ -413,9 +413,72 @@
    "marks": []
   },
   {
-   "name": "BRR",
+   "name": "Calm",
    "start": 1512,
-   "end": 1538,
+   "end": 1592,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Walk",
+   "start": 1597,
+   "end": 1627,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Jog",
+   "start": 1632,
+   "end": 1652,
+   "loop": true,
+   "marks": []
+  },
+  {
+   "name": "Reach",
+   "start": 1657,
+   "end": 1747,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Grasp",
+   "start": 1752,
+   "end": 1777,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Loosen",
+   "start": 1782,
+   "end": 1830,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Dip",
+   "start": 1835,
+   "end": 1925,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Offer",
+   "start": 1930,
+   "end": 2020,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "Touch",
+   "start": 2025,
+   "end": 2145,
+   "loop": false,
+   "marks": []
+  },
+  {
+   "name": "BRR",
+   "start": 2150,
+   "end": 2176,
    "loop": false,
    "marks": [
     5,
@@ -425,8 +488,8 @@
   },
   {
    "name": "RYR",
-   "start": 1543,
-   "end": 1579,
+   "start": 2181,
+   "end": 2217,
    "loop": false,
    "marks": [
     7,
@@ -436,8 +499,8 @@
   },
   {
    "name": "BY",
-   "start": 1584,
-   "end": 1604,
+   "start": 2222,
+   "end": 2242,
    "loop": false,
    "marks": [
     4,
@@ -447,8 +510,8 @@
   },
   {
    "name": "YB",
-   "start": 1609,
-   "end": 1631,
+   "start": 2247,
+   "end": 2269,
    "loop": false,
    "marks": [
     5,
@@ -458,8 +521,8 @@
   },
   {
    "name": "RBY",
-   "start": 1636,
-   "end": 1666,
+   "start": 2274,
+   "end": 2304,
    "loop": false,
    "marks": [
     6,
@@ -469,8 +532,8 @@
   },
   {
    "name": "B",
-   "start": 1671,
-   "end": 1689,
+   "start": 2309,
+   "end": 2327,
    "loop": false,
    "marks": [
     3,
@@ -480,8 +543,8 @@
   },
   {
    "name": "BB",
-   "start": 1694,
-   "end": 1714,
+   "start": 2332,
+   "end": 2352,
    "loop": false,
    "marks": [
     4,
@@ -491,8 +554,8 @@
   },
   {
    "name": "BBB",
-   "start": 1719,
-   "end": 1744,
+   "start": 2357,
+   "end": 2382,
    "loop": false,
    "marks": [
     4,
@@ -502,8 +565,8 @@
   },
   {
    "name": "AirR",
-   "start": 1749,
-   "end": 1777,
+   "start": 2387,
+   "end": 2415,
    "loop": false,
    "marks": [
     5,
@@ -513,8 +576,8 @@
   },
   {
    "name": "AirY",
-   "start": 1782,
-   "end": 1802,
+   "start": 2420,
+   "end": 2440,
    "loop": false,
    "marks": [
     4,
@@ -524,8 +587,8 @@
   },
   {
    "name": "AirB",
-   "start": 1807,
-   "end": 1825,
+   "start": 2445,
+   "end": 2463,
    "loop": false,
    "marks": [
     3,
@@ -535,8 +598,8 @@
   },
   {
    "name": "KR",
-   "start": 1830,
-   "end": 1854,
+   "start": 2468,
+   "end": 2492,
    "loop": false,
    "marks": [
     3,
@@ -546,8 +609,8 @@
   },
   {
    "name": "KY",
-   "start": 1859,
-   "end": 1881,
+   "start": 2497,
+   "end": 2519,
    "loop": false,
    "marks": [
     3,
@@ -557,8 +620,8 @@
   },
   {
    "name": "KB",
-   "start": 1886,
-   "end": 1910,
+   "start": 2524,
+   "end": 2548,
    "loop": false,
    "marks": [
     3,
@@ -568,8 +631,8 @@
   },
   {
    "name": "WR",
-   "start": 1915,
-   "end": 1951,
+   "start": 2553,
+   "end": 2589,
    "loop": false,
    "marks": [
     5,
@@ -579,8 +642,8 @@
   },
   {
    "name": "WY",
-   "start": 1956,
-   "end": 1992,
+   "start": 2594,
+   "end": 2630,
    "loop": false,
    "marks": [
     5,
@@ -590,8 +653,8 @@
   },
   {
    "name": "WB",
-   "start": 1997,
-   "end": 2033,
+   "start": 2635,
+   "end": 2671,
    "loop": false,
    "marks": [
     5,
@@ -601,8 +664,8 @@
   },
   {
    "name": "Ascend",
-   "start": 2038,
-   "end": 2078,
+   "start": 2676,
+   "end": 2716,
    "loop": false,
    "marks": [
     12,

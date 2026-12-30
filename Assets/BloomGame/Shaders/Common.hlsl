@@ -18,6 +18,38 @@ float Noise(float2 p)
 float Fbm(float2 p) { return Noise(p) * .5 + Noise(p * 2.03 + 7) * .27 + Noise(p * 4.1 + 3) * .15 + Noise(p * 8.3) * .08; }
 float3 Linear(float3 c) { return c * (c * (c * .305306011 + .682171111) + .012522878); }
 
+// The prologue. While the land is forgotten it is black, except where somebody has walked; then it is grey, until each pigment comes back in a wave.
+float4 _BloomVoid;              // how dark, radius of the white wash, its centre
+float4 _BloomHues;              // red, yellow, blue: how much the girl herself has back. w: 1 while the land has to be coloured at all
+float4 _BloomWaves[3];          // red, yellow, blue: centre, radius, brightness of the front
+float4 _BloomTrailArea;         // centre, 1 / size
+TEXTURE2D(_BloomTrail); SAMPLER(sampler_BloomTrail);      // r: the brushed path, g: how close somebody has been
+
+/// 0 where the land is still forgotten. High things take longer to come out of the dark than stones.
+float Known(float3 ws)
+{
+    if (_BloomVoid.x <= 0) return 1;
+    float2 t = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (ws.xz - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).rg; float n = Fbm(ws.xz * .8 + ws.y * .37);
+    float seen = smoothstep(.34, .72, t.g + (n - .5) * .70 + min(max(0, ws.y), 2.5) * .13 * saturate(t.g * 9 - .1) - max(0, ws.y - 7) * .025), wash = smoothstep(_BloomVoid.y, _BloomVoid.y - 5 - _BloomVoid.y * .12, distance(ws.xz, _BloomVoid.zw) + (Fbm(ws.xz * .13 + 4) - .5) * 16 + ws.y * .35);
+    return max(max(seen, wash), 1 - _BloomVoid.x);
+}
+
+/// Which pigments a colour is made of, read from its hue: an orange needs red and yellow, a green yellow and blue.
+float Held(float3 c, float3 have)
+{
+    float hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)); if (d < 1e-4) return 1; float h = hi == c.r ? frac((c.g - c.b) / d / 6 + 1) * 6 : hi == c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4;
+    float ry = have.x * have.y, yb = have.y * have.z, rb = have.x * have.z; float o = lerp(have.x, ry, smoothstep(.12, .35, h)); o = lerp(o, have.y, smoothstep(.55, .75, h)); o = lerp(o, yb, smoothstep(1.15, 1.6, h)); o = lerp(o, have.z, smoothstep(2.8, 3.2, h)); o = lerp(o, rb, smoothstep(4.2, 4.6, h)); return lerp(o, have.x, smoothstep(5.55, 5.85, h));
+}
+
+/// Greys what still lacks a pigment. The front of a wave glows in its colour.
+float3 Recolour(float3 c, float3 ws)
+{
+    if (_BloomHues.w <= 0) return c; float3 have, tint = 0; float n = (Fbm(ws.xz * .09 + 2) - .5) * 26 + (Noise(ws.xz * .9) - .5) * 3 + ws.y * .4; for (int k = 0; k < 3; k++) { float r = distance(ws.xz, _BloomWaves[k].xy) + n; have[k] = smoothstep(_BloomWaves[k].z, _BloomWaves[k].z - 7, r); tint += _BloomPigments[k == 0 ? 1 : k == 1 ? 5 : 3].rgb * exp(-pow((r - _BloomWaves[k].z + 2) * .30, 2)) * _BloomWaves[k].w; }
+    float l = dot(c, float3(.30, .56, .14)); float3 grey = l * float3(1.02, 1, .955); return lerp(c, lerp(grey, c, Held(c, have)), _BloomHues.w) + tint * (.10 + l * 1.1);
+}
+/// The same for what she wears, without the wave.
+float3 Reclothe(float3 c) { if (_BloomHues.w <= 0) return c; float l = dot(c, float3(.30, .56, .14)); return lerp(c, lerp(l * float3(1.03, 1, .945), c, Held(c, _BloomHues.xyz)), _BloomHues.w); }
+
 /// Takes the colour out of the world. Things that matter right now keep theirs.
 float3 Drain(float3 c, float keep)
 {
@@ -30,7 +62,8 @@ float3 Aerial(float3 col, float3 ws, float keep = 0)
     float d = distance(ws.xz, _WorldSpaceCameraPos.xz);
     float f = saturate((d - _BloomFog.x) / _BloomFog.y); f = 1 - (1 - f) * (1 - f);
     f *= lerp(1, .55, saturate((ws.y - 2) / 30));
-    return Drain(lerp(col, _BloomPaper.rgb, f * _BloomFog.z), keep);
+    col = lerp(col, _BloomPaper.rgb, f * _BloomFog.z); if (_BloomVoid.x > 0 && keep < .5) col = lerp(float3(.0015, .0015, .002), col, Known(ws));
+    return Drain(col, keep);
 }
 
 // Dry-brush coverage of a stroke. u runs along it (0..1), v across it (0..1).

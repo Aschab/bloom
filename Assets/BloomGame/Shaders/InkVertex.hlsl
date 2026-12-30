@@ -4,7 +4,7 @@
 
 CBUFFER_START(UnityPerMaterial)
 float4 _Tint, _Flash, _Wash;
-float _Outline, _Divine, _BoneCount, _Sway, _Dissolve, _Keep;
+float _Outline, _Divine, _BoneCount, _Sway, _Dissolve, _Keep, _Mirror;
 CBUFFER_END
 
 float4 _BloomHero;      // what the camera must see: the girl, or a beaten boss. w is how wide the view opens, 0 for not at all
@@ -48,7 +48,7 @@ Point Fetch(Attributes v)
     o.ws = Turn(p, a.yaw) + a.pos; o.n = Turn(n, a.yaw);
     if (a.tint > .5) { float l = dot(o.color, float3(.3, .5, .2)); o.color = lerp(o.color, _BloomPigments[(uint)a.tint].rgb * (.45 + 1.2 * l), .85); }
 #else
-    o.ws = TransformObjectToWorld(p); o.n = TransformObjectToWorldNormal(n);
+    o.ws = TransformObjectToWorld(p); float2 windy = 0; if (_Sway > 0) { float h = max(0, o.ws.y), g = sin(_BloomTime * 1.5 + o.ws.x * .30 + o.ws.z * .19) + .45 * sin(_BloomTime * 3.7 + o.ws.x * 1.1), near = smoothstep(1.5, .3, distance(o.ws.xz, _BloomHero.xz)) * step(.01, _BloomHero.w); windy = float2(.075, .035) * g * _Sway * h * h + (o.ws.xz - _BloomHero.xz) * near * h * .7; } o.ws.xz += windy; o.n = TransformObjectToWorldNormal(n); if (_Mirror > 0) { o.ws.y = -o.ws.y; o.n.y = -o.n.y; }      // the same thing upside down, seen through the water
 #endif
     o.fx.x = max(o.fx.x, _Flash.a); o.fx.y = max(o.fx.y, _Dissolve);
     return o;

@@ -12,7 +12,7 @@ namespace BloomGame.Core
     /// </summary>
     public sealed class Prologue
     {
-        public const int Lanterns = 3, Roots = 3; const int Lit = 300; const float Walk = .36f; const int All = 7;
+        public const int Lanterns = 3, Roots = 3; const int Lit = 300; const float Walk = .24f; const int All = 7;
         public readonly Plan Plan; public readonly Queue<string> Lines = new(); public readonly List<string> Cues = new();      // Cues: what happened in this tick, for pictures and sound
         public Beat Beat { get; private set; }
         public int T, Got, Did;      // Got: pigments that came back to her, Did: those she has used where they belong. Bits as in Bit
@@ -58,7 +58,7 @@ namespace BloomGame.Core
         public void Heard() { if (Lines.Count > 0) Lines.Dequeue(); }
 
         void To(Beat b) { Beat = b; T = 0; idle = 0; Hint = ""; Cue("beat"); }
-        void Play(string scene, Battle b) { Scene = scene; SceneT = 0; going = looks = false; Hint = ""; b.Hero.Rest(); Cue("scene"); }
+        void Play(string scene, Battle b) { Scene = scene; SceneT = 0; going = looks = false; Hint = ""; if (scene is not ("take" or "yellow")) Lines.Clear(); b.Hero.Rest(); Cue("scene"); }
         void End() { Scene = ""; Cue("end"); }
 
         /// <summary>Runs a scene to its end at once. What it changes in the world stays the same.</summary>

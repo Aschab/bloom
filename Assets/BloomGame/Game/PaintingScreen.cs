@@ -13,7 +13,7 @@ namespace BloomGame
         readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; RenderTexture canvas; readonly RawImage sheet; readonly Image gold, rim; readonly Text keys, label, note; readonly Text[] memory = new Text[2]; const float Read = .13f;      // share of the timelapse a caption stays
         Chronicle log; Painting painting; uint seed; bool old; string name = ""; float now, noteT, speed = 1 / Seconds; int heard; readonly float[] front = new float[65]; float unrolled, span, centre; Vector2 size;      // front: where the brush is along the timelapse. unrolled: 0 follows the brush, 1 shows the whole scroll
         public bool Open { get; private set; } public bool Again;      // Again: offers another free fight
-        public PaintingView View => view;
+        public PaintingView View => view; public bool Done => Open && now >= 1 && unrolled >= 1;
 
         public PaintingScreen(ArtCatalog a, Sfx s)
         {

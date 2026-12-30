@@ -1220,11 +1220,272 @@ ModelImporter:
       maskSource: {instanceID: 0}
       additiveReferencePoseFrame: 0
     - serializedVersion: 16
-      name: BRR
+      name: Calm
       takeName: Scene
       internalID: -5098101154765767119
       firstFrame: 1512
-      lastFrame: 1538
+      lastFrame: 1592
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Walk
+      takeName: Scene
+      internalID: -8801369510219679941
+      firstFrame: 1597
+      lastFrame: 1627
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Jog
+      takeName: Scene
+      internalID: -7038888379920077483
+      firstFrame: 1632
+      lastFrame: 1652
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Reach
+      takeName: Scene
+      internalID: -3816730650343091539
+      firstFrame: 1657
+      lastFrame: 1747
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Grasp
+      takeName: Scene
+      internalID: -6228555659292464477
+      firstFrame: 1752
+      lastFrame: 1777
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Loosen
+      takeName: Scene
+      internalID: -8140584458767911426
+      firstFrame: 1782
+      lastFrame: 1830
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Dip
+      takeName: Scene
+      internalID: -3937419853531356026
+      firstFrame: 1835
+      lastFrame: 1925
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Offer
+      takeName: Scene
+      internalID: -6079944436734998471
+      firstFrame: 1930
+      lastFrame: 2020
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: Touch
+      takeName: Scene
+      internalID: 4646947500928470578
+      firstFrame: 2025
+      lastFrame: 2145
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 3
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: BRR
+      takeName: Scene
+      internalID: -3696524947739535183
+      firstFrame: 2150
+      lastFrame: 2176
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1251,9 +1512,9 @@ ModelImporter:
     - serializedVersion: 16
       name: RYR
       takeName: Scene
-      internalID: -8801369510219679941
-      firstFrame: 1543
-      lastFrame: 1579
+      internalID: -3253151209497142642
+      firstFrame: 2181
+      lastFrame: 2217
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1280,9 +1541,9 @@ ModelImporter:
     - serializedVersion: 16
       name: BY
       takeName: Scene
-      internalID: -7038888379920077483
-      firstFrame: 1584
-      lastFrame: 1604
+      internalID: -4253652356236818686
+      firstFrame: 2222
+      lastFrame: 2242
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1309,9 +1570,9 @@ ModelImporter:
     - serializedVersion: 16
       name: YB
       takeName: Scene
-      internalID: -3816730650343091539
-      firstFrame: 1609
-      lastFrame: 1631
+      internalID: 5067185792832705877
+      firstFrame: 2247
+      lastFrame: 2269
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1338,9 +1599,9 @@ ModelImporter:
     - serializedVersion: 16
       name: RBY
       takeName: Scene
-      internalID: -6228555659292464477
-      firstFrame: 1636
-      lastFrame: 1666
+      internalID: 1677690849294707080
+      firstFrame: 2274
+      lastFrame: 2304
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1367,9 +1628,9 @@ ModelImporter:
     - serializedVersion: 16
       name: B
       takeName: Scene
-      internalID: -8140584458767911426
-      firstFrame: 1671
-      lastFrame: 1689
+      internalID: -4954464337394407288
+      firstFrame: 2309
+      lastFrame: 2327
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1396,9 +1657,9 @@ ModelImporter:
     - serializedVersion: 16
       name: BB
       takeName: Scene
-      internalID: -3937419853531356026
-      firstFrame: 1694
-      lastFrame: 1714
+      internalID: 3530867512280156451
+      firstFrame: 2332
+      lastFrame: 2352
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1425,9 +1686,9 @@ ModelImporter:
     - serializedVersion: 16
       name: BBB
       takeName: Scene
-      internalID: -6079944436734998471
-      firstFrame: 1719
-      lastFrame: 1744
+      internalID: 5562499568867797170
+      firstFrame: 2357
+      lastFrame: 2382
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1454,9 +1715,9 @@ ModelImporter:
     - serializedVersion: 16
       name: AirR
       takeName: Scene
-      internalID: 4646947500928470578
-      firstFrame: 1749
-      lastFrame: 1777
+      internalID: -6298512897385048254
+      firstFrame: 2387
+      lastFrame: 2415
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1483,9 +1744,9 @@ ModelImporter:
     - serializedVersion: 16
       name: AirY
       takeName: Scene
-      internalID: -3696524947739535183
-      firstFrame: 1782
-      lastFrame: 1802
+      internalID: -8374069721875309285
+      firstFrame: 2420
+      lastFrame: 2440
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1512,9 +1773,9 @@ ModelImporter:
     - serializedVersion: 16
       name: AirB
       takeName: Scene
-      internalID: -3253151209497142642
-      firstFrame: 1807
-      lastFrame: 1825
+      internalID: 6949060916897594169
+      firstFrame: 2445
+      lastFrame: 2463
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1541,9 +1802,9 @@ ModelImporter:
     - serializedVersion: 16
       name: KR
       takeName: Scene
-      internalID: -4253652356236818686
-      firstFrame: 1830
-      lastFrame: 1854
+      internalID: -6081819307139988954
+      firstFrame: 2468
+      lastFrame: 2492
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1570,9 +1831,9 @@ ModelImporter:
     - serializedVersion: 16
       name: KY
       takeName: Scene
-      internalID: 5067185792832705877
-      firstFrame: 1859
-      lastFrame: 1881
+      internalID: 8731750232237294629
+      firstFrame: 2497
+      lastFrame: 2519
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1599,9 +1860,9 @@ ModelImporter:
     - serializedVersion: 16
       name: KB
       takeName: Scene
-      internalID: 1677690849294707080
-      firstFrame: 1886
-      lastFrame: 1910
+      internalID: 1582585961055698184
+      firstFrame: 2524
+      lastFrame: 2548
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1628,9 +1889,9 @@ ModelImporter:
     - serializedVersion: 16
       name: WR
       takeName: Scene
-      internalID: -4954464337394407288
-      firstFrame: 1915
-      lastFrame: 1951
+      internalID: 6945345527666937535
+      firstFrame: 2553
+      lastFrame: 2589
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1657,9 +1918,9 @@ ModelImporter:
     - serializedVersion: 16
       name: WY
       takeName: Scene
-      internalID: 3530867512280156451
-      firstFrame: 1956
-      lastFrame: 1992
+      internalID: 4721161841684587985
+      firstFrame: 2594
+      lastFrame: 2630
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1686,9 +1947,9 @@ ModelImporter:
     - serializedVersion: 16
       name: WB
       takeName: Scene
-      internalID: 5562499568867797170
-      firstFrame: 1997
-      lastFrame: 2033
+      internalID: 7100233919907249541
+      firstFrame: 2635
+      lastFrame: 2671
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1715,9 +1976,9 @@ ModelImporter:
     - serializedVersion: 16
       name: Ascend
       takeName: Scene
-      internalID: -6298512897385048254
-      firstFrame: 2038
-      lastFrame: 2078
+      internalID: -8085146836491381056
+      firstFrame: 2676
+      lastFrame: 2716
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

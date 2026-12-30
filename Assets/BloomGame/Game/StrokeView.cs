@@ -134,13 +134,13 @@ namespace BloomGame
         /// <summary>Builds the visible stroke for a strike. Its reach matches the real hit area.</summary>
         public void Strike(in SimEvent e, float now)
         {
-            var d = e.Strike; float reach = e.Size, yaw = e.Yaw, act = d.A / 60f; var c = e.Pos; var p = e.Pigment; bool k = p == Pigment.K, w = p == Pigment.W; float fade = w ? .75f : k ? .55f : .42f;
+            var d = e.Strike; float reach = e.Size, yaw = e.Yaw, act = d.A / 60f; var c = e.Pos; var p = e.Pigment; bool dry = p == Pigment.None, k = p == Pigment.K, w = p == Pigment.W; float fade = w ? .75f : k ? .55f : dry ? .22f : .42f;
             for (int n = 0; n < e.Pulses; n++)
             {
                 float dur = act / e.Pulses, born = now + dur * n, sw = n % 2 == 0 ? d.sweep : -d.sweep;
-                Open(p, born, dur * (w ? .7f : 1), fade, k ? .75f : 1);
+                Open(dry ? Pigment.K : p, born, dur * (w ? .7f : 1), fade, dry ? 0 : k ? .75f : 1);
                 foreach (var x in d.draw) Draw(x, c, yaw, reach, sw);
-                Close(); Plant(p, w ? 34 : k ? 0 : d.Shape == Shape.Disc ? 16 : 11, born, dur);
+                Close(); Plant(p, w ? 34 : k || dry ? 0 : d.Shape == Shape.Disc ? 16 : 11, born, dur);
             }
         }
 
@@ -185,6 +185,12 @@ namespace BloomGame
             if (p == Pigment.None) p = Pigment.K; var f = b - a; f.y = 0; float len = f.magnitude; if (len < .05f) return; f /= len; var s = new Vector3(f.z, 0, -f.x);
             Open(p, now, .05f, .55f, .9f); Ribbon(4, len + 1.2f, u => (a + f * (u * (len + 1.2f) - .6f) + Vector3.up * .12f, s * width)); Close();
             if (rng.Value < .55f) flora.Grow(p, a + s * (rng.Value < .5f ? width : -width), now + .1f, ref rng);
+        }
+
+        /// <summary>A stream of colour that joins two banks.</summary>
+        public void Current(Vector3 a, Vector3 b, float now)
+        {
+            var d = b - a; d.y = 0; float yaw = Hero.YawOf(d), len = d.magnitude; for (int n = 0; n < 4; n++) { Open(Pigment.B, now + n * .12f, .7f, 3.2f, 1); Wave(a + Hero.Dir(yaw + 90) * ((n - 1.5f) * .9f), yaw, len, .95f, .35f, n * 1.7f, .10f + n * .04f, 14); Close(); }
         }
 
         public void Blot(Vector3 at, Color c, float size, float alpha = .85f)

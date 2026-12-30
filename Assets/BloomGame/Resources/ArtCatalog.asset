@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: ArtCatalog
   m_EditorClassIdentifier: BloomGame.Game::BloomGame.ArtCatalog
   girl: {fileID: 919132149155446097, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  deer: {fileID: 919132149155446097, guid: 8d7c5ab73cbbd4f678e394e9e6f24526, type: 3}
   girlClips:
   - name: Idle
     start: 0
@@ -260,114 +261,168 @@ MonoBehaviour:
     loop: 0
     marks: 
     clip: {fileID: 1456757300878979654, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
-  - name: BRR
+  - name: Calm
     start: 1348
+    count: 81
+    loop: 1
+    marks: 
+    clip: {fileID: -5098101154765767119, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Walk
+    start: 1429
+    count: 31
+    loop: 1
+    marks: 
+    clip: {fileID: -8801369510219679941, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Jog
+    start: 1460
+    count: 21
+    loop: 1
+    marks: 
+    clip: {fileID: -7038888379920077483, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Reach
+    start: 1481
+    count: 91
+    loop: 0
+    marks: 
+    clip: {fileID: -3816730650343091539, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Grasp
+    start: 1572
+    count: 26
+    loop: 0
+    marks: 
+    clip: {fileID: -6228555659292464477, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Loosen
+    start: 1598
+    count: 49
+    loop: 0
+    marks: 
+    clip: {fileID: -8140584458767911426, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Dip
+    start: 1647
+    count: 91
+    loop: 0
+    marks: 
+    clip: {fileID: -3937419853531356026, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Offer
+    start: 1738
+    count: 91
+    loop: 0
+    marks: 
+    clip: {fileID: -6079944436734998471, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: Touch
+    start: 1829
+    count: 121
+    loop: 0
+    marks: 
+    clip: {fileID: 4646947500928470578, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: BRR
+    start: 1950
     count: 27
     loop: 0
     marks: 050000000d0000001a000000
-    clip: {fileID: -5098101154765767119, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -3696524947739535183, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: RYR
-    start: 1375
+    start: 1977
     count: 37
     loop: 0
     marks: 070000000d00000024000000
-    clip: {fileID: -8801369510219679941, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -3253151209497142642, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: BY
-    start: 1412
+    start: 2014
     count: 21
     loop: 0
     marks: 040000000800000014000000
-    clip: {fileID: -7038888379920077483, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -4253652356236818686, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: YB
-    start: 1433
+    start: 2035
     count: 23
     loop: 0
     marks: 050000000a00000016000000
-    clip: {fileID: -3816730650343091539, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 5067185792832705877, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: RBY
-    start: 1456
+    start: 2058
     count: 31
     loop: 0
     marks: 060000000a0000001e000000
-    clip: {fileID: -6228555659292464477, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 1677690849294707080, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: B
-    start: 1487
+    start: 2089
     count: 19
     loop: 0
     marks: 030000000800000012000000
-    clip: {fileID: -8140584458767911426, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -4954464337394407288, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: BB
-    start: 1506
+    start: 2108
     count: 21
     loop: 0
     marks: 040000000900000014000000
-    clip: {fileID: -3937419853531356026, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 3530867512280156451, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: BBB
-    start: 1527
+    start: 2129
     count: 26
     loop: 0
     marks: 040000000900000019000000
-    clip: {fileID: -6079944436734998471, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 5562499568867797170, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: AirR
-    start: 1553
+    start: 2155
     count: 29
     loop: 0
     marks: 050000000c0000001c000000
-    clip: {fileID: 4646947500928470578, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -6298512897385048254, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: AirY
-    start: 1582
+    start: 2184
     count: 21
     loop: 0
     marks: 040000000c00000014000000
-    clip: {fileID: -3696524947739535183, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -8374069721875309285, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: AirB
-    start: 1603
+    start: 2205
     count: 19
     loop: 0
     marks: 030000000a00000012000000
-    clip: {fileID: -3253151209497142642, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 6949060916897594169, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: KR
-    start: 1622
+    start: 2224
     count: 25
     loop: 0
     marks: 030000000900000018000000
-    clip: {fileID: -4253652356236818686, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -6081819307139988954, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: KY
-    start: 1647
+    start: 2249
     count: 23
     loop: 0
     marks: 030000000900000016000000
-    clip: {fileID: 5067185792832705877, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 8731750232237294629, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: KB
-    start: 1670
+    start: 2272
     count: 25
     loop: 0
     marks: 030000000900000018000000
-    clip: {fileID: 1677690849294707080, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 1582585961055698184, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: WR
-    start: 1695
+    start: 2297
     count: 37
     loop: 0
     marks: 050000001700000024000000
-    clip: {fileID: -4954464337394407288, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 6945345527666937535, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: WY
-    start: 1732
+    start: 2334
     count: 37
     loop: 0
     marks: 050000001700000024000000
-    clip: {fileID: 3530867512280156451, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 4721161841684587985, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: WB
-    start: 1769
+    start: 2371
     count: 37
     loop: 0
     marks: 050000001700000024000000
-    clip: {fileID: 5562499568867797170, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: 7100233919907249541, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   - name: Ascend
-    start: 1806
+    start: 2408
     count: 41
     loop: 0
     marks: 0c0000001e00000028000000
-    clip: {fileID: -6298512897385048254, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+    clip: {fileID: -8085146836491381056, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   crowd:
   - name: Ashigaru
     mesh: {fileID: 4300000, guid: 557176c01806349bf9902527837761c0, type: 2}
@@ -99701,14 +99756,20 @@ MonoBehaviour:
     mesh: {fileID: 4300000, guid: 01cd3f2de7465467288383f7618da16f, type: 2}
   - name: Bridge
     mesh: {fileID: 4300000, guid: 9c73ddc14b6e640dabf3cda9cbe39fb9, type: 2}
+  - name: BridgeBroken
+    mesh: {fileID: 4300000, guid: 5c3cd250dd238400391a6a7483f8da46, type: 2}
   - name: Cedar
     mesh: {fileID: 4300000, guid: 8a5db23571b4d4e9385c200b484d85d6, type: 2}
   - name: Cherry
     mesh: {fileID: 4300000, guid: deaf2aeb4448f4a36b87b1bb70ea0708, type: 2}
+  - name: Fern
+    mesh: {fileID: 4300000, guid: 91bc247944e0a4be286b2d743a980e1d, type: 2}
   - name: Gate
     mesh: {fileID: 4300000, guid: 99d9c3ff40ad24a3b80a323b31679b50, type: 2}
   - name: Grass
     mesh: {fileID: 4300000, guid: 911271d91181749018293a1fb99c62df, type: 2}
+  - name: GreatCedar
+    mesh: {fileID: 4300000, guid: 3b63a22f7942448bdaee25c5edbd63b4, type: 2}
   - name: House
     mesh: {fileID: 4300000, guid: 5159407facd074cb39ab3b008c27af40, type: 2}
   - name: Jar
@@ -99717,6 +99778,8 @@ MonoBehaviour:
     mesh: {fileID: 4300000, guid: ec854577c56764d0488c92326c8d1b43, type: 2}
   - name: Lily
     mesh: {fileID: 4300000, guid: e7e5d9cba6eb1402ea5e740b5afed3ac, type: 2}
+  - name: Maple
+    mesh: {fileID: 4300000, guid: c2f1caa91ba104dc18104163ede256f1, type: 2}
   - name: MountainA
     mesh: {fileID: 4300000, guid: 07139fefbdbcf433d8124c4de07f683b, type: 2}
   - name: MountainB
@@ -99731,6 +99794,8 @@ MonoBehaviour:
     mesh: {fileID: 4300000, guid: 29abf5889292b440c9add1ceffac9ccf, type: 2}
   - name: RockB
     mesh: {fileID: 4300000, guid: 1dc367ab60e5548c2b3a257385364e4d, type: 2}
+  - name: Roots
+    mesh: {fileID: 4300000, guid: b73c0ede6e858488b910ec6fcb441d88, type: 2}
   - name: Scroll
     mesh: {fileID: 4300000, guid: f104365db63864f66885e2fa2dbbe674, type: 2}
   - name: SerpentBody
@@ -99745,6 +99810,8 @@ MonoBehaviour:
     mesh: {fileID: 4300000, guid: 7bae677b77cec4b9682c202bc24dd897, type: 2}
   - name: Shrine
     mesh: {fileID: 4300000, guid: a5b4718e5430b49879a4a6e7d98fee7f, type: 2}
+  - name: Susuki
+    mesh: {fileID: 4300000, guid: e77d3150e356f447693901c11f86a5ee, type: 2}
   - name: Tent
     mesh: {fileID: 4300000, guid: 2580c822a161b425d97dfbf6a7fe198c, type: 2}
   - name: Torii
@@ -102391,6 +102458,10 @@ MonoBehaviour:
   painting: {fileID: 2100000, guid: db8a3a2c486cc419da8c0d513ceb5ed0, type: 2}
   sign: {fileID: 2100000, guid: 659584ccab86e4b7a8534052d2107ac3, type: 2}
   flock: {fileID: 2100000, guid: 7a0a8045d7b5d4fb195c460d1d6d1b0e, type: 2}
+  ribbon: {fileID: 2100000, guid: 695c542d8ab1c40f5a71caee4cf80984, type: 2}
+  trail: {fileID: 2100000, guid: fefee4d783859422280d25ce0777f01c, type: 2}
+  backdrop: {fileID: 2100000, guid: 67beb5b2621b044e393b69ff449a0151, type: 2}
+  light: {fileID: 2100000, guid: 1e63583255016422abb16320153e0147, type: 2}
   uiBlob: {fileID: 2800000, guid: e7909a6fed4a84e5aa63809fd0b7fa9c, type: 3}
   uiBar: {fileID: 2800000, guid: fdf687e5ffd0a48d4ade41f3e7e6878f, type: 3}
   uiRing: {fileID: 2800000, guid: 5e7a07cc33db445998a4aa55da14cdd5, type: 3}
@@ -102788,6 +102859,8 @@ MonoBehaviour:
     aspect: 1.8686131
   - name: Crows_Ink3
     aspect: 2
+  - name: Deer
+    aspect: 1.0622407
   - name: Fallen
     aspect: 0.6640625
   - name: Fallen_2

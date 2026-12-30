@@ -20,24 +20,25 @@ namespace BloomGame
 
             frame = ui.Img(Edges(), cc, Vector2.zero, Vector2.zero, Color.clear); frame.rectTransform.anchorMin = Vector2.zero; frame.rectTransform.anchorMax = Vector2.one; hurt = ui.Img(frame.sprite.texture, cc, Vector2.zero, Vector2.zero, Color.clear); hurt.rectTransform.anchorMin = Vector2.zero; hurt.rectTransform.anchorMax = Vector2.one; wound = ui.Img(Crescent(), cc, Vector2.zero, new Vector2(560, 560), Color.clear);
             for (int k = 0; k < 3; k++) { cue[k] = ui.Img(a.uiBlob, bl, Vector2.zero, new Vector2(58, 58), Look.Ink); cueText[k] = ui.Txt(bl, Vector2.zero, 25, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold); }
-            ui.Img(a.uiBar, tl, new Vector2(212, -44), new Vector2(380, 46), Look.Ink);
+            int from = ui.Root.childCount; ui.Img(a.uiBar, tl, new Vector2(212, -44), new Vector2(380, 46), Look.Ink);
             hpLag = ui.Fill(a.uiBar, tl, new Vector2(212, -44), new Vector2(356, 28), new Color(.95f, .80f, .55f)); hp = ui.Fill(a.uiBar, tl, new Vector2(212, -44), new Vector2(356, 28), Look.Of(Pigment.R));
             for (int k = 0; k < 3; k++) { var back = ui.Img(null, tl, new Vector2(48 + k * 30, -84), new Vector2(19, 19), Look.Ink); back.rectTransform.localRotation = Quaternion.Euler(0, 0, 45); white[k] = ui.Img(null, tl, new Vector2(48 + k * 30, -84), new Vector2(13, 13), Look.Of(Pigment.W)); white[k].rectTransform.localRotation = Quaternion.Euler(0, 0, 45); }
             ink = ui.Img(a.uiBlob, tl, new Vector2(160, -84), new Vector2(40, 40), Look.Of(Pigment.K)); ready = ui.Txt(tl, new Vector2(300, -84), 20, TextAnchor.MiddleCenter, new Color(.62f, .42f, .10f), FontStyle.BoldAndItalic);
-            var low = new Vector2(.5f, 0); divineBack = ui.Img(a.uiBar, low, new Vector2(0, 168), new Vector2(560, 42), Look.Ink); divine = ui.Fill(a.uiBar, low, new Vector2(0, 168), new Vector2(536, 25), new Color(1, .80f, .36f)); divineName = ui.Txt(low, new Vector2(0, 207), 34, TextAnchor.MiddleCenter, new Color(.62f, .42f, .10f), FontStyle.BoldAndItalic); divineText = ui.Txt(low, new Vector2(0, 133), 20, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
+            life = Gather(from); var low = new Vector2(.5f, 0); divineBack = ui.Img(a.uiBar, low, new Vector2(0, 168), new Vector2(560, 42), Look.Ink); divine = ui.Fill(a.uiBar, low, new Vector2(0, 168), new Vector2(536, 25), new Color(1, .80f, .36f)); divineName = ui.Txt(low, new Vector2(0, 207), 34, TextAnchor.MiddleCenter, new Color(.62f, .42f, .10f), FontStyle.BoldAndItalic); divineText = ui.Txt(low, new Vector2(0, 133), 20, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
 
-            hits = ui.Txt(tl, new Vector2(110, -190), 76, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); hitsLabel = ui.Txt(tl, new Vector2(110, -250), 22, TextAnchor.MiddleCenter, Look.Of(Pigment.R), FontStyle.BoldAndItalic); hitsLabel.text = Loc.Get("hud.hitlabel");
+            from = ui.Root.childCount; hits = ui.Txt(tl, new Vector2(110, -190), 76, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); hitsLabel = ui.Txt(tl, new Vector2(110, -250), 22, TextAnchor.MiddleCenter, Look.Of(Pigment.R), FontStyle.BoldAndItalic); hitsLabel.text = Loc.Get("hud.hitlabel");
             kills = ui.Txt(tr, new Vector2(-150, -44), 34, TextAnchor.MiddleRight, Look.Ink, FontStyle.BoldAndItalic); stats = ui.Txt(tr, new Vector2(-150, -80), 15, TextAnchor.MiddleRight, new Color(.16f, .12f, .16f), FontStyle.Normal);
 
             purse = ui.Txt(tr, new Vector2(-184, -84), 24, TextAnchor.MiddleRight, Look.Ink, FontStyle.Bold); purseDrop = ui.Img(a.uiBlob, tr, new Vector2(-34, -84), new Vector2(26, 26), Look.Ink);
 
+            count = Gather(from);
             // Orbs sit where the buttons are on the pad: blue left, yellow top, red right.
             var at = new[] { new Vector2(182, 108), new Vector2(118, 154), new Vector2(54, 108) };
             for (int k = 0; k < 3; k++)
             {
-                ui.Img(a.uiBlob, bl, at[k], new Vector2(82, 82), Look.Ink); orb[k] = ui.Img(a.uiBlob, bl, at[k], new Vector2(66, 66), Look.Of(Pigments.Primaries[k])); preview[k] = ui.Img(a.uiRing, bl, at[k], new Vector2(88, 88), Color.clear);
+                from = ui.Root.childCount; ui.Img(a.uiBlob, bl, at[k], new Vector2(82, 82), Look.Ink); orb[k] = ui.Img(a.uiBlob, bl, at[k], new Vector2(66, 66), Look.Of(Pigments.Primaries[k])); preview[k] = ui.Img(a.uiRing, bl, at[k], new Vector2(88, 88), Color.clear);
                 pip[k] = ui.Img(a.uiBlob, bl, new Vector2(254 + k * 38, 108), new Vector2(34, 34), Color.clear);
-                glyph[k] = ui.Txt(bl, at[k], 24, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
+                glyph[k] = ui.Txt(bl, at[k], 24, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold); orbs[k] = Gather(from);
             }
             for (int k = 0; k < buff.Length; k++) buff[k] = ui.Img(a.uiBlob, tl, Vector2.zero, new Vector2(30, 30), Color.clear);
             glyph[3] = ui.Txt(bl, new Vector2(118, 58), 18, TextAnchor.MiddleCenter, Look.Ink, FontStyle.Bold);
@@ -52,6 +53,16 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
             for (int k = 0; k < 3; k++) recipe[k] = ui.Img(a.uiBlob, ct, new Vector2(0, -108), Vector2.one * 34, Color.clear);
             shade = ui.Img(null, cc, Vector2.zero, new Vector2(4000, 4000), Color.clear); thread = ui.Img(a.uiBar, bl, Vector2.zero, Vector2.one, Color.clear); card = new Card(ui, a); lesson = new LessonCard(ui, a);
         }
+
+        bool whole = true; readonly GameObject life, count; readonly GameObject[] orbs = new GameObject[3];
+        /// <summary>Puts everything made since then into one group that can be hidden.</summary>
+        GameObject Gather(int from)
+        {
+            var g = new GameObject("Group", typeof(RectTransform)).GetComponent<RectTransform>(); int n = ui.Root.childCount - from; g.SetParent(ui.Root, false); g.anchorMin = Vector2.zero; g.anchorMax = Vector2.one; g.offsetMin = g.offsetMax = Vector2.zero; for (int k = 0; k < n; k++) ui.Root.GetChild(from).SetParent(g, false); return g.gameObject;
+        }
+
+        /// <summary>The prologue shows only what she has: her life, each colour (bits: red, yellow, blue), the score.</summary>
+        public void Dress(bool hp, int colours, bool score) { whole = score; life.SetActive(hp); count.SetActive(score); for (int k = 0; k < 3; k++) orbs[k].SetActive((colours >> (Pigments.Primaries[k] switch { Pigment.R => 0, Pigment.Y => 1, _ => 2 }) & 1) != 0); glyph[3].enabled = colours == 7; }
 
         public void Dispose() => lesson.Dispose();
         public void CaptureWith(Camera c) => ui.CaptureWith(c);
@@ -74,7 +85,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
         {
             bool pad = c.Gamepad; var h = b.Hero; float f = h.Hp / h.MaxHp; hp.fillAmount = f; mendT = Mathf.MoveTowards(mendT, 0, dt * 2.6f); hp.color = Color.Lerp(Look.Of(Pigment.R), new Color(1, .80f, .36f), mendT); hp.rectTransform.localScale = new Vector3(1, 1 + .22f * mendT, 1); hpLag.fillAmount = Mathf.MoveTowards(hpLag.fillAmount, f, dt * .4f);
             bool full3 = h.White >= b.Data.Hero.whiteMax && h.Divine == 0; float glow = .5f + .5f * Mathf.Sin(Time.unscaledTime * 6); for (int k = 0; k < 3; k++) { white[k].enabled = h.White > k; white[k].color = full3 ? Color.Lerp(Look.Of(Pigment.W), new Color(1, .80f, .36f), glow) : Look.Of(Pigment.W); white[k].rectTransform.localScale = Vector3.one * (full3 ? 1.1f + .25f * glow : 1); }
-            ready.enabled = full3; if (full3) { ready.text = c.Label("Goddess") + "  " + Loc.Get("name.goddess"); ready.rectTransform.localScale = Vector3.one * (1 + .05f * glow); }
+            ready.enabled = full3 && whole; if (full3) { ready.text = c.Label("Goddess") + "  " + Loc.Get("name.goddess"); ready.rectTransform.localScale = Vector3.one * (1 + .05f * glow); }
             float inkLeft = h.Ink / (float)GameData.Ticks(b.Data.Hero.inkMs); ink.rectTransform.localScale = Vector3.one * (h.Ink > 0 ? .55f + .6f * inkLeft : 0);
             bool her = h.Divine > 0; divine.enabled = divineBack.enabled = divineName.enabled = divineText.enabled = her; if (her) { float left = h.Divine / (float)GameData.Ticks(b.Data.Hero.goddessMs); divine.fillAmount = left; divineName.text = Loc.Get("name.goddess") + "  " + Mathf.CeilToInt(h.Divine / 60f); divineText.text = Loc.Get("goddess.gifts"); if (h.Divine < 180) divineName.rectTransform.localScale = Vector3.one * (1 + .12f * Mathf.Abs(Mathf.Sin(h.Divine * .105f))); else divineName.rectTransform.localScale = Vector3.one; }
             if (b.Combo != lastCombo) { if (b.Combo > lastCombo) hitPop = 1; lastCombo = b.Combo; }

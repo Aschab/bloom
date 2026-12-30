@@ -10,8 +10,11 @@ namespace BloomGame
         const int Small = 9; const float Washed = 46;      // Small: a layer for things that need not be drawn far away
         readonly ArtCatalog art; readonly FloraView flora; readonly Land land = new(); readonly Transform root = new GameObject("Scenery").transform; readonly Vector4[] wash = new Vector4[4], veins = new Vector4[4]; readonly MaterialPropertyBlock[] ink; readonly Mesh disc; readonly Material sky; readonly Light sun; readonly Color daylight; readonly float bright; Plan plan; readonly List<Site> wells = new(); float eclipse, calm; Rng rng = new(77);
 
+        readonly Dictionary<Vector2Int, List<CombineInstance>> bunches = new(); readonly List<Mesh> tufts = new(); readonly Material grass;
+
         public Valley(ArtCatalog a, FloraView f, Camera cam)
         {
+            grass = new Material(a.inkTwoSided); grass.SetFloat("_Sway", 1);
             art = a; flora = f; sky = new Material(a.sky); RenderSettings.skybox = sky; ink = System.Array.ConvertAll(wash, _ => new MaterialPropertyBlock()); disc = Disc(); foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional) sun = l; daylight = sun.color; bright = sun.intensity;
             var g = GameObject.CreatePrimitive(PrimitiveType.Plane); Object.Destroy(g.GetComponent<Collider>()); g.name = "Paper"; g.transform.localScale = Vector3.one * 84; g.GetComponent<Renderer>().sharedMaterial = a.ground; var far = new float[32]; far[Small] = 125; cam.layerCullDistances = far;
         }
@@ -20,21 +23,31 @@ namespace BloomGame
         public void Build(Plan p)
         {
             if (p == plan) return; plan = p; var d = p.Def; for (int k = root.childCount - 1; k >= 0; k--) Object.Destroy(root.GetChild(k).gameObject); flora.Bare(); land.Draw(p); Look.Mood(d); sky.SetColor("_Sun", Look.Hex(d.sun)); sky.SetFloat("_Night", d.night); sun.color = Color.Lerp(daylight, new Color(.62f, .70f, 1), d.night); sun.intensity = bright; var r = new Rng(p.Seed * 7919 + 41);
-            foreach (var o in p.Props) Put(o.id, new Vector3(o.x, 0, o.z), o.yaw, Vector3.one * o.s); foreach (var s in p.Sites) if (s.kind == "well") Put("Well", s.Pos, s.x < 0 ? 180 : 0, Vector3.one * 1.15f);
+            foreach (var m in tufts) Object.Destroy(m); tufts.Clear(); foreach (var o in p.Props) if (Leafy(o.id)) Bunch(o); else Put(o.id, new Vector3(o.x, 0, o.z), o.yaw, Vector3.one * o.s); foreach (var s in p.Sites) if (s.kind == "well") Put("Well", s.Pos, s.x < 0 ? 180 : 0, Vector3.one * 1.15f); Plant();
             Vector3 Edge(float u, float outside)      // walks around the border of the map
             {
                 float hx = d.halfX + outside, hz = d.halfZ + outside, t = Mathf.Repeat(u, 1) * 4; float v = (t % 1) * 2 - 1; return (int)t switch { 0 => new Vector3(v * hx, 0, hz), 1 => new Vector3(hx, 0, -v * hz), 2 => new Vector3(-v * hx, 0, -hz), _ => new Vector3(-hx, 0, v * hz) };
             }
             bool Clear(Vector3 at, float m) => p.Wet(new Vector2(at.x, at.z)) > m && p.Off(new Vector2(at.x, at.z)) > m; int trees = (int)((d.halfX + d.halfZ) * .74f), rows = 210; string other = d.edge == "Pine" ? "Cedar" : "Pine";
             for (int k = 0; k < trees; k++) { var at = Edge(k / (float)trees + r.Range(-.002f, .002f), r.Range(5f, 13f)); if (!Clear(at, 3)) continue; float s = r.Range(1.3f, 2.3f); string n = (k % 7) switch { 0 or 3 => "RockA", 5 => "RockB", 1 => other, _ => d.edge }; Put(n, at, r.Range(0f, 360f), n[0] == 'R' ? new Vector3(s * 1.5f, s * r.Range(.9f, 1.6f), s * 1.5f) : Vector3.one * s * .85f); }
-            for (int k = 0; k < 20; k++) { float a0 = k * 18 + 6; Put(k % 2 == 0 ? "MountainA" : "MountainB", Hero.Dir(a0) * r.Range(d.halfX + 105, d.halfX + 150), a0 + 180, new Vector3(1.6f, r.Range(1.1f, 2.4f), 1.4f)); }
+            for (int k = 0; k < 20 && d.id != "prologue"; k++) { float a0 = k * 18 + 6; Put(k % 2 == 0 ? "MountainA" : "MountainB", Hero.Dir(a0) * r.Range(d.halfX + 105, d.halfX + 150), a0 + 180, new Vector3(1.6f, r.Range(1.1f, 2.4f), 1.4f)); }
             for (int row = 0; row < 14 && d.ranks > 0; row++) for (int k = 0; k < rows; k++) { var at = Edge((k + .5f) / rows, 17 + row * 2.7f); if (Clear(at, 2) && r.Value < .96f * d.ranks) flora.PlaceRank(at + new Vector3(r.Range(-.3f, .3f), 0, r.Range(-.3f, .3f)), Hero.YawOf(-at), r.Range(.95f, 1.1f)); }
         }
 
         void Put(string n, Vector3 p, float yaw, Vector3 s)
         {
-            var o = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); o.transform.SetParent(root); o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.transform.localScale = s; o.GetComponent<MeshFilter>().sharedMesh = art.Prop(n); var m = o.GetComponent<MeshRenderer>(); bool leaf = n is "Reeds" or "Grass" or "Lily"; if (leaf || n is "Bamboo" or "Lantern" or "RockB" or "WarPole") o.layer = Small;
-            m.sharedMaterial = n.StartsWith("Mountain") || leaf || n is "Tent" or "WarFlag" or "Bamboo" ? art.inkTwoSided : art.ink; if (leaf) m.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var o = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); o.transform.SetParent(root); o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.transform.localScale = s; o.GetComponent<MeshFilter>().sharedMesh = art.Prop(n); var m = o.GetComponent<MeshRenderer>(); if (n is "Bamboo" or "Lantern" or "RockB" or "WarPole") o.layer = Small;
+            m.sharedMaterial = n.StartsWith("Mountain") || n is "Tent" or "WarFlag" or "Bamboo" or "Maple" or "GreatCedar" ? art.inkTwoSided : art.ink;
+        }
+
+        static bool Leafy(string n) => n is "Reeds" or "Grass" or "Lily" or "Susuki" or "Fern";
+        void Bunch(PropDef o) { var cell = new Vector2Int(Mathf.FloorToInt(o.x / 26), Mathf.FloorToInt(o.z / 26)); if (!bunches.TryGetValue(cell, out var l)) bunches[cell] = l = new(); l.Add(new CombineInstance { mesh = art.Prop(o.id), transform = Matrix4x4.TRS(new Vector3(o.x, 0, o.z), Quaternion.Euler(0, o.id == "Susuki" ? -35 + (o.yaw - 180) * .22f : o.yaw, 0), Vector3.one * o.s) }); }
+
+        /// <summary>Everything soft that grows close together becomes one mesh, which the wind moves.</summary>
+        void Plant()
+        {
+            foreach (var l in bunches.Values) { var m = new Mesh { name = "Growth", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.CombineMeshes(l.ToArray()); tufts.Add(m); var o = new GameObject("Growth", typeof(MeshFilter), typeof(MeshRenderer)) { layer = Small }; o.transform.SetParent(root); o.GetComponent<MeshFilter>().sharedMesh = m; var r = o.GetComponent<MeshRenderer>(); r.sharedMaterial = grass; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; }
+            bunches.Clear();
         }
 
         static Mesh Disc()

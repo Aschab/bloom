@@ -18,11 +18,16 @@ namespace BloomGame
         public TabiForm Form => next;
         /// <summary>For captures: this form, whatever happens.</summary>
         public TabiForm? Force;
+        /// <summary>A scene says where he is, which way he looks (degrees) and how large he is. Null and 1 leave that to him.</summary>
+        public Vector3? Post; public float? Gaze; public float Size1 = 1; public bool Mirror { get => paper.Mirror; set => paper.Mirror = value; }
+        /// <summary>Puts him somewhere at once, already in this form.</summary>
+        public void Appear(TabiForm f, Vector3 at, float turn) { placed = true; pos = root = at; vel = Vector3.zero; yaw = turn; form = next = wish = f; change = 0; planted = 99; since = 9; for (int k = 0; k < path.Length; k++) path[k] = at + Vector3.up; }
+        public Vector3 Foot => pos;
         /// <summary>True once when Tabi has seen enough wandering and starts to lead the way.</summary>
         public bool Calls { get { bool c = calls; calls = false; return c; } } bool calls, leads; int count;
 
         /// <summary>A new battle: Tabi starts as a folded sheet beside Sumi.</summary>
-        public void Reset() { placed = false; change = Closing; form = next = TabiForm.Crane; since = 0; idle = astray = 0; leads = calls = false; count = -1; }
+        public void Reset() { placed = false; Force = null; Post = null; Gaze = null; Size1 = 1; change = Closing; form = next = TabiForm.Crane; since = 0; idle = astray = 0; leads = calls = false; count = -1; }
 
         TabiForm Want(Battle b, float speed)
         {
@@ -54,7 +59,7 @@ namespace BloomGame
 
         Vector3 Place(Battle b, Vector3 hero, Vector3 side, Vector3 flat, float speed, float dt, out float stiff, out float face)
         {
-            var h = b.Hero; stiff = 7; face = vel.sqrMagnitude > 1.5f ? Hero.YawOf(vel) : yaw; look = Mathf.MoveTowards(look, 0, dt * 3); alarm = Mathf.MoveTowards(alarm, 0, dt * 3); act = Mathf.MoveTowards(act, 1, dt * 1.4f);
+            var h = b.Hero; stiff = 7; face = vel.sqrMagnitude > 1.5f ? Hero.YawOf(vel) : yaw; if (Post is { } post) { look = Mathf.MoveTowards(look, next == TabiForm.Fox && Gaze == null ? Mathf.Clamp(Mathf.DeltaAngle(yaw, Hero.YawOf(hero - pos)), -80, 80) * Mathf.Deg2Rad * (speed < 2 || Mathf.Repeat(clock, 3) < 1.1f ? 1 : 0) : 0, dt * 6); act = 1; alarm = 0; if (Gaze is { } g) face = g; stiff = next is TabiForm.Fox ? 6 : 5; flap = 8; planted += dt; if (next == TabiForm.Koi) { float jump = Mathf.Sin(clock * 3.1f), y = jump > .2f ? (jump - .2f) * 1.5f : -.45f; bool low = y < 0; if (low != wet) { wet = low; fx.Splash(new Vector3(pos.x, .1f, pos.z), Vector3.up, Pigment.B, 10, .7f); } return post + new Vector3(Mathf.Cos(clock * 1.5f) * 2.1f, y, Mathf.Sin(clock * 1.5f) * 1.6f); } return next is TabiForm.Butterfly or TabiForm.Crane ? post + new Vector3(Mathf.Sin(clock * 1.3f) * .35f, .16f * Mathf.Sin(clock * 2.3f), Mathf.Cos(clock * 1.1f) * .35f) : post; } look = Mathf.MoveTowards(look, 0, dt * 3); alarm = Mathf.MoveTowards(alarm, 0, dt * 3); act = Mathf.MoveTowards(act, 1, dt * 1.4f);
             switch (next)
             {
                 case TabiForm.Crane:      // circles above, and dives towards whoever is about to strike
@@ -64,7 +69,7 @@ namespace BloomGame
                 case TabiForm.Fox:        // runs a little ahead and looks back
                     stiff = 8; var run = speed > 1 ? flat / speed : Hero.Dir(h.Yaw); bool back = Mathf.Repeat(clock, 5.2f) < 1.3f || speed < 1; float toHer = Mathf.DeltaAngle(yaw, Hero.YawOf(hero - pos)); look = Mathf.MoveTowards(look, back ? Mathf.Clamp(toHer, -95, 95) * Mathf.Deg2Rad : 0, dt * 8); if (speed > 1) face = Hero.YawOf(flat);
                     return new Vector3(hero.x, Mathf.Max(0, hero.y * .8f), hero.z) + side * 1.7f + run * (speed > 1 ? 1.3f : .2f);
-                case TabiForm.Tree: stiff = 9; planted += dt; face = front; petal -= dt; if (planted > 6 && petal <= 0) { petal = 1.6f; fx.Petals(root + Vector3.up * 1.1f, .4f, Pigment.R, 2); } return root;
+                case TabiForm.Tree: stiff = 9; planted += dt; face = front; petal -= dt; if (planted > 6 && petal <= 0) { petal = 1.6f; fx.Petals(root + Vector3.up * (1.1f * Size1), .4f, Mirror ? Pigment.W : Pigment.R, Mirror ? 1 : 2); } return root;
                 case TabiForm.Koi:        // swims in the wet paint behind her and leaps out of it
                     trailing = Vector3.Lerp(trailing, hero, 1 - Mathf.Exp(-dt * 9)); float leap = Mathf.Sin(clock * 4.6f), high = leap > 0 ? leap * 1.25f : leap * .5f; bool under = leap < 0; if (under != wet) { wet = under; fx.Splash(new Vector3(pos.x, .1f, pos.z), Vector3.up, h.LastPigment == Pigment.None ? Pigment.B : h.LastPigment, 9, .7f); }
                     stiff = 14; return new Vector3(trailing.x, high, trailing.z) + side * (1.9f + .4f * Mathf.Sin(clock * 2.1f)) + h.Forward * 1.6f;
@@ -86,11 +91,12 @@ namespace BloomGame
                 case TabiForm.Fox: phase += v * dt * 2.5f; p.Amount = Mathf.Clamp01(v / 5); at.y += Mathf.Abs(Mathf.Sin(phase * .5f)) * .16f * p.Amount; turn *= Quaternion.Euler(Mathf.Sin(phase) * 7 * p.Amount, 0, 0); break;
                 case TabiForm.Tree: p.Grow = Mathf.Clamp01((planted - .6f) / 7); p.Scale = Mathf.Lerp(.82f, 1.08f, Mathf.Clamp01(planted / 7)); break;
                 case TabiForm.Koi: phase += dt * 11; turn *= Quaternion.Euler(-Mathf.Clamp(vel.y * 9, -55, 55), 0, 0); at.y -= .25f; break;
+                case TabiForm.Butterfly: phase += dt * 11; at.y -= .3f; break;
                 case TabiForm.Lantern: p.Glow = .55f + .12f * Mathf.Sin(clock * 2.2f); break;
                 case TabiForm.Lotus: p.Amount = Mathf.SmoothStep(0, 1, Mathf.Clamp01((since - 1.1f) / 2.6f)); p.Scale = 1.15f; break;
                 case TabiForm.Dragon: p.Scale = Size; p.Glow = .16f; Body(); p.Spine = spine; p.Length = Long; at += Vector3.up * .4f; break;
             }
-            p.Pos = at; p.Turn = turn; p.Phase = phase; paper.Draw(form, p);
+            p.Scale *= Size1; p.Pos = at; p.Turn = turn; p.Phase = phase; paper.Draw(form, p);
         }
 
         /// <summary>Lays the dragon along the way his head came.</summary>

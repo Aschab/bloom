@@ -26,6 +26,7 @@ def banner(m, r):
 
 
 def rock(m, r):
+    m.solid = True
     for i in range(4):
         c = (r.uniform(-.7, .7) * (i > 0), .3, r.uniform(-.6, .6) * (i > 0)); s = 1.0 if i == 0 else r.uniform(.4, .7); n = len(m.v)
         m.ball(c, (1.1 * s, .95 * s, .9 * s), STONE if i % 2 else STONE2, 'x', 8, 5)
@@ -75,6 +76,92 @@ def grass(m, r):
     for i in range(7):
         a, l = r.uniform(0, 6.28), r.uniform(.22, .42); c, s = math.cos(a), math.sin(a); x, z = r.uniform(-.1, .1), r.uniform(-.1, .1)
         v = [m.vert(p, LEAF if i % 2 else MOSS, 'x') for p in ((x - s * .02, 0, z + c * .02), (x + s * .02, 0, z - c * .02), (x + c * l * .5, l, z + s * l * .5))]; m.f.append(tuple(v))
+
+
+def maple(m, r):
+    """Gnarled trunk and layered clouds of small pointed leaves."""
+    M1, M2, M3 = srgb('b3272a'), srgb('cf3a2b'), srgb('8c1f2b'); B1 = srgb('3a2f33')
+    def limb(pts, r0, r1, sides=7): n = len(pts) - 1; m.tube([(p, r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * i / n) for i, p in enumerate(pts)], B1, 'x', sides)
+    limb([(0, -.1, 0), (.10, .7, .06), (-.12, 1.5, .02), (.16, 2.2, -.10)], .30, .19, 9); limb([(.16, 2.2, -.10), (.9, 3.0, -.35), (1.7, 3.5, -.30)], .17, .05); limb([(-.02, 1.75, 0), (-.9, 2.6, .35), (-1.8, 3.1, .5)], .15, .045); limb([(.16, 2.2, -.10), (.05, 3.2, .35), (.35, 4.2, .6)], .14, .04); limb([(.16, 2.2, -.1), (-.5, 3.3, -.7), (-.8, 3.9, -1.2)], .12, .035)
+    for k in range(5): a = 1.26 * k + .3; limb([(math.cos(a) * .16, .28, math.sin(a) * .16), (math.cos(a) * .55, .05, math.sin(a) * .55), (math.cos(a) * .95, -.06, math.sin(a) * .95)], .13, .03, 5)
+    def leaf(c, s, col):
+        yaw, tip = r.uniform(0, 6.28), r.uniform(-.5, .5); u = Vector((math.cos(yaw), tip * .6, math.sin(yaw))).normalized(); w = u.cross(Vector((r.uniform(-.3, .3), 1, r.uniform(-.3, .3)))).normalized(); o = Vector(c)
+        star = [(0, .16), (.62, .10), (.22, -.20)]; mid = m.vert(o, col, 'x'); ring = []
+        for i in range(5):
+            a = math.radians(-100 + 50 * i); d = u * math.cos(a) + w * math.sin(a); e = math.radians(-75 + 50 * i); g = u * math.cos(e) + w * math.sin(e); ring.append(m.vert(o + d * s * (1 if i == 2 else .8), col, 'x'))
+            if i < 4: ring.append(m.vert(o + g * s * .36, col, 'x'))
+        for a, b in zip(ring, ring[1:]): m.f.append((mid, a, b))
+    for c, s in (((1.7, 3.65, -.3), 1.25), ((-1.85, 3.25, .5), 1.2), ((.35, 4.45, .6), 1.45), ((-.85, 4.1, -1.2), 1.15), ((.9, 3.4, .9), .9), ((0, 3.7, -.2), 1.3), ((-.9, 3.2, 1.2), .8)):
+        for i in range(int(125 * s)):
+            a, q = r.uniform(0, 6.28), math.sqrt(r.random()); h = r.uniform(-.5, .5); lobe = 1 + .22 * math.sin(a * 3 + c[0] * 5); leaf((c[0] + math.cos(a) * q * 1.15 * s * lobe, c[1] + (.30 - .55 * q * q + h * .42) * s, c[2] + math.sin(a) * q * 1.15 * s * lobe), r.uniform(.20, .34), (M1, M2, M2, M3)[i % 4])
+        for k in range(4): a = 1.57 * k + c[2]; m.ball((c[0] + math.cos(a) * .34 * s, c[1] + r.uniform(-.12, .05), c[2] + math.sin(a) * .34 * s), (.38 * s, .17 * s, .38 * s), M3, 'x', 7, 3)
+
+
+def greatcedar(m, r):
+    """A trunk to stand beside: deep bark, wide roots, and the first ragged boughs high up."""
+    D1, D2 = srgb('40343a'), srgb('564650'); n = 18; hs = [-.3, .25, .9, 2.2, 4.5, 8, 12, 17, 22]; rows = []
+    for i, y in enumerate(hs):
+        rad = (1.95, 1.62, 1.36, 1.20, 1.10, .98, .82, .58, .22)[i]; row = []
+        for k in range(n): a = 2 * math.pi * k / n; q = rad * (1 + (.16 if k % 3 == 0 else -.07) * (1.6 if i < 3 else 1) * (1 + .3 * math.sin(k * 5.1 + y * .4))) + r.uniform(-.02, .02); row.append(m.vert((math.cos(a + y * .015) * q + .25 * math.sin(y * .16), y, math.sin(a + y * .015) * q), D2 if k % 3 == 0 else D1, 'x'))
+        rows.append(row)
+    for a, b in zip(rows, rows[1:]):
+        for k in range(n): m.f.append((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    for k in range(7): a = .9 * k + r.uniform(-.2, .2); l = r.uniform(2.2, 3.1); m.tube([((math.cos(a) * 1.0, .75, math.sin(a) * 1.0), .34, .34), ((math.cos(a) * 1.8, .28, math.sin(a) * 1.8), .24, .24), ((math.cos(a + .15) * l, -.08, math.sin(a + .15) * l), .07, .07)], D1, 'x', 6)
+    for i in range(16):
+        y = 7.5 + i * .95; a = i * 2.4; l = (4.6 - .21 * i) * r.uniform(.85, 1.15); x0 = .25 * math.sin(y * .16); tip = (x0 + math.cos(a) * l, y - .9, math.sin(a) * l); m.tube([((x0 + math.cos(a) * .5, y, math.sin(a) * .5), .12, .12), (tip, .03, .03)], D1, 'x', 5)
+        for j in range(3):
+            u = .5 + .25 * j; c = (x0 + math.cos(a) * l * u, y - .9 * u + .1, math.sin(a) * l * u); R = l * .52 * (1.15 - .2 * j); top = m.vert((c[0], c[1] + .55, c[2]), PINE2 if i % 2 else PINE, 'x'); low = m.vert((c[0], c[1] + .05, c[2]), srgb('26342f'), 'x'); ro = []
+            for k in range(14): b = math.pi * k / 7; q = R * (r.uniform(.9, 1.25) if k % 2 == 0 else .55); ro.append(m.vert((c[0] + math.cos(b) * q, c[1] - (.42 * r.uniform(.6, 1.3) if k % 2 == 0 else -.05), c[2] + math.sin(b) * q), srgb('26342f') if k % 2 == 0 else PINE, 'x'))
+            for k in range(14): m.f.append((ro[k], ro[(k + 1) % 14], top)); m.f.append((ro[(k + 1) % 14], ro[k], low))
+
+
+def susuki(m, r):
+    """Autumn plume grass: arching blades and feathery silver heads."""
+    G1, G2, P1, P2 = srgb('c9b56a'), srgb('a8a05c'), srgb('fff6dc'), srgb('f0dca6')
+    G1, G2, P1, P2 = (q[:3] + (.30,) for q in (G1, G2, P1, P2)); wind = Vector((1, 0, 0))
+    for i in range(12):
+        a, l = r.uniform(0, 6.28), r.uniform(.5, .9); c, s = math.cos(a), math.sin(a); x, z = c * r.uniform(0, .14), s * r.uniform(0, .14); pts = [(x, 0, z), (x + c * l * .25, l * .75, z + s * l * .25), (x + c * l * .62, l * .92, z + s * l * .62), (x + c * l * .95, l * .74, z + s * l * .95)]; w = (.016, .02, .014, .002)
+        ids = [(m.vert((p[0] - s * q, p[1], p[2] + c * q), G1 if i % 2 else G2, 'x'), m.vert((p[0] + s * q, p[1], p[2] - c * q), G1 if i % 2 else G2, 'x')) for p, q in zip(pts, w)]
+        for (a0, a1), (b0, b1) in zip(ids, ids[1:]): m.f.append((a0, a1, b1, b0))
+    for i in range(7):      # every head is one long feather that the wind has combed to the same side
+        a, h = .9 * i + r.uniform(-.4, .4), r.uniform(1.15, 1.75); o = Vector((math.cos(a) * .06, 0, math.sin(a) * .06)); out = (Vector((math.cos(a), 0, math.sin(a))) * .30 + wind * .55); path = [o + out * h * .42 * u ** 2.2 + Vector((0, h * (u - .10 * u ** 5), 0)) for u in (0, .3, .55, .75, .9, 1)]; m.tube([(p, .006, .006) for p in path], G1, 'x', 3, cap=(False, False)); top, d = path[-1], (path[-1] - path[-2]).normalized(); L = r.uniform(.42, .60)
+        for j in range(22):
+            u = j / 21; p = top - d * L * .55 * (1 - u) + (wind * .75 + out * .4 + Vector((0, -.55, 0)) * u) * L * .55 * u; b = r.uniform(-1, 1); q = (wind * (.55 + .5 * u) + out * .35 + Vector((0, .30 - .85 * u, b * .55))).normalized() * L * (.30 + .34 * math.sin(math.pi * min(1, .18 + u * .8))); e = Vector((0, .010, .012 * (1 if j % 2 else -1))); col = P1 if j % 3 else P2; m.f.append(tuple(m.vert(x, col, 'x') for x in (p, p + q * .45 + e, p + q + Vector((0, -.05, 0)), p + q * .45 - e)))
+
+
+
+def fern(m, r):
+    """A ring of arching fronds."""
+    G1, G2 = srgb('4c6a45', .35), srgb('74905a', .35)
+    for i in range(9):
+        a, L = i * .70 + r.uniform(-.25, .25), r.uniform(.55, .95); d = Vector((math.cos(a), 0, math.sin(a))); e = Vector((-d.z, 0, d.x)); path = [d * L * u + Vector((0, L * .62 * math.sin(u * 2.35), 0)) for u in (0, .2, .4, .6, .8, 1)]; col = G1 if i % 2 else G2
+        for k in range(1, 11):
+            u = k / 11; q = u * 5; n = int(q); p = path[n].lerp(path[min(5, n + 1)], q - n); w = .30 * L * math.sin(math.pi * (.10 + .84 * u)) + .02
+            for s in (-1, 1): v = [m.vert(x, col, 'x') for x in (p - d * .035 * L, p + e * s * w + d * w * .45 - Vector((0, w * .22, 0)), p + d * .045 * L)]; m.f.append(tuple(v))
+        m.tube([(p, .008, .008) for p in path], G1, 'x', 3, cap=(False, False))
+
+
+def roots(m, r):
+    """A knot of black ink that has grown over the ground. The game shrinks it when it is cut."""
+    for i in range(17):
+        a, b = r.uniform(0, 6.28), r.uniform(1.9, 4.4); R0, R1 = r.uniform(.8, 1.7), r.uniform(.8, 1.7); h, w0 = r.uniform(.25, 1.15), r.uniform(.07, .17); A, C = Vector((math.cos(a) * R0, -.12, math.sin(a) * R0)), Vector((math.cos(a + b) * R1, -.12, math.sin(a + b) * R1)); side = (C - A).cross(Vector((0, 1, 0))).normalized(); coil = r.uniform(2.0, 4.5); wob = r.uniform(.12, .34); path = []
+        for k in range(13): u = k / 12; path.append((A.lerp(C, u) + side * wob * math.sin(u * coil * 3.1 + i) + Vector((0, h * math.sin(u * math.pi) ** .7 + wob * .5 * math.cos(u * coil * 3.1 + i) * math.sin(u * math.pi), 0)), w0 * (.35 + .65 * math.sin(math.pi * min(1, .12 + u * .80)))))
+        m.tube([(p, q, q) for p, q in path], INK, 'x', 6)
+        for k in (3, 6, 9): p, q = path[k]; d = Vector((r.uniform(-1, 1), r.uniform(.4, 1), r.uniform(-1, 1))).normalized(); m.tube([(p, q * .5, q * .5), (p + d * .24, .004, .004)], INK, 'x', 4)
+
+
+def bridgebroken(m, r):
+    """What is left of a bridge: two ends that reach over the water, along z, 10.8 m of river between the banks."""
+    W, W2 = srgb('6b5140'), srgb('574236')
+    for e in (-1, 1):
+        for i in range(8):
+            z = e * (8.2 - i * .62); cut = max(0, i - 4); off = r.uniform(-.25, .25) * cut; w = 4.6 - cut * r.uniform(.5, .95); m.box((off, .05 - .035 * cut, z), (w, .14, .56), W if i % 2 else W2, 'x', (e * cut * 3.0, r.uniform(-3, 3) * (1 + cut), 0))
+        for x in (-1, 1):
+            m.box((x * 2.0, -.04, e * 6.5), (.24, .20, 3.8), DARK, 'x')
+            for i, z in enumerate((8.0, 6.3, 4.7)): h = (1.25, 1.12, .62)[i] * (1 if x * e > 0 or i < 2 else .7); m.tube([((x * 2.25, -.8, e * z), .13, .13), ((x * 2.25 + .04 * i, h, e * z), .11, .11)], VERM, 'x', 7); m.tube([((x * 2.25 + .04 * i, h, e * z), .15, .15), ((x * 2.25 + .04 * i, h + .12, e * z), .13, .13)], DARK, 'x', 7)
+            m.tube([((x * 2.25, 1.02, e * 8.1), .07, .07), ((x * 2.27, .95, e * 6.3), .07, .07), ((x * 2.34, .74, e * 5.2), .055, .055)], VERM, 'x', 6)
+    for z, x, y in ((2.1, .7, -.12), (-1.6, -.9, -.12)): m.box((x, y, z), (1.9, .10, .30), W2, 'x', (0, 34 * (1 if z > 0 else -1), 4))
+    for x, z in ((1.9, 2.2), (-1.9, -1.9)): m.tube([((x, -1, z), .15, .15), ((x + .1, .45, z), .13, .13), ((x + .1, .72, z + .05), .02, .02)], VERM, 'x', 7)
 
 
 def rank(m, r):
@@ -297,18 +384,26 @@ def brazier(m, r):
 
 KIT = dict(Torii=torii, Lantern=lantern, Banner=banner, RockA=rock, RockB=rock, Pine=pine, Lily=lily, Bamboo=bamboo, Wave=wave, Grass=grass, Rank=rank, MountainA=mountain, MountainB=mountain, Bridge=bridge, Well=well, House=house, Cedar=cedar, Reeds=reeds, Boat=boat,
            Cherry=cherry, Blossom=blossom, WarPole=warpole, WarFlag=warflag, WarCrest=warcrest,
-           Gate=gate, Tent=tent, Jar=jar, Shrine=shrine, Scroll=scroll, Brazier=brazier)
-reset(); obs = []
+           Gate=gate, Tent=tent, Jar=jar, Shrine=shrine, Scroll=scroll, Brazier=brazier, Maple=maple, GreatCedar=greatcedar, Susuki=susuki, Roots=roots, BridgeBroken=bridgebroken, Fern=fern)
+reset(); obs = []; only = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None      # rebuild some of them, for example --only Maple,Roots
 for i, (n, fn) in enumerate(KIT.items()):
+    if only and n not in only: continue
     m = Mesh(); fn(m, random.Random(i * 7 + 3)); ob = m.build(n); export(n, [ob]); ob.hide_render = True; obs.append(ob)
     if i > 12: print('EXPORTED size', n, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons), 'dimensions', [round(x, 2) for x in ob.dimensions])
 if '--new' in sys.argv:
     out = sys.argv[sys.argv.index('--new') + 1]; import subprocess; fs = []
-    for ob, y, d in zip(obs[-6:], (6.5, 1.3, .8, 1.3, .8, .9), (40, 9.5, 4.6, 6.8, 4.2, 4.6)):
+    for ob, y, d in zip(obs[-11:-5], (6.5, 1.3, .8, 1.3, .8, .9), (40, 9.5, 4.6, 6.8, 4.2, 4.6)):
         ob.hide_render = False
         for yaw, pitch in ((0, 8), (215, 14)): f = f'{out}/_n{len(fs)}.png'; preview(f, [None], (0, y, 0), d, yaw, pitch, 420, 1); fs.append(f)
         ob.hide_render = True
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/_n%d.png', '-vf', 'tile=4x3', '-frames:v', '1', out + '/props_finds.png']); [os.remove(f) for f in fs]
+if '--pro' in sys.argv:      # the scenery of the prologue
+    out = sys.argv[sys.argv.index('--pro') + 1]; import subprocess; fs = []
+    for ob, y, d in zip(obs[-6:], (2.3, 7, .9, .7, 0, .4), (15, 46, 5.4, 6.5, 24, 3.4)):
+        ob.hide_render = False
+        for yaw, pitch in ((0, 6), (215, 16)): f = f'{out}/_n{len(fs)}.png'; preview(f, [None], (0, y, 0), d, yaw, pitch, 420, 1); fs.append(f)
+        ob.hide_render = True
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{out}/_n%d.png', '-vf', 'tile=6x2', '-frames:v', '1', out + '/props_pro.png']); [os.remove(f) for f in fs]; sys.exit()
 if '--preview' in sys.argv:
     out = sys.argv[sys.argv.index('--preview') + 1]
     x = 0

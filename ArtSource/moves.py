@@ -19,6 +19,38 @@ def fall(t):
     return p
 
 
+AWAY = dict(held=0.0, bp=(0, -3, 0), tw=0.0)      # before she has her brush
+
+
+def calm(t):
+    s = math.sin(2 * math.pi * t); p = dict(DEFAULT)
+    p.update(AWAY, hips=(.008 * s, -.022 + .005 * s, 0), hr=(0, 4, 0), spine=(3 - 1.2 * s, -4, 0), head=(6 - s, 0, 0), lf=(-.085, 0, .035), rf=(.095, 0, -.045), lfr=(0, -10), rfr=(0, 16), lh=(-.235, .835 + .008 * s, .055), rh=(.235, .835 + .008 * s, .045))
+    return p
+
+
+def walk(t):
+    s, c2 = math.sin(2 * math.pi * t), math.cos(4 * math.pi * t); p = dict(DEFAULT)
+    def foot(u):
+        u %= 1; go = .33
+        if u < .56: k = u / .56; return go - 2 * go * k, .035 * max(0, k - .8) / .2, -9 * max(0, 1 - k * 6) + 26 * max(0, k - .72) / .28
+        k = (u - .56) / .44; e = k * k * (3 - 2 * k); return -go + 2 * go * e, .035 * (1 - k) + .085 * math.sin(math.pi * k), 26 * (1 - k) ** 2 - 9 * k
+    (lz, ly, lp), (rz, ry, rp) = foot(t), foot(t + .5); sw = math.cos(2 * math.pi * t)
+    p.update(AWAY, hips=(-.016 * s, -.048 - .014 * c2, .01), hr=(3, 7 * sw, -2 * s), spine=(5, -13 * sw, 2 * s), head=(4, 0, 0), lf=(-.065, ly, lz), rf=(.065, ry, rz), lfr=(lp, -3), rfr=(rp, 3), lh=(-.235, .85 + .03 * abs(sw), .05 - .19 * sw), rh=(.235, .85 + .03 * abs(sw), .05 + .19 * sw))
+    return p
+
+
+def jog(t):
+    """Running with free hands."""
+    sw, up = math.cos(2 * math.pi * t), math.cos(4 * math.pi * t); s = math.sin(2 * math.pi * t); p = dict(DEFAULT)
+    def foot(u):
+        u %= 1
+        if u < .38: k = u / .38; return .34 - .84 * k, .05 * max(0, k - .7) / .3, -6 * max(0, 1 - k * 5) + 38 * max(0, k - .6) / .4
+        k = (u - .38) / .62; e = k * k * (3 - 2 * k); return -.50 + .84 * e, .05 * (1 - k) + .34 * math.sin(math.pi * min(1, k * 1.08)) ** 1.2, 52 * (1 - k) ** 1.5 - 6 * k
+    (lz, ly, lp), (rz, ry, rp) = foot(t), foot(t + .5)
+    p.update(AWAY, hips=(-.012 * s, -.055 + .035 * up, .03), hr=(9, 11 * sw, -2 * s), spine=(9, -22 * sw, 2 * s), head=(-9, 6 * sw, 0), lf=(-.055, ly, lz), rf=(.055, ry, rz), lfr=(lp, -2), rfr=(rp, 2), lh=(-.235 + .05 * max(0, -sw), 1.02 + .12 * max(0, -sw), .10 - .30 * sw), rh=(.235 - .05 * max(0, sw), 1.02 + .12 * max(0, sw), .10 + .30 * sw))
+    return p
+
+
 GUARD = dict(A, hr=(4, 26, 0), spine=(6, 14, 0), bg=(55, .36, 1.0), ba=(120, -10))
 OUT = dict(hips=(0, -.07, 0), hr=(0, 18, 0), spine=(4, 4, 0), lf=(-.17, 0, .14), rf=(.17, 0, -.12), tw=0.0, bg=(70, .36, .93), ba=(140, -28), spin=0.0, lift=0.0, tilt=0.0, held=1.0)
 def atk(name, keys, marks, **k): return dict(name=name, len=keys[-1][0], keys=keys, marks=marks, **k)
@@ -30,6 +62,15 @@ posed = [
     atk('Land', [(0, dict(hips=(0, -.30, 0), hr=(10, 14, 0), spine=(26, 0, 0), lf=(-.19, 0, .16), rf=(.20, 0, -.12), lh=(-.42, .80, .20), bg=(85, .44, .78), ba=(140, -12))), (8, OUT)], []),
     atk('Dodge', [(0, dict(hips=(0, -.20, 0), hr=(26, 10, 0), spine=(20, 0, 0), bg=(100, .4, .8), ba=(170, 0))), (3, dict(hips=(0, -.40, .05), hr=(40, 24, 0), spine=(28, 0, 0), lf=(-.12, 0, .46), rf=(.12, .04, -.58), rfr=(50, 0), lh=(-.34, .62, .10), bg=(110, .44, .72), ba=(176, 6)), 'out'), (8, dict(hips=(0, -.36, .02))), (11, dict(OUT, hips=(0, -.14, 0)))], []),
     atk('Death', [(0, dict(hr=(-10, 0, 0), spine=(-16, 0, 0))), (10, dict(hips=(0, -.46, -.05), hr=(6, 0, 0), spine=(20, 0, 0), lf=(-.16, 0, .22), rf=(.16, .02, -.36), rfr=(60, 0), lh=(-.25, .50, .25), bg=(40, .36, .72), ba=(30, 70), tw=0.0)), (24, dict(hips=(0, -.56, 0), hr=(18, 0, 0), spine=(44, 0, 0), head=(50, 0, 0), look=0.0, bg=(20, .34, .66), ba=(10, 78))), (45, dict(spine=(48, 0, 0)))], []),
+
+    # the prologue. Weapon out of sight until she takes it
+    dict(name='Calm', len=80, loop=True, fn=calm), dict(name='Walk', len=30, loop=True, fn=walk), dict(name='Jog', len=20, loop=True, fn=jog),
+    atk('Reach', [(0, dict(calm(0))), (16, dict(hips=(0, -.03, .02), hr=(2, -6, 0), spine=(6, -10, 0), head=(-8, 0, 0), rh=(.13, 1.16, .34), rf=(.09, 0, -.12))), (30, dict(hips=(0, -.03, .05), hr=(4, -10, 0), spine=(8, -12, 0), head=(-10, 0, 0), rh=(.10, 1.31, .47))), (90, dict(rh=(.10, 1.32, .48), spine=(7, -12, 0)))], []),
+    atk('Grasp', [(0, dict(calm(0))), (18, dict(hips=(0, -.04, .06), hr=(6, 0, 0), spine=(10, 0, 0), rh=(.15, 1.20, .50), lh=(.10, .98, .46), lf=(-.12, 0, .20), rf=(.13, 0, -.14))), (25, dict(rh=(.15, 1.17, .52), lh=(.12, .95, .50)))], []),
+    atk('Loosen', [(0, dict(hips=(0, -.12, .06), hr=(8, 0, 0), spine=(14, 0, 0), bg=(16, .54, 1.12), ba=(0, -86), tw=1.0, grip=-.24, lf=(-.14, 0, .22), rf=(.15, 0, -.18))), (10, dict(hips=(0, -.02, .02), hr=(-2, 0, 0), spine=(-4, 0, 0), bg=(16, .50, 1.40), ba=(0, -80)), 'out'), (26, dict(bg=(18, .48, 1.42), ba=(0, -74), head=(-6, 0, 0))), (48, dict(OUT, hips=(0, -.05, 0)))], []),
+    atk('Dip', [(0, dict(OUT)), (18, dict(hips=(0, -.46, .04), hr=(10, 0, 0), spine=(18, -4, 0), head=(6, 0, 0), lf=(-.13, 0, .30), rf=(.13, .02, -.36), rfr=(62, 0), bg=(22, .44, .70), ba=(2, -24), tw=0.0, lh=(-.20, .62, .30))), (90, dict(hips=(0, -.47, .04), bg=(22, .45, .69)))], []),
+    atk('Offer', [(0, dict(OUT)), (16, dict(hips=(0, -.03, 0), hr=(-2, -6, 0), spine=(-6, -6, 0), head=(-16, 0, 0), bg=(24, .42, 1.22), ba=(8, 58), tw=0.0, lh=(-.22, 1.02, .22))), (90, dict(bg=(24, .42, 1.24), ba=(8, 60)))], []),
+    atk('Touch', [(0, dict(OUT)), (22, dict(hips=(0, -.44, .02), hr=(8, 10, 0), spine=(12, 6, 0), head=(8, 0, 0), lf=(-.13, 0, .30), rf=(.14, .02, -.34), rfr=(60, 0), bg=(95, .42, .52), ba=(120, 10), tw=0.0, lh=(-.24, .66, .30))), (40, dict(lh=(-.06, .86, .56))), (120, dict(lh=(-.05, .87, .57)))], []),
 
     atk('BRR', [(0, dict(A, hr=(8, -34, 0), spine=(8, -36, 0), bg=(-55, .44, 1.02), ba=(-115, -8))), (5, dict(hr=(2, -46, 0), spine=(2, -44, 4), bg=(-75, .40, 1.2), ba=(-150, 18)), 'out'), (8, dict(hips=(.05, -.18, .10), hr=(6, 26, 0), spine=(8, 34, 0), bg=(45, .50, 1.12), ba=(95, 6), rf=(.24, 0, .10)), 'in'), (10, dict(hr=(4, 40, 0), spine=(4, 40, 0), bg=(70, .42, 1.3), ba=(140, 34))), (13, dict(hips=(-.02, -.26, .16), hr=(14, -26, 0), spine=(16, -34, 6), bg=(-42, .46, .92), ba=(-85, -24), lf=(-.24, 0, .42)), 'in'), (18, dict(bg=(-55, .44, .90), ba=(-110, -26))), (26, OUT)], [5, 13, 26]),
     atk('RYR', [(0, dict(A, hr=(4, 30, 0), spine=(4, 30, 0), bg=(80, .42, 1.05), ba=(120, 0))), (7, dict(hips=(0, -.30, -.04), hr=(10, 60, 0), spine=(10, 46, 0), bg=(100, .42, .92), ba=(165, -8)), 'out'), (10, dict(spin=-150.0, hips=(0, -.20, 0), hr=(8, 20, 0), spine=(4, 10, 0), bg=(70, .54, 1.05), ba=(80, 0), tw=.4), 'in'), (13, dict(spin=-330.0, tw=0.0, hips=(0, -.30, .04), lf=(-.28, 0, .36), rf=(.30, 0, -.34)), 'lin'), (16, dict(spin=-360.0, hips=(-.04, -.38, .06), hr=(12, 26, 0), spine=(6, 24, -8), bg=(78, .62, 1.06), ba=(88, -4), lh=(-.30, .92, -.20), lf=(-.36, 0, .34), rf=(.30, 0, -.36)), 'out'), (24, dict(bg=(82, .60, 1.04), ba=(95, -8))), (36, dict(OUT, spin=-360.0))], [7, 13, 36]),

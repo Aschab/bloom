@@ -6,7 +6,7 @@ Shader "BloomGame/Ground"
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry-10" }
         Pass
         {
-            Tags { "LightMode"="UniversalForward" }
+            Tags { "LightMode"="UniversalForward" } Blend One SrcAlpha      // alpha is how much of a reflection below comes through
             HLSLPROGRAM
             #pragma target 4.5
             #pragma vertex Vert
@@ -17,16 +17,31 @@ Shader "BloomGame/Ground"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_BloomPaint); SAMPLER(sampler_BloomPaint); float4 _BloomPaintArea;       // half size, texel
             TEXTURE2D(_BloomLand); SAMPLER(sampler_BloomLand); float _BloomLandHalf;           // distance to water, road and the nearest vein, then which vein and how far along it
+            float4 _BloomGrove, _BloomLamp, _BloomHero;                                        // Grove: the maples and the silver grass. Lamp: a light behind black water, how strong, and how strong the light at her feet
+            float4 _BloomRings[12]; float _BloomStones;                                         // rings on dark water: x, z, birth, strength. 1: the roads are laid with stones
             float4 _BloomWash[4], _BloomVeins[4];                                             // restored wells: x, z, radius, pigment. Their veins: how much has filled, pigment, length
 
             float3 Water(float2 w, float3 paper, float d)
             {
                 float wet = smoothstep(.35, -.35, d), flow = _BloomTime * .22, bend = Noise(w * .16) * 3; float n = Noise(float2(w.x * .32 + flow, w.y * 2.1 + bend)), m = Noise(float2(w.x * .55 - flow * .7, w.y * 3.7 - bend));
-                float3 c = paper * lerp(float3(.62, .73, .82), float3(.40, .53, .69), saturate(-d * .09)); c *= 1 - .42 * smoothstep(.70, .80, n) * smoothstep(-.2, -1.6, d); c = lerp(c, _BloomPaper.rgb * 1.03, .75 * smoothstep(.76, .84, m) * smoothstep(-.6, -2.5, d));
+                float3 c = paper * (_BloomStones > 0 ? lerp(float3(.34, .55, .92), float3(.10, .27, .78), saturate(-d * .16)) : lerp(float3(.62, .73, .82), float3(.40, .53, .69), saturate(-d * .09))); c *= 1 - .42 * smoothstep(.70, .80, n) * smoothstep(-.2, -1.6, d); c = lerp(c, _BloomPaper.rgb * 1.03, .75 * smoothstep(.76, .84, m) * smoothstep(-.6, -2.5, d));
                 float2 cell = floor(w / 5.5), at = frac(w / 5.5) - .5; float pick = Hash(cell + 3.7), size = .09 + .08 * Hash(cell + 9.1); at += (float2(Hash(cell), Hash(cell + 21)) - .5) * .45; at.x += sin(w.y * 7 + _BloomTime * 1.8) * .012; at.y *= 1.25;      // a thousand moons
                 float moon = smoothstep(size, size - .02, length(at)) * step(pick, .34) * smoothstep(-1.6, -3, d), halo = smoothstep(size * 2.1, size, length(at)) * step(pick, .34) * smoothstep(-1.6, -3, d);
                 c = lerp(c, _BloomPaper.rgb * 1.02, halo * .22); c = lerp(c, float3(1, .965, .88), moon * .9);
                 c *= 1 - .50 * exp(-pow((d + .25) * 1.9, 2)); return lerp(paper, c, wet);
+            }
+
+            /// Flat stones of a garden path. x: distance to the nearest gap, y: which stone.
+            float2 Stones(float2 w)
+            {
+                float2 c = floor(w), f = frac(w); float2 a = 9; float id = 0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float2 g = float2(x, y), h = g + .5 + .36 * (float2(Hash(c + g), Hash(c + g + 57)) - .5) * 2 - f; float d = dot(h, h); if (d < a.x) { a.y = a.x; a.x = d; id = Hash(c + g + 13); } else a.y = min(a.y, d); }
+                return float2(sqrt(a.y) - sqrt(a.x), id);
+            }
+
+            /// White rings that spread and fade on black water.
+            float Rings(float2 w)
+            {
+                float s = 0; for (int k = 0; k < 12; k++) { float4 r = _BloomRings[k]; float age = _BloomTime - r.z; if (r.w <= 0 || age < 0 || age > 3) continue; float d = distance(w, r.xy), at = .25 + age * .95, thin = .016 + age * .020; s += r.w * (exp(-pow((d - at) / thin, 2)) + .40 * exp(-pow((d - at * .62) / thin, 2))) * pow(1 - age / 3, 2) * smoothstep(.18, .62, Noise(w * 2.3 + k * 7)); } return s;
             }
 
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; };
@@ -43,8 +58,19 @@ Shader "BloomGame/Ground"
                     float4 s = _BloomWash[k]; if (s.z <= .1) continue; float r = distance(w, s.xy) + (Fbm(w * .11 + k * 9) - .5) * 20, in_ = smoothstep(s.z, s.z - 5, r), rim_ = exp(-pow((r - s.z + 1.5) * .7, 2)); float3 pig = _BloomPigments[(uint)s.w].rgb;
                     paper = lerp(paper, paper * lerp(1, pig * 1.25 + .12, .62), in_ * (.50 + .35 * smoothstep(.35, .7, wash))); paper *= 1 - rim_ * .16 * (1 - pig);
                 }
+                if (_BloomStones > 0)      // the meadow of the prologue: washes of earth, moss and gold with blades drawn over them, and leaves under the maples
+                {
+                    float gold = max(smoothstep(.50, .70, Fbm(w * .07 + 63) + (fibre - .5) * .2), smoothstep(36, 15, distance(w, _BloomGrove.zw) + (wash - .5) * 18)), moss = smoothstep(.42, .64, Fbm(w * .085 + 21) + (fibre - .5) * .22) * (1 - gold * .8), grove = smoothstep(40, 12, distance(w, _BloomGrove.xy) + (wash - .5) * 18);
+                    paper *= lerp(1, float3(.88, .79, .65), .35 + .5 * smoothstep(.34, .62, wash)); paper = lerp(paper, paper * float3(.60, .71, .44), moss * .85); paper = lerp(paper, paper * float3(1.02, .80, .38), gold * .85); float blade = smoothstep(.60, .80, Noise(float2(w.x * 7 + Noise(w * 1.3) * 3, w.y * 1.7))); paper *= 1 - .24 * blade * saturate(moss + gold);
+                    float2 cell = floor(w * 1.7), q = frac(w * 1.7) - .5 + (float2(Hash(cell), Hash(cell + 31)) - .5) * .5; float pick = Hash(cell + 9), a = atan2(q.x, q.y) + pick * 6.3, leaf = smoothstep(.03, 0, length(q) - .17 * (.55 + .45 * abs(cos(a * 2.5)))) * step(Hash(cell + 77), .05 + .62 * grove); paper = lerp(paper, float3(.72, .10, .075) * (.75 + .5 * pick), leaf * .92);
+                }
                 float4 land = SAMPLE_TEXTURE2D_LOD(_BloomLand, sampler_BloomLand, w / (_BloomLandHalf * 2) + .5, 0); float shore = land.x + (Fbm(w * .21) - .5) * 4, road = land.y + (Fbm(w * .33 + 5) - .5) * 3.2;
-                if (road < 1.4 && shore > -.5)      // trodden earth: a dry wash with ruts, and a broken line where the brush stopped
+                if (_BloomStones > 0 && road < 1 && shore > -.5)
+                {
+                    float2 s = Stones(w * .85 + 40); float on = smoothstep(.5, -.4, road + (s.y - .5) * 1.6), gap = smoothstep(.05, .13, s.x); float3 stone = _BloomPaper.rgb * (.50 + .22 * s.y + .16 * wash) * float3(.95, .96, 1) * (.88 + .2 * Noise(w * 6)); stone = lerp(stone, stone * float3(.72, .86, .55), smoothstep(.55, .75, blot) * .8);
+                    paper = lerp(paper, lerp(paper * float3(.52, .56, .44), stone, gap) * (1 - .30 * exp(-pow((s.x - .13) * 14, 2))), on);
+                }
+                else if (road < 1.4 && shore > -.5)      // trodden earth: a dry wash with ruts, and a broken line where the brush stopped
                 {
                     float on = smoothstep(.9, -.7, road), rut = smoothstep(.52, .70, Noise(w * float2(1.7, 1.7) + Noise(w * .4) * 3)), pebble = smoothstep(.80, .86, Noise(w * 3.3)); paper = lerp(paper, paper * float3(.83, .765, .68), on * (.72 + .28 * wash)); paper *= 1 - on * (.13 * rut + .16 * pebble); paper *= 1 - .30 * exp(-pow((road - .1) * 2.4, 2)) * smoothstep(.42, .60, Noise(w * .7 + 9));
                 }
@@ -68,8 +94,15 @@ Shader "BloomGame/Ground"
                 col *= 1 - rim * .45;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float sh = smoothstep(.35, .65, sun.shadowAttenuation + (fibre - .5) * .35);
-                col *= lerp(float3(.56, .53, .62), 1, sh);
-                return float4(Aerial(col, i.ws), 1);
+                col = Recolour(col * lerp(float3(.56, .53, .62), 1, sh), i.ws); float through = 0, calm = smoothstep(.1, -1.2, shore) * (.55 + .45 * smoothstep(.35, .65, Noise(float2(w.x * .7, w.y * 5 + _BloomTime * .35)))); col *= 1 - calm * .18; through = calm * .42;
+                if (_BloomVoid.x > 0)      // forgotten ground is still black water with a skin of light around her. Where somebody walked the brush has left paper
+                {
+                    float2 t = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (w - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).rg; float known = Known(i.ws), path = t.r * _BloomVoid.x, ripple = Rings(w) * (1 - known) * (1 - path), streak = smoothstep(.30, .70, Noise(float2(w.x * 1.1, w.y * 7 + _BloomTime * .25)));
+                    float2 her = w - _BloomHero.xz; float hd = length(her), turn = atan2(her.x, her.y); ripple += _BloomLamp.w * (1 - known) * (1 - path) * smoothstep(1.15, .25, hd + (Noise(float2(turn * 2.2, hd * 3)) - .5) * .8) * smoothstep(.36, .60, Noise(float2(turn * 1.4 + 5, hd * 10 - _BloomTime * .5)) + .22 * smoothstep(.9, .1, hd));
+                    if (_BloomLamp.z > 0) { float2 to = _WorldSpaceCameraPos.xz - _BloomLamp.xy; to /= max(length(to), .01); float2 r = w - _BloomLamp.xy; float along = dot(r, to), lat = dot(r, float2(-to.y, to.x)), eye = distance(w, _WorldSpaceCameraPos.xz), band = Noise(float2(lat * .5 + 3, along * 1.5 + _BloomTime * .3)), edge = Noise(float2(lat * 1.3, along * 4 + 9)); ripple += _BloomLamp.z * exp(-pow(lat / (.06 + eye * (.014 + .040 * band * band)), 2)) * smoothstep(-.1, .6, along) * smoothstep(3, 9, eye) * exp(-max(0, along) * .11) * smoothstep(.34, .62, band * .7 + edge * .4) * (1 - known) * (1 - path); }
+                    col = lerp(float3(.0015, .0015, .002), col, max(known * .96, path)); col = lerp(col, col * .35 + _BloomPaper.rgb * .68, path * (1 - known * .45)); col += ripple * float3(.72, .685, .62); through = max(through, (1 - max(known, path)) * (.45 + .45 * streak)); return float4(Drain(col, 0), through);
+                }
+                return float4(Aerial(col, i.ws), through);
             }
             ENDHLSL
         }

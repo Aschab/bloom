@@ -28,6 +28,7 @@ Shader "BloomGame/Sky"
                     c *= lerp(1, float3(.62, .56, .66), _Eclipse * smoothstep(0, .35, d.y + .1)); float ring = exp(-abs(a - .097) * 90), glow = exp(-max(0, a - .097) * 9);
                     c = lerp(c, float3(.03, .02, .035), smoothstep(.0975, .0945, a) * _Eclipse); c += (ring * float3(1, .55, .16) + glow * float3(.30, .10, .04) * step(.095, a)) * _Eclipse;
                 }
+                c = Recolour(c, float3(d.x, 0, d.z) * 130 + float3(0, h * 60, 40)); if (_BloomVoid.x > 0) c = lerp(float3(.0015, .0015, .002), c, max(1 - _BloomVoid.x, smoothstep(0, .25, _BloomVoid.y / 95 - h * .9 + (Fbm(q * 1.3) - .5) * .7 - .35)));
                 c *= .97 + .05 * Noise(i.cs.xy * .6);
                 return float4(Drain(c, 0), 1);
             }

@@ -1,6 +1,7 @@
 {
   "aspect": 1.7778, "strokes": 60, "currents": 4, "drops": 70, "captions": 7, "faithful": 1.35, "plants": [7, 17],
   "compositions": [
+    {"id": "The first stroke", "weight": 100000, "when": ["prologue>0"], "aspect": 2.35, "ground": [0.05, 0.4], "slots": [{"name": "ridge", "x": [0.1, 0.98], "y": [0.42, 0.45], "size": [0.46, 0.6], "layer": 20, "repeat": 3, "chance": 1}, {"name": "moon", "x": [0.4, 0.46], "y": [0.68, 0.72], "size": [0.26, 0.3], "layer": 10}, {"name": "mist", "x": [0.5, 0.5], "y": [0.4, 0.42], "size": [0.14, 0.18], "layer": 34}, {"name": "landmark", "x": [0.17, 0.21], "y": [0.27, 0.3], "size": [0.27, 0.3], "only": "Bridge"}, {"name": "beast", "x": [0.63, 0.66], "y": [0.1, 0.12], "size": [0.54, 0.58], "layer": 62, "only": "Deer"}, {"name": "figure", "x": [-0.27, -0.24], "y": [0.05, 0.07], "size": [0.5, 0.54], "end": true}, {"name": "ending", "x": [-0.62, -0.1], "y": [0.7, 0.84], "size": [0.15, 0.2], "layer": 33, "end": true, "repeat": 2}, {"name": "autumn", "x": [0, 0], "y": [0.5, 0.58], "size": [0.5, 0.58], "layer": 86, "edge": true}, {"name": "seal", "x": [0.978, 0.978], "y": [0.05, 0.05], "size": [0.07, 0.07], "layer": 99}]},
     {"id": "The long valley", "weight": 3, "when": ["chapter>0"], "aspect": 3.1, "ground": [0.05, 0.4], "slots": [
       {"name": "ridge", "x": [0.04, 0.98], "y": [0.42, 0.46], "size": [0.44, 0.6], "layer": 20, "repeat": 5, "chance": 0.9},
       {"name": "landmark", "x": [0.2, 0.26], "y": [0.29, 0.33], "size": [0.31, 0.35], "only": "Temple"},
@@ -90,6 +91,11 @@
     {"id": "Wisteria", "grows": "MPI", "recipe": "Wisteria", "scale": 1.35, "hang": true},
     {"id": "Lotus", "grows": "T", "recipe": "Lotus", "scale": 1.15},
     {"id": "Chrysanthemum", "grows": "YAO", "recipe": "Chrysanthemum", "scale": 1.1},
+    {"id": "Deer", "slot": "beast", "when": ["prologue>0"], "body": true, "tint": "Chosen", "brush": "W", "flip": false},
+    {"id": "Autumn", "slot": "autumn", "shares": "Pine", "tint": "R", "variants": [{"id": "Blossom", "weight": 0}, {"id": "", "weight": 0}, {"id": "Maple", "weight": 1}]},
+    {"id": "Stream", "from": "river", "recipe": "Koi", "shares": "Koi", "scale": 1.2, "max": 1, "body": true},
+    {"id": "Lights", "from": "lanterns", "recipe": "Lanterns", "shares": "Lanterns", "scale": 1.3, "max": 1, "sky": true},
+    {"id": "Grove", "from": "grove", "recipe": "Tree", "shares": "Tree", "tint": "R", "scale": 2.2, "max": 1},
     {"id": "Branch", "slot": "bough"},
     {"id": "Crane", "grows": "W", "recipe": "Crane", "scale": 1.15, "sky": true, "body": true, "close": 18, "tint": "R"}
   ]

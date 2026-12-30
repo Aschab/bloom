@@ -67,6 +67,7 @@ namespace BloomGame.Core
                 case Beat.Fight:
                     if (!(p.Deer.Covered && !p.Deer.Dying)) return Next(b, yaw); var to = To(p.Deer.Pos); if (to.magnitude > 4) { Go(p.Deer.Pos); return f; } f.Move = to.normalized * .2f; if (tick % 24 != 0) return f; if (h.White > 0) f.White = f.R = true; else switch (stroke++ % 3) { case 0: f.R = true; break; case 1: f.Y = true; break; default: f.B = true; break; } return f;
             }
+            if (p.Beat == Beat.Paths) { if (p.Hint == "swing") { f.R = f.Y = f.B = tick % 20 == 0; return f; } if (p.Lines.Count > 0) return f; }      // listens before it walks on
             if (road is 2 or 4 or 6 && p.Knows(road == 2 ? Pigment.B : road == 4 ? Pigment.Y : Pigment.R)) { road++; bend = 0; } if (road is 3 or 5 or 7) { var e = p.Plan.Roads[road][^1]; if (To(new Vector3(e.x, 0, e.y)).magnitude < 3) road = -1; else { Along(road); return f; } }
             foreach (char c in order)
             {

@@ -1,14 +1,14 @@
 Shader "BloomGame/Paper"
 {
     // Tabi. Every facet is a rigid sheet with a matrix of its own; what is folded is decided in PaperView.cs, how the finished form moves is decided here.
-    Properties { [NoScaleOffset] _Paint("Paint", 2D) = "white" {} _Outline("Outline width", Float) = .012 }
+    Properties { [NoScaleOffset] _Paint("Paint", 2D) = "white" {} _Outline("Outline width", Float) = .012 _Mirror("Reflection", Float) = 0 }
     SubShader
     {
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
         HLSLINCLUDE
         #pragma target 4.5
         #include "Common.hlsl"
-        TEXTURE2D(_Paint); SAMPLER(sampler_Paint); float _Outline;
+        TEXTURE2D(_Paint); SAMPLER(sampler_Paint); float _Outline, _Mirror;
         float4 _Facets[144], _Spine[72];
         float4 _Packet;      // where the packet is pressed together, its radius
         float4 _Move;        // form, phase, amount, still allowed to move (1) or folded (0)
@@ -50,6 +50,7 @@ Shader "BloomGame/Paper"
                 for (int q = 0; q < 2; q++) { int i = (j + q) * 3; float4 l = float4(v.pos.xy, v.pos.z - _Body.x * (j + q) / 23, 1); float m = q ? u : 1 - u; w += m * float3(dot(_Spine[i], l), dot(_Spine[i + 1], l), dot(_Spine[i + 2], l)); wn += m * float3(dot(_Spine[i].xyz, v.n), dot(_Spine[i + 1].xyz, v.n), dot(_Spine[i + 2].xyz, v.n)); wh += m * float3(dot(_Spine[i].xyz, v.hull), dot(_Spine[i + 1].xyz, v.hull), dot(_Spine[i + 2].xyz, v.hull)); }
                 o.ws = lerp(o.ws, w, _Body.y); o.n = normalize(lerp(o.n, wn, _Body.y)); o.hull = normalize(lerp(o.hull, wh, _Body.y));
             }
+            if (_Mirror > 0) { o.ws.y = -o.ws.y; o.n.y = -o.n.y; }
             return o;
         }
         float4 _BloomHero;
@@ -74,11 +75,12 @@ Shader "BloomGame/Paper"
             V Vert(Attributes v) { Sheet s = Fetch(v); V o; o.ws = s.ws; o.n = s.n; o.uv = v.uv; o.cs = TransformWorldToHClip(s.ws); return o; }
             float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
-                Open(i.ws); float3 n = normalize(i.n) * (front ? 1 : -1), view = normalize(_WorldSpaceCameraPos - i.ws), paint = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv).rgb;
+                if (_Mirror > 0) front = !front; else Open(i.ws); float3 n = normalize(i.n) * (front ? 1 : -1), view = normalize(_WorldSpaceCameraPos - i.ws), paint = SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv).rgb;
                 float3 base = front ? paint * 1.12 : _BloomSheet.rgb * (.86 + .10 * Noise(i.uv * 60));      // the back of the sheet is bare paper
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws)); float lit = dot(n, sun.direction) * .5 + .5; lit = min(lit, .34 + .66 * sun.shadowAttenuation) + (Fbm(i.ws.xz * 3 + i.ws.y * 3) - .5) * .06;
-                float3 col = base * lerp(float3(.62, .58, .68), 1, smoothstep(.36, .56, lit)); col = lerp(col, col * 1.10 + .03, smoothstep(.76, .84, lit)); col *= .95 + .08 * Noise(i.cs.xy * .55);
+                float3 col = base * lerp(float3(.62, .58, .68), 1, smoothstep(.36, .56, lit)); col = lerp(col, col * 1.10 + .03, smoothstep(.76, .84, lit)); col = Reclothe(col * (.95 + .08 * Noise(i.cs.xy * .55)));
                 float rim = pow(1 - saturate(dot(n, view)), 3); col += _Mood.z * float3(1, .62, .22) * (.20 + .9 * dot(base, float3(.3, .5, .2))) + rim * _Mood.z * float3(1, .7, .3);
+                if (_Mirror > 0) return float4(col * .75 * smoothstep(2.4, .1, -i.ws.y), 1);
                 col = lerp(col, float3(.95, .12, .06), _Mood.w * (.25 + .6 * rim)); return float4(Aerial(col, i.ws, .75), 1);
             }
             ENDHLSL

@@ -13,19 +13,29 @@ namespace BloomGame
         PlayableGraph graph; AnimationMixerPlayable mixer; readonly AnimationClipPlayable[] clips; readonly float[] weight;
         sealed class Ghost { public Mesh[] Meshes; public Matrix4x4[] At; public readonly MaterialPropertyBlock Block = new(); public Color Color; public float Born = -10, Dur; }
         readonly Ghost[] ghosts = new Ghost[10]; readonly Renderer[] body; readonly Material ghostMat; int nextGhost;
-        readonly Material mat, cloth; readonly List<Strand> strands = new(); readonly GameObject halo;
+        readonly Material mat, cloth, ribbon, glass, glassCloth; readonly List<Strand> strands = new(); readonly GameObject halo; readonly List<SkinnedMeshRenderer> twins = new(); Mesh brush; Vector3 tip, up; string acting; float acted;
         float loop, divine, flash, ground, lean, fade; int current = -1; string oneShot; float oneShotT;
         public Vector3 Position => root.position;
         public Transform Brush { get; }
+        /// <summary>Whether she carries her brush, and whether water below her shows her.</summary>
+        public bool Armed = true, Mirror;
+        public Material Skin => mat; public Material Glass => glass;
+        public Vector3 Tip => Armed ? Brush.TransformPoint(tip) : root.position + Vector3.up * 1.1f;
+        /// <summary>From the bristles up the handle.</summary>
+        public Vector3 Shaft => Armed ? Brush.TransformDirection(-up).normalized : Vector3.up;
+        public Vector3 Hand(bool right) => (right ? rightHand : leftHand).position; readonly Transform rightHand, leftHand;
+        /// <summary>Holds a pose of a scene until it is let go with null.</summary>
+        public void Act(string clip) { if (clip == acting) return; acting = clip; acted = 0; }
 
         public HeroView(ArtCatalog a)
         {
             art = a; var go = Object.Instantiate(a.girl); go.name = "Girl"; root = go.transform;
             mat = new Material(a.inkGirl); cloth = new Material(a.inkTwoSided);
             foreach (var r in go.GetComponentsInChildren<Renderer>()) { r.sharedMaterial = mat; if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = true; }
-            mat.SetFloat("_Keep", 1); cloth.SetFloat("_Keep", 1); body = go.GetComponentsInChildren<Renderer>(); ghostMat = new Material(a.inkGirl); ghostMat.SetFloat("_Keep", 1); ghostMat.SetShaderPassEnabled("SRPDefaultUnlit", false); ghostMat.SetShaderPassEnabled("ShadowCaster", false);
+            mat.SetFloat("_Keep", 1); cloth.SetFloat("_Keep", 1); ribbon = new Material(cloth); ribbon.SetFloat("_Keep", 2); glass = Reflect(mat); glassCloth = Reflect(ribbon); body = go.GetComponentsInChildren<Renderer>(); ghostMat = new Material(a.inkGirl); ghostMat.SetFloat("_Keep", 1); ghostMat.SetShaderPassEnabled("SRPDefaultUnlit", false); ghostMat.SetShaderPassEnabled("ShadowCaster", false);
             for (int k = 0; k < ghosts.Length; k++) ghosts[k] = new Ghost { Meshes = System.Array.ConvertAll(body, r => r is SkinnedMeshRenderer ? new Mesh { name = "Ghost" } : r.GetComponent<MeshFilter>().sharedMesh), At = new Matrix4x4[body.Length] };
-            head = Find("Head"); hips = Find("Hips"); Brush = Find("Weapon");
+            head = Find("Head"); hips = Find("Hips"); Brush = Find("Weapon"); rightHand = Find("RightHand"); leftHand = Find("LeftHand");
+            foreach (var r in body) if (r is SkinnedMeshRenderer s) { var t = new GameObject("Reflection").AddComponent<SkinnedMeshRenderer>(); t.transform.SetParent(s.transform, false); t.sharedMesh = s.sharedMesh; t.bones = s.bones; t.rootBone = s.rootBone; t.sharedMaterial = glass; t.updateWhenOffscreen = true; t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; t.enabled = false; twins.Add(t); brush ??= Cut(s); }
             var an = go.GetComponent<Animator>(); if (!an) an = go.AddComponent<Animator>(); an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             graph = PlayableGraph.Create("Girl"); graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             mixer = AnimationMixerPlayable.Create(graph, a.girlClips.Length); clips = new AnimationClipPlayable[a.girlClips.Length]; weight = new float[clips.Length];
@@ -35,7 +45,7 @@ namespace BloomGame
 
             // the bones look along -Z: behind her is +Z here
             var red = new Color(.81f, .20f, .15f); var hair = new Color(.11f, .10f, .125f);
-            foreach (float x in new[] { -.03f, .03f }) strands.Add(new Strand(head, new Vector3(x, .185f, .135f), 12, .115f, .055f, red, .35f, cloth, x * 40));
+            foreach (float x in new[] { -.03f, .03f }) strands.Add(new Strand(head, new Vector3(x, .185f, .135f), 12, .115f, .055f, red, .35f, ribbon, x * 40));
             foreach (float x in new[] { -.03f, 0, .03f }) strands.Add(new Strand(head, new Vector3(x, .20f, .125f), 7, .072f, .085f, hair, 1.1f, cloth, x * 60));
             foreach (float x in new[] { -.05f, .05f }) strands.Add(new Strand(hips, new Vector3(x, .19f, .095f), 6, .09f, .06f, red, .8f, cloth, x * 30));
             halo = new GameObject("Halo", typeof(MeshFilter), typeof(MeshRenderer)); halo.transform.SetParent(head, false); halo.transform.localPosition = new Vector3(0, .16f, .16f);
@@ -78,7 +88,8 @@ namespace BloomGame
                 var c = art.girlClips[index[oneShot]]; oneShotT += dt;
                 if (oneShotT * 30 >= c.count || h.Mode is HeroMode.Strike or HeroMode.Dodge or HeroMode.Surf or HeroMode.Dead || (oneShot == "Land" && v > 3)) oneShot = null;
             }
-            switch (h.Mode)
+            foreach (var t in twins) t.enabled = Mirror; acted += dt; if (acting != null) Play(acting, Mathf.Min(acted, (art.girlClips[index[acting]].count - 1) / 30f), 7);
+            else switch (h.Mode)
             {
                 case HeroMode.Strike:
                     var d = h.Strike; var info = art.girlClips[index[d.clip]]; float t = h.StrikeT, f;
@@ -91,6 +102,7 @@ namespace BloomGame
                 default:
                     if (oneShot != null) Play(oneShot, oneShotT, 25);
                     else if (!h.Grounded) Play("Fall", loop, 8);
+                    else if (!Armed) { if (v > 3.4f) { ground += v * dt / 4.4f; Play("Jog", Mathf.Repeat(ground, 1) * .6667f, 8); } else if (v > .3f) { ground += v * dt / 1.5f; Play("Walk", Mathf.Repeat(ground, 1), 7); } else Play("Calm", loop, 5); }
                     else if (v > 8.6f) { ground += v * dt / 5.4f; Play("Sprint", Mathf.Repeat(ground, 1) * .5f, 9); }
                     else if (v > .6f) { ground += v * dt / 4.2f; Play("Run", Mathf.Repeat(ground, 1) * .6f, 14); }
                     else Play("Idle", loop, 11);
@@ -100,7 +112,7 @@ namespace BloomGame
             for (int k = 0; k < weight.Length; k++) { weight[k] = Mathf.MoveTowards(weight[k], k == current ? 1 : 0, fade * dt); sum += weight[k]; }
             for (int k = 0; k < weight.Length; k++) mixer.SetInputWeight(k, weight[k] / Mathf.Max(sum, .001f));
             var clip = art.girlClips[current]; if (clip.loop) clips[current].SetTime(Mathf.Repeat((float)clips[current].GetTime(), clip.count / 30f));
-            graph.Evaluate();
+            graph.Evaluate(); Brush.localScale = Vector3.one * (Armed ? 1 : 1e-4f);
 
             float turn = Mathf.DeltaAngle(root.eulerAngles.y, h.Yaw); lean = Mathf.Lerp(lean, Mathf.Clamp(-turn * (h.Mode == HeroMode.Surf ? 2.2f : .5f), -26, 26), 1 - Mathf.Exp(-dt * 9));
             float yaw = Mathf.LerpAngle(root.eulerAngles.y, h.Yaw, 1 - Mathf.Exp(-dt * 32));
@@ -109,7 +121,29 @@ namespace BloomGame
             divine = Mathf.MoveTowards(divine, h.IsDivine ? 1 : 0, dt * 2.5f); flash = Mathf.Max(0, flash - dt * 6);
             mat.SetFloat("_Divine", divine); cloth.SetFloat("_Divine", divine); float blank = h.Mercy <= 0 || h.Mode == HeroMode.Dead ? 0 : Mathf.Clamp01(h.Mercy / 10f) * (Store.Settings.flashes ? Mathf.SmoothStep(.12f, .92f, .5f + .5f * Mathf.Sin(loop * 30)) : .6f); var white = new Color(1, 1, 1, Mathf.Max(flash, blank)); mat.SetColor("_Flash", white); cloth.SetColor("_Flash", white);      // after a hit her colours leave and only paper and ink remain
             halo.SetActive(divine > .05f); halo.transform.localScale = Vector3.one * Mathf.SmoothStep(0, 1, divine); halo.transform.rotation = Quaternion.Euler(0, yaw, loop * 18);
-            foreach (var s in strands) s.Update(flat, dt, divine);
+            foreach (var s in strands) s.Update(flat, dt, divine, Mirror ? glassCloth : null);
+        }
+
+        /// <summary>The same material as it looks from under the water: upside down, drawn before the ground, without outline or shadow.</summary>
+        public static Material Reflect(Material m)
+        {
+            var g = new Material(m) { renderQueue = 1970 }; g.SetFloat("_Mirror", 1); g.SetFloat("_Cull", m.HasFloat("_Cull") && m.GetFloat("_Cull") < .5f ? 0 : 1); foreach (var pass in new[] { "SRPDefaultUnlit", "ShadowCaster", "DepthOnly" }) g.SetShaderPassEnabled(pass, false); return g;
+        }
+
+        /// <summary>Takes the brush alone out of the model, as it lies in the bone that carries it.</summary>
+        Mesh Cut(SkinnedMeshRenderer s)
+        {
+            int bone = System.Array.IndexOf(s.bones, Brush); if (bone < 0) return null; var w = s.sharedMesh.boneWeights; var tris = s.sharedMesh.triangles; var keep = new List<int>(); var move = s.sharedMesh.bindposes[bone]; for (int k = 0; k < tris.Length; k += 3) if (On(tris[k]) && On(tris[k + 1]) && On(tris[k + 2])) { keep.Add(tris[k]); keep.Add(tris[k + 1]); keep.Add(tris[k + 2]); }
+            if (keep.Count == 0) return null; bool On(int i) => w[i].boneIndex0 == bone && w[i].weight0 > .9f; var v = s.sharedMesh.vertices; var n = s.sharedMesh.normals; var c = s.sharedMesh.colors; var u = s.sharedMesh.uv; var map = new Dictionary<int, int>(); var nv = new List<Vector3>(); var nn = new List<Vector3>(); var nc = new List<Color>(); var nu = new List<Vector2>();
+            for (int k = 0; k < keep.Count; k++) { int i = keep[k]; if (!map.TryGetValue(i, out int j)) { map[i] = j = nv.Count; nv.Add(move.MultiplyPoint3x4(v[i])); nn.Add(move.MultiplyVector(n[i]).normalized); nc.Add(c[i]); nu.Add(u[i]); } keep[k] = j; }
+            var m = new Mesh { name = "Brush alone" }; m.SetVertices(nv); m.SetNormals(nn); m.SetColors(nc); m.SetUVs(0, nu); m.SetTriangles(keep, 0); m.RecalculateBounds(); var b = m.bounds; var e = b.extents; int axis = e.x > e.y && e.x > e.z ? 0 : e.y > e.z ? 1 : 2; tip = Vector3.zero; tip[axis] = Mathf.Abs(b.max[axis]) > Mathf.Abs(b.min[axis]) ? b.max[axis] : b.min[axis]; up = tip.normalized; return m;
+        }
+
+        /// <summary>Her brush without her, bristles down in the water at this place.</summary>
+        public void Stand(Vector3 at, float turn)
+        {
+            float size = Brush.parent ? Brush.parent.lossyScale.x : 1; var m = Matrix4x4.TRS(at, Quaternion.Euler(0, turn, 0) * Quaternion.FromToRotation(up, Vector3.down), Vector3.one * size) * Matrix4x4.Translate(-tip); var where = new Bounds(at + Vector3.up, Vector3.one * 6);
+            Graphics.RenderMesh(new RenderParams(mat) { worldBounds = where, receiveShadows = true, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On }, brush, 0, m); if (Mirror) Graphics.RenderMesh(new RenderParams(glass) { worldBounds = where }, brush, 0, m);
         }
 
         static Mesh Halo()
@@ -137,7 +171,7 @@ namespace BloomGame
 
         public void Dispose() => Object.Destroy(mesh);
 
-        public void Update(Vector3 vel, float dt, float divine)
+        public void Update(Vector3 vel, float dt, float divine, Material below = null)
         {
             var a = anchor.TransformPoint(offset); time += dt;
             if (!init || (a - p[0]).magnitude > 3) { init = true; for (int k = 0; k < p.Length; k++) p[k] = q[k] = a + anchor.forward * (k * seg * .5f) + Vector3.down * (k * seg * .6f); }
@@ -160,7 +194,7 @@ namespace BloomGame
                 verts[k * 2] = p[k] - side * w; verts[k * 2 + 1] = p[k] + side * w;
             }
             mesh.vertices = verts; mesh.RecalculateNormals(); mesh.bounds = new Bounds(a, Vector3.one * 8);
-            Graphics.RenderMesh(new RenderParams(mat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = mesh.bounds }, mesh, 0, Matrix4x4.identity);
+            Graphics.RenderMesh(new RenderParams(mat) { shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On, receiveShadows = true, worldBounds = mesh.bounds }, mesh, 0, Matrix4x4.identity); if (below) Graphics.RenderMesh(new RenderParams(below) { worldBounds = mesh.bounds }, mesh, 0, Matrix4x4.identity);
         }
     }
 }

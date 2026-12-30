@@ -16,12 +16,12 @@ namespace BloomGame
     /// <summary>Everything the game draws or plays, collected by the art baker (menu Bloom/Rebuild).</summary>
     public sealed class ArtCatalog : ScriptableObject
     {
-        public GameObject girl;
+        public GameObject girl, deer;
         public ClipInfo[] girlClips;
         public CrowdModel[] crowd;
         public NamedMesh[] props;
         public PaperForm[] tabi;
-        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock;
+        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, backdrop, light;
         public Texture2D uiBlob, uiBar, uiRing;
         public SoundGroup[] sounds; public AudioClip[] stems;
         public PaintImage[] paintings;

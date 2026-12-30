@@ -11,7 +11,8 @@ Shader "BloomGame/Ink"
         _Divine("Goddess", Range(0,1)) = 0
         _BoneCount("Bones", Float) = 1
         _Sway("Sway", Float) = 0
-        _Keep("Keeps its colour", Range(0,1)) = 0
+        _Keep("Keeps its colour (2: whatever she has lost)", Range(0,2)) = 0
+        _Mirror("Reflection", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         [KeywordEnum(None, Crowd, Flora)] _Mode("Mode", Float) = 0
     }
@@ -26,7 +27,7 @@ Shader "BloomGame/Ink"
         void Dissolve(float amount, float3 ws)
         {
             #if !defined(_CROWD) && !defined(_FLORA)
-            if (_BloomHero.w > 0)      // roofs, trees and giants open up when they stand between the camera and the girl
+            if (_BloomHero.w > 0 && _Mirror <= 0)      // roofs, trees and giants open up when they stand between the camera and the girl
             {
                 float3 to = _BloomHero.xyz - _WorldSpaceCameraPos, at = ws - _WorldSpaceCameraPos; float len = length(to); to /= len; float along = dot(at, to);
                 bool before = along < len - 1.3 - 4 * (_BloomHero.w - 1);
@@ -34,6 +35,7 @@ Shader "BloomGame/Ink"
                 if (before) amount = max(amount, .95 * (1 - smoothstep(3.5, 6.5, length(at))));
             }
             #endif
+            if (_BloomVoid.x > 0 && _Keep < .5 && _Mirror <= 0) clip(Known(ws) - .02);      // what is forgotten is not even a shadow
             if (amount > 0) clip(Fbm(ws.xz * 5 + ws.y * 6) - amount * .9);
         }
         ENDHLSL
@@ -75,13 +77,17 @@ Shader "BloomGame/Ink"
                 float3 col = base * lerp(float3(.44, .41, .52), 1, smoothstep(.45, .53, lit));
                 col = lerp(col, col * 1.12 + .035, smoothstep(.80, .86, lit));
                 col *= .93 + .14 * Noise(i.cs.xy * .55);
+                #if !defined(_CROWD)
+                if (_Keep < .5) col = Recolour(col, i.ws); else if (_Keep < 1.5) col = Reclothe(col);
+                #endif
                 float rim = pow(1 - saturate(dot(n, view)), 3);
                 col += _Divine * rim * float3(1, .66, .20) * 1.3;
                 col = lerp(col, float3(.95, .09, .04), i.mood.x * (.16 + .75 * rim + .10 * sin(_BloomTime * 22) * step(.7, i.mood.x)));
                 float3 flash = i.fx.z > .5 ? _BloomPigments[(uint)i.fx.z].rgb : _Flash.rgb;
                 col = lerp(col, lerp(flash, 1, .35), saturate(i.fx.x));
                 if (i.fx.y > 0) col = lerp(col, flash, saturate(i.fx.y * 2.5));
-                return float4(Aerial(col, i.ws, max(_Keep, max(i.mood.x > 0, i.mood.z > 0))), 1);
+                if (_Mirror > 0) return float4(col * .75 * smoothstep(2.4, .1, -i.ws.y), 1);
+                return float4(Aerial(col, i.ws, max(saturate(_Keep), max(i.mood.x > 0, i.mood.z > 0))), 1);
             }
             ENDHLSL
         }
@@ -98,7 +104,7 @@ Shader "BloomGame/Ink"
                 float w = _Outline * p.outline * clamp(d * .13, .6, 3.2) * (1 + _Divine * 1.4) * (1 + 2.6 * p.mood.x) * (.65 + .7 * Noise(p.ws.xy * 3 + p.ws.z));
                 o.ws = p.ws + normalize(p.n) * w; o.fx = float3(p.fx.y, _Divine, p.mood.x); o.cs = TransformWorldToHClip(o.ws); return o;
             }
-            float4 Frag(V i) : SV_Target { Dissolve(i.fx.x, i.ws); return float4(Aerial(lerp(lerp(_BloomInk.rgb, float3(.72, .42, .06), i.fx.y), lerp(float3(.90, .05, .03), float3(1, .72, .30), smoothstep(.80, 1, i.fx.z)), saturate(i.fx.z * 3)), i.ws, max(_Keep, i.fx.z > 0)), 1); }
+            float4 Frag(V i) : SV_Target { Dissolve(i.fx.x, i.ws); return float4(Aerial(lerp(lerp(_BloomInk.rgb, float3(.72, .42, .06), i.fx.y), lerp(float3(.90, .05, .03), float3(1, .72, .30), smoothstep(.80, 1, i.fx.z)), saturate(i.fx.z * 3)), i.ws, max(saturate(_Keep), i.fx.z > 0)), 1); }
             ENDHLSL
         }
         Pass

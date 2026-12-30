@@ -1,0 +1,12 @@
+{
+ "fps": 30,
+ "clips": [
+  {
+   "name": "Idle",
+   "start": 0,
+   "end": 5,
+   "loop": true,
+   "marks": []
+  }
+ ]
+}

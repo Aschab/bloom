@@ -17,11 +17,13 @@ namespace BloomGame
     public sealed class PaperView
     {
         const int Max = 48; const float Radius = .27f; public static readonly Vector3 Centre = new(0, .55f, 0);
-        readonly PaperForm[] forms; readonly Material[] mat; readonly MaterialPropertyBlock block = new(); readonly Vector4[] rows = new Vector4[Max * 3], still = new Vector4[72]; readonly Matrix4x4[] at = new Matrix4x4[Max]; readonly int[][] order; readonly Mesh sheet; readonly Material blank;
+        readonly PaperForm[] forms; readonly Material[] mat; readonly MaterialPropertyBlock block = new(); readonly Vector4[] rows = new Vector4[Max * 3], still = new Vector4[72]; readonly Matrix4x4[] at = new Matrix4x4[Max]; readonly int[][] order; readonly Mesh sheet; readonly Material blank; readonly Material[] glass;
+        /// <summary>Whether water below shows him.</summary>
+        public bool Mirror;
 
         public PaperView(ArtCatalog a)
         {
-            forms = a.tabi; mat = Array.ConvertAll(forms, f => { var m = new Material(a.paper); m.SetTexture("_Paint", f.paint); return m; }); blank = new Material(a.inkTwoSided); blank.SetFloat("_Outline", .008f); blank.SetFloat("_Keep", .75f); blank.SetColor("_Flash", new Color(.97f, .93f, .82f, .62f)); sheet = Diamond();
+            forms = a.tabi; mat = Array.ConvertAll(forms, f => { var m = new Material(a.paper); m.SetTexture("_Paint", f.paint); return m; }); blank = new Material(a.inkTwoSided); blank.SetFloat("_Outline", .008f); blank.SetFloat("_Keep", .75f); blank.SetColor("_Flash", new Color(.97f, .93f, .82f, .62f)); sheet = Diamond(); glass = Array.ConvertAll(mat, HeroView.Reflect);
             order = Array.ConvertAll(forms, f => { var o = new int[f.facets.Length]; for (int k = 0; k < o.Length; k++) o[k] = k; Array.Sort(o, (x, y) => f.facets[x].depth.CompareTo(f.facets[y].depth)); return o; });
         }
 
@@ -43,7 +45,7 @@ namespace BloomGame
             for (int k = 0; k < n; k++) { rows[k * 3] = at[k].GetRow(0); rows[k * 3 + 1] = at[k].GetRow(1); rows[k * 3 + 2] = at[k].GetRow(2); }
             float free = Mathf.Clamp01(1 - p.Fold * 2.2f); block.Clear(); block.SetVectorArray("_Facets", rows); block.SetVectorArray("_Spine", p.Spine ?? still); block.SetVector("_Body", new Vector4(p.Length, p.Spine != null ? free : 0, 0, 0));
             block.SetVector("_Packet", new Vector4(middle.x, middle.y, middle.z, Radius / p.Scale)); block.SetVector("_Move", new Vector4(id, p.Phase, p.Amount, free)); block.SetVector("_Mood", new Vector4(press, p.Look, p.Glow, p.Alarm));
-            var world = Matrix4x4.TRS(p.Pos, p.Turn, Vector3.one * p.Scale); var bounds = new Bounds(p.Pos, Vector3.one * 14); Graphics.RenderMesh(new RenderParams(mat[id]) { matProps = block, camera = only, layer = layer, worldBounds = bounds, receiveShadows = true, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On }, f.mesh, 0, world);
+            var world = Matrix4x4.TRS(p.Pos, p.Turn, Vector3.one * p.Scale); var bounds = new Bounds(p.Pos, Vector3.one * 14); Graphics.RenderMesh(new RenderParams(mat[id]) { matProps = block, camera = only, layer = layer, worldBounds = bounds, receiveShadows = true, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On }, f.mesh, 0, world); if (Mirror) Graphics.RenderMesh(new RenderParams(glass[id]) { matProps = block, camera = only, layer = layer, worldBounds = bounds }, f.mesh, 0, world);
             if (press > .05f) Graphics.RenderMesh(new RenderParams(blank) { camera = only, layer = layer, worldBounds = bounds, receiveShadows = true }, sheet, 0, Matrix4x4.TRS(p.Pos, p.Turn, Vector3.one) * Matrix4x4.TRS(Centre, Quaternion.identity, Vector3.one * (Radius * 1.04f * press)));
         }
 

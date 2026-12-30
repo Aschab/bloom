@@ -563,3 +563,52 @@ tip.title.wolf.heart,Its open heart,hint
 tip.wolf.heart,"Its heart is open! Red, yellow and blue together fill it with white.",hint
 learn.go,Go on,lesson
 goddess.gifts,All colours at once   ·   Foes heal you   ·   Nothing stops you,hud
+title.prologue,The first stroke,title
+settings.text,Text speed,settings
+pause.scene,Skip this scene,pause
+pause.prologue,Skip the prologue,pause
+gallery.first,The First Stroke,gallery
+name.deer,The Forgotten,Name of the deer in its shell
+memory.deer,It remembered what it could be,Caption in the timelapse
+intro.tree.01,Do you remember?,Tabi in the prologue
+intro.tree.02,Ah… I see.,Tabi in the prologue
+intro.tree.03,That's alright.,Tabi in the prologue
+intro.tree.04,We have all the time in the world.,Tabi in the prologue
+intro.tree.05,Shall we find your brush?,Tabi in the prologue
+intro.follow.01,There you are.,Tabi in the prologue
+intro.follow.02,I knew you hadn't forgotten everything.,Tabi in the prologue
+intro.brush.01,"It waited for you, too.",Tabi in the prologue
+intro.brush.02,Hmm.,Tabi in the prologue
+intro.brush.03,Something is missing.,Tabi in the prologue
+intro.brush.04,"All of it, apparently.",Tabi in the prologue
+intro.blue.01,Water remembers every shape it has ever been.,Tabi in the prologue
+intro.blue.02,See? Your hands remember.,Tabi in the prologue
+intro.yellow.01,Be still for a moment.,Tabi in the prologue
+intro.yellow.02,Even the smallest light can wake another.,Tabi in the prologue
+intro.red.01,This one was always your favourite.,Tabi in the prologue
+intro.red.02,There it is.,Tabi in the prologue
+intro.red.03,That ridiculous strength of yours.,Tabi in the prologue
+intro.deer.01,"There were thousands of them, once.",Tabi in the prologue
+intro.deer.02,Each one different.,Tabi in the prologue
+intro.deer.03,Each one beautiful.,Tabi in the prologue
+intro.deer.04,"Somewhere along the way, they forgot.",Tabi in the prologue
+intro.deer.05,They've forgotten that they can be anything else.,Tabi in the prologue
+intro.deer.06,Will you remind them?,Tabi in the prologue
+intro.restore.01,"Welcome back, little one.",Tabi in the prologue
+intro.hint.move,Walk,Quiet hint in the prologue
+intro.hint.take,Take the brush,Quiet hint in the prologue
+intro.hint.swing,Swing it,Quiet hint in the prologue
+intro.hint.still,Stand still,Quiet hint in the prologue
+intro.hint.blue,Paint a stream over the gap,Quiet hint in the prologue
+intro.hint.surf,Hold to ride the stream,Quiet hint in the prologue
+intro.hint.yellow,Light all three lanterns,Quiet hint in the prologue
+intro.hint.hold,Hold for a heavy stroke,Quiet hint in the prologue
+intro.hint.mix,Two colours in a row mix,Quiet hint in the prologue
+intro.hint.dodge,Dodge at the last moment,Quiet hint in the prologue
+intro.hint.black,Your brush drank its shadow. Strike!,Quiet hint in the prologue
+intro.hint.three,Red yellow and blue in one phrase become white,Quiet hint in the prologue
+intro.hint.white,Hold white and strike,Quiet hint in the prologue
+intro.hint.final,Which colour shall it wear?,Quiet hint in the prologue
+memory.river,The river remembered,Caption in the timelapse
+memory.lanterns,One light woke another,Caption in the timelapse
+memory.grove,The maples burned again,Caption in the timelapse

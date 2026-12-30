@@ -37,7 +37,7 @@ namespace BloomGame.Core
             float w = r.Value * from.Sum(weight); foreach (var x in from) if ((w -= weight(x)) <= 0) return x; return from.Count > 0 ? from[^1] : default;
         }
 
-        Pigment Resolve(string tint) => tint switch { "" => Pigment.None, "Main" => rank[0], "Second" => rank[1], "Third" => rank[2], _ => Pigments.Parse(tint) };
+        Pigment Resolve(string tint) => tint switch { "" => Pigment.None, "Main" => rank[0], "Second" => rank[1], "Third" => rank[2], "Chosen" => log.Deeds.Where(d => d.Name == "deer").Select(d => d.Pigment).Append(rank[0]).First(), _ => Pigments.Parse(tint) };
         /// <summary>Numbers in the kit are meant for a 16:9 sheet; a longer scroll takes more.</summary>
         int Scaled(int n) => Mathf.CeilToInt(n * end / Usual - .01f);
 
@@ -161,7 +161,7 @@ namespace BloomGame.Core
 
         int Final => log.Deeds.Where(d => d.Name == "falls").Select(d => d.Tick).DefaultIfEmpty(-1).Max();
         readonly List<(float worth, Caption c)> notes = new();
-        void Note(Deed d, Rect area) => notes.Add((d.Name switch { "wolf" or "serpent" or "general" => 1000, "goddess" => 90, "well" => 80, "oni" => 40, _ => 20 } + d.Size, new Caption { key = "memory." + d.Name, count = d.Size, seconds = d.Tick / 60f, at = When(d.Tick), pos = new Vector2(area.center.x, area.yMax) }));
+        void Note(Deed d, Rect area) => notes.Add((d.Name switch { "wolf" or "serpent" or "general" => 1000, "goddess" => 90, "well" or "river" or "lanterns" or "grove" => 80, "oni" => 40, _ => 20 } + d.Size, new Caption { key = "memory." + d.Name, count = d.Size, seconds = d.Tick / 60f, at = When(d.Tick), pos = new Vector2(area.center.x, area.yMax) }));
 
         /// <summary>The best moments, far enough apart in the timelapse to be read.</summary>
         void Captions()

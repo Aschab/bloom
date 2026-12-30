@@ -7,6 +7,7 @@ for k in Ashigaru Parasol Tengu Oni General; do bl $k soldiers.py -- --kind $k; 
 for k in Serpent Wolf; do bl $k bosses.py -- --kind $k; done
 for k in Blot Drummer Kappa Toad ShadowWolf Chochin; do bl $k minions.py -- --kind $k; done
 bl props props.py --
+bl deer deer.py --
 for k in Crane Fox Tree Koi Lantern Butterfly Lotus Dragon; do bl tabi$k tabi.py -- $k; done
 bl textures textures.py --
 wait; grep -hE 'EXPORTED|TEXTURES|Error|Traceback|line [0-9]+, in' "$L"/*.log

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace BloomGame
 {
-    [Serializable] public sealed class Settings { public float sound = .9f, music = .6f, shake = 1, look = 1; public bool flashes = true, rumble = true, hints = true, teach = true, invert; }
+    [Serializable] public sealed class Settings { public float sound = .9f, music = .6f, shake = 1, look = 1, text = 1; public bool flashes = true, rumble = true, hints = true, teach = true, invert; }
 
     /// <summary>A run in progress, written after every cleared place. Cleared belongs to the current chapter. Reward: a place whose cards are still to be chosen.</summary>
     [Serializable] public sealed class RunSave { public uint seed; public int chapter; public float hp = 1e9f, seconds; public int white, kills, best; public List<string> cards = new(), cleared = new(); public string chronicle = "", reward = ""; }

@@ -205,6 +205,7 @@ def srgb(hexs, a=1.0):
 class Mesh:
     """Vertex-coloured mesh. Alpha stores outline width (0 none, 1 full)."""
     def __init__(self, scale=1.0): self.v, self.f, self.c, self.w, self.s = [], [], [], [], scale
+    solid = False
     def vert(self, p, col, w):
         self.v.append(B(p) * self.s); self.c.append(col); self.w.append({w: 1.0} if isinstance(w, str) else w)
         return len(self.v) - 1
@@ -271,7 +272,15 @@ class Mesh:
         me = bpy.data.meshes.new(name)
         me.from_pydata(self.v, [], self.f); me.validate()
         import bmesh
-        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+        bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if self.solid:      # lumps that are not quite closed: each must face away from its own middle
+            left = set(bm.faces)
+            while left:
+                part, todo = [], [left.pop()]
+                while todo: f = todo.pop(); part.append(f); more = {g for e in f.edges for g in e.link_faces if g in left}; left -= more; todo += more
+                mid = sum((f.calc_center_median() for f in part), Vector()) / len(part)
+                if sum(f.normal.dot(f.calc_center_median() - mid) * f.calc_area() for f in part) < 0: bmesh.ops.reverse_faces(bm, faces=part)
+        bm.to_mesh(me); bm.free()
         me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
         ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
         for loop in me.loops: ca.data[loop.index].color_srgb = self.c[loop.vertex_index]

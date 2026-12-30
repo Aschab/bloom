@@ -123,10 +123,14 @@ namespace BloomGame
     public sealed class Veil
     {
         readonly Ui ui = new("Veil", 9); readonly Image sheet; Action mid; float t; bool closing;
-        public bool Busy => mid != null || t > .35f;
+        public bool Busy => mid != null || t > .35f && hold > 0 || t > .35f && tone == Look.Paper;
         public Veil() { sheet = ui.Img(null, new Vector2(.5f, .5f), Vector2.zero, new Vector2(4000, 4000), Look.Paper); t = 1; }
-        public void CaptureWith(Camera c) => ui.CaptureWith(c);
+        public void CaptureWith(Camera c) => ui.CaptureWith(c); Color tone = Look.Paper; float hold;
+        /// <summary>The next cover has this colour. It goes back to paper when it has lifted.</summary>
+        public void Tone(Color c) => tone = c;
+        /// <summary>Covers everything now and stays for a while.</summary>
+        public void Hold(Color c, float seconds) { tone = c; t = 1; hold = seconds; }
         public void Through(Action a) { if (mid != null) return; mid = a; closing = true; }
-        public void Update(float dt) { if (closing) { t = Mathf.MoveTowards(t, 1, dt * 3); if (t >= 1) { closing = false; var a = mid; mid = null; a(); } } else t = Mathf.MoveTowards(t, 0, dt * 1.8f); sheet.enabled = t > 0; sheet.color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, Mathf.SmoothStep(0, 1, t)); }
+        public void Update(float dt) { if (closing) { t = Mathf.MoveTowards(t, 1, dt * 3); if (t >= 1) { closing = false; var a = mid; mid = null; a(); } } else if ((hold -= dt) <= 0) t = Mathf.MoveTowards(t, 0, dt * (tone == Look.Paper ? 1.8f : .7f)); sheet.enabled = t > 0; sheet.color = new Color(tone.r, tone.g, tone.b, Mathf.SmoothStep(0, 1, t)); if (t <= 0 && !closing) tone = Look.Paper; }
     }
 }

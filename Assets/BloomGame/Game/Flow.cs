@@ -9,18 +9,18 @@ namespace BloomGame
     /// <summary>Moves between title, chapter and free fights, and keeps the run saved.</summary>
     public sealed partial class Game
     {
-        enum Mode { Title, Chapter, Free }
+        enum Mode { Title, Chapter, Free, Prologue }
         Mode mode; RunSave run; float introT, rewardT, endT; Action afterPainting; float banked;
 
         static Row Do(string key, Action go) => new() { Label = () => Loc.Get(key), Go = go };
         static Row Toggle(string key, Func<bool> get, Action<bool> set) => new() { Label = () => Loc.Get(key), Value = () => Loc.Get(get() ? "common.on" : "common.off"), Adjust = _ => { set(!get()); Store.SaveSettings(); } };
         static Row Slide(string key, Func<float> get, Action<float> set, float max = 1) => new() { Label = () => Loc.Get(key), Value = () => $"{get() * 100:0}%", Adjust = d => { set(Mathf.Clamp(Mathf.Round((get() + d * .1f) * 10) / 10, 0, max)); Store.SaveSettings(); } };
 
-        Plan Place(int at, uint s) => plan is { } p && p.Def.Index == at && p.Seed == s ? p : new Plan(world.chapters[at], s, rules);
+        Plan Place(int at, uint s) => plan is { } p && p.Def.Index == at && p.Seed == s ? p : new Plan(world[at], s, rules);
 
         void Fresh(Mode m, uint s, Plan at = null)
         {
-            Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); at ??= Place(0, 7); if (use != data || at != plan) { data = use; plan = at; recorder = new Recorder(data, plan); valley.Build(plan); strokes.Cover(plan.Def); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; plan.Shape(battle); battle.Hero.Pos = new Vector3(plan.Def.startX, 0, plan.Def.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
+            Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); at ??= Place(0, 7); if (use != data || at != plan) { data = use; plan = at; recorder = new Recorder(data, plan); valley.Build(plan); strokes.Cover(plan.Def); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; plan.Shape(battle); battle.Hero.Pos = new Vector3(plan.Def.startX, 0, plan.Def.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; story = null; voids.Off(); scene.Reset(null); deer.Reset(); ink.Clear(); caption.Clear(); hero.Armed = true; hero.Act(null); hud.Dress(true, 7, true); strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
             focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = rewardT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f); tabi.Reset();
         }
 
@@ -33,7 +33,7 @@ namespace BloomGame
         {
             Fresh(Mode.Title, 5); battle.Hero.Pos = from = new Vector3(2.5f, 0, -67); battle.Peaceful = true; battle.SpawnBlock(new Vector3(0, 0, -26), 180, "Ashigaru 150", 1, true, 15); rig.Cut(battle.Hero.Pos + new Vector3(-2.6f, 1.9f, 3), 4, 5, 8.5f); var saved = Store.Run; var p = new Page { Title = Loc.Get("title.game"), Bare = true };
             if (saved != null) p.Rows.Add(Do("title.continue", () => veil.Through(() => Chapter_(saved))));
-            p.Rows.Add(Do("title.new", () => { if (saved != null) Again(); else Begin(); })); p.Rows.Add(Do("wheel.title", () => Wheel(null))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
+            p.Rows.Add(Do("title.new", () => { if (saved != null) Again(); else Begin(); })); p.Rows.Add(Do("wheel.title", () => Wheel(null))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("title.prologue", () => { veil.Tone(Color.black); veil.Through(() => Dream(true)); })); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
         }
 
         void Again() => screens.Push(new Page { Title = Loc.Get("new.title"), Text = Loc.Get("new.text"), Back = screens.Pop, Rows = { Do("new.no", screens.Pop), Do("new.yes", Begin) } });
@@ -44,7 +44,7 @@ namespace BloomGame
         {
             var s = Store.Settings; screens.Push(new Page
             {
-                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.hints", () => s.hints, v => s.hints = v), Toggle("settings.teach", () => s.teach, v => { s.teach = v; if (v) { Store.Profile.known.Clear(); Store.SaveProfile(); } }), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Do("common.back", screens.Pop) }
+                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.text", () => s.text, v => s.text = Mathf.Max(.5f, v), 2), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.hints", () => s.hints, v => s.hints = v), Toggle("settings.teach", () => s.teach, v => { s.teach = v; if (v) { Store.Profile.known.Clear(); Store.SaveProfile(); } }), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Do("common.back", screens.Pop) }
             });
         }
 
@@ -53,7 +53,8 @@ namespace BloomGame
         void Pause()
         {
             var p = new Page { Title = Loc.Get("pause.title"), Text = chapter is { Finished: false } ? $"{Loc.Get("chapter." + plan.Def.id)}\n{Hud.Aim(chapter)}   {Hud.Clue(chapter)}" : "", Back = screens.Pop, Rows = { Do("pause.resume", screens.Pop) } }; if (teacher is { } t && (t.Now != null || t.Tip != null)) p.Rows.Add(Do("pause.skip", () => { screens.Pop(); t.Skip(); })); if (mode == Mode.Free) p.Rows.Add(Do("pause.finish", () => { screens.Clear(); FinishFree(); }));
-            if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("report.save", Complain)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
+            if (story != null) { if (story.Busy) p.Rows.Add(Do("pause.scene", () => { screens.Pop(); SkipScene(); })); p.Rows.Add(Do("pause.prologue", () => { screens.Clear(); Leave(); })); }
+            if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); if (story == null) p.Rows.Add(Do("report.save", Complain)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
         }
 
         // ------------------------------------------------------------ modes
@@ -104,15 +105,15 @@ namespace BloomGame
         /// <summary>A side quest is finished: the banner turns into ink, or the tree wakes.</summary>
         void Blossomed(Site s)
         {
-            bool tree = s.Def.kind == "tree"; var top = s.Pos + Vector3.up * (tree ? 4 : 6.5f); hud.Banner(tree ? "banner.tree" : "banner.flag", Look.Of(s.Pigment)); sfx.Play(tree ? "flow" : "blast"); sfx.Play("ascend", .5f); rig.Kick(1); rig.Shake(.3f); fx.Petals(top, 3.5f, s.Pigment, 110); fx.Splash(top, Vector3.up, s.Pigment, 50, 1.8f); flock.Butterflies(top, s.Pigment, 14, clock); flock.Gifts(top, 12, clock, s.Pigment); strokes.Blot(s.Pos, Look.Of(s.Pigment), 6, .8f);
+            bool tree = s.Def.kind == "tree"; var top = s.Pos + Vector3.up * (tree ? 4 : 6.5f); hud.Banner(tree ? "banner.tree" : "banner.flag", Look.Of(s.Pigment)); sfx.Play(tree ? "flow" : "blast"); sfx.Play("ascend", .5f); rig.Kick(1); rig.Shake(.3f); fx.Petals(top, 3.5f, s.Pigment, 110); fx.Splash(top, Vector3.up, s.Pigment, 50, 1.8f); flock.Butterflies(top, s.Pigment, 14, clock); ink.Fly(top, 14, clock, s.Pigment, .11f, 1.1f, 1.2f, 1, 1.4f); strokes.Blot(s.Pos, Look.Of(s.Pigment), 6, .8f);
         }
 
         /// <summary>Something hidden was found: ink out of a jar, rest at a shrine, a card in a scroll.</summary>
         void Found(Site s)
         {
             var at = s.Pos + Vector3.up; log.Count("finds"); rig.Kick(.5f); hud.Note(Loc.Get("find." + s.Def.kind));
-            if (s.Def.kind == "jar") { sfx.Play("jar"); sfx.Play("splat"); fx.Splash(at, Vector3.up, Pigment.K, 70, 1.6f); flock.Gifts(at, 14, clock, Pigment.K); strokes.Blot(s.Pos, Look.Ink, 3.4f, .9f); for (int k = 0; k < 7; k++) strokes.Blot(s.Pos + Hero.Dir(k * 51) * rng.Range(2.4f, 4.6f), Look.Ink, rng.Range(.4f, 1.1f)); return; }
-            sfx.Play("find"); fx.Petals(at, 1.6f, Pigment.W, 50); flock.Butterflies(at, s.Def.kind == "shrine" ? Pigment.W : Pigment.Y, 9, clock); if (s.Def.kind == "shrine") { hud.Mend(); hero.Flash(.6f); flock.Gifts(at, 12, clock); }
+            if (s.Def.kind == "jar") { sfx.Play("jar"); sfx.Play("splat"); fx.Splash(at, Vector3.up, Pigment.K, 70, 1.6f); ink.Fly(at, 16, clock, Pigment.K, .11f, 1, 1.1f, .8f, .5f); strokes.Blot(s.Pos, Look.Ink, 3.4f, .9f); for (int k = 0; k < 7; k++) strokes.Blot(s.Pos + Hero.Dir(k * 51) * rng.Range(2.4f, 4.6f), Look.Ink, rng.Range(.4f, 1.1f)); return; }
+            sfx.Play("find"); fx.Petals(at, 1.6f, Pigment.W, 50); flock.Butterflies(at, s.Def.kind == "shrine" ? Pigment.W : Pigment.Y, 9, clock); if (s.Def.kind == "shrine") { hud.Mend(); hero.Flash(.6f); ink.Fly(at, 12, clock); }
         }
 
         bool Last => plan.Def.Index == world.chapters.Length - 1;
@@ -143,11 +144,11 @@ namespace BloomGame
         string Stats() => $"{Loc.Get("done.time")}  <b>{(int)run.seconds / 60}:{(int)run.seconds % 60:00}</b>\n{Loc.Get("done.ko")}  <b>{battle.Kills}</b>\n{Loc.Get("done.best")}  <b>{run.best}</b>\n{Loc.Get("done.cards")}  <b>{string.Join(", ", battle.Build.Taken.Select(c => Describe(c).Item3))}</b>";
 
         // ------------------------------------------------------------ painting
-        void Show(Action after) { afterPainting = after; painting.Show(log, run != null && mode == Mode.Chapter ? run.seed : seed, Loc.Get(mode == Mode.Free ? "gallery.free" : chapter is { Finished: true } ? "gallery.valley" : "gallery.unfinished")); hud.Show(false); }
+        void Show(Action after) { afterPainting = after; painting.Show(log, run != null && mode == Mode.Chapter ? run.seed : seed, Loc.Get(mode == Mode.Prologue ? "gallery.first" : mode == Mode.Free ? "gallery.free" : chapter is { Finished: true } ? "gallery.valley" : "gallery.unfinished")); hud.Show(false); }
 
         void Paint(float dt)
         {
-            painting.Update(controls, dt); bool fresh = painting.Again && controls.Fresh.WasPressedThisFrame(); if (!fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
+            caption.Title(ending && mode == Mode.Prologue && painting.Done, dt); painting.Update(controls, dt); bool fresh = painting.Again && controls.Fresh.WasPressedThisFrame(); if (!fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
             painting.Hide(); hud.Show(mode != Mode.Title); var f = afterPainting; afterPainting = null; f?.Invoke(); if (fresh) { int army = battle.Population; Free(); battle.Population = army; }
         }
 

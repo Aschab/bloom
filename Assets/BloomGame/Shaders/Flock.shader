@@ -26,7 +26,6 @@ Shader "BloomGame/Flock"
                 else if (k < 3.5) { p.xz = o.pos.xz + o.vel.xz * t * .9; p.y = o.pos.y * saturate(1 - t * 1.2) + 1.9 * sin(saturate(t / o.life) * 3.14159) - .1; }      // fish: one leap
                 else if (k < 4.5) { p += float3(o.vel.x, 2.3 + seed, o.vel.z) * t * t * .55; }      // bird: up and away
                 else if (k < 5.5) { float s = floor(t * 2.4 + seed * 3), f = smoothstep(.0, .35, frac(t * 2.4 + seed * 3)); float3 from = float3(Hash(float2(s, seed)), Hash(float2(s, seed + 3)) * .8, Hash(float2(s, seed + 7))) - .4, to = float3(Hash(float2(s + 1, seed)), Hash(float2(s + 1, seed + 3)) * .8, Hash(float2(s + 1, seed + 7))) - .4; p += lerp(from, to, f) * 1.5 + float3(0, t * .55, 0); }      // dragonfly: darts and hovers
-                else if (k > 6.5) { float u = saturate(t / o.life); p += float3(0, .9 * sin(u * 3.14159), 0); p = lerp(p, _BloomHero.xyz, u * u * (3 - 2 * u) * u); }      // gift: swings out, then home to Sumi
                 else p += float3(sin(t * 1.9 + seed * 50) * .5, t * .5 + sin(t * 3.3 + seed * 20) * .2, cos(t * 1.7 + seed * 31) * .5);      // firefly
                 return p;
             }
@@ -35,7 +34,7 @@ Shader "BloomGame/Flock"
             {
                 One o = _Instances[iid]; V r; float t = _BloomTime - o.birth, u = t / o.life, seed = frac(o.yaw * 7.13 + o.birth), k = o.kind; r.uv = v.xz; r.id = float4(k, o.tint, seed, saturate(u)); r.up = 0;
                 if (t < 0 || u >= 1) { r.cs = float4(0, 0, -5, 1); r.ws = 0; return r; }
-                float3 at = Path(o, t, seed), go = Path(o, t + .05, seed) - at; float yaw = dot(go.xz, go.xz) > 1e-6 ? atan2(go.x, go.z) : o.yaw, s = o.size * (.35 + .65 * smoothstep(0, .12, t)) * smoothstep(1, k > 6.5 ? .97 : .78, u); float3 p = v; float side = abs(v.x);
+                float3 at = Path(o, t, seed), go = Path(o, t + .05, seed) - at; float yaw = dot(go.xz, go.xz) > 1e-6 ? atan2(go.x, go.z) : o.yaw, s = o.size * (.35 + .65 * smoothstep(0, .12, t)) * smoothstep(1, .78, u); float3 p = v; float side = abs(v.x);
                 if (k < .5) { float f = sin(t * (17 + 6 * seed) + seed * 20) * .95 + .25; p.y = side * sin(f); p.x *= cos(f); }
                 else if (k < 2.5) { float a = t * (2.4 + 3 * seed) + seed * 6, q = sin(t * 2.3 + seed * 12); if (at.y < .14) { a = seed * 6; q = .1; } float2 y = float2(p.y * cos(q) - p.z * sin(q), p.y * sin(q) + p.z * cos(q)); p.y = y.x + side * side * .25; p.z = y.y; yaw = a; }
                 else if (k < 3.5) { p.x += sin(v.z * 2.6 - t * 15) * .22 * (1 - v.z) * .5; float a = atan2(go.y, length(go.xz)); p.yz = float2(p.y * cos(a) + p.z * sin(a), p.z * cos(a) - p.y * sin(a)); p.y += v.x * .75; p.x *= .7; }
