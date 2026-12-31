@@ -26,13 +26,14 @@ float4 _BloomTrailArea;         // centre, 1 / size
 TEXTURE2D(_BloomTrail); SAMPLER(sampler_BloomTrail);      // r: the brushed path, g: how close somebody has been
 
 /// 0 where the land is still forgotten. High things take longer to come out of the dark than stones.
-float Known(float3 ws)
+float Known(float3 ws, out float wash)
 {
-    if (_BloomVoid.x <= 0) return 1;
+    wash = 1; if (_BloomVoid.x <= 0) return 1;
     float2 t = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (ws.xz - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).rg; float n = Fbm(ws.xz * .8 + ws.y * .37);
-    float seen = smoothstep(.34, .72, t.g + (n - .5) * .70 + min(max(0, ws.y), 2.5) * .13 * saturate(t.g * 9 - .1) - max(0, ws.y - 7) * .025), wash = smoothstep(_BloomVoid.y, _BloomVoid.y - 5 - _BloomVoid.y * .12, distance(ws.xz, _BloomVoid.zw) + (Fbm(ws.xz * .13 + 4) - .5) * 16 + ws.y * .35);
-    return max(max(seen, wash), 1 - _BloomVoid.x);
+    float seen = smoothstep(.34, .72, t.g + (n - .5) * .70 + min(max(0, ws.y), 2.5) * .13 * saturate(t.g * 9 - .1) - max(0, ws.y - 7) * .025); wash = smoothstep(_BloomVoid.y, _BloomVoid.y - 5 - _BloomVoid.y * .12, distance(ws.xz, _BloomVoid.zw) + (Fbm(ws.xz * .13 + 4) - .5) * 16 + ws.y * .35);
+    wash = max(wash, 1 - _BloomVoid.x); return max(seen, wash);
 }
+float Known(float3 ws) { float wash; return Known(ws, wash); }
 
 /// Which pigments a colour is made of, read from its hue: an orange needs red and yellow, a green yellow and blue.
 float Held(float3 c, float3 have)
@@ -62,7 +63,7 @@ float3 Aerial(float3 col, float3 ws, float keep = 0)
     float d = distance(ws.xz, _WorldSpaceCameraPos.xz);
     float f = saturate((d - _BloomFog.x) / _BloomFog.y); f = 1 - (1 - f) * (1 - f);
     f *= lerp(1, .55, saturate((ws.y - 2) / 30));
-    col = lerp(col, _BloomPaper.rgb, f * _BloomFog.z); if (_BloomVoid.x > 0 && keep < .5) col = lerp(float3(.0015, .0015, .002), col, Known(ws));
+    float wash = 1, known = _BloomVoid.x > 0 && keep < .5 ? Known(ws, wash) : 1; col = lerp(float3(.0015, .0015, .002), lerp(col, _BloomPaper.rgb, f * _BloomFog.z * wash), known);      // mist comes back with the light
     return Drain(col, keep);
 }
 

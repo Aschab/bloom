@@ -72,9 +72,9 @@ namespace BloomGame.Core
             if (road is 2 or 4 or 6 && p.Knows(road == 2 ? Pigment.B : road == 4 ? Pigment.Y : Pigment.R)) { road++; bend = 0; } if (road is 3 or 5 or 7) { var e = p.Plan.Roads[road][^1]; if (To(new Vector3(e.x, 0, e.y)).magnitude < 3) road = -1; else { Along(road); return f; } }
             foreach (char c in order)
             {
-                var k = Pigments.Parse(c.ToString()); if (p.Knows(k)) continue; int way = k == Pigment.B ? 2 : k == Pigment.Y ? 4 : 6; var goal = p[k == Pigment.B ? "bridge" : k == Pigment.Y ? "fire" : "grove"];
+                var k = Pigments.Parse(c.ToString()); if (p.Knows(k)) continue; int way = Prologue.Road(k); var goal = k == Pigment.R ? p.Shade : p[k == Pigment.B ? "bridge" : "fire"];
                 if (!p.Has(k)) { if (k == Pigment.Y && To(goal).magnitude < 6) return f; if (To(goal).magnitude < 7) Go(goal); else Along(way); return f; }
-                if (k == Pigment.B) { if (!p.Current) { f.Move = To(p["ripple"]).normalized * .1f; f.B = tick % 40 == 0; } else { f.Move = Vector3.left; f.HoldDodge = h.Pos.x > -64; f.Dodge = h.Mode == HeroMode.Free && h.Pos.x > -56 && tick % 30 == 0; } return f; }
+                if (k == Pigment.B) { if (!p.Current) { f.Move = To(p["ripple"]).normalized * .1f; f.B = tick % 40 == 0; } else { float past = h.Pos.x - p["ripple"].x; f.Move = Vector3.left; f.HoldDodge = past > -9; f.Dodge = h.Mode == HeroMode.Free && past > -1 && tick % 30 == 0; } return f; }
                 if (k == Pigment.Y) { for (int n = 0; n < Prologue.Lanterns; n++) if (p.Light[n] == 0) { var d = To(p["lantern" + n]); f.Move = d.normalized * (d.magnitude > 4.5f ? 1 : .1f); f.Y = d.magnitude < 5 && tick % 12 == 0; return f; } return f; }
                 for (int n = 0; n < Prologue.Roots; n++) if (p.Cut[n] < 1) { var d = To(p["root" + n]); f.Move = d.normalized * (d.magnitude > 4 ? 1 : .1f); if (d.magnitude < 5) { f.R = tick % 90 == 0; f.HoldR = tick % 90 < 70; } return f; } return f;
             }

@@ -5,6 +5,17 @@
 
 The player creates the path by walking, restores the forest by discovering colour, then helps a creature find its shape again. The first encounter should make the player understand what fighting means in this world.
 
+### In the game now
+
+What was built differs from the brief below in these points. Where they disagree, this list is right.
+
+- **The forest is closed.** She can only walk in the clearing, on the trail that leads there and on three paths. The trail grows shut behind her when she takes the brush. Every path ends in its place, 140 to 170 m away. When she has practised the pigment there, a wall of trees melts away in its colour and opens a shorter way home. Nobody can get lost, and no path is walked twice.
+- **Tabi and lights lead.** On a path the fox runs ahead of her, and lights in the colour of the pigment drift the same way.
+- **A pigment is taken in a longer scene, about 13 seconds.** First the picture settles on her and on what holds the colour, with nothing moving, until Tabi has spoken. Then it wakes, climbs into the bristles in three long streams, and the land remembers it. The brush scene also shows both before she reaches out.
+- **It can be played again** from the title ("Play the prologue") and from the pause menu ("Start the prologue again").
+
+The rules are in `Prologue.cs`, the map is the `prologue` block of `World.json`.
+
 ### Direction for the development AI
 
 Inspect the existing Unity project first. Reuse its player controller, combat, ink mixing, Tabi forms, camera, audio, painting renderer, input bindings, localization and save flow wherever available. The names below describe behaviour and suggested state, not assumed project APIs. Build a single continuous playable space with a central sanctuary and three looping routes. Keep all tutorial overrides local to the prologue.
@@ -191,7 +202,7 @@ One original instrumental theme. Intimate koto, breathy shakuhachi, organic perc
 
 Start with 100 BPM, 4/4, D pentatonic and eight-bar loops. One loop lasts 19.2 seconds. Transport stays synchronized across paths. Use the existing audio middleware or Unity DSP scheduling with aligned stems. Acknowledge each pickup immediately with a short flourish, then bring its stem in at the next two-bar boundary, at most 4.8 seconds later. Increase energy with each pickup regardless of order. Keep the first instrument sparse even if Red is first. Reserve the fullest percussion for three pigments. Combine queued changes without restarting the piece or doubling a layer.
 
-Keep the camera behind the player through traversal. Use short guided reframes, then return facing the next playable action. Reserve three-to-six-second input locks for pickups and transformations that need them. Restore the player's prior camera settings on exit. Respect reduced motion, avoid forced camera roll and keep attack telegraphs visible. A skipped shot must apply the same final state and release control exactly once.
+Keep the camera behind the player through traversal. Use short guided reframes, then return facing the next playable action. Reserve input locks for pickups and transformations: three to six seconds, and about thirteen when a pigment comes back. Restore the player's prior camera settings on exit. Respect reduced motion, avoid forced camera roll and keep attack telegraphs visible. A skipped shot must apply the same final state and release control exactly once.
 
 ## State, HUD and recovery
 

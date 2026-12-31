@@ -5,7 +5,7 @@ import bpy, os, sys, math
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bloomrig import B, F, U, PYR, ROOT, _frame, _twobone
+from bloomrig import B, F, U, PYR, ROOT, _frame, _twobone, grounded
 
 LIB = '/Volumes/Arturonchis/superserious/PurePackages/Assets/Synty/'
 FILE = os.path.join(ROOT, 'ArtSource/Mocap/sumi.npz')
@@ -73,11 +73,11 @@ def solve(rig, pose, spin=0.0, lift=0.0, tilt=0.0, two=0.0, grip=.45, blade=None
     d = pose.rot; at = {}; put('Root', Matrix.Identity(3), Vector()); at['Hips'] = h['Hips'] + pose.hips * high + Vector((0, 0, -sink * s))
     for n, p in (('Spine', 'Hips'), ('Chest', 'Spine'), ('Neck', 'Chest'), ('Head', 'Neck')): at[n] = at[p] + d[p] @ (h[n] - h[p])
     for n in ('Hips', 'Spine', 'Chest', 'Neck', 'Head'): put(n, d[n], at[n])
-    # the lowest ankle stays on the ground: the two bodies do not have the same legs
-    feet = {}
     for side in ('Left', 'Right'):
-        ul, ll, fo = side + 'UpperLeg', side + 'LowerLeg', side + 'Foot'; a = at['Hips'] + d['Hips'] @ (h[ul] - h['Hips']); k = a + d[ul] @ (h[ll] - h[ul]); f = k + d[ll] @ (h[fo] - h[ll]); feet[side] = (a, k, f)
-    for side, (a, k, f) in feet.items(): put(side + 'UpperLeg', d[side + 'UpperLeg'], a); put(side + 'LowerLeg', d[side + 'LowerLeg'], k); put(side + 'Foot', d[side + 'Foot'], f)
+        ul, ll, fo = side + 'UpperLeg', side + 'LowerLeg', side + 'Foot'; a = at['Hips'] + d['Hips'] @ (h[ul] - h['Hips']); k = a + d[ul] @ (h[ll] - h[ul]); f = k + d[ll] @ (h[fo] - h[ll]); goal = grounded(d[fo], f, s); du, dl = d[ul], d[ll]
+        if goal != f:      # the captured body had other legs and feet: bend the knee a little more
+            mid, end, bend = _twobone(a, goal, (t[ul] - h[ul]).length, (t[ll] - h[ll]).length, d[ul] @ B((0, 0, 1))); du = _frame(mid - a, bend) @ _frame(t[ul] - h[ul], F).transposed(); dl = _frame(end - mid, bend) @ _frame(t[ll] - h[ll], F).transposed(); k, f = mid, end
+        put(ul, du, a); put(ll, dl, k); put(fo, d[fo], f)
     arms = {}
     for side in ('Left', 'Right'):
         ua, la, ha = side + 'UpperArm', side + 'LowerArm', side + 'Hand'; a = at['Chest'] + d['Chest'] @ (h[ua] - h['Chest']); e = a + d[ua] @ (h[la] - h[ua]); w = e + d[la] @ (h[ha] - h[la]); arms[side] = (a, e, w)

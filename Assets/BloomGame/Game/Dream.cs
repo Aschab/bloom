@@ -52,8 +52,11 @@ namespace BloomGame
                 case "ways": hero.Act(null); break;
                 case "save": Remember(); break;
                 case "scatter": scene.Scatter(); break;
-                case "call": hero.Act(p == Pigment.B ? "Dip" : "Offer"); sfx.Play(p == Pigment.B ? "water" : p == Pigment.Y ? "find" : "splat", .6f); break;
-                case "ribbon": var source = p == Pigment.B ? new Vector3(at.x, .1f, at.z) + h.Forward * 2.4f : p == Pigment.Y ? at + h.Forward * 1.2f + Vector3.up * .5f : scene.LeafAt; ink.Pour(source, at + Vector3.up * .9f, clock, p); ink.Fly(source, 5, clock + .3f, p, .035f, 1.7f, 1.1f, .6f, .4f); sfx.Play(p == Pigment.B ? "swing_blue" : p == Pigment.Y ? "swing_yellow" : "swing_red", .7f, .7f); break;
+                case "face": drunk = 0; break;
+                case "call": hero.Act(p == Pigment.B ? "Dip" : "Offer"); sfx.Play(p == Pigment.B ? "water" : p == Pigment.Y ? "find" : "flow", .6f); if (p == Pigment.B) { fx.Splash(story.Source, Vector3.up, p, 26, .8f); voids.Ring(story.Source, 1.2f, clock); } else fx.Petals(story.Source, p == Pigment.R ? 2.6f : .8f, p, p == Pigment.R ? 60 : 24); break;
+                case "ribbon":      // three streams, each from another spot of the same water, swarm or crown
+                    var spot = story.Source + Hero.Dir(rng.Range(0f, 360f)) * (p == Pigment.R ? 1.7f : .7f) + (p == Pigment.R ? Vector3.up * rng.Range(-.6f, 1.2f) : default); ink.Pour(spot, at + Vector3.up * .9f, clock, p, 2.7f); ink.Fly(spot, 6, clock + .5f, p, .045f, 2.1f, 1.1f, .6f, p == Pigment.R ? 1.4f : .5f); sfx.Play(p == Pigment.B ? "swing_blue" : p == Pigment.Y ? "swing_yellow" : "swing_red", .7f, .66f + .08f * (drunk % 3)); if (p == Pigment.B) { fx.Splash(spot, Vector3.up, p, 16, .7f); sfx.Play("water", .5f, .8f); } else fx.Petals(spot, 1, p, 26); break;
+                case "drink": drunk++; strokes.Blot(at + Hero.Dir(drunk * 137) * .25f * drunk, Look.Of(p), .7f + .28f * drunk, .5f); hero.Flash(.10f + .03f * drunk); rig.Kick(.12f + .05f * drunk); sfx.Play("charge", .30f + .06f * drunk, .7f + .07f * drunk); Rumble(.05f * drunk, .08f * drunk, .12f); break;
                 case "got": voids.Wave(p, at); hero.Act("Offer"); hero.Flash(.5f); sfx.Play("ascend", .75f, p == Pigment.R ? .9f : p == Pigment.Y ? 1.12f : 1); rig.Kick(1.1f); rig.Shake(.2f); Rumble(.4f, .6f, .4f); fx.Petals(at, 2, p, 70); strokes.Blot(at, Look.Of(p), 5, .8f); log.Do(p == Pigment.B ? "river" : p == Pigment.Y ? "lanterns" : "grove", p, at, 10); Dress(); break;
                 case "end": hero.Act(null); break;
                 case "current": strokes.Current(story["deckA"], story["deckB"], clock); sfx.Play("water"); sfx.Play("blast", .5f); rig.Kick(.6f); break;
@@ -62,7 +65,7 @@ namespace BloomGame
                 case "dark": sfx.Play("dodge", .6f, .6f); break;
                 case "nick": sfx.Play("body", 1, .7f); fx.Splash(story["root" + n] + Vector3.up * .6f, Vector3.up, Pigment.K, 12, .9f); break;
                 case "cut": var root = story["root" + n]; sfx.Play("blast"); sfx.Play("splat"); rig.Shake(.5f); rig.Kick(1); Stop(90, .2f); fx.Splash(root + Vector3.up * .7f, Vector3.up, Pigment.K, 50, 1.6f); fx.Splash(root + Vector3.up * .5f, Vector3.up, Pigment.R, 26, 1.3f); strokes.Blot(root, Look.Of(Pigment.R), 3.2f); fx.Petals(root, 2, Pigment.R, 40); break;
-                case "did": sfx.Play("flow"); fx.Petals(at, 2.5f, p, 50); flock.Butterflies(at + Vector3.up, p, 8, clock); break;
+                case "did": sfx.Play("flow"); fx.Petals(at, 2.5f, p, 50); foreach (var g in story.Gates) if (g.When == word[1]) for (int k = -1; k < 2; k++) fx.Petals(g.Pos + Hero.Dir(g.Way + 90) * 3 * k + Vector3.up, 2, p, 40); flock.Butterflies(at + Vector3.up, p, 8, clock); break;
                 case "breathe": voids.Free(); deer.Reset(); tabi.Force = TabiForm.Fox; tabi.Post = brush + new Vector3(1.7f, 0, -6.4f); if (Store.Profile.intro < 8) { Store.Profile.intro = 8; Remember(); } break;
                 case "rub": for (int k = 0; k < 7; k++) strokes.Blot(story["deer"] + Hero.Dir(k * 51) * rng.Range(.6f, 2.4f), Color.white, rng.Range(1.2f, 2.2f), 1); sfx.Play("splat", .4f, .7f); break;
                 case "outline": tabi.Post = story["deer"] + new Vector3(2.2f, 0, -5.6f); sfx.Play("splat", .5f, .6f); break;
@@ -98,18 +101,19 @@ namespace BloomGame
         /// <summary>Everything of the prologue that moves between two steps of the rules.</summary>
         void DrawDream(Vector3 pos, float real, float dt, bool still)
         {
-            hero.Mirror = voids.Glass; tabi.Mirror = voids.Glass; voids.Draw(dt); if (Playing && story == null) caption.Call(teacher?.Tip ?? "", controls, still ? 0 : real); if (caption.Letters && clock > lipT) { lipT = clock + .085f; sfx.Play("tabi_warn", .10f, rng.Range(1.25f, 1.6f), .05f); } if (story == null) return; float feet = story.Beat == Beat.Dark ? .8f : 0; voids.Lamp(story["tree"], story.Beat == Beat.Dark && !(story.Scene == "tree" && story.SceneT > 310) ? .9f : 0, feet); hud.Show(story.Armed && !story.Busy && story.Beat < Beat.Hand); if (story.Scene == "deer" && story.SceneT is > 150 and < 530) Shader.SetGlobalVector("_BloomHero", (Vector4)(story["deer"] + Vector3.up * .7f) + new Vector4(0, 0, 0, 1)); bool dark = voids.Dark;
+            hero.Mirror = voids.Glass; tabi.Mirror = voids.Glass; tabi.Spray = story == null || story.Has(Pigment.B) ? Pigment.B : Pigment.W; voids.Draw(dt); if (Playing && story == null) caption.Call(teacher?.Tip ?? "", controls, still ? 0 : real); if (caption.Letters && clock > lipT) { lipT = clock + .085f; sfx.Play("tabi_warn", .10f, rng.Range(1.25f, 1.6f), .05f); } if (story == null) return; float feet = story.Beat == Beat.Dark ? .8f : 0; voids.Lamp(story["tree"], story.Beat == Beat.Dark && !(story.Scene == "tree" && story.SceneT > 310) ? .9f : 0, feet); hud.Show(story.Armed && !story.Busy && story.Beat < Beat.Hand); if (story.Scene == "deer" && story.SceneT is > 150 and < 530) Shader.SetGlobalVector("_BloomHero", (Vector4)(story["deer"] + Vector3.up * .7f) + new Vector4(0, 0, 0, 1)); bool dark = voids.Dark;
             if (!painting.Open && Playing) { if (caption.Say(story.Lines, story.Busy, dark, controls, real, bot != null)) story.Heard(); } caption.Hint(!Playing || painting.Open || story.Busy ? "" : story.Hint, dark, controls, real);
             scene.Draw(story, hero, pos, Cam, clock, dt); Post();
             Herd(dt);
         }
-        float lipT, hand = -90;
+        float lipT, hand = -90; int drunk;
 
         /// <summary>From which side two people can be seen: the one with fewer trees and lanterns before the lens.</summary>
-        float Open(Vector3 a, Vector3 b)
+        float Open(Vector3 a, Vector3 b, float turn = 90, float far = 6)
         {
-            var d = (b - a).normalized; var right = new Vector3(d.z, 0, -d.x); int left = 0, other = 0; foreach (var q in plan.Props) { if (q.r <= 0 && q.id is not ("Bamboo" or "Lantern" or "Susuki")) continue; var o = new Vector3(q.x, 0, q.z) - (a + b) * .5f; float across = Vector3.Dot(o, right), along = Mathf.Abs(Vector3.Dot(o, d)); if (along < 5 && Mathf.Abs(across) < 9) if (across > 0) left++; else other++; }
-            return left <= other ? -90 : 90;
+            var mid = (a + b) * .5f; var flat = b - a; flat.y = 0; float way = Hero.YawOf(flat); var hidden = new float[2]; static Vector2 On(Vector3 v) => new(v.x, v.z);
+            for (int k = 0; k < 2; k++) { var eye = On(mid - Hero.Dir(way + (k == 0 ? -turn : turn)) * far); foreach (var q in plan.Props) { float r = q.id is "Bamboo" or "Lantern" or "Susuki" ? .3f : q.r <= 0 ? 0 : q.id == "Cedar" ? q.r + 1 : q.r; if (r > 0 && Mathf.Min(Plan.Segment(new Vector2(q.x, q.z), eye, On(a), out _), Plan.Segment(new Vector2(q.x, q.z), eye, On(b), out _)) < r + .3f) hidden[k] += r; } }
+            return hidden[0] <= hidden[1] ? -90 : 90;
         }
 
         /// <summary>Where Tabi is and what he is, while the story leads him.</summary>
@@ -123,9 +127,16 @@ namespace BloomGame
                 case Beat.Brush: tabi.Force = TabiForm.Fox; tabi.Post = story["brush"] + new Vector3(2.6f, 0, -4.6f); break;
                 case Beat.Paths when story.Scene is "yellow": tabi.Force = TabiForm.Butterfly; tabi.Post = hero.Tip + Vector3.up * .1f; break;
                 case Beat.Paths:
+                    if (!story.Busy && Lead() is { } ahead) { tabi.Force = TabiForm.Fox; tabi.Post = ahead; break; }
                     float Off(string mark) { var d = story[mark] - battle.Hero.Pos; d.y = 0; return d.magnitude; } bool river = !story.Knows(Pigment.B) && Off("ripple") < 20, fire = !story.Knows(Pigment.Y) && Off("fire") < 16;
                     if (river) { tabi.Force = TabiForm.Koi; tabi.Post = battle.Hero.Mode == HeroMode.Surf ? null : story["ripple"]; } else if (fire) { tabi.Force = TabiForm.Butterfly; tabi.Post = battle.Hero.Pos + Quaternion.Euler(0, rig.Yaw, 0) * new Vector3(1.1f, 1.9f, .4f); } else { tabi.Force = null; tabi.Post = null; } break;
             }
+        }
+
+        /// <summary>On a path the fox runs ahead: out to a pigment that is still missing, or home on the way that has just opened.</summary>
+        Vector3? Lead()
+        {
+            var at = battle.Hero.Pos; foreach (var p in Pigments.Primaries) { int r = Prologue.Road(p); if (!story.Has(p)) { float far = story.Along(r, at, out float off); if (off < 5 && far > 8 && far < story.Length(r) - 24) return story.On(r, far + 7); } else if (story.Knows(p)) { float far = story.Along(r + 1, at, out float off); if (off < 14 && far < story.Length(r + 1) - 8) return story.On(r + 1, far + 7); } } return null;
         }
 
         void Herd(float dt)
@@ -145,8 +156,10 @@ namespace BloomGame
             switch (story.Scene)
             {
                 case "tree": if (t < 312) { var tree = story["tree"]; rig.Cinema(Vector3.Lerp(pos, tree, .5f) + Vector3.up * 1.18f, Way(pos, tree) - 90, 2.5f, t < 200 ? 4.5f : 3.5f, 1.5f, dt); } else rig.Cinema(pos + Vector3.up * 1.5f, Way(pos, story.Guide + Vector3.forward * 4), 8, 6.8f, 1.6f, dt); return true;
-                case "take": var pool = story["brush"]; if (t < 112) rig.Cinema(pool + Vector3.up * 1.25f, 38 + s * 5, 5, 4.6f, 1.8f, dt); else if (t < 164) rig.Cinema(pos + Vector3.up * 1.35f, 150, 1, 3.9f, 3.2f, dt); else if (t < 182) rig.Cinema(pool + Vector3.up * .5f, 158, 7, 3, 5, dt); else if (t < 300) rig.Cinema(pool + Vector3.up * 2.2f, 0, 17, 12, 1.1f, dt); else rig.Cinema(pool + new Vector3(0, 0, 12), 0, t < 380 ? 38 : 22, t < 380 ? 44 : 14, 1.2f, dt); return true;
-                case "blue": case "yellow": case "red": float turn = h.Yaw + 145 + s * 17; if (t < 205) rig.Cinema(pos + Vector3.up * (story.Scene == "blue" ? .95f : 1.3f), turn, 7, t < 60 ? 4.4f : 3.4f, 1.9f, dt); else rig.Cinema(pos + Vector3.up * 1.5f, turn, 15, 9.5f, 2.2f, dt); return true;
+                case "take": var pool = story["brush"]; if (t < 3) hand = Open(pos, pool); if (t < 60) rig.Cinema(Vector3.Lerp(pos, pool, .5f) + Vector3.up * 1.25f, Way(pos, pool) + hand * .7f, 5, 3.2f + (pool - pos).magnitude * .9f, 2.4f, dt); else if (t < 157) rig.Cinema(pool + Vector3.up * 1.25f, 38 + s * 5, 5, 4.6f, 1.8f, dt); else if (t < 209) rig.Cinema(pos + Vector3.up * 1.35f, 150, 1, 3.9f, 3.2f, dt); else if (t < 227) rig.Cinema(pool + Vector3.up * .5f, 158, 7, 3, 5, dt); else if (t < 345) rig.Cinema(pool + Vector3.up * 2.2f, 0, 17, 12, 1.1f, dt); else rig.Cinema(pool + new Vector3(0, 0, 12), 0, t < 435 ? 52 : 22, t < 435 ? 43 : 14, 1.2f, dt); return true;
+                case "blue": case "yellow": case "red":      // both in the picture before anything happens; then the camera follows the ink to her
+                    var from = story.Source; from.y = 0; bool tall = story.Scene == "red"; float apart = (from - pos).magnitude, wide = tall ? 9.5f : 2.4f + apart * .95f; if (t < 4) hand = Open(pos, from, tall ? 50 : 104, wide); float u = Mathf.SmoothStep(0, 1, (t - Prologue.Flows) / (float)(Prologue.Filled - Prologue.Flows)), aside = Way(pos, from) + hand * (tall ? Mathf.Lerp(.55f, 1.1f, u) : Mathf.Lerp(1.16f, 1.5f, u));
+                    if (t < Prologue.Filled) rig.Cinema(Vector3.Lerp(pos, from, Mathf.Lerp(.5f, .14f, u)) + Vector3.up * Mathf.Lerp(tall ? 2.5f : 1.1f, 1.2f, u), aside, Mathf.Lerp(tall ? 1 : 7, 5, u), Mathf.Lerp(wide, 4.4f, u), 2.3f, dt); else rig.Cinema(pos + Vector3.up * 1.5f, aside, 15, 11, 1.7f, dt); return true;
                 case "deer": var d = story["deer"]; if (t < 150) rig.Cinema(pos + Vector3.up * 1.4f, Way(pos, d), 8, 6, 1.4f, dt); else if (t < 330) rig.Cinema(d + new Vector3(0, .75f, 0), 50 + s * 4, 7, 4.4f, 1.1f, dt); else if (t < 400) rig.Cinema(deer.Nose + Vector3.down * .1f, 62 + s * 3, 4, 2.9f, 1.8f, dt); else if (t < 530) rig.Cinema(Vector3.Lerp(pos, d, .55f) + Vector3.up * 1.2f, Way(pos, d) - 72, 5, Mathf.Max(5, (d - pos).magnitude * .95f), 1.1f, dt); else rig.Cinema(Vector3.Lerp(pos, d, .6f) + Vector3.up * 1.7f, Way(pos, d) - 14, 3, 11, 1.8f, dt); return true;
                 case "hand": if (t < 3) hand = Open(pos, story.Calf); float gap = (story.Calf - pos).magnitude; if (t < 340) rig.Cinema(Vector3.Lerp(pos, story.Calf, .5f) + Vector3.up * (t > 100 ? .95f : 1.15f), Way(pos, story.Calf) + hand, 2.5f, t > 100 ? 3.4f : Mathf.Clamp(gap * 1.15f, 4.2f, 9), 1.4f, dt); else rig.Cinema(Vector3.Lerp(pos, new Vector3(0, 0, 44), (t - 340) / 120f), Mathf.LerpAngle(rig.Yaw, 0, .02f), Mathf.Lerp(8, 69, (t - 340) / 130f), Mathf.Lerp(6, 90, Mathf.Pow(Mathf.Clamp01((t - 340) / 230f), 1.4f)), 2.4f, dt); return true;
             }
@@ -156,7 +169,7 @@ namespace BloomGame
         /// <summary>The song of the prologue: silence until she touches the branch, then one more voice with everything that comes back.</summary>
         void Sing()
         {
-            string part = story.Beat switch { Beat.Dark => story.Scene == "tree" && story.SceneT > 249 ? "koto" : "", Beat.Follow => "run", Beat.Brush => story.Scene == "take" && story.SceneT > 175 ? "brush" : "run", Beat.Paths => story.Got == 7 ? "all" : story.Got == 0 ? "brush" : story.Colours, Beat.Deer => story.SceneT > 610 ? "shadows" : "deer", Beat.Fight => story.Deer.Covered ? "white" : "shadows", Beat.Hand => "hand", _ => "title" };
+            string part = story.Beat switch { Beat.Dark => story.Scene == "tree" && story.SceneT > 249 ? "koto" : "", Beat.Follow => "run", Beat.Brush => story.Scene == "take" && story.SceneT > 220 ? "brush" : "run", Beat.Paths => story.Got == 7 ? "all" : story.Got == 0 ? "brush" : story.Colours, Beat.Deer => story.SceneT > 610 ? "shadows" : "deer", Beat.Fight => story.Deer.Covered ? "white" : "shadows", Beat.Hand => "hand", _ => "title" };
             score.Play(part == "" ? "" : "goddess", part, story.Beat is Beat.Fight or Beat.Hand);
         }
     }

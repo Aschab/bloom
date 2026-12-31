@@ -1,21 +1,21 @@
 # Progress
 
-**Now:** the round after the user's night notes is built and waits for them to play it. A playable prologue opens the game, music is played from stems and grows with each chapter, ink flies to the brush, Tabi only hints during boss fights, and cards are gone: moves, air combos and variations are bought on the colour wheel. The user's exact words are in `Share/Design/Notes/2026-12-30-night.md`.
+**Now:** the prologue was reworked after the user played it (`Share/Design/Notes/2026-12-31.md`) and waits for them to play it again: a closed forest with one clearing and three long paths, longer scenes in which a pigment comes back, a way to start it again, and Sumi's feet stand flat. They have not yet said how the rest of the last round feels: music that grows with each chapter, hints instead of lessons in boss fights, moves bought on the wheel instead of cards.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
-- **Prologue** "The First Stroke": black water, Tabi's fox, the brush, three pigments in any order, the deer, the first painting becomes the title. It can be skipped, and played again from the title.
+- **Prologue** "The First Stroke": black water, Tabi's fox, the brush, three pigments at the end of three paths, in any order, the deer, the first painting becomes the title. It can be skipped, and played again from the title or the pause menu.
 - **One run is three chapters:** the Banner Pass (General), the Dry River (Serpent), the Sleeping Lake (Wolf). In each, two of three quests open the way (`Valley.md`).
 - **Combat:** 39 three-colour phrases, up to three strokes in one jump, finishers after a held breath, strokes out of a dodge, held strokes, white, black, the Goddess (`Combat.md`).
 - **The colour wheel:** 69 upgrades, 12 of them ways to strike with a primary, one in use per colour, each shown in a clip (`Run.md`).
 - **Music:** seven songs in stems, cut into parts that loop until the next is wanted (`Presentation.md`).
 
 ## Checked
-- 76 rule tests pass. The real game was driven with a simulated controller, silent: prologue, lessons, a run through all three guardians and the wheel, painting, bug reports, a save from an older version. No failures at the end.
-- Filmed and looked at: the prologue, the pass, the lake, every new move, the wheel.
+- 81 rule tests pass, among them that nobody can leave the paths of the prologue. The real game was driven with a simulated controller, silent: prologue, lessons, a run through all three guardians and the wheel, painting, bug reports, a save from an older version. No failures at the end.
+- Filmed and looked at: the prologue (again after the rework), the pass, the lake, every new move, the wheel.
 - Nobody has judged yet: the pace of the prologue, how the music feels in play, whether the new moves are fun, whether prices are right.
 - The prologue's music was rendered to files and measured: no gaps, no clipping, no clicks where parts change.
-- M4 Pro at 1920 wide: median 4.5 to 5.1 ms a frame on the three maps, 5.7 to 6.8 at the 99th percentile, 8.7 at worst. Not measured on a mid-range PC or Steam Deck, nor in the prologue.
+- M4 Pro at 1920 wide: median 4.5 to 5.1 ms a frame on the three maps, 5.7 to 6.8 at the 99th percentile, 8.7 at worst. The forest of the prologue is heavier: median 5.1 to 7.1, 9.0 at the 99th percentile. Not measured on a mid-range PC or Steam Deck.
 
 ## Decisions
 - The prologue and the three guardians are the long tutorial. The real challenge starts with the later worlds (`World.md`).

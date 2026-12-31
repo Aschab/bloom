@@ -31,6 +31,18 @@ namespace BloomGame.Tests
 
         [Test] public void NothingHappensToSomeoneWhoStandsStill() { var (p, b) = Wake(); int r = 0; var said = new List<string>(); for (int t = 0; t < 3600; t++) Tick(p, b, default, ref r, said); Assert.AreEqual(Beat.Dark, p.Beat); Assert.AreEqual("move", p.Hint); Assert.IsEmpty(said); }
 
+        [Test] public void NobodyLeavesTheClearingAndItsPaths([Values(0, 2, 4, 7)] int did)
+        {
+            var (p, b) = Wake(); p.Load(did, did, b); var r = new Rng((uint)did + 5); int reading = 0, shut = 0; var said = new List<string>(); for (int k = 0; k < plan.Roads.Length; k++) if (!p.Open(plan.Def.roads[k].when)) shut |= 1 << k; Assert.AreEqual(3, shut & 3, "the trail behind her is still open"); float yaw = 0, far = 0;
+            for (int t = 0; t < 60 * 90 && !p.Busy; t++) { if (t % 80 == 0) yaw = r.Range(0f, 360f); Tick(p, b, new InputFrame { Move = Hero.Dir(yaw), Dodge = t % 50 == 0, HoldDodge = t % 400 < 200, Jump = t % 130 == 0 }, ref reading, said); far = Mathf.Max(far, plan.Room(new Vector2(b.Hero.Pos.x, b.Hero.Pos.z), shut)); } Assert.Less(far, .3f);
+        }
+
+        [Test] public void EveryWayHomeIsBarredAtBothEndsAndLeadsBack()
+        {
+            var (p, _) = Wake(); foreach (var c in Pigments.Primaries) { int r = Prologue.Road(c); Assert.Greater(p.Length(r), 130, "the path is short"); Assert.AreEqual("", plan.Def.roads[r].when); Assert.AreEqual(2, p.Gates.Count(g => g.When == c.ToString()), "gates of " + c); var end = plan.Roads[r + 1][^1]; Assert.Less(plan.Room(end, 1 << r + 1), 0, "leads nowhere"); }
+            foreach (var o in plan.Props) if (o.r > 1) Assert.Greater(plan.Room(new Vector2(o.x, o.z)), -o.r, $"{o.id} at {o.x},{o.z} stands in the way");
+        }
+
         [Test] public void AStrokeWithoutItsPigmentIsDry()
         {
             var b = new Battle(data, 3) { Population = 0, Peaceful = true }; b.Hero.Palette = Prologue.Bit(Pigment.Y); b.SpawnBlock(new Vector3(0, 0, 3), 180, "Ashigaru 4", 1, false); float hp = b.Agents[0].Hp; var shown = new List<Pigment>();

@@ -423,9 +423,10 @@ tip.wolf.shake,It is almost covered. Watch your feet!,said during the fight: one
 tip.wolf.heart,"Its heart is open! Red, yellow and blue together.",said during the fight: one short line
 learn.go,Go on,lesson
 goddess.gifts,All colours at once   ·   Foes heal you   ·   Nothing stops you,hud
-title.prologue,The first stroke,title
+title.prologue,Play the prologue,title
 settings.text,Text speed,settings
 pause.scene,Skip this scene,pause
+pause.anew,Start the prologue again,pause
 pause.prologue,Skip the prologue,pause
 gallery.first,The First Stroke,gallery
 name.deer,The Forgotten,Name of the deer in its shell

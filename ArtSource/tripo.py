@@ -137,10 +137,10 @@ def basis(d, n):
 
 
 def pose_matrices(bones, pose):
-    """How every bone travels from the rest pose of our skeleton to the pose the model was made in. pose: bone -> (head, tail, forward?) inside the model."""
+    """How every bone travels from the rest pose of our skeleton to the pose the model was made in. pose: bone -> (head, tail, forward?) inside the model. A foot turned outwards stays flat on the ground."""
     out = {}
     for b, (_, h, t) in bones.items():
-        h, t = np.array(h, float), np.array(t, float); ph, pt, *fwd = (np.array(x, float) for x in pose.get(b, (h, t))); d = (t - h) / np.linalg.norm(t - h); n = np.array((0, 0, 1.)) if abs(d[2]) < .9 else np.array((0, 1., 0))
+        h, t = np.array(h, float), np.array(t, float); ph, pt, *fwd = (np.array(x, float) for x in pose.get(b, (h, t))); d = (t - h) / np.linalg.norm(t - h); fwd = fwd or ([(pt - ph) * (1, 0, 1)] if b.endswith('Foot') else []); n = np.array((0, 0, 1.)) if abs(d[2]) < .9 else np.array((0, 1., 0))
         m = np.eye(4); m[:3, :3] = basis(pt - ph, fwd[0] if fwd else n) @ basis(d, n).T; m[:3, 3] = ph - m[:3, :3] @ h; out[b] = m
     return out
 

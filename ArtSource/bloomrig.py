@@ -78,6 +78,11 @@ def _frame(d, n):
     return Matrix((d, n, d.cross(n))).transposed()
 
 
+def grounded(foot, ankle, s):
+    """Lifts an ankle until neither heel nor toes of the turned foot reach below the ground."""
+    return ankle + Vector((0, 0, max(0, -min((ankle + foot @ (B(q) * s)).z for q in ((0, -.09, -.04), (0, -.09, .21))))))
+
+
 def _twobone(a, target, l1, l2, pole):
     v = target - a
     d = min(max(v.length, abs(l1 - l2) + .02), l1 + l2 - .004)
@@ -142,7 +147,7 @@ class Rig:
             a = hp + hr @ (h[ul] - h['Hips'])
             yaw = PYR(0, fr[1]) @ hy
             foot = yaw @ PYR(fr[0], 0)
-            ankle = B((ft[0], ft[1], ft[2])) * s + B((0, .09 * s, 0))
+            ankle = grounded(foot, B((ft[0], ft[1], ft[2])) * s + B((0, .09 * s, 0)), s)
             pole = yaw @ B((x * .15, .1, 1))
             mid, end, bend = _twobone(a, ankle, (t[ul] - h[ul]).length, (t[ll] - h[ll]).length, pole)
             put(ul, _frame(mid - a, bend) @ _frame(t[ul] - h[ul], F).transposed(), a)

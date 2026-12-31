@@ -23,7 +23,7 @@ Shader "BloomGame/Fx"
                 {
                     float2 d = i.uv.xy * 2 - 1; float a;
                     if (_Kind < .5) a = smoothstep(1, .82, length(d)); else a = smoothstep(1, .85, length(float2(d.x * (1.9 - d.y * .6), d.y)));
-                    return float4(Aerial(i.color.rgb * (.85 + .3 * i.uv.y), i.ws, 1), a * i.color.a);
+                    return float4(Aerial(i.color.rgb * (.85 + .3 * i.uv.y), i.ws, 1), a * i.color.a * smoothstep(1.2, 2.8, distance(i.ws, _WorldSpaceCameraPos)));      // nothing small covers the lens
                 }
                 if (_Kind > 2.5)      // a small light: a hot core in a wide soft halo
                 {

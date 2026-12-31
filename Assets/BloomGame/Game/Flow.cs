@@ -53,7 +53,7 @@ namespace BloomGame
         void Pause()
         {
             var p = new Page { Title = Loc.Get("pause.title"), Text = chapter is { Finished: false } ? $"{Loc.Get("chapter." + plan.Def.id)}\n{Hud.Aim(chapter)}   {Hud.Clue(chapter)}" : "", Back = screens.Pop, Rows = { Do("pause.resume", screens.Pop) } }; if (teacher is { Now: not null } t) p.Rows.Add(Do("pause.skip", () => { screens.Pop(); t.Skip(); })); if (mode == Mode.Free) p.Rows.Add(Do("pause.finish", () => { screens.Clear(); FinishFree(); }));
-            if (story != null) { if (story.Busy) p.Rows.Add(Do("pause.scene", () => { screens.Pop(); SkipScene(); })); p.Rows.Add(Do("pause.prologue", () => { screens.Clear(); Leave(); })); }
+            if (story != null) { if (story.Busy) p.Rows.Add(Do("pause.scene", () => { screens.Pop(); SkipScene(); })); p.Rows.Add(Do("pause.anew", () => { screens.Clear(); veil.Tone(Color.black); veil.Through(() => Dream(true)); })); p.Rows.Add(Do("pause.prologue", () => { screens.Clear(); Leave(); })); }
             if (chapter != null) p.Rows.Add(Do("pause.painting", () => Show(null))); p.Rows.Add(Do("pause.controls", () => screens.Push(new Page { Title = Loc.Get("pause.controls"), Text = controls.Fill(Loc.Get("help.text")), Big = true, Back = screens.Pop, Rows = { Do("common.back", screens.Pop) } }))); p.Rows.Add(Do("title.settings", Options)); if (story == null) p.Rows.Add(Do("report.save", Complain)); p.Rows.Add(Do("common.title", () => veil.Through(Title))); screens.Push(p); sfx.Play("ui_back");
         }
 

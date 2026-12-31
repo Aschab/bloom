@@ -24,3 +24,7 @@ Difficulty rises mainly through world events. Rank changes never alter recovery 
 ## After the fourth playtest, 2026-12-30 (night)
 - Owner: more cinematic and narrative, starting with a playable prologue. Lessons never during a boss, only hints that do not stop the fight. Adaptive music from stems in the prologue and every chapter. Ink flies to the brush as strokes. No upgrades during a run, only the wheel. More combos and air combos bought with ink, variations to choose for each colour. More action game than musou.
 - Working calls: one style and one ink in use per primary, switching is free. The third stroke mixes after the General, because the prologue already teaches the first mixture. The Serpent gives the first air combo. Holding a button no longer spends white. Ink spent on the removed "memory" upgrade was paid back. The General, scrolls and trees give ink where they gave cards.
+
+## After playing the prologue, 2026-12-31
+- Owner: a way to play the prologue again. Sumi's feet stood crooked. The prologue should be only the clearing and three paths, longer than before, so that nobody gets lost. Scenes first show her and the thing the ink comes from, then start; gathering the ink takes longer.
+- Working calls: each path ends in its place and a shorter way home opens there once the pigment is practised, so long paths are never walked back. The trail she came on closes behind her.
