@@ -14,14 +14,14 @@ namespace BloomGame
         public void Dream(bool anew, int from = 0, int got = 0, int did = 0)
         {
             var p = Store.Profile; again = anew && p.intro >= Done; if (anew && !again) { p.intro = from; p.introGot = got; p.introDid = did; } Fresh(Mode.Prologue, 11, Place(-1, 7)); story = new Prologue(plan); bool later = p.intro > 0 && !again; if (later) { story.Load(p.introGot, p.introDid, battle); this.from = wake = battle.Hero.Pos; }
-            voids.Begin(plan.Def, !later, story.Got); scene.Reset(story); hero.Armed = story.Armed; heartT = 0; steps = hero.Steps; ending = false; Dress();
+            voids.Begin(plan.Def, !later, story.Got, story.Did); scene.Reset(story); hero.Armed = story.Armed; heartT = 0; steps = hero.Steps; ending = false; Dress();
             if (!later) { tabi.Appear(TabiForm.Tree, story["tree"], 180); tabi.Size1 = 2.7f; rig.Cut(battle.Hero.Pos + new Vector3(1.05f, 1.12f, 0), 0, 4, 3.4f); veil.Hold(Color.black, 2); } else { Meadow(); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, battle.Hero.Yaw, 16, 7.2f); }
         }
 
         void Dress() { hud.Show(story.Armed); hud.Dress(story.Beat >= Beat.Fight, story.Got, false); }
 
         /// <summary>Flowers in the clearing, which the deer has begun to rub out.</summary>
-        void Meadow() { var r = new Rng(5); var at = story["deer"]; for (int k = 0; k < 90; k++) { var q = at + Hero.Dir(r.Range(0f, 360f)) * r.Range(3.6f, 11f); flora.Grow((Pigment)r.Range(1, 7), q, clock - 5, ref r); } }
+        void Meadow() { var r = new Rng(5); var at = story["deer"]; for (int k = 0; k < 90; k++) { var q = at + Hero.Dir(r.Range(0f, 360f)) * r.Range(3.6f, 11f); flora.Grow((Pigment)r.Range(1, 7), q, clock - 5, ref r); } flora.Wild(); }
 
         void Dreaming(in InputFrame raw)
         {
@@ -34,7 +34,7 @@ namespace BloomGame
         /// <summary>Every step leaves a ring on black water, and the walk itself leaves white paper.</summary>
         void Tread()
         {
-            var at = battle.Hero.Pos; bool stepped = hero.Steps != steps; steps = hero.Steps; if (!battle.Hero.Grounded) return; bool water = story.Beat == Beat.Dark || story.Beat > Beat.Follow && story.Wet(at) < 0; if (stepped && water) sfx.Play("step_water", story.Beat == Beat.Dark ? 1 : .6f, (steps & 1) == 0 ? 1 : .93f, .05f);
+            var at = battle.Hero.Pos; bool stepped = hero.Steps != steps; steps = hero.Steps; if (!battle.Hero.Grounded) return; bool water = story.Beat == Beat.Dark || story.Beat > Beat.Follow && plan.Wades(at); if (stepped && water) sfx.Play("step_water", story.Beat == Beat.Dark ? 1 : .6f, (steps & 1) == 0 ? 1 : .93f, .05f);
             if (!voids.Dark) return; heartT += Dt; if (stepped) { voids.Ring(at + Vector3.Cross(Vector3.up, battle.Hero.Forward) * ((steps & 1) == 0 ? -.1f : .1f), .55f, clock); heartT = 0; } else if (heartT > 2.6f) { heartT = 0; voids.Ring(at, .40f, clock); }
             if (story.Beat is Beat.Follow or Beat.Brush) { voids.Walk(0, at, 1.2f, 13); if (tabi.Form == TabiForm.Fox) voids.Walk(1, tabi.Foot, .42f, 6); }
         }
@@ -58,19 +58,18 @@ namespace BloomGame
                 case "scatter": scene.Scatter(); break;
                 case "face": drunk = 0; break;
                 case "target": sfx.Play("cue", .7f); Point(); break;
-                case "call": hero.Act(p == Pigment.B ? "Dip" : "Offer"); sfx.Play(p == Pigment.B ? "water" : p == Pigment.Y ? "find" : "flow", .6f); if (p == Pigment.B) { fx.Splash(story.Source, Vector3.up, p, 26, .8f); voids.Ring(story.Source, 1.2f, clock); } else fx.Petals(story.Source, p == Pigment.R ? 2.6f : .8f, p, p == Pigment.R ? 60 : 24); break;
+                case "call": hero.Act(p == Pigment.B ? "Dip" : "Offer"); Koto("wake"); if (p == Pigment.B) { sfx.Play("water", .6f); fx.Splash(story.Source, Vector3.up, p, 26, .8f); voids.Ring(story.Source, 1.2f, clock); } else fx.Petals(story.Source, p == Pigment.R ? 2.6f : .8f, p, p == Pigment.R ? 60 : 24); break;
                 case "ribbon":      // three streams, each from another spot of the same water, swarm or crown
-                    var spot = story.Source + Hero.Dir(rng.Range(0f, 360f)) * (p == Pigment.R ? 1.7f : .7f) + (p == Pigment.R ? Vector3.up * rng.Range(-.6f, 1.2f) : default); ink.Pour(spot, at + Vector3.up * .9f, clock, p, 2.7f); ink.Fly(spot, 6, clock + .5f, p, .045f, 2.1f, 1.1f, .6f, p == Pigment.R ? 1.4f : .5f); sfx.Play(p == Pigment.B ? "swing_blue" : p == Pigment.Y ? "swing_yellow" : "swing_red", .7f, .66f + .08f * (drunk % 3)); if (p == Pigment.B) { fx.Splash(spot, Vector3.up, p, 16, .7f); sfx.Play("water", .5f, .8f); } else fx.Petals(spot, 1, p, 26); break;
+                    var spot = story.Source + Hero.Dir(rng.Range(0f, 360f)) * (p == Pigment.R ? 1.7f : .7f) + (p == Pigment.R ? Vector3.up * rng.Range(-.6f, 1.2f) : default); ink.Pour(spot, at + Vector3.up * .9f, clock, p, 2.7f); ink.Fly(spot, 6, clock + .5f, p, .045f, 2.1f, 1.1f, .6f, p == Pigment.R ? 1.4f : .5f); sfx.Play(p == Pigment.B ? "swing_blue" : p == Pigment.Y ? "swing_yellow" : "swing_red", .3f, .66f); Koto("stream", 1, word[2][0] - '0'); if (p == Pigment.B) { fx.Splash(spot, Vector3.up, p, 16, .7f); sfx.Play("water", .5f, .8f); } else fx.Petals(spot, 1, p, 26); break;
                 case "drink": drunk++; strokes.Blot(at + Hero.Dir(drunk * 137) * .25f * drunk, Look.Of(p), .7f + .28f * drunk, .5f); hero.Flash(.10f + .03f * drunk); rig.Kick(.12f + .05f * drunk); sfx.Play("charge", .30f + .06f * drunk, .7f + .07f * drunk); Rumble(.05f * drunk, .08f * drunk, .12f); break;
-                case "got": voids.Wave(p, at); hero.Act("Offer"); hero.Flash(.5f); sfx.Play("ascend", .75f, p == Pigment.R ? .9f : p == Pigment.Y ? 1.12f : 1); rig.Kick(1.1f); rig.Shake(.2f); Rumble(.4f, .6f, .4f); fx.Petals(at, 2, p, 70); strokes.Blot(at, Look.Of(p), 5, .8f); log.Do(p == Pigment.B ? "river" : p == Pigment.Y ? "lanterns" : "grove", p, at, 10); Dress(); break;
+                case "got": voids.Take(p); hero.Act("Offer"); hero.Flash(.5f); Koto("colour"); rig.Kick(1.1f); rig.Shake(.2f); Rumble(.4f, .6f, .4f); fx.Petals(at, 2, p, 70); strokes.Blot(at, Look.Of(p), 5, .8f); log.Do(p == Pigment.B ? "river" : p == Pigment.Y ? "lanterns" : "grove", p, at, 10); Dress(); break;
                 case "end": hero.Act(null); break;
                 case "current": strokes.Current(story["deckA"], story["deckB"], clock); sfx.Play("water"); sfx.Play("blast", .5f); rig.Kick(.6f); break;
-                case "splash": sfx.Play("water", .8f, .8f); fx.Splash(at + h.Forward, Vector3.up, story.Has(Pigment.B) ? Pigment.B : Pigment.K, 26, .9f); break;
-                case "lit": var lamp = story["lantern" + n] + Vector3.up * 1.4f; sfx.Play("pop", 1, Mathf.Pow(2, new[] { 0, 4, 7 }[Lit() - 1] / 12f)); fx.Petals(lamp, .3f, Pigment.Y, 14); signs.Puff(lamp, Look.Of(Pigment.Y), 1.8f, clock); break;
+                case "lit": var lamp = story["lantern" + n] + Vector3.up * 1.4f; Koto("stream", .8f, Lit() - 1); fx.Petals(lamp, .3f, Pigment.Y, 14); signs.Puff(lamp, Look.Of(Pigment.Y), 1.8f, clock); break;
                 case "dark": sfx.Play("dodge", .6f, .6f); break;
                 case "nick": sfx.Play("body", 1, .7f); fx.Splash(story["root" + n] + Vector3.up * .6f, Vector3.up, Pigment.K, 12, .9f); break;
                 case "cut": var root = story["root" + n]; sfx.Play("blast"); sfx.Play("splat"); rig.Shake(.5f); rig.Kick(1); Stop(90, .2f); fx.Splash(root + Vector3.up * .7f, Vector3.up, Pigment.K, 50, 1.6f); fx.Splash(root + Vector3.up * .5f, Vector3.up, Pigment.R, 26, 1.3f); strokes.Blot(root, Look.Of(Pigment.R), 3.2f); fx.Petals(root, 2, Pigment.R, 40); break;
-                case "did": sfx.Play("flow"); fx.Petals(at, 2.5f, p, 50); foreach (var g in story.Gates) if (Prologue.Leads(g.When) == p) for (int k = -1; k < 2; k++) fx.Petals(g.Pos + Hero.Dir(g.Way + 90) * 3 * k + Vector3.up, 2, p, 40); flock.Butterflies(at + Vector3.up, p, 8, clock); break;
+                case "did": voids.Wave(p, at); hero.Flash(.6f); rig.Kick(.8f); Koto("restored"); fx.Petals(at, 2.5f, p, 50); foreach (var g in story.Gates) if (Prologue.Leads(g.When) == p) for (int k = -1; k < 2; k++) fx.Petals(g.Pos + Hero.Dir(g.Way + 90) * 3 * k + Vector3.up, 2, p, 40); flock.Butterflies(at + Vector3.up, p, 8, clock); break;
                 case "breathe": voids.Free(); deer.Reset(); tabi.Force = TabiForm.Fox; tabi.Post = brush + new Vector3(1.7f, 0, -6.4f); if (Store.Profile.intro < 8) { Store.Profile.intro = 8; Remember(); } break;
                 case "rub": for (int k = 0; k < 7; k++) strokes.Blot(story["deer"] + Hero.Dir(k * 51) * rng.Range(.6f, 2.4f), Color.white, rng.Range(1.2f, 2.2f), 1); sfx.Play("splat", .4f, .7f); break;
                 case "outline": tabi.Post = story["deer"] + new Vector3(2.2f, 0, -5.6f); sfx.Play("splat", .5f, .6f); break;
@@ -86,7 +85,7 @@ namespace BloomGame
         /// <summary>Runs the scene to its end and shows at once what it changed.</summary>
         void SkipScene()
         {
-            int got = story.Got; story.Skip(battle); hero.Act(null); caption.Clear(); if (story.Armed && !hero.Armed) { hero.Armed = true; voids.Wash(story["brush"]); } foreach (var p in Pigments.Primaries) if ((story.Got & ~got & Prologue.Bit(p)) != 0) voids.Wave(p, battle.Hero.Pos); if (story.Beat >= Beat.Deer) voids.Free(); if (story.Beat == Beat.Follow) tabi.Appear(TabiForm.Fox, story.Guide, 0);
+            int got = story.Got; story.Skip(battle); hero.Act(null); caption.Clear(); if (story.Armed && !hero.Armed) { hero.Armed = true; voids.Wash(story["brush"]); } foreach (var p in Pigments.Primaries) if ((story.Got & ~got & Prologue.Bit(p)) != 0) voids.Take(p); if (story.Beat >= Beat.Deer) voids.Free(); if (story.Beat == Beat.Follow) tabi.Appear(TabiForm.Fox, story.Guide, 0);
             tabi.Post = null; tabi.Force = null; tabi.Size1 = 1; Dress(); Remember(); from = battle.Hero.Pos; if (story.Beat == Beat.Done && !ending) Awake2(); else rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, story.Beat == Beat.Paths && story.Task == Pigment.None ? 0 : battle.Hero.Yaw, 16, 7.2f);
         }
 
@@ -106,9 +105,9 @@ namespace BloomGame
         /// <summary>Everything of the prologue that moves between two steps of the rules.</summary>
         void DrawDream(Vector3 pos, float real, float dt, bool still)
         {
-            hero.Mirror = voids.Glass; tabi.Mirror = voids.Glass; tabi.Spray = story == null || story.Has(Pigment.B) ? Pigment.B : Pigment.W; voids.Draw(dt); valley.Dim(voids.Blind); if (Playing && story == null) caption.Call(teacher?.Tip ?? "", controls, still ? 0 : real); if (caption.Letters && clock > lipT) { lipT = clock + .085f; sfx.Play("tabi_warn", .10f, rng.Range(1.25f, 1.6f), .05f); } if (story == null) return; float feet = story.Beat == Beat.Dark ? .8f : 0; voids.Lamp(story["tree"], story.Beat == Beat.Dark && !(story.Scene == "tree" && story.SceneT > 310) ? .9f : 0, feet); hud.Show(story.Armed && !story.Busy && story.Beat < Beat.Hand); if (story.Scene == "deer" && story.SceneT is > 150 and < 530) Shader.SetGlobalVector("_BloomHero", (Vector4)(story["deer"] + Vector3.up * .7f) + new Vector4(0, 0, 0, 1)); bool dark = voids.Dark;
+            hero.Mirror = voids.Glass; tabi.Mirror = voids.Glass; tabi.Spray = story == null || story.Has(Pigment.B) ? Pigment.B : Pigment.W; voids.Draw(dt); valley.Dim(voids.Blind); if (Playing && story == null) caption.Call(teacher?.Tip is { Length: > 0 } tip ? tip : battle.Barred > (Store.Profile.known.Contains("river") ? 200 : 40) ? "tip.river" : "", controls, still ? 0 : real); if (caption.Letters && clock > lipT) { lipT = clock + .085f; sfx.Play("tabi_warn", .10f, rng.Range(1.25f, 1.6f), .05f); } if (story == null) return; float feet = story.Beat == Beat.Dark ? .8f : 0; voids.Lamp(story["tree"], story.Beat == Beat.Dark && !(story.Scene == "tree" && story.SceneT > 310) ? .9f : 0, feet); hud.Show(story.Armed && !story.Busy && story.Beat < Beat.Hand); if (story.Scene == "deer" && story.SceneT is > 150 and < 530) Shader.SetGlobalVector("_BloomHero", (Vector4)(story["deer"] + Vector3.up * .7f) + new Vector4(0, 0, 0, 1)); bool dark = voids.Dark;
             if (!painting.Open && Playing) { if (caption.Say(story.Lines, story.Busy, dark, controls, real, bot != null)) story.Heard(); } caption.Hint(!Playing || painting.Open || story.Busy ? "" : story.Hint, story.Hint is "yellow" or "hold" ? story.Count : "", dark, controls, real);
-            scene.Draw(story, hero, pos, Cam, clock, dt); Post();
+            scene.Draw(story, hero, voids, pos, Cam, clock, dt); Post();
             Herd(dt);
         }
         float lipT, hand = -90; int drunk;

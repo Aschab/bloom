@@ -33,7 +33,7 @@ Colours sit where an Xbox pad has them: **B red, Y yellow, X blue, A jump**. Key
 | Second | RR, YY, BB | RY YR orange, YB BY green, RB BR purple |
 | Third | RRR, YYY, BBB | RRY RYR YRR vermilion, YYR YRY RYY amber, YYB YBY BYY chartreuse, BBY BYB YBB teal, BBR BRB RBB indigo, RRB RBR BRR magenta, all six orders of R Y B white |
 
-Each of the 39 has its own animation (`clip`) and its own look (`draw`, a short list of brush shapes). A phrase is forgotten 2.5 s after its last stroke. Dodging does not break it.
+Each of the 39 has its own animation (`clip`) and its own look (`draw`, a short list of brush shapes). A phrase is forgotten 0.7 s after its last stroke, and the next one starts pure: red, a wait, then blue is blue. The small pots beside the three large ones shrink as that time runs out. Dodging does not break it.
 
 ## Learning colours
 - **In the prologue** she finds the three pigments one by one, in any order, and mixes the first two of them.

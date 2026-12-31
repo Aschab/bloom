@@ -69,7 +69,7 @@ namespace BloomGame.Tests
 
         [Test] public void TheRiverPutsHerBackUntilTheStreamCarriesHer()
         {
-            var (p, b) = Wake(); p.Load(4, 0, b); b.Hero.Pos = p["bridge"] + Vector3.right; int r = 0; var said = new List<string>(); bool splash = false; for (int t = 0; t < 200; t++) { Tick(p, b, new InputFrame { Move = Vector3.left, Dodge = t == 5, HoldDodge = true }, ref r, said); splash |= p.Cues.Contains("splash"); }
+            var (p, b) = Wake(); p.Load(4, 0, b); b.Hero.Pos = p["bridge"] + Vector3.right; int r = 0; var said = new List<string>(); bool splash = false; for (int t = 0; t < 200; t++) { Tick(p, b, new InputFrame { Move = Vector3.left, Dodge = t == 5, HoldDodge = true }, ref r, said); splash |= b.Events.Exists(e => e.Kind == EventKind.Splash); }
             Assert.IsTrue(splash); Assert.Greater(b.Hero.Pos.x, p["ripple"].x); Assert.IsFalse(p.Knows(Pigment.B));
         }
     }

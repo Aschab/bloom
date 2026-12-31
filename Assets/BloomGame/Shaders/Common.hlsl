@@ -22,6 +22,7 @@ float3 Linear(float3 c) { return c * (c * (c * .305306011 + .682171111) + .01252
 float4 _BloomVoid;              // how dark, radius of the white wash, its centre
 float4 _BloomHues;              // red, yellow, blue: how much the girl herself has back. w: 1 while the land has to be coloured at all
 float4 _BloomWaves[3];          // red, yellow, blue: centre, radius, brightness of the front
+float4 _BloomMaple;              // centre and radius: the great maple never lost its red. w: 1 while a colour is on its way
 float4 _BloomTrailArea;         // centre, 1 / size
 TEXTURE2D(_BloomTrail); SAMPLER(sampler_BloomTrail);      // r: the brushed path, g: how close somebody has been
 
@@ -36,21 +37,25 @@ float Known(float3 ws, out float wash)
 }
 float Known(float3 ws) { float wash; return Known(ws, wash); }
 
-/// Which pigments a colour is made of, read from its hue: an orange needs red and yellow, a green yellow and blue.
-float Held(float3 c, float3 have)
+/// A colour as far as its pigments are there, read from its hue: an orange needs red and yellow, a green yellow and blue. With one of the two it shows that one, with neither it is grey.
+float3 Held(float3 c, float3 have, float3 paper)
 {
-    float hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)); if (d < 1e-4) return 1; float h = hi == c.r ? frac((c.g - c.b) / d / 6 + 1) * 6 : hi == c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4;
-    float ry = have.x * have.y, yb = have.y * have.z, rb = have.x * have.z; float o = lerp(have.x, ry, smoothstep(.12, .35, h)); o = lerp(o, have.y, smoothstep(.55, .75, h)); o = lerp(o, yb, smoothstep(1.15, 1.6, h)); o = lerp(o, have.z, smoothstep(2.8, 3.2, h)); o = lerp(o, rb, smoothstep(4.2, 4.6, h)); return lerp(o, have.x, smoothstep(5.55, 5.85, h));
+    float l = dot(c, float3(.30, .56, .14)), hi = max(c.r, max(c.g, c.b)), d = hi - min(c.r, min(c.g, c.b)); float3 grey = l * paper; if (d < 1e-4) return grey; float h = hi == c.r ? frac((c.g - c.b) / d / 6 + 1) * 6 : hi == c.g ? (c.b - c.r) / d + 2 : (c.r - c.g) / d + 4;
+    float3 need = float3(1 - smoothstep(.55, .75, h) + smoothstep(4.2, 4.6, h), smoothstep(.12, .35, h) * (1 - smoothstep(2.8, 3.2, h)), smoothstep(1.15, 1.6, h) * (1 - smoothstep(5.55, 5.85, h))), there = need * have, full = 1 - need + there;
+    float3 part = (there.x * float3(1.75, .72, .52) + there.y * float3(1.45, .95, .25) + there.z * float3(.45, .95, 2.4)) / max(.001, there.x + there.y + there.z);
+    return lerp(lerp(grey, l * part, saturate(d / hi * 1.5) * .72 * max(there.x, max(there.y, there.z))), c, full.x * full.y * full.z);
 }
 
-/// Greys what still lacks a pigment. The front of a wave glows in its colour.
-float3 Recolour(float3 c, float3 ws)
+/// Greys what still lacks a pigment. The front of a wave glows in its colour. own: 1 for what still has all of its colour.
+float3 Recolour(float3 c, float3 ws, float own = 0)
 {
-    if (_BloomHues.w <= 0) return c; float3 have, tint = 0; float n = (Fbm(ws.xz * .09 + 2) - .5) * 26 + (Noise(ws.xz * .9) - .5) * 3 + ws.y * .4; for (int k = 0; k < 3; k++) { float r = distance(ws.xz, _BloomWaves[k].xy) + n; have[k] = smoothstep(_BloomWaves[k].z, _BloomWaves[k].z - 7, r); tint += _BloomPigments[k == 0 ? 1 : k == 1 ? 5 : 3].rgb * exp(-pow((r - _BloomWaves[k].z + 2) * .30, 2)) * _BloomWaves[k].w; }
-    float l = dot(c, float3(.30, .56, .14)); float3 grey = l * float3(1.02, 1, .955); return lerp(c, lerp(grey, c, Held(c, have)), _BloomHues.w) + tint * (.10 + l * 1.1);
+    if (_BloomHues.w <= 0) return c; float3 have, tint = 0; float n = _BloomMaple.w > 0 ? (Fbm(ws.xz * .09 + 2) - .5) * 26 + (Noise(ws.xz * .9) - .5) * 3 + ws.y * .4 : 0; for (int k = 0; k < 3; k++) { float r = distance(ws.xz, _BloomWaves[k].xy) + n; have[k] = smoothstep(_BloomWaves[k].z, _BloomWaves[k].z - 7, r); tint += _BloomPigments[k == 0 ? 1 : k == 1 ? 5 : 3].rgb * exp(-pow((r - _BloomWaves[k].z + 2) * .30, 2)) * _BloomWaves[k].w; }
+    have.x = max(have.x, smoothstep(_BloomMaple.z, _BloomMaple.z - 4, distance(ws.xz, _BloomMaple.xy))); have = max(have, own); return lerp(c, Held(c, have, float3(1.02, 1, .955)), _BloomHues.w) + tint * (.10 + dot(c, float3(.30, .56, .14)) * 1.1);
 }
+/// Whether a lamp burns here: yellow light has to reach it first.
+float Lamp(float3 ws) { return _BloomHues.w <= 0 ? 1 : max(1 - _BloomHues.w, smoothstep(_BloomWaves[1].z, _BloomWaves[1].z - 1.5, distance(ws.xz, _BloomWaves[1].xy))); }
 /// The same for what she wears, without the wave.
-float3 Reclothe(float3 c) { if (_BloomHues.w <= 0) return c; float l = dot(c, float3(.30, .56, .14)); return lerp(c, lerp(l * float3(1.03, 1, .945), c, Held(c, _BloomHues.xyz)), _BloomHues.w); }
+float3 Reclothe(float3 c) { return _BloomHues.w <= 0 ? c : lerp(c, Held(c, _BloomHues.xyz, float3(1.03, 1, .945)), _BloomHues.w); }
 
 /// Takes the colour out of the world. Things that matter right now keep theirs.
 float3 Drain(float3 c, float keep)

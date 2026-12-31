@@ -30,7 +30,7 @@ She starts with the phrases, the jump, the dodge, white and black. The rest is b
 | Move | Buttons | What it does |
 |---|---|---|
 | **Wings**, two ranks | strokes in the air | two, then three strokes in one jump. Red ends the flight with a crash that hits 35% harder for every stroke before it. The third yellow or blue in the air is a finisher of its own. The first rank is the Serpent's gift |
-| **Held breath** | two strokes, wait for the glint, strike | a finisher of its own for each colour. The brush glints after 0.45 s and stays ready until 1.5 s |
+| **Held breath** | two strokes, wait for the glint, strike | a finisher of its own for each colour. The brush glints after 0.34 s and stays ready until the colours are forgotten at 0.7 s |
 | **Out of a dodge**, one for each colour | dodge, colour | Passing Flame whirls through them, Comet thrusts a long way, Rising Tide sweeps them into the air |
 | **Held stroke**, yellow and blue | keep the button down | Sun Lance, a beam through everyone; Great Wave, as wide as a street |
 
@@ -53,7 +53,9 @@ Resolve pause, death, transformation chord, dodge, special, jump, primary in tha
  
 A colour adds one stroke to the phrase; the strike is the one named after the phrase in `Combat.json`. Timings are startup, active, recovery in ms, rounded up to 60 Hz ticks per segment. Deduplicate targets across the active sweep. The phrase advances at the first active tick even on a miss. Dodge cancels any grounded stroke and keeps the phrase. The next swing can cancel the final 35% of recovery. No damage or resources on cancelled startup. A phrase ends after three strokes or 2.5 s.
 
-**Harmony** uses its own queue. A stroke that lands adds its button's colour, expires after 2.5 s, only the last three count. Three different ones give one white charge, up to three. Misses cannot farm. White, black, echoes and collisions never count. RYBRYB gives two, RYBR one, RRYB one.
+**Rivers** are too deep to wade, on every map. She stops at the bank, and a jump carries three metres at most. Riding the brush carries her over, and she may jump and strike from it on the way. Whoever lets go in the middle is back on the bank with a splash, unhurt. The bridges in the Valley are broken; the only whole one is on the way home in the prologue. Pools and the lake of the Wolf are shallow. Soldiers stop at the bank too, so a river is also a wall to breathe behind, except from Kappa, Toad and Lantern Ghost (`swims` in `Enemies.csv`). Whoever is thrown into a river is washed away and counts as beaten. The rules are in `Ford.cs`, the depth of the water in `Banks.cs`.
+
+**Harmony** uses its own queue. A stroke that lands adds its button's colour, expires after 0.7 s, only the last three count. Three different ones give one white charge, up to three. Misses cannot farm. White, black, echoes and collisions never count. RYBRYB gives two, RYBR one, RRYB one.
 
 ## Special actions
 White costs one. R Falling Heaven deals 540 within 8 m, Y Sacred Garden pulls 12 m inward for 3 pulses of 115, B White Dragon travels 20 m hitting once for 400 in 3 m radius. Start 0.15 s, resolve over 0.6 s, recover 0.25 s. Immune during active only. Black consumes token. R Sever deals 280 in 8 m cone and breaks guards, Y Bind deals 140 within 9 m and roots for 2 s, B Vanish pierces 12 m for 215 after 0.25 s. Start 0.08 s, active 0.3 s, recovery 0.2 s. Air black plunges to ground then applies same effect. Ink and white do not overwrite primary memory. Every soldier a white stroke beats returns 4 health, a giant 35: drops of light fly back to her.

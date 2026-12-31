@@ -22,7 +22,7 @@ namespace BloomGame.Core
         public string Scene = ""; public int SceneT;
         public bool Armed, Current; public Vector3 Guide, Calf, Source; public float Lead, Seen;      // Current: the stream runs over the broken crossing. Guide: where the fox runs, Calf: the small deer. Source: what a pigment is about to come out of. Seen: how far the walk has uncovered the land
         public readonly int[] Light = new int[Lanterns]; public readonly float[] Cut = new float[Roots]; public bool Steady;      // Steady: the lanterns no longer go out
-        public string Hint = ""; int still, idle, wait, told, failed, dry, ran, stand; bool over; int side = 1; Vector3 dryAt, goal; float face; bool going, looks; readonly float[][] miles; float trail; int steps;
+        public string Hint = ""; int still, idle, wait, told, failed, dry, ran, stand; int side = 1; Vector3 goal; float face; bool going, looks; readonly float[][] miles; float trail; int steps;
 
         public Prologue(Plan p) { Plan = p; miles = Array.ConvertAll(p.Roads, l => { var m = new float[l.Length]; for (int k = 1; k < l.Length; k++) m[k] = m[k - 1] + (l[k] - l[k - 1]).magnitude; return m; }); trail = Length(0); Guide = On(0, 0); for (int k = 0; k < p.Roads.Length; k++) if (p.Def.roads[k].when != "") { if (p.Def.roads[k].when[0] != '!') Bar(k, false); Bar(k, true); } }
 
@@ -61,7 +61,7 @@ namespace BloomGame.Core
         public void Load(int got, int did, Battle b)
         {
             did &= got; int left = got & ~did; if ((left & left - 1) != 0) { did = got; left = 0; }      // older saves could leave several pigments unused
-            Beat = Beat.Paths; Armed = true; Seen = 1; Got = got; Did = did; for (int k = 0; k < Lanterns; k++) Light[k] = Knows(Pigment.Y) ? Lit : 0; Steady = Knows(Pigment.Y); if (Knows(Pigment.R)) Array.Fill(Cut, 1); Current = Knows(Pigment.B); Lead = trail; Guide = On(0, Lead); dry = 9; b.Hero.Pos = Task switch { Pigment.B => this["bridge"], Pigment.Y => this["fire"], Pigment.R => Shade, _ => this["brush"] + Vector3.back * 7 }; b.Hero.Yaw = left == 0 ? 0 : Hero.YawOf(Flat(Aim(b.Hero.Pos) - b.Hero.Pos)); Equip(b);
+            Beat = Beat.Paths; Armed = true; Seen = 1; Got = got; Did = did; for (int k = 0; k < Lanterns; k++) Light[k] = Knows(Pigment.Y) ? Lit : 0; Steady = Knows(Pigment.Y); if (Knows(Pigment.R)) Array.Fill(Cut, 1); b.Fordable = Current = Knows(Pigment.B); Lead = trail; Guide = On(0, Lead); dry = 9; b.Hero.Pos = Task switch { Pigment.B => this["bridge"], Pigment.Y => this["fire"], Pigment.R => Shade, _ => this["brush"] + Vector3.back * 7 }; b.Hero.Yaw = left == 0 ? 0 : Hero.YawOf(Flat(Aim(b.Hero.Pos) - b.Hero.Pos)); Equip(b);
         }
 
         void Equip(Battle b) { b.Hero.Palette = Got; b.Hero.Grip = Got & 1; b.Hero.Tier = 2; }
@@ -96,7 +96,7 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ every tick
         public void Step(Battle b)
         {
-            Cues.Clear(); T++; var h = b.Hero; h.Hp = Mathf.Max(h.Hp, h.MaxHp * .35f); if (Busy) { SceneT++; Act(b); if (looks) h.Yaw = Mathf.MoveTowardsAngle(h.Yaw, face, 4); Shore(b); h.Pos = Keep(h.Pos); return; } Shore(b); h.Pos = Keep(h.Pos); idle = h.Vel.sqrMagnitude < .5f && h.Mode == HeroMode.Free ? idle + 1 : 0;
+            Cues.Clear(); T++; var h = b.Hero; h.Hp = Mathf.Max(h.Hp, h.MaxHp * .35f); if (Busy) { SceneT++; Act(b); if (looks) h.Yaw = Mathf.MoveTowardsAngle(h.Yaw, face, 4); h.Pos = Keep(h.Pos); return; } b.Fordable = Current; h.Pos = Keep(h.Pos); idle = h.Vel.sqrMagnitude < .5f && h.Mode == HeroMode.Free ? idle + 1 : 0;
             switch (Beat)
             {
                 case Beat.Dark: Hint = T > 150 + 480 && idle > 200 ? "move" : ""; if (Near(b, this["tree"], 2.6f)) Play("tree", b); break;
@@ -141,7 +141,7 @@ namespace BloomGame.Core
         void Stream(Battle b)
         {
             var h = b.Hero; bool here = Near(b, this["ripple"], 24); if (!Current) { if (here) Hint = "blue"; if (Struck(b, Pigment.B, this["ripple"], 2.5f)) { Current = true; Cue("current"); } return; }
-            if (here) Hint = h.Mode == HeroMode.Surf ? "" : "surf"; int now = h.Pos.x > this["ripple"].x ? 1 : -1; bool land = Wet(h.Pos) > .3f; if (land && h.Grounded) { if (now != side) { Learn(Pigment.B, "blue.02"); return; } side = now; }
+            if (here) Hint = h.Mode == HeroMode.Surf ? "" : "surf"; int now = h.Pos.x > this["ripple"].x ? 1 : -1; bool land = Plan.Banks.Dry(h.Pos) > .3f; if (land && h.Grounded) { if (now != side) { Learn(Pigment.B, "blue.02"); return; } side = now; }
         }
 
         void Lamps(Battle b)
@@ -160,18 +160,6 @@ namespace BloomGame.Core
         {
             foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive && b.Hero.Base == p && e.Pigment != Pigment.None) { var d = Flat(at - e.Pos); float m = d.magnitude - radius; if (m < e.Size && (m < 1.4f || e.Strike.Shape == Shape.Disc || Mathf.Abs(Mathf.DeltaAngle(e.Yaw, Hero.YawOf(d))) < Mathf.Max(e.Strike.angle * .5f, 26))) return true; }
             return false;
-        }
-
-        // ------------------------------------------------------------ water
-        /// <summary>Distance to the river, below zero in it. Planks are dry.</summary>
-        public float Wet(Vector3 at) { foreach (var m in Plan.Def.marks) if (m.kind == "deck" && Mathf.Abs(at.x - m.x) < m.radius && Mathf.Abs(at.z - m.z) < 2.6f) return 1; return Plan.River(new Vector2(at.x, at.z)); }
-
-        /// <summary>Only a stream of her own colour carries her over the river. Anyone who falls in is back on the bank with wet feet.</summary>
-        void Shore(Battle b)
-        {
-            var h = b.Hero; float w = Wet(h.Pos); if (w > .35f) { if (h.Grounded && h.Mode != HeroMode.Surf) dryAt = h.Pos; over = !h.Grounded || h.Mode is HeroMode.Surf or HeroMode.Dodge; return; } if (!h.Grounded || Current && h.Mode is HeroMode.Surf or HeroMode.Dodge) { over = true; return; }
-            if (w < -1.2f || h.Mode == HeroMode.Surf) { h.Pos = dryAt; if (over || h.Mode == HeroMode.Surf) { h.Rest(); Cue("splash"); } over = false; return; }
-            var g = new Vector3(Wet(h.Pos + Vector3.right * .3f) - Wet(h.Pos - Vector3.right * .3f), 0, Wet(h.Pos + Vector3.forward * .3f) - Wet(h.Pos - Vector3.forward * .3f)); h.Pos = g.sqrMagnitude < 1e-4f ? dryAt : h.Pos + g.normalized * (.35f - w);
         }
 
         // ------------------------------------------------------------ the deer
@@ -217,7 +205,7 @@ namespace BloomGame.Core
         void Take(Battle b, Pigment p, string line, Vector3 from, Vector3? stand)
         {
             if (At(1)) { Source = from; if (stand is { } to) Go(to); } if (At(2) && going && ++steps < 420) { SceneT--; return; } if (At(2)) { steps = 0; going = false; } if (At(3)) { Look(b, from); Cue("face " + p); } if (At(60) && line != null) Say(line); if (Hold(Call - 1)) return;
-            if (At(Call)) Cue("call " + p); if (SceneT >= Flows && SceneT < Flows + 330 && (SceneT - Flows) % 110 == 0) Cue("ribbon " + p); if (SceneT > Flows + 140 && SceneT < Filled && SceneT % 44 == 0) Cue("drink " + p);
+            if (At(Call)) Cue("call " + p); if (SceneT >= Flows && SceneT < Flows + 330 && (SceneT - Flows) % 110 == 0) Cue("ribbon " + p + " " + (SceneT - Flows) / 110); if (SceneT > Flows + 140 && SceneT < Filled && SceneT % 44 == 0) Cue("drink " + p);
             if (At(Filled)) { Got |= Bit(p); Equip(b); Cue("got " + p); } if (At(Filled + 40) && p == Pigment.R) Say("red.02"); if (Hold(Turns)) return; if (At(Turns + 1)) { Look(b, Aim(b.Hero.Pos)); Cue("target"); } if (At(Turns + 100)) { End(); still = wait = 0; side = 1; Cue("save"); }
         }
 

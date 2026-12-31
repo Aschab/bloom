@@ -10,7 +10,7 @@ namespace BloomGame.Core
     [Serializable] public sealed class SpotDef { public float x, z; }
     [Serializable] public sealed class LineDef { public float width; public string when = ""; public float[] path; }      // a river or a road: half its width, then x and z of every bend. when: the prologue opens or shuts this road, see Prologue.Open
     [Serializable] public sealed class PoolDef { public float x, z, r; }
-    /// <summary>Things strewn over the map. r: how much of the way one of size 1 blocks. gap: free ground kept towards roads and water. where: "shore" and "road" keep close to those, "water" floats on it, "edge" walls in the ground she can walk on, gap to gap + deep metres outside of it. around: only this far from x and z. apart: free space between two that block. of: only along these roads, after: and only from this share of them on.</summary>
+    /// <summary>Things strewn over the map. r: how much of the way one of size 1 blocks. gap: free ground kept towards roads and water. where: "shore" and "road" keep close to those, "water" floats on pools, "edge" walls in the ground she can walk on, gap to gap + deep metres outside of it. around: only this far from x and z. apart: free space between two that block. of: only along these roads, after: and only from this share of them on.</summary>
     [Serializable] public sealed class ScatterDef { public string id, where = ""; public int n; public float low = 1, high = 1, r, gap = 2, x, z, around, deep, apart = 2.2f, after; public int[] of = Array.Empty<int>(); }
 
     /// <summary>One map as written in World.json: what is fixed, and what each run may arrange anew.</summary>
@@ -35,7 +35,7 @@ namespace BloomGame.Core
     /// <summary>A map as this run finds it. Roads, water and the guardian's place are always the same; the run's seed decides where the side quests and the hidden things are, and how the woods grew.</summary>
     public sealed class Plan
     {
-        public readonly ChapterDef Def; public readonly uint Seed; public readonly SiteDef[] Sites; public readonly PropDef[] Props; public readonly Vector2[][] Water, Roads, Veins; public readonly Walls Walls; public readonly float[] Weights;
+        public readonly ChapterDef Def; public readonly uint Seed; public readonly SiteDef[] Sites; public readonly PropDef[] Props; public readonly Vector2[][] Water, Roads, Veins; public readonly Walls Walls; public readonly Banks Banks; public readonly float[] Weights;      // Banks: null where no river runs
         const float Apart = 62;
 
         public Plan(ChapterDef d, uint seed, GameData data)
@@ -44,12 +44,12 @@ namespace BloomGame.Core
             var places = Choose(d.spots, d.colours.Length, Apart, taken, ref r); for (int k = 0; k < places.Length; k++) sites.Add(new SiteDef { id = d.quest + k, kind = d.quest, pigment = d.colours[k], guard = d.guards[k % d.guards.Length], x = places[k].x, z = places[k].y, radius = d.quest == "well" ? 13 : 8 });
             places = Choose(d.finds, d.hidden.Length, 24, taken, ref r); for (int k = 0; k < places.Length; k++) sites.Add(new SiteDef { id = d.hidden[k] + k, kind = d.hidden[k], x = places[k].x, z = places[k].y, radius = 4 });
             sites.Add(d.gate); Sites = sites.ToArray(); Veins = d.quest == "well" ? Array.ConvertAll(Array.FindAll(Sites, s => s.kind == "well"), s => Vein(new Vector2(s.x, s.z), ref r)) : Array.Empty<Vector2[]>();
-            var props = new List<PropDef>(d.props); if (d.Closed) for (int k = 0; k < Roads.Length + d.glades.Length; k++) outline += Rim(k); foreach (var s in d.scatter) Strew(s, props, ref r); Props = props.ToArray(); var blocks = props.FindAll(p => p.r > 0).ConvertAll(p => new Vector3(p.x, p.z, p.r)); foreach (var s in Sites) if (s.kind == "well") blocks.Add(new Vector3(s.x, s.z, 2.3f)); Walls = new Walls(blocks.ToArray());
+            var props = new List<PropDef>(d.props); if (d.Closed) for (int k = 0; k < Roads.Length + d.glades.Length; k++) outline += Rim(k); foreach (var s in d.scatter) Strew(s, props, ref r); Props = props.ToArray(); var blocks = props.FindAll(p => p.r > 0).ConvertAll(p => new Vector3(p.x, p.z, p.r)); foreach (var s in Sites) if (s.kind == "well") blocks.Add(new Vector3(s.x, s.z, 2.3f)); Walls = new Walls(blocks.ToArray()); if (Water.Length > 0) Banks = new Banks(this);
             Weights = new float[data.Enemies.Length]; foreach (var part in d.crowd.Split(',', StringSplitOptions.RemoveEmptyEntries)) { var w = part.Trim().Split(' '); int at = Array.FindIndex(data.Enemies, e => e.Id == w[0]); if (at < 0) throw new ArgumentException(w[0]); Weights[at] = float.Parse(w[1], System.Globalization.CultureInfo.InvariantCulture); }
         }
 
         /// <summary>Gives a battle the size, the obstacles and the soldiers of this place.</summary>
-        public void Shape(Battle b) { b.Half = new Vector2(Def.halfX, Def.halfZ); b.Walls = Walls; b.Weights = Weights; }
+        public void Shape(Battle b) { b.Half = new Vector2(Def.halfX, Def.halfZ); b.Walls = Walls; b.Banks = Banks; b.Weights = Weights; }
 
         /// <summary>Picks places in a new order each run, as far apart as the list allows.</summary>
         static Vector2[] Choose(SpotDef[] from, int n, float apart, List<Vector2> taken, ref Rng r)
@@ -76,7 +76,7 @@ namespace BloomGame.Core
         {
             for (int k = 0, tries = 0; k < s.n && tries < s.n * (s.where == "water" ? 60 : 12); tries++)
             {
-                var p = s.around > 0 ? Around(s, ref r) : new Vector2(r.Range(-Def.halfX, Def.halfX), r.Range(-Def.halfZ, Def.halfZ)); if (s.where == "water") { if (Wet(p) > -1.2f) continue; } else if (s.where == "edge") { if (!Outline(s, ref r, out p)) continue; } else if (s.where != "") { var lines = s.where == "shore" ? Water : Roads; var l = lines[r.Range(0, lines.Length)]; int i = r.Range(1, l.Length); var dir = (l[i] - l[i - 1]).normalized; float wide = (s.where == "shore" ? Def.water : Def.roads)[Array.IndexOf(lines, l)].width; p = l[i] + new Vector2(dir.y, -dir.x) * ((r.Value < .5f ? 1 : -1) * (wide + r.Range(.3f, s.gap))); if (Mathf.Abs(p.x) > Def.halfX || Mathf.Abs(p.y) > Def.halfZ) continue; if (s.where == "shore" && Wet(p) < 0) continue; }
+                var p = s.around > 0 ? Around(s, ref r) : new Vector2(r.Range(-Def.halfX, Def.halfX), r.Range(-Def.halfZ, Def.halfZ)); if (s.where == "water") { if (Pool(p) > -1.2f) continue; } else if (s.where == "edge") { if (!Outline(s, ref r, out p)) continue; } else if (s.where != "") { var lines = s.where == "shore" ? Water : Roads; var l = lines[r.Range(0, lines.Length)]; int i = r.Range(1, l.Length); var dir = (l[i] - l[i - 1]).normalized; float wide = (s.where == "shore" ? Def.water : Def.roads)[Array.IndexOf(lines, l)].width; p = l[i] + new Vector2(dir.y, -dir.x) * ((r.Value < .5f ? 1 : -1) * (wide + r.Range(.3f, s.gap))); if (Mathf.Abs(p.x) > Def.halfX || Mathf.Abs(p.y) > Def.halfZ) continue; if (s.where == "shore" && Wet(p) < 0) continue; }
                 else if (Wet(p) < s.gap || Off(p) < s.gap) continue; float size = r.Range(s.low, s.high), block = s.r * size; if (Def.Closed && block > 0 && Room(p) < block * .8f + s.gap || s.where == "edge" && Wet(p) < block + .8f || !Free(p, block)) continue; bool clear = true; if (block > 0) foreach (var o in props) if (o.r > 0 && (new Vector2(o.x, o.z) - p).magnitude < o.r + block + s.apart) { clear = false; break; } if (!clear) continue;
                 props.Add(new PropDef { id = s.id, x = p.x, z = p.y, yaw = r.Range(0f, 360f), s = size, r = block }); k++;
             }
@@ -100,9 +100,12 @@ namespace BloomGame.Core
         }
 
         /// <summary>Distance to the water, below zero inside it.</summary>
-        public float Wet(Vector2 p) { float d = Along(p, Water, Def.water); foreach (var o in Def.pools) d = Mathf.Min(d, (new Vector2(o.x, o.z) - p).magnitude - o.r); return d; }
+        public float Wet(Vector2 p) { float d = Along(p, Water, Def.water); return Mathf.Min(d, Pool(p)); }
+        float Pool(Vector2 p) { float d = 1e9f; foreach (var o in Def.pools) d = Mathf.Min(d, (new Vector2(o.x, o.z) - p).magnitude - o.r); return d; }
         /// <summary>The same for running water only.</summary>
         public float River(Vector2 p) => Along(p, Water, Def.water);
+        /// <summary>Whether feet get wet here: in a pool or at the edge of a river, but not on planks.</summary>
+        public bool Wades(Vector3 p) => Banks != null && Wet(new Vector2(p.x, p.z)) < .3f && Banks.Dry(p) < Banks.Shore(p) + .1f;
         /// <summary>Distance to the nearest road, below zero on it.</summary>
         public float Off(Vector2 p) => Along(p, Roads, Def.roads);
         /// <summary>Distance to the ground she can walk on, below zero on it. Shut: roads that are closed, as bits.</summary>

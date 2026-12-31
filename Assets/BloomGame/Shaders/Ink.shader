@@ -13,6 +13,7 @@ Shader "BloomGame/Ink"
         _Sway("Sway", Float) = 0
         _Keep("Keeps its colour (2: whatever she has lost)", Range(0,2)) = 0
         _Mirror("Reflection", Float) = 0
+        _Lamp("Light in the windows (-1: when the colour comes back)", Float) = -1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         [KeywordEnum(None, Crowd, Flora)] _Mode("Mode", Float) = 0
     }
@@ -50,14 +51,14 @@ Shader "BloomGame/Ink"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Paint); SAMPLER(sampler_Paint);
-            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; float2 uv : TEXCOORD5; float4 plate : TEXCOORD6; };
-            V Vert(Attributes v) { Point p = Fetch(v); V o; o.uv = v.uv; o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.plate = p.plate; o.cs = TransformWorldToHClip(p.ws); return o; }
+            struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float3 color : TEXCOORD2; float4 fx : TEXCOORD3; float3 mood : TEXCOORD4; float3 uv : TEXCOORD5; float4 plate : TEXCOORD6; };
+            V Vert(Attributes v) { Point p = Fetch(v); V o; o.uv = float3(v.uv, distance(v.color.rgb, float3(1, .824, .478)) < .03); o.ws = p.ws; o.n = p.n; o.color = p.color; o.fx = p.fx; o.mood = p.mood; o.plate = p.plate; o.cs = TransformWorldToHClip(p.ws); return o; }
             float4 Frag(V i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Dissolve(i.fx.y, i.ws);
                 float3 n = normalize(i.n) * (front ? 1 : -1), view = normalize(_WorldSpaceCameraPos - i.ws), base = i.color;
                 #if !defined(_CROWD) && !defined(_FLORA)
-                base *= SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv).rgb;
+                base *= SAMPLE_TEXTURE2D(_Paint, sampler_Paint, i.uv.xy).rgb;
                 #endif
                 if (_Wash.a > 0) base = lerp(base, _Wash.rgb * (.30 + 1.5 * dot(base, float3(.3, .5, .2))), _Wash.a);
                 base *= _Tint.rgb;
@@ -78,7 +79,10 @@ Shader "BloomGame/Ink"
                 col = lerp(col, col * 1.12 + .035, smoothstep(.80, .86, lit));
                 col *= .93 + .14 * Noise(i.cs.xy * .55);
                 #if !defined(_CROWD)
-                if (_Keep < .5) col = Recolour(col, i.ws); else if (_Keep < 1.5) col = Reclothe(col);
+                if (_Keep < .5) { if (i.mood.y < .5) col = Recolour(col, i.ws); } else if (_Keep < 1.5) col = Reclothe(col);
+                #endif
+                #if !defined(_CROWD) && !defined(_FLORA)
+                if (i.uv.z > .5) col = lerp(float3(.055, .050, .058), base * 1.12 + float3(.10, .05, .01), _Lamp >= 0 ? saturate(_Lamp) : Lamp(i.ws));      // the paper in a lantern
                 #endif
                 float rim = pow(1 - saturate(dot(n, view)), 3);
                 col += _Divine * rim * float3(1, .66, .20) * 1.3;

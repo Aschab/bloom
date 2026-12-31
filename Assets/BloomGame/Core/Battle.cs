@@ -64,7 +64,7 @@ namespace BloomGame.Core
             if (Boss is { Dying: true, Dead: false }) { Finale(pressed); return; } var i = curtain > 0 ? new InputFrame { CameraYaw = pressed.CameraYaw } : pressed; if (curtain > 0 && --curtain == 0) { Offers = null; Chosen = -1; }
             if (ComboT > 0 && --ComboT == 0) Combo = 0;
             Hash();
-            Hero.Step(i, this);
+            Hero.Step(i, this); Ford(i);
             for (int k = blasts.Count - 1; k >= 0; k--) if (blasts[k].At <= Tick) { var b = blasts[k]; blasts.RemoveAt(k); Explode(b); }
             for (int k = shots.Count - 1; k >= 0; k--) if (shots[k].At <= Tick)
                 {
@@ -72,7 +72,7 @@ namespace BloomGame.Core
                     if (Flat(Hero.Shadow - s.Target).magnitude < 1.2f && Hero.Shadow.y < 1.4f) Hero.TakeHit(s.Damage, s.From, this);
                 }
             for (int k = gardens.Count - 1; k >= 0; k--) { var g = gardens[k]; if (Tick % 30 == 0) Ring(g.Pos, g.Radius, g.Damage, 8, Effect.Hit, g.Pigment); if (Tick >= g.Until) gardens.RemoveAt(k); }
-            Boss?.Step(this); if (Boss is { Fallen: > 200 }) Boss = null; Threaten();
+            Boss?.Step(this); if (Banks != null && Boss is not (null or Serpent)) Boss.Pos = Banks.Out(Boss.Pos); if (Boss is { Fallen: > 200 }) Boss = null; Threaten();
             Assign();
             for (int k = 0; k < Count; k++) Think(ref Agents[k], k);
             for (int k = Count - 1; k >= 0; k--) if (Agents[k].State == AgentState.Dead) Agents[k] = Agents[--Count];
@@ -307,7 +307,7 @@ namespace BloomGame.Core
                     float sp = Mathf.Clamp(gap * 1.6f, -d.Speed * .55f, d.Speed) * a.Speed * (a.Stain == Pigment.B ? Data.Stain.slow : 1) * (a.Haste > 0 ? Hasty : 1); if (Mathf.Abs(gap) < .5f) sp = 0;
                     var side = new Vector3(to.z, 0, -to.x) / Mathf.Max(m, .1f) * (Mathf.Sin(Tick * .01f + a.Phase * 6.28f) * (d.Speed > 7 ? 3.4f : .7f));
                     a.Vel = Vector3.MoveTowards(a.Vel, (m > .1f ? to / m * sp : Vector3.zero) + (m < 14 ? side : Vector3.zero), .35f);
-                    a.Pos += a.Vel / 60; Separate(ref a, index, d);
+                    if (Banks != null && !d.Swims) a.Vel = Banks.Along(a.Pos, a.Vel); a.Pos += a.Vel / 60; Separate(ref a, index, d);
                     a.State = Flat(a.Vel).magnitude > .9f ? AgentState.March : AgentState.Wait;
                     break;
                 case AgentState.Attack: Attack(ref a, index, d, to, want); break;
@@ -318,7 +318,7 @@ namespace BloomGame.Core
                 case AgentState.Float:
                     a.Vel = Vector3.Lerp(a.Vel, Vector3.up * (d.Cost > 1 ? .9f : 1.5f), .09f); a.Pos += a.Vel / 60; if (a.T >= a.Fuse) { Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, a.Tint, a.Pos, a.Vel, count: a.Type, size: d.Scale); Harvest += (d.Cost > 1 ? 10 : 1) * (Hero.Buffed(Pigment.H) ? Data.Buff.ink : 1); Hero.Soak(a.Tint); if (Hero.IsDivine) Hero.Mend(Data.Hero.goddessMend, a.Pos, this); else if (a.Tint == Pigment.W) Hero.Mend(d.Cost > 1 ? Data.Hero.whiteHealGiant : Data.Hero.whiteHeal, a.Pos, this); } break;
             }
-a.Pos = Keep(a.Pos, 8);
+            a.Pos = Keep(a.Pos, 8); Shore(ref a, d);
         }
 
         static void Drift(ref Agent a) { if (a.Drag > 0) { a.Drag--; a.Pos += a.Vel / 60; } else a.Vel = Vector3.zero; }
@@ -338,7 +338,7 @@ a.Pos = Keep(a.Pos, 8);
             }
             if (a.Hp <= 0 && (a.Vel.y < -1 || a.T > 30)) { if (Def(a).Style == Style.Burst) blasts.Add(new Blast { Pos = Flat(a.Pos), Radius = Def(a).Size, Damage = Def(a).Damage * 1.4f, At = Tick + 1, Pigment = a.Tint is Pigment.None or Pigment.K ? Pigment.R : a.Tint }); a.Fuse = Def(a).Cost > 1 ? 64 : 14 + (int)(a.Phase * 30); Set(ref a, AgentState.Float); return; }
             if (a.Pos.y > 0) return;
-            a.Pos.y = 0;
+            a.Pos.y = 0; if (Drown(ref a)) return;
             if (a.Vel.y < -7 && a.T > 0) { a.Vel = new Vector3(a.Vel.x * .5f, -a.Vel.y * .32f, a.Vel.z * .5f); a.Bodies = 0; return; }
             a.Vel = Vector3.zero; Set(ref a, AgentState.Down);
         }
@@ -379,10 +379,11 @@ a.Pos = Keep(a.Pos, 8);
             {
                 ref var a = ref Agents[k]; if (!Hittable(a) || a.Group > 0) continue;
                 if (Flat(a.Pos - Hero.Pos).sqrMagnitude > 3400 && a.State is AgentState.March or AgentState.Wait) { Agents[k] = Agents[--Count]; continue; }      // left behind: march on ahead of the player instead
+                if (CutOff(a)) { var o = Flat(a.Pos - Hero.Pos); if (o.sqrMagnitude > 700 && Mathf.Abs(Mathf.DeltaAngle(camYaw, Hero.YawOf(o))) > 70) Agents[k] = Agents[--Count]; continue; }      // those beyond a river do not count, and leave when nobody looks
                 alive++;
             }
             if (alive >= Population * .8f) full = true; if (calm > 0) { calm--; return; } if (Breath > 0 && full && alive < Population * .22f && Boss == null) { full = false; calm = Breath * 5; return; } if (alive >= Population || Count > Max - 16) return;
-            float yaw = camYaw + Rng.Range(-75f, 75f), reach = Rank < 0 ? 24 : 30; var at = Keep(Flat(Hero.Pos) + Hero.Dir(yaw) * reach, 4); if (Flat(at - Hero.Pos).magnitude < 15) return;
+            float yaw = camYaw + Rng.Range(-75f, 75f), reach = Rank < 0 ? 24 : 30; var at = Keep(Flat(Hero.Pos) + Hero.Dir(yaw) * reach, 4); if (Flat(at - Hero.Pos).magnitude < 15 || Banks != null && (Banks.Dry(at) < 2 || Banks.Between(at, Hero.Pos))) return;
             SpawnFile(at, -1, 12);
             spawnT = alive < Population / 2 ? 0 : 2;
         }
@@ -400,7 +401,7 @@ a.Pos = Keep(a.Pos, 8);
             foreach (var part in who.Split(','))
             {
                 var w = part.Trim().Split(' '); int type = System.Array.FindIndex(Data.Enemies, e => e.Id == w[0]), n = int.Parse(w[1]); float gap = Data.Enemies[type].Cost > 1 ? 4 : 1.55f; int wide = Data.Enemies[type].Cost > 1 ? 3 : files;
-                for (int k = 0; k < n && Count < Max; k++) Agents[Count++] = Make(type, at + s * ((k % wide - (Mathf.Min(wide, n) - 1) * .5f) * gap) - f * ((row + k / wide) * 1.7f), yaw, group, asleep);
+                for (int k = 0; k < n && Count < Max; k++) Agents[Count++] = Make(type, Ashore(at, at + s * ((k % wide - (Mathf.Min(wide, n) - 1) * .5f) * gap) - f * ((row + k / wide) * 1.7f)), yaw, group, asleep);
                 row += (n + wide - 1) / wide + (gap > 3 ? 1 : 0);
             }
         }
@@ -411,7 +412,7 @@ a.Pos = Keep(a.Pos, 8);
         }
 
         /// <summary>A guardian calls its own kind, but never more than most at once.</summary>
-        public void Summon(string who, Vector3 at, int n, int most) { int type = System.Array.FindIndex(Data.Enemies, e => e.Id == who); for (int k = 0; k < Count; k++) if (Agents[k].Type == type && Hittable(Agents[k])) most--; if (most > 0) { SpawnFile(Keep(at, 0), type, Mathf.Min(n, most)); Emit(EventKind.Summon, Pigment.None, at, count: type); } }
+        public void Summon(string who, Vector3 at, int n, int most) { int type = System.Array.FindIndex(Data.Enemies, e => e.Id == who); for (int k = 0; k < Count; k++) if (Agents[k].Type == type && Hittable(Agents[k])) most--; if (most > 0) { at = Keep(at, 0); SpawnFile(Banks?.Out(at) ?? at, type, Mathf.Min(n, most)); Emit(EventKind.Summon, Pigment.None, at, count: type); } }
 
         public void SpawnFile(Vector3 at, int type, int n)
         {
@@ -420,7 +421,7 @@ a.Pos = Keep(a.Pos, 8);
             {
                 int t = type; float w = Rng.Range(0f, 100f); float Weight(int i) => Weights != null ? Weights[i] : Data.Enemies[i].Weight;
                 if (t < 0) { for (t = 0; t < Data.Enemies.Length - 1 && (w -= Weight(t)) > 0; t++) { } if (Weight(t) <= 0 || k % 6 != 0 && (Data.Enemies[t].Cost > 1 || Data.Enemies[t].Style == Style.Drum)) t = 0; }
-                Agents[Count++] = Make(t, at + s * ((k % 6 - 2.5f) * 1.5f) - f * (k / 6 * 1.7f), Hero.YawOf(f), 0, false);
+                Agents[Count++] = Make(t, Ashore(at, at + s * ((k % 6 - 2.5f) * 1.5f) - f * (k / 6 * 1.7f)), Hero.YawOf(f), 0, false);
             }
         }
     }

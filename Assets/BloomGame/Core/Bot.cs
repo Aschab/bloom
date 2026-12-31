@@ -5,9 +5,18 @@ namespace BloomGame.Core
     /// <summary>Plays the game by itself, well enough to finish a chapter. Used by tests, captures and timing.</summary>
     public sealed class Bot
     {
-        int tick, surf;
+        int tick, surf; Vector3 over;      // over: the way she rides across a river
+
+        /// <summary>Rides across a river that lies between her and where she wants to go.</summary>
+        static bool Ahead(Battle b, Vector3 way) { for (int k = 0; k < 4; k++) if (b.Deep(b.Hero.Pos + way * (k * 1.5f))) return true; return false; }
 
         public InputFrame Next(Battle b, float yaw, Chapter c = null)
+        {
+            var f = Plain(b, yaw, c); var h = b.Hero; if (b.Banks == null || b.Offers != null) return f; if (h.Mode is HeroMode.Surf or HeroMode.Dodge && over != Vector3.zero && Ahead(b, over)) return new InputFrame { CameraYaw = yaw, Move = over, HoldDodge = true };
+            over = Vector3.zero; if (h.Mode != HeroMode.Free || !h.Grounded || h.Dodges == 0 || f.Move.sqrMagnitude < .2f || !Ahead(b, f.Move.normalized)) return f; over = f.Move.normalized; if (b.Banks.Dry(h.Pos) < 1.5f) over = -b.Banks.Inland(h.Pos) * .8f + over * .6f; over.Normalize(); return new InputFrame { CameraYaw = yaw, Move = over, Dodge = true, HoldDodge = true };
+        }
+
+        InputFrame Plain(Battle b, float yaw, Chapter c)
         {
             tick++; var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; Vector3 near = Vector3.zero; float best = 1e9f; bool threat = false;
             if (b.Offers != null) { if (b.Choosing && b.Tick % 30 == 0) switch (b.Kills % 3) { case 0: f.R = true; break; case 1: f.Y = true; break; default: f.B = true; break; } return f; }

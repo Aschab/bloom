@@ -10,9 +10,11 @@ The player creates the path by walking, restores the forest by discovering colou
 What was built differs from the brief below in these points. Where they disagree, this list is right.
 
 - **The forest is closed.** She can only walk in the clearing, on the trail that leads there and on three paths. The trail grows shut behind her when she takes the brush. Every path ends in its place, 140 to 170 m away. When she has practised the pigment there, a wall of trees melts away in its colour and opens a shorter way home. Nobody can get lost, and no path is walked twice.
-- **Tabi and lights lead.** On a path the fox runs ahead of her, and lights in the colour of the pigment drift the same way.
-- **A pigment is taken in a longer scene, about 13 seconds.** First the picture settles on her and on what holds the colour, with nothing moving, until Tabi has spoken. Then it wakes, climbs into the bristles in three long streams, and the land remembers it. The brush scene also shows both before she reaches out.
-- **Every pigment has a task, and she cannot leave before it is done.** When the colour is hers the trees close behind her, she turns to what waits to be painted, and the camera ends on it. It glows in the colour she holds, a ring opens around it now and then, Tabi waits beside it and the hint counts (`1 / 3`). Blue: strike the water, then hold to ride the stream over it; holding is enough, no press needed. Yellow: strike the three lanterns. Red: hold for a heavy stroke through the three roots. Then the way home opens, and the game saves. The deer comes when all three tasks are done.
+- **Tabi and lights lead.** Lights in the three colours well up in the pool and run without a break along the whole of each path to what holds the colour; on the red path leaves fly among them. When she has used a pigment, they lead her home the same way. On a path the fox runs ahead of her.
+- **What holds a colour never lost it.** The river is blue and runs from the start, the fireflies are yellow, the great maple is red. Over two hundred fireflies and as many red leaves live there, and most of them circle her: close when she stands, wide and trailing when she runs.
+- **A pigment is taken in a longer scene, about 13 seconds.** First the picture settles on her and on what holds the colour, with nothing moving, until Tabi has spoken. Then it wakes, climbs into the bristles in three long streams, and it is hers: her clothes and her strokes have it, the land does not yet. The brush scene also shows both before she reaches out.
+- **Every pigment has a task, and she cannot leave before it is done.** When the colour is hers the trees close behind her, she turns to what waits to be painted, and the camera ends on it. It glows in the colour she holds, a ring opens around it now and then, Tabi waits beside it and the hint counts (`1 / 3`). Blue: strike the water, then hold to ride the stream over it; holding is enough, no press needed. Yellow: strike the three lanterns. Red: hold for a heavy stroke through the three roots. Then the colour runs out from her over the whole land, the way home opens, and the game saves. A colour that needs two pigments shows the one that is there: with blue alone the forest is blue, with yellow it turns green. All stone lanterns are dark until yellow reaches them. The deer comes when all three tasks are done.
+- **A koto answers every colour:** an open chord when it stirs, three rising chords for the three streams, a full one when it is hers, one for each lantern, and a sweep over all strings when it runs out over the land. It is always in the key of the song.
 - **Every step on water sounds like water** and leaves its ring exactly when her foot comes down. Before she has the brush she walks and runs with free arms.
 - **It can be played again** from the journey ("The First Stroke") and from the pause menu ("Start the prologue again").
 
@@ -73,7 +75,7 @@ Unlock dry practice swings with the existing attack inputs. These leave fleeting
 
 The player can follow any entrance immediately. Each path curves back towards the sanctuary. Give each a distinct silhouette, motion and sound so colour alone never carries navigation. Tabi leads after the player commits to a path. Avoid forced menu choices and repeated walks down an empty corridor.
 
-Each pigment has two milestones. **Acquired** unlocks the attack, reveals its reservoir, changes the world and queues music. **Practised** completes the route objective. Save both independently. A player can backtrack, revisit an unfinished exercise and continue without replaying the pickup. Count only the local exercise towards its objective. The deer appears after all three exercises, regardless of which colour came last.
+Each pigment has two milestones. **Acquired** unlocks the attack, reveals its reservoir, queues music. **Practised** completes the route objective and changes the world. Save both independently. A player can backtrack, revisit an unfinished exercise and continue without replaying the pickup. Count only the local exercise towards its objective. The deer appears after all three exercises, regardless of which colour came last.
 
 ### Blue · The river
 
@@ -109,7 +111,7 @@ Track one red maple leaf falling through a grey grove. The bristles catch it. Ho
 
 ### Sanctuary colour rules
 
-Apply the cumulative palette throughout the visible sanctuary at acquisition, even while the player is away. Build the result from the set of collected pigments so every order converges. Preserve the focal colour of each remaining pickup. The concept images isolate individual pigments for readability.
+Apply the cumulative palette throughout the visible sanctuary when she has used the pigment, outward from where she stands. Build the result from the set of collected pigments so every order converges. Preserve the focal colour of each remaining pickup. The concept images isolate individual pigments for readability.
 
 | Pigments held | Additional visible change |
 |---|---|

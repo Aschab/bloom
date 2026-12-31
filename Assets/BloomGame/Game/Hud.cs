@@ -104,7 +104,7 @@ namespace BloomGame
                     bool white = h.White > 0 && WhiteHeld; var col = white ? new Color(.98f, .96f, .90f) : h.Ink > 0 ? new Color(.26f, .23f, .29f) : h.Divine > 0 ? Color.Lerp(Look.Of(p), new Color(1, .88f, .56f), .35f + .35f * glow) : Look.Of(p); orbs[k].Show(at, 92 * (1 + orbPop[k] * .16f), col, 1, 1, time * 14 + orbPop[k] * 140 + k * 70);
                     var next = h.Preview(p); bool mixes = next != p && h.Ink == 0; mix[k].enabled = mixes || h.Ink > 0; mix[k].fillAmount = h.Ink > 0 ? black : 1; mix[k].color = h.Ink > 0 ? Color.white : Look.Of(next); mix[k].rectTransform.anchoredPosition = at; mix[k].rectTransform.localScale = Vector3.one * (1 + (h.Ink > 0 ? .05f * glow : 0)); orbKey[k].Show(c.Label(actions[k]), pad, bl, at + new Vector2(0, -52), 29, orbPop[k]);
                 }
-                int digit = k < done ? h.Phrase >> 2 * (done - 1 - k) & 3 : 0; if (digit > 0) pips[k].Show(new Vector2(372 + k * 38, 90), 38, Look.Of(Pigments.Primaries[digit - 1]), 1, 1, time * 20); else pips[k].Hide();
+                int digit = k < done ? h.Phrase >> 2 * (done - 1 - k) & 3 : 0; if (digit > 0) pips[k].Show(new Vector2(372 + k * 38, 90), 24 + 14 * h.Memory, Look.Of(Pigments.Primaries[digit - 1]), 1, .4f + .6f * h.Memory, time * 20);      // they shrink while the brush forgets else pips[k].Hide();
             }
         }
 

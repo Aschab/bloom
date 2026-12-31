@@ -6,7 +6,7 @@ namespace BloomGame
     /// <summary>Sound, light, shake and ink for everything the rules report.</summary>
     public sealed partial class Game
     {
-        static readonly int[] scale = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24 }; int touches, popN; float popT = -9, focusT, focus, impact;
+        static readonly int[] scale = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24 }; int touches, popN, fords; float popT = -9, focusT, focus, impact;
 
         readonly System.Collections.Generic.Queue<(float at, float hp)> gifts = new();
         /// <summary>The drops of a white kill reach the girl.</summary>
@@ -39,6 +39,9 @@ namespace BloomGame
                 case EventKind.HeroHurt: hud.Hurt(Mathf.DeltaAngle(rig.Yaw, Hero.YawOf(-e.Dir))); hero.Flash(1); sfx.Play("hurt"); sfx.Say(e.Size >= 90 ? "voice_hurt" : "voice_hit", 1, .2f, true); rig.Shake(e.Size > 90 ? .8f : .4f); Stop(e.Size > 90 ? 90 : 40); Rumble(.9f, .4f, .2f); fx.Splash(e.Pos, e.Dir, Pigment.R, 10, .8f); wounds++; break;
                 case EventKind.HeroDead: slowT = .6f; hud.Banner("banner.fallen", Look.Ink); sfx.Play("fallen"); if (chapter != null) hud.Line("story.loss"); break;
                 case EventKind.HeroRevive: hud.Banner("banner.again", Look.Of(Pigment.R)); hero.Flash(1); fx.Petals(e.Pos, 2, Pigment.R, 50); break;
+                case EventKind.Splash when e.Count == 1: sfx.Play("water", .6f * far, 1.15f, .07f, pan); fx.Splash(e.Pos + Vector3.up * .2f, Vector3.up, Pigment.B, 14, 1); break;
+                case EventKind.Splash: sfx.Play("water", .9f, .8f); fx.Splash(e.Pos + e.Dir, Vector3.up, story != null && !story.Has(Pigment.B) ? Pigment.K : Pigment.B, 26, .9f); hero.Flash(.3f); Rumble(.35f, .2f, .15f); break;
+                case EventKind.Crossed: if (story == null && ++fords == 2 && !Store.Profile.known.Contains("river")) { Store.Profile.known.Add("river"); Store.SaveProfile(); } break;
                 case EventKind.Dodge: sfx.Play("dodge", .8f); fx.Splash(e.Pos, -e.Dir, e.Pigment, 6, .5f); break;
                 case EventKind.Cue: float high = battle.Boss is { Dead: false } bo && (e.Pos - bo.Pos).sqrMagnitude < 1 ? 3.1f : 1.9f; signs.Glint(e.Pos + (h.Pos - e.Pos).normalized * .5f + Vector3.up * high, high * .55f, clock); sfx.Play("cue", .8f, 1, .07f, pan); break;
                 case EventKind.PerfectDodge:      // the blow cuts only the ink she leaves behind; the world loses its colour and waits
@@ -60,7 +63,7 @@ namespace BloomGame
                 case EventKind.SurfHit: sfx.Play("hit", .6f, 1.1f, .05f); sfx.Play("water", .5f, 1.1f, .1f); rig.Shake(.16f); Rumble(.25f, .3f, .07f); fx.Splash(e.Pos + e.Dir, e.Dir, e.Pigment, 10, 1); break;
                 case EventKind.Poised: signs.Glint(hero.Tip, 1.2f, clock); hero.Flash(.35f); fx.Splash(hero.Tip, Vector3.up, e.Pigment, 5, .5f); sfx.Play("poised"); break;
                 case EventKind.WhiteGained: sfx.Play("charge"); hud.Note(Loc.Get(h.White >= 3 && story == null ? "note.goddess" : "note.white")); hero.Flash(.5f); fx.Petals(e.Pos, 1, Pigment.W, 14); break;
-                case EventKind.Ascend: slowT = .45f; hud.Banner("banner.goddess", new Color(.62f, .42f, .10f)); sfx.Play("ascend"); rig.Kick(1.3f); fx.Petals(e.Pos, 3, Pigment.W, 90); break;
+                case EventKind.Ascend: slowT = .45f; hud.Banner("banner.goddess", new Color(.62f, .42f, .10f)); Koto("ascend"); rig.Kick(1.3f); fx.Petals(e.Pos, 3, Pigment.W, 90); break;
                 case EventKind.Descend: hero.Flash(1); strokes.Burst(e, clock); fx.Petals(e.Pos, 7, Pigment.W, 120); signs.Puff(e.Pos + Vector3.up, Look.Of(Pigment.W), 9, clock, .6f); rig.Shake(.5f); rig.Kick(1); sfx.Play("descend"); if (e.Count > 0) hud.Note(Loc.Get("note.descend").Replace("{count}", e.Count.ToString())); break;
                 case EventKind.Drum: sfx.Play("drum", far, 1, .1f, pan); for (int n = 0; n < 2; n++) signs.Puff(e.Pos + Vector3.up * 1.2f, SignView.Danger, 2.2f + n * 2.4f, clock + n * .08f, .4f); break;
                 case EventKind.Summon: sfx.Play("body", far, .6f, .1f, pan); for (int n = 0; n < 4; n++) { var at = e.Pos + Hero.Dir(n * 90) * 1.6f; signs.Puff(at + Vector3.up, Look.Ink, 2.2f, clock, .4f); strokes.Blot(at, Look.Ink, 1.6f, .7f); } break;
@@ -80,14 +83,17 @@ namespace BloomGame
                 case EventKind.BossPart: GiveWay(e); break;
                 case EventKind.BossBreak: hud.Banner("banner.broken", Look.Of(Pigment.Y)); slowT = .5f; Stop(110, .2f); sfx.Play("blast"); rig.Shake(.8f); rig.Kick(1); Rumble(1, .8f, .3f); fx.Splash(e.Pos + Vector3.up, Vector3.zero, e.Pigment, 60, 1.8f); fx.Petals(e.Pos, 4, e.Pigment, 60); break;
                 case EventKind.BossPhase: slowT = .4f; sfx.Play(battle.Boss is Wolf ? "howl" : battle.Boss is Serpent ? "roar_serpent" : "roar_general"); rig.Shake(.7f); strokes.Blot(e.Pos, Look.Of(e.Pigment), 7, .7f); fx.Petals(e.Pos, 6, e.Pigment, 70); break;
-                case EventKind.FinalOffer: slowT = .3f; sfx.Play("final"); Rumble(.4f, .4f, .4f); break;
-                case EventKind.FinalPick: choice.Pick(e.Count); sfx.Play("ui_go"); sfx.Play("final", .6f, 1.4f); Rumble(.2f, .5f, .12f); rig.Kick(.4f); deer.Chosen = Look.Of(e.Pigment); if (replay == null && !(story != null && again)) { var mine = Store.Profile; Battle.Remember(mine.past, battle.Offers); mine.Remember(e.Foe, e.Pigment, battle.Offers[e.Count].Way); Store.SaveProfile(); } break;
-                case EventKind.FinalStroke: last.Begin(Way, e.Pos, e.Dir, battle.Boss.Def.stand, e.Pigment, side == 0 ? 1 : side); last.Amount = Store.Settings.flashes ? 1 : .6f; sfx.Play("swing_big", 1, .8f); sfx.Say("voice_attack", 1, 0); sfx.Play("ascend", .6f); from = h.Pos; break;
+                case EventKind.FinalOffer: slowT = .3f; Koto("final"); Rumble(.4f, .4f, .4f); break;
+                case EventKind.FinalPick: choice.Pick(e.Count); sfx.Play("ui_go"); Koto("chosen"); Rumble(.2f, .5f, .12f); rig.Kick(.4f); deer.Chosen = Look.Of(e.Pigment); if (replay == null && !(story != null && again)) { var mine = Store.Profile; Battle.Remember(mine.past, battle.Offers); mine.Remember(e.Foe, e.Pigment, battle.Offers[e.Count].Way); Store.SaveProfile(); } break;
+                case EventKind.FinalStroke: last.Begin(Way, e.Pos, e.Dir, battle.Boss.Def.stand, e.Pigment, side == 0 ? 1 : side); last.Amount = Store.Settings.flashes ? 1 : .6f; sfx.Play("swing_big", 1, .8f); sfx.Say("voice_attack", 1, 0); from = h.Pos; break;
                 case EventKind.BossDown:      // the stroke lands: everything at once, and then a long quiet
-                    last.Land(); side = 0; var under = new Vector3(e.Pos.x, 0, e.Pos.z); float grand = battle.Boss.Def.stand; slowT = .55f; Stop(140, .3f); if (Store.Settings.flashes) impact = .07f; strokes.Last(Way, under, h.Yaw, grand, e.Pigment, clock); sfx.Play("white"); sfx.Play("blast"); sfx.Play("slam", .8f); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f);
+                    last.Land(); side = 0; var under = new Vector3(e.Pos.x, 0, e.Pos.z); float grand = battle.Boss.Def.stand; slowT = .55f; Stop(140, .3f); if (Store.Settings.flashes) impact = .07f; strokes.Last(Way, under, h.Yaw, grand, e.Pigment, clock); Koto("boss_down"); sfx.Play("blast", .7f); sfx.Play("slam", .7f); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f);
                     fx.Petals(under + Vector3.up * 2, grand, e.Pigment, 160); fx.Splash(under + Vector3.up * 2, Vector3.zero, e.Pigment, 90, 2.4f); flock.Butterflies(under + Vector3.up * 2, e.Pigment, 12, clock + .4f); break;
             }
         }
+
+        /// <summary>The koto, in the key of the song that plays. Take: which of its chords.</summary>
+        void Koto(string name, float volume = 1, int take = 0) => sfx.Play(name, volume, Mathf.Pow(2, score.Key / 12f), 0, 0, true, take);
 
         /// <summary>A piece of armour, a wall, a coat of paint: something on a guardian answered to a colour.</summary>
         void GiveWay(in SimEvent e)
@@ -97,7 +103,7 @@ namespace BloomGame
             {
                 case "trail": fx.Splash(e.Pos + Vector3.up * .4f, -e.Dir, Pigment.K, 8, 1); strokes.Blot(e.Pos, Look.Ink, 1.3f, .7f); return;
                 case "lent": sfx.Play("tabi_warn", 1, 1.3f); ink.Fly(tabi.Position, 4, clock, Pigment.W); return;
-                case "covered": sfx.Play("final"); slowT = .6f; rig.Kick(1); fx.Petals(up, 3, e.Pigment, 40); return;
+                case "covered": Koto("wake", 1.2f); slowT = .6f; rig.Kick(1); fx.Petals(up, 3, e.Pigment, 40); return;
                 case "forbidden": sfx.Play("cue", 1, .6f); hud.Banner("part.forbidden", c); return;
                 case "harden": sfx.Play("block", .9f, .7f); hud.Note(Loc.Get("part.harden")); return;
                 case "claws": case "legs": case "eyes": case "tail": case "back": sfx.Play("flow", .6f, 1.1f); fx.Petals(up, 3, e.Pigment, 24); hud.Note(Loc.Get("part." + e.Foe)); return;

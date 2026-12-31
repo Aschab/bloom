@@ -378,6 +378,7 @@ learn.white.try,Spend a white charge,lesson: what to try now
 learn.harmony,Harmony,lesson
 learn.harmony.text,"Hit with three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge. Three charges can do something wonderful.",lesson
 learn.harmony.try,Three different colours in a row,lesson: what to try now
+tip.river,Deep water. Hold {Dodge} to ride across.,shown when she stands at a river and cannot go on
 learn.surf,Surf,lesson
 learn.surf.text,"It is a long way. Press {Dodge} and keep holding it to ride your own ink. You run through soldiers, too.",lesson
 learn.surf.try,Keep holding to surf,lesson: what to try now

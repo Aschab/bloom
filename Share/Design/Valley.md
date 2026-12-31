@@ -24,7 +24,8 @@ Where this section and the brief below differ, this section is right. The valley
 
 **Enemies.** Everywhere: Ashigaru and *Ink Blots*, small drops that jump at her and die from one stroke. Numbers are in `Enemies.csv`.
 - *War Drummer* (pass): hurts nobody, but his beat makes everyone around him faster. Beat him first.
-- *Kappa* (river): curls up and rolls in a long line, then sits dizzy.
+- **Rivers part every map.** Roads meet them at broken bridges, and only the brush carries her over (`Combat.md`). They run: streaks, crests, foam and petals drift the way the river goes. Whoever stands at a bank and cannot go on is told how to cross, until she has done it twice.
+- *Kappa* (river, swims): curls up and rolls in a long line, then sits dizzy.
 - *Toad* (river): big and heavy, leaps on the place where she stands. The ring shows where it lands.
 - *Shadow Wolf* (lake): circles quickly and pounces from the side.
 - *Lantern Ghost* (lake): floats close and bursts. Beaten in time, it does not.

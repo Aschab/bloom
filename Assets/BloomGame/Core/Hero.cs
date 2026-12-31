@@ -42,7 +42,7 @@ namespace BloomGame.Core
 
         readonly HeroRules r;
         readonly GameData data;
-        int phrase, next, phraseExpire; Pigment last, lastShown;
+        int phrase, next, phraseExpire, wet; Pigment last, lastShown;
         Pigment h1, h2; int harmonyExpire;
         Want want; int wantT;
         bool ghost; int primaries, pure;
@@ -57,7 +57,10 @@ namespace BloomGame.Core
         public bool IsDivine => Divine > 0; int before;      // the count of beaten soldiers when she became the Goddess
         /// <summary>The colours pressed so far, at most three, as in Pigments.Phrase.</summary>
         public int Phrase => phraseExpire > 0 ? phrase : 0;
-        public Pigment LastPigment => phraseExpire > 0 ? lastShown : Pigment.None;
+        /// <summary>The colour that still drips from the brush. It stays longer than the memory for mixtures.</summary>
+        public Pigment LastPigment => wet > 0 ? lastShown : Pigment.None;
+        /// <summary>How much longer the brush remembers its colours, 1 to 0.</summary>
+        public float Memory => phraseExpire / (float)GameData.Ticks(r.memoryMs);
         int Follow(Pigment c) => (Phrase >= 16 ? 0 : Phrase) * 4 + c.Digit();
         /// <summary>The strike a phrase gives. Strokes that cannot mix yet keep their place but stay pure: R then Y is the second yellow stroke.</summary>
         StrikeDef Technique(int p) { int n = Pigments.Strokes(p); return data.Phrases[n <= Tier ? p : p % 4 * (n == 2 ? 5 : 21)]; }
@@ -93,7 +96,7 @@ namespace BloomGame.Core
                 Begin(data.Strikes["Ascend"], Pigment.W, Pigment.W, false, i, b);
                 b.Emit(EventKind.Ascend, Pigment.W, Pos);
             }
-            else if (want == Want.Dodge && CanDodge()) StartDodge(i, b);
+            else if (want == Want.Dodge && CanDodge(b)) StartDodge(i, b);
 
             ModeT++;
             switch (Mode)
@@ -112,7 +115,7 @@ namespace BloomGame.Core
             if (Buffed(Pigment.G) && b.Tick % 12 == 0) Heal(data.Buff.regen / 5);
             if (Mode != HeroMode.Strike || StrikeT > S + Strike.A)
             {
-                if (phraseExpire > 0) { bool was = Poised; phraseExpire--; if (Poised && !was) b.Emit(EventKind.Poised, LastPigment, Pos); }
+                if (wet > 0) wet--; if (phraseExpire > 0) { bool was = Poised; phraseExpire--; if (Poised && !was) b.Emit(EventKind.Poised, LastPigment, Pos); }
                 if (harmonyExpire > 0 && --harmonyExpire == 0) h1 = h2 = Pigment.None;
             }
             if (immune > 0) immune--; if (Mercy > 0) Mercy--;
@@ -178,7 +181,7 @@ namespace BloomGame.Core
         /// <summary>Upward speed while a dodge or a stroke holds her in the air. A jump slows down as always; only then does she hang, at floor.</summary>
         float Hang(float floor) => Mathf.Max(floor, Vel.y - r.gravity / 60);
 
-        bool CanDodge() => Mode != HeroMode.Hurt && Dodges > 0 && (Grounded || !airDodge)
+        bool CanDodge(Battle b) => Mode != HeroMode.Hurt && Dodges > 0 && (Grounded || !airDodge) && !(Mode == HeroMode.Dodge && Grounded && b.Deep(Pos))
             && !(Mode == HeroMode.Strike && Strike.immune && StrikeT < S + Strike.A) && !(Mode == HeroMode.Dodge && ModeT < 10);
 
         void StartDodge(in InputFrame i, Battle b)
@@ -198,9 +201,13 @@ namespace BloomGame.Core
             Vel.y = Grounded ? 0 : Hang(0);
             Move(dodgeDir * (r.dodge * 60 / n * (1.6f - 1.2f * t)), b, false);
             if (ModeT < n) return;
-            if (Grounded && i.HoldDodge) { To(HeroMode.Surf); b.Emit(EventKind.SurfStart, LastPigment, Pos, Forward); }
+            if (Grounded && i.HoldDodge) Ride(b);
             else To(HeroMode.Free);
         }
+
+        public void Ride(Battle b) { To(HeroMode.Surf); b.Emit(EventKind.SurfStart, LastPigment, Pos, Forward); }
+        /// <summary>Too far out over deep water: it pulls her down.</summary>
+        public void Sink() { Vel = new Vector3(Vel.x * .9f, Mathf.Min(Vel.y, -14), Vel.z * .9f); if (Mode is HeroMode.Dodge or HeroMode.Strike) To(HeroMode.Free); }
 
         void Surf(in InputFrame i, Battle b)
         {
@@ -265,7 +272,7 @@ namespace BloomGame.Core
             if (StrikeT == S)
             {
                 Origin = Pos; StrikeYaw = Yaw;
-                if (Primary) { phrase = next; last = Base; lastShown = Shown; phraseExpire = GameData.Ticks(r.memoryMs); }
+                if (Primary) { phrase = next; last = Base; lastShown = Shown; phraseExpire = GameData.Ticks(r.memoryMs); wet = GameData.Ticks(r.wetMs); }
                 b.StrikeActive(this);
             }
 

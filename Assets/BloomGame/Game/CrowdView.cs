@@ -149,6 +149,9 @@ namespace BloomGame
             }
         }
 
+        /// <summary>Everything that grows now has been there before her, and lacks what the land lacks.</summary>
+        public void Wild() { foreach (var b in beds) if (b != ranks) { for (int k = 0; k < b.Count; k++) b.Data[k].life = -1; b.Dirty = true; } }
+
         /// <summary>Takes the far army away.</summary>
         public void Bare() { ranks.Count = ranks.Next = 0; }
         public void PlaceRank(Vector3 p, float yaw, float scale) => Add(ranks, p, yaw * Mathf.Deg2Rad, scale, -100);

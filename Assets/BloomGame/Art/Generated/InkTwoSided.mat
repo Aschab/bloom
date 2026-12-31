@@ -35,6 +35,7 @@ Material:
     - _Dissolve: 0
     - _Divine: 0
     - _Keep: 0
+    - _Lamp: -1
     - _Mirror: 0
     - _Mode: 0
     - _Outline: 0.016

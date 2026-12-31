@@ -39,6 +39,7 @@ namespace BloomGame.Tests
             var english = Load("English.csv"); for (uint seed = 1; seed < 30; seed++)
             {
                 var p = Map(chapter, seed); Assert.AreEqual(p.Def.colours.Length + p.Def.hidden.Length + 1, p.Sites.Length); CollectionAssert.AllItemsAreUnique(p.Sites.Select(s => s.id));
+                foreach (var k in p.Def.camps) Assert.Greater(p.Banks.Dry(new Vector3(k.x, 0, k.z)), 8, $"the camp at {k.x},{k.z} stands in the river"); foreach (var s in p.Sites) Assert.Greater(p.Banks.Dry(s.Pos), 3, s.id + " is in the river");
                 foreach (var s in p.Sites) { Assert.Less(Mathf.Abs(s.x), p.Def.halfX); Assert.Less(Mathf.Abs(s.z), p.Def.halfZ); var at = s.Pos; if (s.kind != "well") Assert.Less((p.Walls.Push(at) - at).magnitude, .01f, $"seed {seed}: something stands on {s.id}"); if (s.id != "gate" && s.kind is "banner" or "well" or "tree") Assert.Greater(p.Wet(new Vector2(s.x, s.z)), 1, $"seed {seed}: {s.id} is under water"); }
             }
             var d = Map(chapter, 1).Def; foreach (var key in new[] { "chapter." + d.id, "story." + d.id, "aim." + d.quest + "s", "aim." + d.quest + "s.hint", "aim." + d.gate.kind, "aim." + d.gate.kind + ".hint", "open." + d.gate.kind }) Assert.IsTrue(english.Contains("\n" + key + ","), "no text for " + key);

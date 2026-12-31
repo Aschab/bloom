@@ -64,7 +64,7 @@ namespace BloomGame.Tests
             foreach (char c in keys + "...")
             {
                 var i = new InputFrame { R = c is 'R' or 'r', Y = c is 'Y' or 'y', B = c is 'B' or 'b', Jump = c == 'J', Dodge = c == 'D' }; if (char.IsLower(c)) { kept = c; hold = 70; }
-                int id = b.Hero.StrikeId; for (int t = 0; t < (hold > 0 ? 75 : c is 'P' or '.' ? 50 : c is 'J' or 'D' ? 10 : 70); t++)
+                int id = b.Hero.StrikeId; for (int t = 0; t < (hold > 0 ? 75 : c == 'P' ? 30 : c == '.' ? 50 : c is 'J' or 'D' ? 10 : 70); t++)
                 {
                     if (hold > 0) { hold--; i.HoldR = kept == 'r'; i.HoldY = kept == 'y'; i.HoldB = kept == 'b'; } b.Events.Clear(); b.Step(i); i = default; foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive) log += e.Strike.id + " "; var h = b.Hero;
                     if (hold == 0 && h.StrikeId != id && (h.Mode != HeroMode.Strike || h.StrikeT > h.S + h.Strike.A)) break;

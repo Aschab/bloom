@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** a new look, a new last stroke and the journey (`Share/Design/Notes/2026-12-31.md`, night). Every screen follows the user's mockup and fonts. A beaten guardian kneels and three scrolls offer how to remember it: the colour used most, its opposite, and a third that always differs, each with its own pose, sky, weather and camera. After the prologue a long scroll shows the chapters. It waits for the user to play it. They have also not said yet how the last round of the prologue feels (does the deer come now, steps on water, slower music).
+**Now:** the prologue and the rivers after the user's last playtest (`Share/Design/Notes/2026-12-31.md`, end). Lights run from the pool to every colour, hundreds of leaves and fireflies circle Sumi, colour runs out from her once she has used it and lights the lanterns, a koto answers. The brush forgets its colours after 0.7 s. On every map rivers flow and only the brush crosses them. It waits for the user to play it.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
@@ -13,10 +13,10 @@
 - **Music:** seven songs in stems, cut into parts that loop until the next is wanted (`Presentation.md`).
 
 ## Checked
-- 99 rule tests pass. The real game was driven with a simulated controller, silent: prologue to the journey, lessons, a run through all three guardians with their last strokes, the wheel, painting, bug reports, a save from an older version. No failures.
-- Filmed and looked at: every screen at 1280x800, all eight last strokes, the choice for each guardian and the deer, the journey, a full crowd.
-- Nobody has judged yet: whether choosing the last stroke feels right after a fight, how long it takes, the sound of it, whether the new screens feel good in the hand. From before: prices, the new moves, music in play.
-- M4 Pro at 1920 wide: median 4.2 to 6.0 ms a frame in the pass, the General's fight and a crowd of 300, up to 7.5 at the 99th percentile; last strokes 3.2 to 4.4, the journey 4.5. Not measured on a mid-range PC or Steam Deck.
+- 126 rule tests pass, 27 of them new: only the brush crosses a river on any map, soldiers stop at the bank, whoever is thrown in is beaten, the brush forgets after 0.7 s, automated runs still finish. The real game was driven with a simulated controller, silent: the whole prologue, lessons, rivers, a run through all three guardians, the wheel, painting, bug reports, an older save. No failures.
+- Filmed and looked at: all three colours of the prologue from the pool to the way home, rivers on the pass and the Dry River, the hint at the bank at 1280x800.
+- Nobody has judged yet: the sound of the koto (computed, compared with the plucked strings of the songs only by numbers) and of the river, whether 0.7 s is right, whether the held breath can still be hit, whether crossing rivers in a fight is fun.
+- M4 Pro at 1920 wide, median ms a frame: pass 5.3, river 5.4, crowd of 300 6.4, prologue 5.7 to 8.0 (about 1 more than before), up to 10.5 at the 99th percentile. Not measured on a mid-range PC or Steam Deck.
 
 ## Decisions
 - The prologue and the three guardians are the long tutorial. The real challenge starts with the later worlds (`World.md`).
@@ -39,5 +39,6 @@
 - Without cards one run is much like the next, apart from the map. If that is felt, runs need another source of surprise.
 - Long fights leave dense plants and colour; the girl can still be hard to find.
 - White pigment is weak on cream paper.
+- The held breath has only 0.36 s now that the brush forgets after 0.7 s.
 - Buttons cannot be rebound yet. Saving a 4K picture freezes the screen for a moment.
 - IL2CPP Windows builds need a Windows machine.

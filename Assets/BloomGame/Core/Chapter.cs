@@ -50,7 +50,7 @@ namespace BloomGame.Core
         public void Enter(Battle b, int known = 1)
         {
             Plan.Shape(b); b.Hero.Tier = Mathf.Max(Tier, known); b.Population = 0; b.Breath = Def.breath; Rank(b); var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
-            b.Hero.Pos = last != null ? last.Pos + new Vector3(0, 0, -6) : new Vector3(Def.startX, 0, Def.startZ); Arrived = last != null || Def.arrival.Length == 0; foreach (var c in camps) c.Over = c.Of is { State: SiteState.Done } || (c.At - b.Hero.Pos).magnitude < 22; Settle(b); Open(b); Shield = 180;
+            b.Hero.Pos = last != null ? b.Ashore(last.Pos, last.Pos + new Vector3(0, 0, -6)) : new Vector3(Def.startX, 0, Def.startZ); Arrived = last != null || Def.arrival.Length == 0; foreach (var c in camps) c.Over = c.Of is { State: SiteState.Done } || (c.At - b.Hero.Pos).magnitude < 22; Settle(b); Open(b); Shield = 180;
         }
 
         public void Load(IEnumerable<string> cleared) { foreach (var id in cleared) { var s = this[id]; if (s == null || s.State == SiteState.Done) continue; s.State = SiteState.Done; Cleared.Add(id); } Finished = Gate.State == SiteState.Done; }
@@ -119,7 +119,7 @@ namespace BloomGame.Core
         void Wave(Battle b, Site s)
         {
             var from = b.Hero.Pos - s.Pos; from.y = 0; float yaw = Hero.YawOf(from.sqrMagnitude > 1 ? from : Vector3.back) + (s.Wave == 1 ? 60 : s.Wave == 2 ? -60 : 0);
-            b.SpawnBlock(b.Keep(s.Pos - Hero.Dir(yaw) * 11, 0), yaw, Def.waves[s.Wave], Group(s), false); s.Wave++; s.Total = s.Left = b.Left(Group(s)); Tell(NewsKind.Wave, s);
+            b.SpawnBlock(b.Ashore(s.Pos, b.Keep(s.Pos - Hero.Dir(yaw) * 11, 0)), yaw, Def.waves[s.Wave], Group(s), false); s.Wave++; s.Total = s.Left = b.Left(Group(s)); Tell(NewsKind.Wave, s);
         }
 
         void Well(Battle b, Site s)

@@ -19,10 +19,10 @@ namespace BloomGame
             if (!groups.TryGetValue(name, out g) || g.clips.Length == 0) return false; float t = Time.unscaledTime; if (last.TryGetValue(name, out var l) && t - l < gap) return false; last[name] = t; return true;
         }
 
-        public void Play(string name, float volume = 1, float pitch = 1, float gap = .05f, float pan = 0, bool exact = false)
+        public void Play(string name, float volume = 1, float pitch = 1, float gap = .05f, float pan = 0, bool exact = false, int take = -1)
         {
             if (!Ready(name, gap, out var g)) return;
-            var v = voices[next]; next = (next + 1) % voices.Length; v.clip = g.clips[Random.Range(0, g.clips.Length)]; v.volume = g.volume * volume * Master; v.pitch = exact ? pitch : pitch * Random.Range(.94f, 1.06f); v.panStereo = pan; v.Play();
+            var v = voices[next]; next = (next + 1) % voices.Length; v.clip = g.clips[take < 0 ? Random.Range(0, g.clips.Length) : take % g.clips.Length]; v.volume = g.volume * volume * Master; v.pitch = exact ? pitch : pitch * Random.Range(.94f, 1.06f); v.panStereo = pan; v.Play();
         }
 
         /// <summary>Sumi has one mouth: pain interrupts effort, effort never interrupts pain.</summary>

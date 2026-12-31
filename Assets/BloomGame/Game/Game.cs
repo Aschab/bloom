@@ -126,7 +126,7 @@ namespace BloomGame
         void Music(float dt)
         {
             int near = 0; for (int k = 0; k < battle.Count; k++) if (!battle.Agents[k].Asleep && (battle.Agents[k].Pos - battle.Hero.Pos).sqrMagnitude < 200) near++; bool rest = painting.Open || wheel.Open || mode == Mode.Title;
-            combat = Mathf.MoveTowards(combat, near > 8 && !rest ? 1 : 0, dt * .4f); breath = battle.Hero.Mode == HeroMode.Free && battle.Hero.Grounded && battle.Hero.Vel.sqrMagnitude > 30 && Playing ? breath + dt : 0; sfx.Master = Store.Settings.sound; sfx.Loop("wind", voids.Dark && !(story?.Armed ?? false) ? 0 : 1); sfx.Loop("voice_run", breath > 1 ? battle.Hero.Vel.sqrMagnitude > 85 ? 1 : .6f : 0); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
+            combat = Mathf.MoveTowards(combat, near > 8 && !rest ? 1 : 0, dt * .4f); breath = battle.Hero.Mode == HeroMode.Free && battle.Hero.Grounded && battle.Hero.Vel.sqrMagnitude > 30 && Playing ? breath + dt : 0; sfx.Master = Store.Settings.sound; sfx.Loop("river", plan.Banks == null || voids.Dark || rest ? 0 : Mathf.Clamp01(1.05f - plan.Banks.Shore(battle.Hero.Pos) / 11)); sfx.Loop("wind", voids.Dark && !(story?.Armed ?? false) ? 0 : 1); sfx.Loop("voice_run", breath > 1 ? battle.Hero.Vel.sqrMagnitude > 85 ? 1 : .6f : 0); sfx.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
             if (story != null) { hush = Mathf.MoveTowards(hush, battle.Boss is { Dying: true, Dead: false } ? .3f : 1, dt * 1.5f); Sing(); }
             else if (battle.Boss is { } b && !rest) { bool last = b.Dying && !b.Dead; hush = Mathf.MoveTowards(hush, last ? .3f : 1, dt * (last ? 1.5f : 4)); score.Play(b.Id, b.Dead ? "end" : b.Phase.ToString(), b.Dead); }
             else

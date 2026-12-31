@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BloomGame
 {
     [Serializable] public sealed class PartDef { public string id, play = "", heat = "", next = ""; public int from, to, back = -1; }
-    [Serializable] public sealed class SongDef { public string id; public float first, bar; public int grid = 4; public PartDef[] parts; public PartDef Part(string p) => Array.Find(parts, x => x.id == p); }
+    [Serializable] public sealed class SongDef { public string id; public float first, bar; public int grid = 4, key; public PartDef[] parts; public PartDef Part(string p) => Array.Find(parts, x => x.id == p); }
     [Serializable] public sealed class ScoreDef { public float volume = 1; public SongDef[] songs; public static ScoreDef Parse(string json) => JsonUtility.FromJson<ScoreDef>(json); }
 
     /// <summary>
@@ -26,6 +26,8 @@ namespace BloomGame
         public float Volume = 1, Heat; public Func<double> Clock = () => AudioSettings.dspTime;
         public string Now => part == null ? "" : $"{song.id} {part.Def.id}";
         public bool Silent => part == null;
+        /// <summary>Semitones from F to the song that plays, so that the koto of the game is always in tune with it.</summary>
+        public int Key => (part != null ? song : wanted)?.key ?? 0;
         /// <summary>Bars since the part began, for things that move with the music.</summary>
         public float Bar => part == null ? 0 : (float)((Clock() - begin) / song.bar);
 

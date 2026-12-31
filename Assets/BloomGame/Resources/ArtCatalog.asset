@@ -102684,8 +102684,26 @@ MonoBehaviour:
     volume: 0.9
   - name: ascend
     clips:
-    - {fileID: 8300000, guid: 9ea4f2e8e726e8e4d9f1a7b5a5a993b6, type: 3}
-    volume: 1
+    - {fileID: 8300000, guid: 88ab51e08b0f3494480ac7dc7a60e6c8, type: 3}
+    volume: 0.9
+  - name: wake
+    clips:
+    - {fileID: 8300000, guid: 04c11ea177d104c07891faaa31d4599b, type: 3}
+    volume: 0.6
+  - name: stream
+    clips:
+    - {fileID: 8300000, guid: a9993ba38eee54a0baf0baea27aa7233, type: 3}
+    - {fileID: 8300000, guid: 34937d5e3f095420481d3bb97afb306f, type: 3}
+    - {fileID: 8300000, guid: e08facf8d9f564550827e9ca9e5ea225, type: 3}
+    volume: 0.65
+  - name: colour
+    clips:
+    - {fileID: 8300000, guid: f57574ab6ca8f481ba6bd2563829f5b4, type: 3}
+    volume: 0.85
+  - name: restored
+    clips:
+    - {fileID: 8300000, guid: d381c0822b4fe4ee09f832b765c4cee4, type: 3}
+    volume: 0.85
   - name: heal
     clips:
     - {fileID: 8300000, guid: b409636ae494647e2b55599e18c30021, type: 3}
@@ -102776,8 +102794,16 @@ MonoBehaviour:
     volume: 0.7
   - name: final
     clips:
-    - {fileID: 8300000, guid: af716ad4324120045ab4e75158be2458, type: 3}
+    - {fileID: 8300000, guid: 71b405c26910a418c8abbeaab4c95883, type: 3}
     volume: 0.7
+  - name: chosen
+    clips:
+    - {fileID: 8300000, guid: b859007604153455eb71b5b50239a9a6, type: 3}
+    volume: 0.7
+  - name: boss_down
+    clips:
+    - {fileID: 8300000, guid: d22ea2fe3bef24adc8a5a036c9d77c1d, type: 3}
+    volume: 1
   - name: roar_general
     clips:
     - {fileID: 8300000, guid: c3ae120f0a160a94e8e9cf5dee490e29, type: 3}
@@ -102889,6 +102915,10 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 289f372f9579bf049af9959a9d6ea3f8, type: 3}
     - {fileID: 8300000, guid: 5abb2876a1bad064e9bebe36b927538f, type: 3}
     volume: 0.5
+  - name: river
+    clips:
+    - {fileID: 8300000, guid: 71f4bdbe747c04441b29878fa3f54d4d, type: 3}
+    volume: 0.4
   stems:
   - {fileID: 8300000, guid: bf5d02f94bed640b38ce0ff7aa5e878e, type: 3}
   - {fileID: 8300000, guid: d740a1db0abfa43a6a86972f717e9b1b, type: 3}
