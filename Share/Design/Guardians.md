@@ -22,11 +22,11 @@ Where this section and the rest differ, this section is right. Health, timing, d
 | Monk | returns it | he throws strokes back: hit them again in the same colour | twice, and the colour changes | send it back through his own army, it grows with everyone it hits |
 | Walking Mountain | buries itself beneath it | knock lanterns against its legs | let it come up beneath a crowd | the mud is dry: blue first, then a lantern |
 | Eraser | is made of it | let it swallow painted soldiers: red, yellow, blue | orange, green, violet | all six |
-| Heron | it listens through it | its eye is open and it answers every stroke: hit it while it blinks | it blinks before it strikes | two herons, one a reflection: throw a soldier and the real one stabs |
+| Heron | it listens through it | while its eye is open it answers every stroke with a stab nothing stops: hit it while it blinks | it blinks before it strikes | it never blinks. Its reflection lies in the water: strike that first |
 | Peony Court | she has closed herself around it | three petals, three mixed colours | only the petal in front counts, and she turns | beaten soldiers leave pollen: strike it into her |
 | Carp | carries it up the river | ride beside it and strike its flank | stand behind a gate and let it run into it | strike it out of the air |
-| Lions | throw it to each other as a ball | strike the ball back while it flies | send it to one, hit the other while it is stone | send soldiers into the open mouth |
-| Great Wave | piles it up until it breaks | three strokes in a row, each the next colour on the wheel | the order can run backwards | knock the riders off its back |
+| Lions | throw it to each other as a ball | strike the ball back in its colour; it bounces slowly at first, faster each time | send it to one, hit the other while it is stone | the ball glows in an open mouth: strike it in that colour |
+| Great Wave | rolls it at you | strike a wave in its colour as it reaches you, or ride it: it rolls back | black waves between them cannot be struck: jump | its soldiers ride the waves and go back with them |
 | Drowned Bell | tolls with it | strike on the beat | some beats are missing | drummers play against it: beat them, hold the beat |
 | Lantern | hides in it | yellow ink makes light: hit what stands in it | seven lights, one throws a shadow | leave a light as bait, hit it while it eats |
 | Mother of Whirlpools | drinks it with eight arms | paint an arm in the colour at its tip until it curls | colours swapped, arms uncurl | paint the soldiers she drinks, and she chokes |
@@ -68,7 +68,11 @@ Where this section and the rest differ, this section is right. Health, timing, d
 
 **Rules for every guardian**
 - Nobody has to know colour theory. What fits is always shown under the health bar.
-- Warnings on the ground: red means dodge, orange with rolling lines can be jumped, blue is a mirrored attack.
+- Colour on a guardian only ever means "hit this with that colour". Warnings are black ink and white paper, see `Combat.md`.
+- **It strikes back.** The wrong colour, or a stroke at the wrong time, is counted (`patience` in `Bosses.json`; the Heron counts to one). Then comes a blow that nothing stops, and each one until the shell opens hits harder. Strokes that hit a special soldier are never held against her.
+- Everything else leaves a way out. What no dodge helps against can be jumped or left in time, and a shape of paint never lays two such areas at once. A test plays all guardians and checks this.
+- Special soldiers are larger, take half again as much, carry a white seal with a black drop, and a thread of ink ties them to their guardian.
+- Whatever is right sounds the same everywhere: one koto chord for a big step, one stroke of the taiko for a small one.
 - A counter makes any guardian drop its move and takes a twentieth of the shell. It helps everywhere and solves nothing alone.
 - What is left of the old fights: the General's prison of ink and his sequence, the Serpent's rush that its own colour stops dead, the spiral, the Wolf's heart and shaking fur. The General's armour, his forbidden colour and the Serpent's hardened scales are gone: the shell does their work.
 
@@ -89,8 +93,10 @@ Where this section and the rest differ, this section is right. Health, timing, d
 | Wash | Health | Damage | Time between attacks | Ink | New |
 |---|---|---|---|---|---|
 | First | 100% | 100% | 100% | 100% | |
-| Second | 135% | 130% | 85% | 150% | one more attack in each form, crossing coloured waves, an eclipse with one safe spot |
-| Third | 175% | 165% | 70% | 220% | another one, the Serpent changes its colour late, the moon calls shadow wolves |
+| Second | 120% | 100% | 85% | 150% | one more attack in each form, crossing coloured waves, an eclipse with one safe spot |
+| Third | 140% | 110% | 70% | 220% | another one, the Serpent changes its colour late, the moon calls shadow wolves |
+
+The first wash should take an average player three to five tries (the user's goal). `might` in `Bosses.json` says how hard everything of a guardian hits and `yields` how much of the shell each right thing takes; both only exist to make the guardians equally hard.
 
 Not built yet: lily pads in the eclipse phase, and the other guardians proposed in `Bosses.md`.
 

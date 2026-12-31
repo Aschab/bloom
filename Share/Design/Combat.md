@@ -15,7 +15,7 @@ Colours, phrases, statuses and buffs are described in `Colour.md`. R Y B mean pi
 ## Locomotion and camera
 One metre per unit. Ground acceleration 48 m/s², brake 65. Run 7 m/s, sprint 11 after 1.2 s continuous movement out of combat. Turn max 720°/s. Camera-relative input. Auto-step 0.35 m, slide above 48° slope. Soft separation against fodder, sweep against terrain and heavy cores. Jump at 10 m/s with gravity 25 m/s², 80 ms coyote grace. One air dodge per jump, and one stroke until Wings are owned (below). Air R dive radius 5 m at 145 damage, Y lift in 6 m circle for 70, B dash 8 m for 80. No air reset until landing.
  
-Dodge 5 m over 0.32 s, immune [0,0.20). A blow that would land in the first 0.2 s of a dodge makes it perfect, once per dodge. It grants black ink for a few seconds, refresh only. Three sequential dodges, refill all after 0.65 s without starting one. Holding past dodge enters surf on ground at 16 m/s, steer 220°/s, no continued immunity. Release brakes. Jump retains momentum for 0.4 s. Attack exits surf with 3 m extra sweep, damage unchanged. The last colour shown sets the wake, default dry ink. Surf trails are cosmetic and sparsely sampled.
+Dodge 5 m over 0.32 s, immune [0,0.20). A blow that would land in the first 0.15 s of a dodge makes it perfect, once per dodge. It grants black ink for a few seconds, refresh only. Three sequential dodges, refill all after 0.8 s without starting one. Holding past dodge enters surf on ground at 16 m/s, steer 220°/s, no continued immunity. Release brakes. Jump retains momentum for 0.4 s. Attack exits surf with 3 m extra sweep, damage unchanged. The last colour shown sets the wake, default dry ink. Surf trails are cosmetic and sparsely sampled.
 
 **After a hit** nothing can hurt her for 1 s, or 1.4 s after a heavy blow (`mercyMs`, `mercyHeavyMs`). Her colours drain to blank paper that pulses, and a paper ring at her feet runs out with the time left. Enemies hold new attacks until the ring is nearly gone, so protection never hides a blow that lands the moment it ends.
 
@@ -40,6 +40,16 @@ She starts with the phrases, the jump, the dodge, white and black. The rest is b
 ## Being attacked, dodging and countering (in the game now)
 Every threat answers three questions before it lands: **who** (the attacker glows red, a dab of ink hangs over it, a crescent at Sumi's feet points to it), **when** (a ring closes on her) and **what to press** (the ring turns gold, the weapon glints with its own sound and the dodge button appears beside her, about a quarter of a second before the blow). Hints can be turned off in Settings.
 
+| Attack | Answer | Sign on the ground |
+|---|---|---|
+| Plain | dodge, then counter | black ink, straight white edge |
+| Heavy | dodge only, it gives no ink for a counter | black ink, jagged white edge |
+| No dodge helps | jump over it, or run out | rolling lines: jump. Solid black: run |
+
+Signs have no colour, because all colours are hers. `blow` on a move in `Bosses.json` (`heavy`, `sweep`), or `=` `!` `~` before an act, says which kind it is.
+
+- **An empty dodge**, away from nothing while something could strike her, leaves her sliding and open for 0.23 s, and the next one is dull for 0.75 s. Holding the button to ride the brush stays free.
+- **Healing** in guardian fights is small on purpose: `relief` when a shell opens, `thirst` for what beaten soldiers give.
 - **Perfect dodge:** time slows, colour drains to an ink wash, she leaves black ghosts, the brush is loaded with black.
 - **Counter:** any colour while the brush is black. She dashes up to 9 m back at whoever attacked, or at the enemy the stick points to. An arrow shows the target.
 - **Stagger:** everyone hit is stunned for 2.6 s, giants 3.2 s, those standing close 1.3 s. Stunned enemies turn pale, cannot attack and take half again as much damage. Bosses reel out of their move and lose about a fifth of their poise.
