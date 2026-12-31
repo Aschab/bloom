@@ -32,6 +32,13 @@ namespace BloomGame.Tests
             }
         }
 
+        [Test] public void TheOozeOnlyEverGetsLessAndIsGoneWhenAGuardianKneels([Values("general", "serpent", "wolf")] string id)
+        {
+            var b = Meet(id, 3, 2); var bot = new Bot(); float yaw = 0, was = b.Boss.Foul; Assert.AreEqual(1, was, .001f);
+            for (int t = 0; t < 60 * 60 * 8 && !b.Boss.Dying && !b.Boss.Dead; t++) { b.Events.Clear(); yaw = Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f); b.Step(bot.Next(b, yaw)); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 500); Assert.LessOrEqual(b.Boss.Foul, was + .0001f); was = b.Boss.Foul; }
+            Assert.IsTrue(b.Boss.Dying || b.Boss.Dead); Assert.AreEqual(0, b.Boss.Foul);
+        }
+
         [Test] public void ArmourFallsToItsOwnColourOnly()
         {
             var b = Meet("general", 3, 1); var g = (General)b.Boss; var c = g.Plate[1]; var other = Pigments.Primaries.First(p => p != c); int need = Mathf.CeilToInt(1 / g.Def.mark); float hp = g.Hp; g.Hurt(b, 10, 0, other, other, 0); float plain = hp - g.Hp; Assert.AreEqual(0, g.Crack[1]);

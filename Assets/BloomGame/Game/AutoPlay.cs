@@ -26,7 +26,7 @@ namespace BloomGame
         /// <summary>Plays without Tabi's lessons.</summary>
         public bool Alone => mode != "lessons";
 
-        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomrow), title, lessons, chapter, journey (with guardians remembered as -bloomcleared general:R:wind), menu (settings, pause or lost, as -bloomcleared), last (a guardian that kneels at once, with -bloomlast rain,T to see that way in that colour), wheel (with a colour and a line as -bloomcleared 4,2), or boss with its name as -bloomcleared (a + after it for its second phase). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared. -bloomwheel names what the wheel has already sold.</summary>
+        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomrow), title, lessons, chapter, journey (with guardians remembered as -bloomcleared general:R:wind), menu (settings, pause or lost, as -bloomcleared), last (a guardian that kneels at once, with -bloomlast rain,T to see that way in that colour), wheel (with a colour and a line as -bloomcleared 4,2), or boss with its name as -bloomcleared (a + after it for its second phase, :.3 to begin with that share of its strength). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared. -bloomwheel names what the wheel has already sold.</summary>
         public void Start()
         {
             switch (mode)
@@ -37,7 +37,7 @@ namespace BloomGame
                 case "painting": game.Recall(report); break;
                 case "lessons": var fresh = new RunSave { seed = seed, chapter = at0 }; fresh.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); if (fresh.cleared.Count > 0) Store.Profile.known.AddRange(Game.Taught); game.Chapter_(fresh); break;
                 case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 3; if (pr.owned.Count == 0) { pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "R.sun", "R.tremor", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b", "life", "wings" }); pr.off.AddRange(new[] { "B.a", "R.sun" }); } var spot = (cleared == "" ? "4,-1" : cleared).Split(','); game.ShowTitle(); game.Wheel(null, int.Parse(spot[0]), int.Parse(spot[1])); break;
-                case "boss": string who = cleared.TrimEnd('+'); game.Arena(who, cleared.Length - who.Length, seed); break;
+                case "boss": var some = cleared.Split(':'); string who = some[0].TrimEnd('+'); game.Arena(who, some[0].Length - who.Length, seed); if (some.Length > 1) { var foe = game.Battle.Boss; foe.Hp = foe.Def.hp * float.Parse(some[1], System.Globalization.CultureInfo.InvariantCulture); } break;
                 case "last": game.Arena(cleared, 0, seed); break;
                 case "journey": var mine = Store.Profile; mine.intro = 9; if (cleared != "") { mine.chapters = 1; foreach (var m in cleared.Split(',')) { var w = m.Split(':'); mine.Remember(w[0], Pigments.Parse(w[1]), w[2]); } } game.ShowTitle(); game.Journey(true); break;
                 case "menu": if (cleared == "settings") game.ShowTitle(); else game.Chapter_(new RunSave { seed = seed }); game.Menu(cleared); break;

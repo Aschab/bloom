@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** the prologue and the rivers after the user's last playtest (`Share/Design/Notes/2026-12-31.md`, end). Lights run from the pool to every colour, hundreds of leaves and fireflies circle Sumi, colour runs out from her once she has used it and lights the lanterns, a koto answers. The brush forgets its colours after 0.7 s. On every map rivers flow and only the brush crosses them. It waits for the user to play it.
+**Now:** corruption (`Share/Design/Notes/2026-12-31.md`, end). Guardians, the deer, Oni and Toad are covered in black ooze that gets less the more they are painted, and they take the colour out of the land where they walk and strike; her strokes bring it back (`Guardians.md`). The lights of the prologue wait for Tabi's line. It waits for the user to play it.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
@@ -13,10 +13,10 @@
 - **Music:** seven songs in stems, cut into parts that loop until the next is wanted (`Presentation.md`).
 
 ## Checked
-- 126 rule tests pass, 27 of them new: only the brush crosses a river on any map, soldiers stop at the bank, whoever is thrown in is beaten, the brush forgets after 0.7 s, automated runs still finish. The real game was driven with a simulated controller, silent: the whole prologue, lessons, rivers, a run through all three guardians, the wheel, painting, bug reports, an older save. No failures.
-- Filmed and looked at: all three colours of the prologue from the pool to the way home, rivers on the pass and the Dry River, the hint at the bank at 1280x800.
-- Nobody has judged yet: the sound of the koto (computed, compared with the plucked strings of the songs only by numbers) and of the river, whether 0.7 s is right, whether the held breath can still be hit, whether crossing rivers in a fight is fun.
-- M4 Pro at 1920 wide, median ms a frame: pass 5.3, river 5.4, crowd of 300 6.4, prologue 5.7 to 8.0 (about 1 more than before), up to 10.5 at the 99th percentile. Not measured on a mid-range PC or Steam Deck.
+- 130 rule tests pass; new: the ooze only ever gets less and is gone when a guardian kneels, the lights wait for the line. The real game was driven with a simulated controller, silent: the whole prologue, lessons, rivers, a run through all three guardians, the wheel, painting, bug reports, an older save. No failures.
+- Filmed and looked at: all three guardians fresh, at half and at a fifth of their strength, the last stroke of the Wolf, the deer, a crowd with Oni and Toads, the lights of the prologue.
+- Nobody has judged yet: whether the ooze is monstrous enough, whether a fight can still be read through it, its placeholder sounds (`goo`, `goo_off`), whether crossing rivers in a fight is fun, whether 0.7 s is right.
+- M4 Pro at 1920 wide, median ms a frame: General 4.6, Serpent 6.4, Wolf 5.8 (0.4, 1.6 and 1.0 more than without ooze), crowd of 300 6.2, prologue 6.9 to 7.2. Not measured on a mid-range PC or Steam Deck.
 
 ## Decisions
 - The prologue and the three guardians are the long tutorial. The real challenge starts with the later worlds (`World.md`).

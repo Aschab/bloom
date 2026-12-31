@@ -102565,6 +102565,10 @@ MonoBehaviour:
   backdrop: {fileID: 2100000, guid: 67beb5b2621b044e393b69ff449a0151, type: 2}
   light: {fileID: 2100000, guid: 1e63583255016422abb16320153e0147, type: 2}
   uiInk: {fileID: 2100000, guid: 4d02cbe185f5c4ffdac50c0f6cb5ea83, type: 2}
+  goo: {fileID: 2100000, guid: 23eebf2beab4e432d8bca722bff4962b, type: 2}
+  gooCrowd: {fileID: 2100000, guid: 7be394656dbe54e20aba09c1f582635d, type: 2}
+  gooStrand: {fileID: 2100000, guid: 8636cccb173c9494e8c54c7aef8774ac, type: 2}
+  gooEye: {fileID: 2100000, guid: e82c86af8308f485181e9925c602eda6, type: 2}
   ui:
   - {fileID: 2800000, guid: fdf687e5ffd0a48d4ade41f3e7e6878f, type: 3}
   - {fileID: 2800000, guid: e7909a6fed4a84e5aa63809fd0b7fa9c, type: 3}
@@ -102919,6 +102923,18 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 71f4bdbe747c04441b29878fa3f54d4d, type: 3}
     volume: 0.4
+  - name: goo
+    clips:
+    - {fileID: 8300000, guid: df77bb14fb7a412419a0895118e506e0, type: 3}
+    - {fileID: 8300000, guid: 0c5ff9998d3d939469c324c1a56d5dac, type: 3}
+    - {fileID: 8300000, guid: 1440307883d6d4147a798256c88837d3, type: 3}
+    - {fileID: 8300000, guid: e72c77837c4791e429f9d93ae156df64, type: 3}
+    volume: 0.55
+  - name: goo_off
+    clips:
+    - {fileID: 8300000, guid: 6d85dab0f291c9545a77b7a103c07213, type: 3}
+    - {fileID: 8300000, guid: 20aaa67b3d8ec0649ba183df275722e6, type: 3}
+    volume: 0.9
   stems:
   - {fileID: 8300000, guid: bf5d02f94bed640b38ce0ff7aa5e878e, type: 3}
   - {fileID: 8300000, guid: d740a1db0abfa43a6a86972f717e9b1b, type: 3}

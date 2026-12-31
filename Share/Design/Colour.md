@@ -48,5 +48,8 @@ A beaten soldier bursts into ink of the colour that beat it, and the ink flies i
 
 The same ink is the currency of the colour wheel, where each primary has four ways of striking and every colour two or three kinds of ink to choose from (`Run.md`). It is kept between runs, also after a fall.
 
+## Land without colour
+Guardians and big enemies drain the land where they walk and strike (`Guardians.md`). Every stroke of hers gives it back, in the colour of the stroke. A big enemy that falls, a banner won or a well filled clears the ground around it.
+
 ## Damage against guardians
 Ordinary strokes 100%, a colour that suits the moment 150%, a perfect answer 250% and a stagger. Everything can be won with any colour. A check that demands one colour is short, announced and shown by Tabi.

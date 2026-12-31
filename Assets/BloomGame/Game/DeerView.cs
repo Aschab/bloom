@@ -10,18 +10,21 @@ namespace BloomGame
     /// <summary>One deer: a small skeleton posed by code and a picture of its skin, painted by hand, on which strokes stay where they landed.</summary>
     public sealed class DeerBody
     {
+        GooView goo; GooView.Skin ooze; Material wet; Matrix4x4[] bind; Transform[] joints;      // only the shell has them
         const int W = 256, H = 160; static readonly string[] legs = { "FL", "FR", "HL", "HR" }; static readonly float[] beat = { 0, .45f, 2.7f, 3.15f };
         readonly GameObject go; readonly Transform root; readonly Dictionary<string, Transform> bone = new(); readonly Dictionary<Transform, Quaternion> rest = new(); readonly Material mat; readonly SkinnedMeshRenderer skin; readonly Texture2D picture; readonly Color32[] px = new Color32[W * H]; readonly float[] crack = new float[W * H]; float phase; DeerPose now; bool fresh;
 
-        public DeerBody(ArtCatalog a, string name)
+        public DeerBody(ArtCatalog a, string name, GooView g = null)
         {
             go = Object.Instantiate(a.deer); go.name = name; root = go.transform; root.SetPositionAndRotation(Vector3.zero, Quaternion.identity); root.localScale = Vector3.one; if (go.GetComponent<Animator>() is { } an) an.enabled = false; foreach (var t in go.GetComponentsInChildren<Transform>()) { bone[t.name] = t; rest[t] = t.rotation; }
-            skin = go.GetComponentInChildren<SkinnedMeshRenderer>(); var m = Object.Instantiate(skin.sharedMesh); var c = m.colors; for (int k = 0; k < c.Length; k++) c[k] = new Color(1, 1, 1, c[k].a); m.colors = c; skin.sharedMesh = m; skin.updateWhenOffscreen = true; mat = new Material(a.inkGirl); picture = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; mat.SetTexture("_Paint", picture); skin.sharedMaterial = mat;
+            skin = go.GetComponentInChildren<SkinnedMeshRenderer>(); var m = Object.Instantiate(skin.sharedMesh); var c = m.colors; for (int k = 0; k < c.Length; k++) c[k] = new Color(1, 1, 1, c[k].a); m.colors = c; skin.sharedMesh = m; skin.updateWhenOffscreen = true; mat = new Material(a.inkGirl); picture = new Texture2D(W, H, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, anisoLevel = 4 }; mat.SetTexture("_Paint", picture); skin.sharedMaterial = mat; if (g != null) { goo = g; ooze = g.Of(m, 13); bind = m.bindposes; joints = skin.bones; m.SetUVs(2, m.vertices); wet = g.Body(); wet.SetFloat("_Rested", 1); wet.SetFloat("_Grain", 2.6f / ooze.Size); wet.SetFloat("_Thick", .11f); skin.sharedMaterials = new[] { mat, wet }; }
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) crack[y * W + x] = Crack(x * .055f, y * .062f); Ink(0); Show(false);
         }
 
         public Vector3 Nose => bone["Head"].TransformPoint(Vector3.zero) + root.forward * (.25f * root.localScale.x); public Vector3 Heart => bone["Chest"].position; public bool On => go.activeSelf;
         public void Show(bool on) { if (go.activeSelf != on) go.SetActive(on); }
+        /// <summary>The ooze on it, from 0 to 1.</summary>
+        public void Smear(float amount, float fury, Vector3 drag) { wet.SetFloat("_Amount", amount * .8f); if (amount <= .01f || !On) return; for (int k = 0; k < ooze.At.Length; k++) { int b = ooze.Bone[k]; goo.Sprout(ooze, k, joints[b].localToWorldMatrix * bind[b], amount, 5.3f, root.localScale.x * .46f, .11f, fury, drag, true); } }
         public float Dissolve { set => mat.SetFloat("_Dissolve", value); }
         public void Flash(Color c, float a) { c.a = a; mat.SetColor("_Flash", c); }
 
@@ -83,12 +86,12 @@ namespace BloomGame
     /// <summary>The deer of the prologue: the small one that rubs itself out, the shell of shadow it hides in, and the living one that steps out of it.</summary>
     public sealed class DeerView
     {
-        readonly DeerBody young, shell; readonly List<(Vector2 at, Color c)> strokes = new(); Rng rng = new(12); float seed; bool painted; public Color Chosen = Color.white; Deer last;
-        public DeerView(ArtCatalog a) { young = new DeerBody(a, "Deer"); shell = new DeerBody(a, "Shell"); }
+        readonly DeerBody young, shell; readonly List<(Vector2 at, Color c)> strokes = new(); Rng rng = new(12); float seed, foul = 1; bool painted; public Color Chosen = Color.white; Deer last;
+        public DeerView(ArtCatalog a, GooView g) { young = new DeerBody(a, "Deer"); shell = new DeerBody(a, "Shell", g); }
 
         public const float Small = .82f, Large = 1.85f;
         public Vector3 Nose => young.Nose;
-        public void Reset() { strokes.Clear(); young.Show(false); shell.Show(false); painted = false; last = null; young.Dissolve = shell.Dissolve = 0; young.Ink(.25f); shell.Ink(0); }
+        public void Reset() { strokes.Clear(); foul = 1; young.Show(false); shell.Show(false); painted = false; last = null; young.Dissolve = shell.Dissolve = 0; young.Ink(.25f); shell.Ink(0); }
 
         /// <summary>A stroke landed on the shell and stays there.</summary>
         public void Paint(Vector3 at, Color c) { if (!shell.On) return; var spot = shell.On2(at) + new Vector2(rng.Range(-.16f, .16f), rng.Range(-.05f, .05f)); spot.x = Mathf.Clamp(spot.x, .14f, .78f); shell.Blot(spot, rng.Range(.07f, .12f), c, seed += 3.7f); if (strokes.Count < 9) strokes.Add((new Vector2(spot.x, Mathf.Clamp(spot.y, .47f, .57f)), c)); }
@@ -97,17 +100,17 @@ namespace BloomGame
         public void Young(Vector3 at, float yaw, in DeerPose p, float time, float dt, bool show) { young.Show(show); if (show) young.Update(at, yaw, Small, p, time, dt); }
 
         /// <summary>The shell grows out of the small deer. To: 0 to 1.</summary>
-        public void Shell(Vector3 at, float yaw, float to, in DeerPose p, float time, float dt) { shell.Show(to > .01f); if (to > .01f) shell.Update(at, yaw, Mathf.Lerp(Small, Large, Mathf.SmoothStep(0, 1, to)), p, time, dt); }
+        public void Shell(Vector3 at, float yaw, float to, in DeerPose p, float time, float dt) { shell.Show(to > .01f); if (to > .01f) shell.Update(at, yaw, Mathf.Lerp(Small, Large, Mathf.SmoothStep(0, 1, to)), p, time, dt); shell.Smear(foul * to, p.Rear, Hero.Dir(yaw) * p.Speed); }
 
         public void Fight(Deer d, float time, float dt)
         {
-            if (d == null) return; if (d != last) { last = d; shell.Ink(.1f); }
+            if (d == null) return; if (d != last) { last = d; shell.Ink(.1f); foul = 1; } foul = Mathf.MoveTowards(foul, d.Foul, dt * (d.Covered ? 1.4f : .35f));
             if (!d.Dead)
             {
                 var p = new DeerPose { Speed = d.Speed, Kneel = d.Covered ? 1 : 0, Head = d.Covered ? .35f : d.Doing == "rush" && d.Beat < 1 ? .55f : 0, Rear = d.Doing == "wave" ? Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(d.Beat) * Mathf.PI) * 1.5f) : 0, Shake = d.Covered ? .4f : d.Doing == "rush" && d.Beat < 1 ? d.Beat * .6f : d.Stunned ? .8f : 0 }; shell.Flash(d.Tint == Pigment.None ? Color.white : Look.Of(d.Tint), d.Flash / 7f * .35f); shell.Dissolve = 0; Shell(d.Pos, d.Yaw, 1, p, time, dt); young.Show(false); return;
             }
             if (!painted) { painted = true; young.Coat(Chosen, strokes); young.Dissolve = 0; }      // the shell peels away like wet paper and the small deer stands in it
-            float u = Mathf.Clamp01((d.Fallen - 24) / 110f); shell.Dissolve = u; shell.Flash(Chosen, Mathf.Clamp01(1 - u * 1.4f) * .8f); shell.Show(u < .98f); if (shell.On) shell.Update(d.Pos, d.Yaw, Mathf.Lerp(Large, Large * .86f, u), new DeerPose { Kneel = 1, Head = .2f }, time, dt); Young(d.Pos, d.Yaw, new DeerPose { Kneel = 1 - Mathf.Clamp01((d.Fallen - 60) / 70f), Head = .2f }, time, dt, d.Fallen > 20);
+            float u = Mathf.Clamp01((d.Fallen - 24) / 110f); shell.Dissolve = u; shell.Smear(0, 0, default); shell.Flash(Chosen, Mathf.Clamp01(1 - u * 1.4f) * .8f); shell.Show(u < .98f); if (shell.On) shell.Update(d.Pos, d.Yaw, Mathf.Lerp(Large, Large * .86f, u), new DeerPose { Kneel = 1, Head = .2f }, time, dt); Young(d.Pos, d.Yaw, new DeerPose { Kneel = 1 - Mathf.Clamp01((d.Fallen - 60) / 70f), Head = .2f }, time, dt, d.Fallen > 20);
         }
     }
 }

@@ -8,32 +8,41 @@ namespace BloomGame
     /// <summary>
     /// Poses the River Serpent and the Moon Wolf from rigid parts. They arrive pale, like a first wash of ink; every hit washes the nearest parts in the colour of the brush, so the player paints them.
     /// The Wolf keeps its paint where it was put; the Serpent shows the colour it rushes with and the one its scales are used to.
+    /// Black ooze (GooView) covers what has not been painted yet.
     /// The General is a soldier model and is drawn by CrowdView, only his cage is drawn here.
     /// </summary>
     public sealed class BossView
     {
-        sealed class Part { public readonly MaterialPropertyBlock Block = new(); public Vector3 At; public Color Wash, Want; public float Painted = -100; }
+        sealed class Part { public readonly MaterialPropertyBlock Block = new(), Goo = new(); public Vector3 At, Drag; public float Clean, Seed; public Color Wash, Want; public float Painted = -100; }
 
         static readonly Color grey = new(.62f, .60f, .66f, .82f), river = new(.62f, .64f, .72f, .30f);
-        readonly ArtCatalog art; readonly Dictionary<string, Part> parts = new(); readonly Dictionary<string, Mesh> meshes = new(); readonly string[] link = new string[Serpent.Links], tail = { "t0", "t1", "t2" }; Boss last; public float Roar; readonly CageView cage; Color cover, call; float covered, calling, wet; float now, dt, dissolve, flash, stride, walked, glow; Color flashTint;
+        readonly ArtCatalog art; readonly Dictionary<string, Part> parts = new(); readonly Dictionary<string, Mesh> meshes = new(); readonly string[] link = new string[Serpent.Links], tail = { "t0", "t1", "t2" }; Boss last; public float Roar; readonly CageView cage; readonly GooView goo; float foul, fury; Color cover, call; float covered, calling, wet; float now, dt, dissolve, flash, stride, walked, glow; Color flashTint;
 
-        public BossView(ArtCatalog a) { art = a; cage = new CageView(a); for (int k = 0; k < link.Length; k++) link[k] = "b" + k; foreach (var n in new[] { "SerpentHead", "SerpentJaw", "SerpentBody", "SerpentClaw", "SerpentTail", "WolfChest", "WolfHips", "WolfHead", "WolfJaw", "WolfThigh", "WolfShin", "WolfPaw", "WolfTail" }) meshes[n] = a.Prop(n); }
+        public BossView(ArtCatalog a, GooView g) { art = a; goo = g; cage = new CageView(a); for (int k = 0; k < link.Length; k++) link[k] = "b" + k; foreach (var n in new[] { "SerpentHead", "SerpentJaw", "SerpentBody", "SerpentClaw", "SerpentTail", "WolfChest", "WolfHips", "WolfHead", "WolfJaw", "WolfThigh", "WolfShin", "WolfPaw", "WolfTail" }) meshes[n] = a.Prop(n); }
 
         /// <summary>A brush landed here: the parts closest to it take its colour.</summary>
         public void Paint(Vector3 at, Pigment p)
         {
-            var c = Look.Of(p); c.a = .92f; for (int n = 0; n < 2; n++) { Part best = null; float d = 1e9f; foreach (var q in parts.Values) { float m = (q.At - at).magnitude + (q.Painted < 0 ? 0 : 6); if (m < d && now - q.Painted > 7) { d = m; best = q; } } if (best == null) return; best.Want = c; best.Painted = now; }      // a fresh colour stays for a while, so the body becomes a patchwork of the fight
+            var c = Look.Of(p); c.a = .92f; for (int n = 0; n < 2; n++) { Part best = null; float d = 1e9f; foreach (var q in parts.Values) { float m = (q.At - at).magnitude + (q.Painted < 0 ? 0 : 6); if (m < d && now - q.Painted > 7) { d = m; best = q; } } if (best == null) return; best.Want = c; best.Painted = now; best.Clean = Mathf.Min(1, best.Clean + .45f); }      // a fresh colour stays for a while, so the body becomes a patchwork of the fight
         }
 
         void Put(string key, string mesh, Vector3 at, Quaternion rot, float scale = 1)
         {
             if (!parts.TryGetValue(key, out var p)) parts[key] = p = new Part { Wash = last is Serpent ? river : new Color(grey.r, grey.g, grey.b, .25f), Want = last is Serpent ? river : new Color(grey.r, grey.g, grey.b, .25f) };
-            bool face = key is "head" or "jaw"; var want = p.Want; if (!face && covered > 0) want = Color.Lerp(want, cover, covered); if (face && last is Serpent) want.a *= .5f;      // eyes, teeth and antlers must survive the paint
+            if (dt > 0) p.Drag = Vector3.Lerp(p.Drag, Vector3.ClampMagnitude((at - p.At) / dt, 30), 1 - Mathf.Exp(-dt * 8)); bool face = key is "head" or "jaw"; var want = p.Want; if (!face && covered > 0) want = Color.Lerp(want, cover, covered); if (face && last is Serpent) want.a *= .5f;      // eyes, teeth and antlers must survive the paint
            
             if (last is Wolf dog) { int r = Region(key); float full = dog.Soak[r]; if (p.Painted < 0 && full > 0 && dog.Dye[r] != Pigment.None) want = Look.Of(dog.Dye[r]); want.a = Mathf.Lerp(.25f, .93f, full); }
             p.At = at; p.Wash = Color.Lerp(p.Wash, want, 1 - Mathf.Exp(-dt * 7)); var w = p.Wash.linear; w.a = p.Wash.a; var f = flashTint.linear; f.a = Mathf.Max(flash, key == "chest" ? glow : 0); if (key == "chest" && glow > flash) { f = new Color(1, .72f, .28f, glow); } if (face && calling > 0) { f = call.linear; f.a = calling; }
             p.Block.SetColor("_Wash", w); p.Block.SetVector("_Flash", f); p.Block.SetFloat("_Dissolve", dissolve);
-            Graphics.RenderMesh(new RenderParams(art.ink) { matProps = p.Block, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true }, meshes[mesh], 0, Matrix4x4.TRS(at, rot, Vector3.one * scale));
+            Graphics.RenderMesh(new RenderParams(art.ink) { matProps = p.Block, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true }, meshes[mesh], 0, Matrix4x4.TRS(at, rot, Vector3.one * scale)); Ooze(p, key, meshes[mesh], Matrix4x4.TRS(at, rot, Vector3.one * scale), scale, w, f);
+        }
+
+        /// <summary>The parts that were painted most are the first to come out of the ooze. A face keeps its eyes, an open heart and hardened scales must be seen.</summary>
+        void Ooze(Part p, string key, Mesh m, in Matrix4x4 at, float scale, Color wash, Color light)
+        {
+            bool worm = last is Serpent, face = key is "head" or "jaw"; float amount = foul * (1 - .65f * p.Clean) * (face ? .62f : .92f) * (key == "chest" ? 1 - Mathf.Clamp01(glow * 1.7f) : 1) * (worm && !face ? 1 - .55f * covered : 1); if (amount <= .01f) return; if (p.Seed == 0) p.Seed = 1 + parts.Count * 1.37f;
+            int places = m == meshes["WolfChest"] ? 18 : m == meshes["WolfHips"] ? 13 : m == meshes["WolfHead"] ? 11 : m == meshes["SerpentHead"] ? 12 : m == meshes["SerpentBody"] ? 6 : m == meshes["WolfTail"] ? 5 : face ? 2 : 3; var s = goo.Of(m, places); float size = Mathf.Clamp(s.Size * .42f, .5f, 1.5f) * scale;
+            float thick = Mathf.Clamp(s.Size * .065f, .08f, .22f); goo.Coat(s, at, amount, p.Seed, thick, light, p.Goo); bool stare = !face && (!worm || p.Seed % 3 < 1.2f); for (int k = 0; k < s.At.Length; k++) goo.Sprout(s, k, at, amount, p.Seed, size, thick, fury, p.Drag, stare);
         }
 
         /// <summary>Claws, legs, eyes, tail, back: the order of Wolf.Soak.</summary>
@@ -42,8 +51,8 @@ namespace BloomGame
         public void Draw(Boss b, Vector3 hero, float time, float delta)
         {
             cage.Draw(b as General, time, delta);
-            if (b != last) { last = b; parts.Clear(); stride = walked = glow = covered = calling = wet = 0; } if (b == null || b is General) return;
-            dt = delta; now = time; dissolve = b.Dead ? Mathf.Clamp01((b.Fallen - 40) / 130f) : 0; flash = b.Dead ? Mathf.Clamp01(b.Fallen / 30f) * .75f : b.Flash / 7f * .15f; flashTint = b.Dead || b.Tint != Pigment.K ? Look.Of(b.Tint) : Color.white; if (dissolve >= 1) return;
+            if (b != last) { last = b; foul = b?.Foul ?? 0; parts.Clear(); stride = walked = glow = covered = calling = wet = 0; } if (b == null || b is General) return;
+            dt = delta; now = time; foul = Mathf.MoveTowards(foul, b.Foul, dt * (b.Dying ? 1.4f : .35f)); fury = Mathf.MoveTowards(fury, Mathf.Max(Roar, b.Attacking ? 1 : b.Stunned ? .15f : .25f), dt * 3); dissolve = b.Dead ? Mathf.Clamp01((b.Fallen - 40) / 130f) : 0; flash = b.Dead ? Mathf.Clamp01(b.Fallen / 30f) * .75f : b.Flash / 7f * .15f; flashTint = b.Dead || b.Tint != Pigment.K ? Look.Of(b.Tint) : Color.white; if (dissolve >= 1) return;
             if (b is Serpent worm) { covered = Mathf.MoveTowards(covered, worm.Scale != Pigment.None && !b.Dead ? .9f : 0, dt * 2); if (worm.Scale != Pigment.None) cover = Look.Of(worm.Scale); if (b.Calls.Count > 0) call = Look.Of(b.Calls[0]); calling = Mathf.MoveTowards(calling, b.Calls.Count > 0 ? .62f + .22f * Mathf.Sin(time * 14) : 0, dt * 6); }
             if (b is Wolf dog) { float sum = 0; foreach (float x in dog.Soak) sum += x; if (sum < wet - 1) foreach (var p in parts.Values) { p.Painted = -100; p.Want = new Color(grey.r, grey.g, grey.b, .25f); } wet = sum; }
             if (b is Serpent s) Draw(s, time); else if (b is Wolf w) Draw(w, hero, time);

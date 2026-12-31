@@ -7,6 +7,14 @@ Mini-bosses and bosses are the hard parts of the painting. Each owns one: it sta
 ## In the game now
 Where this section and the rest differ, this section is right. Health, timing, damage and move order live in `Assets/BloomGame/Resources/Data/Bosses.json`; each guardian's rules are one class in `Core/Boss.cs`.
 
+**The corruption**
+- What made them monsters is black ooze. At the start of a fight it covers a guardian almost whole: it creeps, drips, grows strands that lash when it attacks, and yellow eyes look out of it. The clean guardian underneath is what the player brings back.
+- It gets less with every hit that costs health, never more. The parts that are painted come clean first. At a fifth of its strength only patches are left, and when it kneels for the last stroke all of it has slid off.
+- It takes the colour out of the land. Where a corrupted guardian stands, walks and strikes, the ground turns to grey cracked paper with wet black pools, plants wither and props turn to ash. The cleaner it is, the smaller the area its blows drain.
+- Her strokes wipe that away. The pools dry in nine seconds; the grey stays until it is painted over (or two and a half minutes pass). The last stroke sends its colour over all of it.
+- One system for everyone: `Boss.Foul` and the column `foul` in `Enemies.csv` say how much somebody carries, `GooView.cs` draws it. Oni and Toad have it; any other enemy gets it by a number in that column. The deer of the prologue has it too.
+- It changes no rule: no damage, no slower steps. Warnings, the colours a guardian asks for, the Wolf's heart and the General's plates always stay visible through it.
+
 **Rules for every guardian**
 - Any colour does 100%. A fitting colour does 150%. The perfect answer does 250% and shakes its poise. Only a colour it has hardened against does less (60%).
 - Nobody has to know colour theory. What fits is always shown: on the armour, above the head or under the health bar, and a mixture shows the two colours it is made of. Tabi explains it the first time, and again to somebody who struggles.

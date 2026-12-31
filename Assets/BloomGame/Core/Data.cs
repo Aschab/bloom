@@ -56,7 +56,7 @@ namespace BloomGame.Core
     {
         public string Id, Key;
         public Style Style; public float Hp, Poise, Speed, Range, Size, Damage, Scale, Weight;      // Range: how far away it starts an attack. Size: how much ground that attack covers
-        public int Windup, Active, Recovery, Cost; public bool Swims;      // Swims: a river does not stop it
+        public int Windup, Active, Recovery, Cost; public bool Swims; public float Foul;      // Swims: a river does not stop it. Foul: how much black ooze it carries, 0 for ordinary soldiers
         public float Radius => .42f * Scale;
     }
 
@@ -101,7 +101,7 @@ namespace BloomGame.Core
                 d.Enemies[i - 1] = new EnemyDef
                 {
                     Id = c[0], Key = c[0].ToLowerInvariant(), Style = (Style)Enum.Parse(typeof(Style), c[1], true), Hp = N(2), Poise = N(3), Speed = N(4), Range = N(5), Size = N(6), Windup = Ticks(N(7)), Active = Ticks(N(8)),
-                    Recovery = Ticks(N(9)), Damage = N(10), Scale = N(11), Weight = N(12), Cost = (int)N(13), Swims = N(14) > 0
+                    Recovery = Ticks(N(9)), Damage = N(10), Scale = N(11), Weight = N(12), Cost = (int)N(13), Swims = N(14) > 0, Foul = N(15)
                 };
             }
             return d;

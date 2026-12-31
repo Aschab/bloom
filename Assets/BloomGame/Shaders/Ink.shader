@@ -25,20 +25,6 @@ Shader "BloomGame/Ink"
         #pragma target 4.5
         #pragma shader_feature_local _ _CROWD _FLORA
         #include "InkVertex.hlsl"
-        void Dissolve(float amount, float3 ws)
-        {
-            #if !defined(_CROWD) && !defined(_FLORA)
-            if (_BloomHero.w > 0 && _Mirror <= 0)      // roofs, trees and giants open up when they stand between the camera and the girl
-            {
-                float3 to = _BloomHero.xyz - _WorldSpaceCameraPos, at = ws - _WorldSpaceCameraPos; float len = length(to); to /= len; float along = dot(at, to);
-                bool before = along < len - 1.3 - 4 * (_BloomHero.w - 1);
-                if (before) amount = max(amount, .95 * smoothstep(2.5, 1.5, length(at - to * along) / _BloomHero.w * lerp(1.6, 1, saturate(along / len))));
-                if (before) amount = max(amount, .95 * (1 - smoothstep(3.5, 6.5, length(at))));
-            }
-            #endif
-            if (_BloomVoid.x > 0 && _Keep < .5 && _Mirror <= 0) clip(Known(ws) - .02);      // what is forgotten is not even a shadow
-            if (amount > 0) clip(Fbm(ws.xz * 5 + ws.y * 6) - amount * .9);
-        }
         ENDHLSL
 
         Pass
@@ -79,7 +65,7 @@ Shader "BloomGame/Ink"
                 col = lerp(col, col * 1.12 + .035, smoothstep(.80, .86, lit));
                 col *= .93 + .14 * Noise(i.cs.xy * .55);
                 #if !defined(_CROWD)
-                if (_Keep < .5) { if (i.mood.y < .5) col = Recolour(col, i.ws); } else if (_Keep < 1.5) col = Reclothe(col);
+                if (_Keep < .5) { if (i.mood.y < .5) col = Recolour(col, i.ws); col = Blighted(col, i.ws); } else if (_Keep < 1.5) col = Reclothe(col);
                 #endif
                 #if !defined(_CROWD) && !defined(_FLORA)
                 if (i.uv.z > .5) col = lerp(float3(.055, .050, .058), base * 1.12 + float3(.10, .05, .01), _Lamp >= 0 ? saturate(_Lamp) : Lamp(i.ws));      // the paper in a lantern

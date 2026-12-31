@@ -1,6 +1,7 @@
 Shader "BloomGame/Stroke"
 {
     // Pass 0 draws the stroke in the air, pass 1 stamps the same mesh into the ground painting, pass 2 stamps blots.
+    // The blight has its own picture (r: colour lost, g: ooze): pass 3 and 4 add a foe's stroke and blots to it, 5 and 6 wipe it with hers, 7 lets it dry.
     Properties { _Reveal("Reveal", Float) = 1 _From("From", Float) = 0 _Erode("Erode", Float) = 0 _Pig("Pigment", Float) = 1 _Alpha("Alpha", Float) = 1 }
     SubShader
     {
@@ -9,9 +10,9 @@ Shader "BloomGame/Stroke"
         #pragma target 4.5
         #include "Common.hlsl"
         float _Reveal, _From, _Erode, _Pig, _Alpha;
-        float4 _BloomPaintArea;
         struct A { float3 p : POSITION; float2 uv : TEXCOORD0; float2 data : TEXCOORD1; float4 color : COLOR; };   // data: length, seed
         struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float4 uv : TEXCOORD1; float4 color : COLOR; };
+        float2 _Dry;
         float4 OnPaper(float3 ws)
         {
             float2 c = ws.xz / _BloomPaintArea.x;
@@ -81,6 +82,56 @@ Shader "BloomGame/Stroke"
                 float3 pig = i.color.rgb * lerp(.65, 1.05, Noise(d * 4 + seed));
                 return float4(pig, a * i.color.a);
             }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="BloomFoulStroke" } Blend One One BlendOp Max ZWrite Off ZTest Always Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            V Vert(A v) { V o; o.ws = v.p; o.uv = float4(v.uv, v.data); o.color = v.color; o.cs = OnPaper(v.p); return o; }
+            float4 Frag(V i) : SV_Target { clip(i.uv.x - _From); clip(_Reveal - i.uv.x); float edge = min(i.uv.y, 1 - i.uv.y) * 2; return float4(smoothstep(0, .30, edge), smoothstep(.25, .75, edge) * .85, 0, 0) * _Alpha; }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="BloomFoulBlot" } Blend One One BlendOp Max ZWrite Off ZTest Always Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            V Vert(A v) { V o; o.ws = v.p; o.uv = float4(v.uv, v.data); o.color = v.color; o.cs = OnPaper(v.p); return o; }
+            float4 Frag(V i) : SV_Target { float r = length(i.uv.xy) + (Noise(i.uv.xy * 2.2 + i.uv.zw) - .5) * .35; return float4(i.color.r * smoothstep(1, .55, r), i.color.g * smoothstep(.72, .20, r), 0, 0); }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="BloomCleanStroke" } Blend SrcAlpha OneMinusSrcAlpha ZWrite Off ZTest Always Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            V Vert(A v) { V o; o.ws = v.p; o.uv = float4(v.uv, v.data); o.color = v.color; o.cs = OnPaper(v.p); return o; }
+            float4 Frag(V i) : SV_Target { clip(i.uv.x - _From); clip(_Reveal - i.uv.x); return float4(0, 0, 0, smoothstep(0, .18, min(i.uv.y, 1 - i.uv.y)) * min(1, _Alpha * 1.2)); }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="BloomCleanBlot" } Blend SrcAlpha OneMinusSrcAlpha ZWrite Off ZTest Always Cull Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            V Vert(A v) { V o; o.ws = v.p; o.uv = float4(v.uv, v.data); o.color = v.color; o.cs = OnPaper(v.p); return o; }
+            float4 Frag(V i) : SV_Target { return float4(0, 0, 0, smoothstep(.85, .45, length(i.uv.xy)) * i.color.a); }
+            ENDHLSL
+        }
+        Pass
+        {
+            Tags { "LightMode"="BloomDry" } Blend One One BlendOp RevSub ZWrite Off ZTest Always Cull Off
+            HLSLPROGRAM
+            #pragma vertex Whole
+            #pragma fragment Frag
+            float4 Whole(uint id : SV_VertexID) : SV_POSITION { return float4(id == 1 ? 3 : -1, id == 2 ? 3 : -1, .5, 1); }
+            float4 Frag(float4 cs : SV_POSITION) : SV_Target { return float4(_Dry, 0, 0); }
             ENDHLSL
         }
     }

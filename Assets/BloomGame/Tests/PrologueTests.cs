@@ -29,6 +29,11 @@ namespace BloomGame.Tests
             var (p, b) = Wake(); var bot = new Bot(); int reading = 0, t = 0; var said = new List<string>(); for (; t < 60 * 60 * 7 && p.Beat != Beat.Done; t++) { Tick(p, b, bot.Dream(p, b, b.Hero.Yaw, "YBR"), ref reading, said); if (p.Busy && p.SceneT == 20) { p.Skip(b); Assert.IsFalse(p.Busy); } } Assert.AreEqual(Beat.Done, p.Beat); Assert.IsTrue(p.Armed); Assert.AreEqual(7, p.Got); Assert.AreEqual(7, p.Did);
         }
 
+        [Test] public void TheLightsWaitUntilTabiHasSaidThatSomethingIsMissing()
+        {
+            var (p, b) = Wake(); var bot = new Bot(); int reading = 0; var said = new List<string>(); for (int t = 0; t < 60 * 60 * 3 && p.Lights == 0; t++) Tick(p, b, bot.Dream(p, b, b.Hero.Yaw, "BYR"), ref reading, said); Assert.Greater(p.Lights, 0); Assert.Contains("intro.brush.03", said); Assert.AreEqual(0, p.Got);
+        }
+
         [Test] public void NothingHappensToSomeoneWhoStandsStill() { var (p, b) = Wake(); int r = 0; var said = new List<string>(); for (int t = 0; t < 3600; t++) Tick(p, b, default, ref r, said); Assert.AreEqual(Beat.Dark, p.Beat); Assert.AreEqual("move", p.Hint); Assert.IsEmpty(said); }
 
         [Test] public void NobodyLeavesTheClearingAndItsPaths([Values(0, 2, 4, 7)] int did)

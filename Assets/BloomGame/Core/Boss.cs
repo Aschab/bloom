@@ -60,6 +60,8 @@ namespace BloomGame.Core
         public string Id => Def.id;
         public Vector3 Target => main?.Pos ?? Pos + Hero.Dir(Yaw) * 6;
         public float Share => Hp / Def.hp;
+        /// <summary>How much of it is still covered in the black ooze: all of it when the fight begins, nothing when it has no strength left. Whatever is painted stays clean.</summary>
+        public virtual float Foul => Dying || Dead ? 0 : Mathf.Pow(Share, .8f);
         public bool Attacking => Move != null && T < Move.W + Move.A;
         public bool Stunned => Broken > 0 || Reeling > 0;
         public bool Resting => Stunned || Move != null && T >= Move.W + Move.A;

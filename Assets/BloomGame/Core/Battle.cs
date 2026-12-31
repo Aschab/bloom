@@ -40,6 +40,8 @@ namespace BloomGame.Core
         public readonly List<Threat> Threats = new(24); public const int CueTicks = 16;      // the moment to press dodge, a little before the perfect window so that a person can react
         public Rng Rng;
 
+        /// <summary>How corrupted a soldier still is. Only big ones are; every stroke takes some of it away.</summary>
+        public float Foul(in Agent a) { var d = Data.Enemies[a.Type]; return d.Foul <= 0 || a.Hp <= 0 ? 0 : d.Foul * Mathf.Pow(Mathf.Clamp01(a.Hp / d.Hp), .8f); }
         struct Blast { public Vector3 Pos, Dir; public float Radius, Length, Damage; public int At; public Pigment Pigment; }
         struct Garden { public Vector3 Pos; public float Radius, Damage; public int Until; public Pigment Pigment; }
         readonly List<Garden> gardens = new(8);
@@ -246,7 +248,7 @@ namespace BloomGame.Core
                 if (a.Poise > 0 && a.Hp > 0) return;
             }
             if (d.Style == Style.Roll && !breaks && a.State == AgentState.Attack && a.T >= d.Windup) { a.Hp -= dmg * Shell; a.Flash = 5; Emit(EventKind.GuardBlock, tint, a.Pos); if (a.Hp > 0) return; }      // a rolling shell
-            a.Hp -= dmg; a.Poise -= poise; a.Flash = 8; a.Tint = tint; Emit(EventKind.Touch, tint, a.Pos, dir, size: d.Scale);
+            a.Hp -= dmg; a.Poise -= poise; a.Flash = 8; a.Tint = tint; Emit(EventKind.Touch, tint, a.Pos, dir, size: d.Scale, count: a.Type);
             bool dead = a.Hp <= 0, heavy = d.Cost > 1, broken = a.Poise <= 0;
             if (a.Asleep) Wake(a.Group); if (dead) { Kills++; if (a.Stain == Pigment.O) Burst(a.Pos, Pigment.O, Data.Stain.burst); else if (a.Stain == Pigment.T && Data.Stain.shatter > 0) Burst(a.Pos, Pigment.T, Data.Stain.shatter); a.StainT = 0; a.Stain = Pigment.None; Emit(EventKind.Kill, tint, a.Pos, dir, count: a.Type); }
             if (heavy && !dead)

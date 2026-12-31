@@ -19,6 +19,7 @@ namespace BloomGame.Core
         public readonly Plan Plan; public readonly Queue<string> Lines = new(); public readonly List<string> Cues = new();      // Cues: what happened in this tick, for pictures and sound
         public Beat Beat { get; private set; }
         public int T, Got, Did;      // Got: pigments that came back to her, Did: those she has used where they belong. Bits as in Bit
+        public int Lights;      // ticks since Tabi has said that something is missing: from then on lights well up and lead to the colours
         public string Scene = ""; public int SceneT;
         public bool Armed, Current; public Vector3 Guide, Calf, Source; public float Lead, Seen;      // Current: the stream runs over the broken crossing. Guide: where the fox runs, Calf: the small deer. Source: what a pigment is about to come out of. Seen: how far the walk has uncovered the land
         public readonly int[] Light = new int[Lanterns]; public readonly float[] Cut = new float[Roots]; public bool Steady;      // Steady: the lanterns no longer go out
@@ -61,7 +62,7 @@ namespace BloomGame.Core
         public void Load(int got, int did, Battle b)
         {
             did &= got; int left = got & ~did; if ((left & left - 1) != 0) { did = got; left = 0; }      // older saves could leave several pigments unused
-            Beat = Beat.Paths; Armed = true; Seen = 1; Got = got; Did = did; for (int k = 0; k < Lanterns; k++) Light[k] = Knows(Pigment.Y) ? Lit : 0; Steady = Knows(Pigment.Y); if (Knows(Pigment.R)) Array.Fill(Cut, 1); b.Fordable = Current = Knows(Pigment.B); Lead = trail; Guide = On(0, Lead); dry = 9; b.Hero.Pos = Task switch { Pigment.B => this["bridge"], Pigment.Y => this["fire"], Pigment.R => Shade, _ => this["brush"] + Vector3.back * 7 }; b.Hero.Yaw = left == 0 ? 0 : Hero.YawOf(Flat(Aim(b.Hero.Pos) - b.Hero.Pos)); Equip(b);
+            Beat = Beat.Paths; Armed = true; Seen = 1; Got = got; Did = did; for (int k = 0; k < Lanterns; k++) Light[k] = Knows(Pigment.Y) ? Lit : 0; Steady = Knows(Pigment.Y); if (Knows(Pigment.R)) Array.Fill(Cut, 1); b.Fordable = Current = Knows(Pigment.B); Lead = trail; Guide = On(0, Lead); dry = 9; Lights = 9999; b.Hero.Pos = Task switch { Pigment.B => this["bridge"], Pigment.Y => this["fire"], Pigment.R => Shade, _ => this["brush"] + Vector3.back * 7 }; b.Hero.Yaw = left == 0 ? 0 : Hero.YawOf(Flat(Aim(b.Hero.Pos) - b.Hero.Pos)); Equip(b);
         }
 
         void Equip(Battle b) { b.Hero.Palette = Got; b.Hero.Grip = Got & 1; b.Hero.Tier = 2; }
@@ -128,7 +129,7 @@ namespace BloomGame.Core
         void Paths(Battle b)
         {
             var h = b.Hero; if (dry < 9) { if (dry == 0 && T > 300) dry = 1; if (dry == 0) foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive) dry = 1; if (dry > 0 && ++dry == 9) Say("brush.02", "brush.03", "brush.04"); Hint = dry == 0 && T > 70 ? "swing" : ""; }
-            else Hint = "";
+            else { Hint = ""; if (!Lines.Contains("intro.brush.02") && !Lines.Contains("intro.brush.03")) Lights++; }
             if (!Has(Pigment.B) && Near(b, this["bridge"], 2.6f)) { Play("blue", b); return; }
             if (!Has(Pigment.R) && Near(b, Shade, 5.5f)) { Play("red", b); return; }
             if (!Has(Pigment.Y) && Near(b, this["fire"], 7)) { if (++wait == 1) { Say("yellow.01"); Cue("scatter"); } bool calm = h.Vel.sqrMagnitude < .3f && h.Grounded && h.Mode == HeroMode.Free; if (!calm && still > 20) Cue("scatter"); still = calm ? still + 1 : 0; Hint = still == 0 && wait > 150 ? "still" : ""; if (still >= 90 || wait > 420) { Play("yellow", b); return; } } else if (!Has(Pigment.Y)) { wait = Mathf.Min(wait, 1); still = 0; }

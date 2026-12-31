@@ -96,7 +96,7 @@ namespace BloomGame
                 case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.return" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
                 case NewsKind.Opened: if (n.Site != chapter.Gate) break; hud.Line("open." + n.Site.Def.kind); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind, .55f); rig.Shake(.25f); break;
                 case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {chapter.Def.waves.Length}"); } break;
-                case NewsKind.Done: if (n.Site.Def.kind == "well") { log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); Koto("restored", .9f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.after"); else if (n.Site.Find) Found(n.Site); else if (n.Site.Canvas) Blossomed(n.Site); break;
+                case NewsKind.Done: if (n.Site.Def.kind == "well") { strokes.Cleanse(n.Site.Pos, 44); log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); Koto("restored", .9f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.after"); else if (n.Site.Find) Found(n.Site); else if (n.Site.Canvas) Blossomed(n.Site); break;
                 case NewsKind.Painted: Painted(n); break;
                 case NewsKind.Saved: Save(); hud.Note(Loc.Get("note.saved")); break;
                 case NewsKind.Finished: endT = 2.6f; if (n.Site.Def.kind == "serpent" && Store.Profile.Rank("wings") == 0) { Store.Profile.owned.Add("wings"); Store.SaveProfile(); hud.Banner("banner.wings", Look.Of(Pigment.T)); hud.Line("learn.wings"); endT = 5; } if (Last) hud.Line("story.end"); break;
@@ -113,7 +113,7 @@ namespace BloomGame
         /// <summary>A side quest is finished: the banner turns into ink, or the tree wakes.</summary>
         void Blossomed(Site s)
         {
-            bool tree = s.Def.kind == "tree"; var top = s.Pos + Vector3.up * (tree ? 4 : 6.5f); hud.Banner(tree ? "banner.tree" : "banner.flag", Look.Of(s.Pigment)); if (!tree) sfx.Play("blast"); Koto("restored", .8f); rig.Kick(1); rig.Shake(.3f); fx.Petals(top, 3.5f, s.Pigment, 110); fx.Splash(top, Vector3.up, s.Pigment, 50, 1.8f); flock.Butterflies(top, s.Pigment, 14, clock); ink.Fly(top, 14, clock, s.Pigment, .11f, 1.1f, 1.2f, 1, 1.4f); strokes.Blot(s.Pos, Look.Of(s.Pigment), 6, .8f);
+            bool tree = s.Def.kind == "tree"; var top = s.Pos + Vector3.up * (tree ? 4 : 6.5f); hud.Banner(tree ? "banner.tree" : "banner.flag", Look.Of(s.Pigment)); if (!tree) sfx.Play("blast"); Koto("restored", .8f); rig.Kick(1); rig.Shake(.3f); fx.Petals(top, 3.5f, s.Pigment, 110); fx.Splash(top, Vector3.up, s.Pigment, 50, 1.8f); flock.Butterflies(top, s.Pigment, 14, clock); ink.Fly(top, 14, clock, s.Pigment, .11f, 1.1f, 1.2f, 1, 1.4f); strokes.Cleanse(s.Pos, 44); strokes.Blot(s.Pos, Look.Of(s.Pigment), 6, .8f);
         }
 
         /// <summary>Something hidden was found: ink out of a jar, rest at a shrine, a scroll that is still wet.</summary>

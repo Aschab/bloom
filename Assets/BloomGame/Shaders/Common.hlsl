@@ -57,6 +57,24 @@ float Lamp(float3 ws) { return _BloomHues.w <= 0 ? 1 : max(1 - _BloomHues.w, smo
 /// The same for what she wears, without the wave.
 float3 Reclothe(float3 c) { return _BloomHues.w <= 0 ? c : lerp(c, Held(c, _BloomHues.xyz, float3(1.03, 1, .945)), _BloomHues.w); }
 
+// The blight. Where corrupted creatures walk and strike, the land loses its colour and black ooze dries on it. Her strokes wipe it away.
+float4 _BloomPaintArea;         // half size of the painted land, texel
+TEXTURE2D(_BloomBlight); SAMPLER(sampler_BloomBlight);
+float4 _BloomHeal, _BloomHealTint;      // the wave that gives the land back when a guardian falls: centre, radius. w: 1 while there is any blight
+
+/// x: how much of its colour this place has lost. y: above 0 where ooze still stands, and how deep.
+float2 Blight(float2 w)
+{
+    if (_BloomHeal.w <= 0) return 0; float2 b = SAMPLE_TEXTURE2D_LOD(_BloomBlight, sampler_BloomBlight, w / (_BloomPaintArea.x * 2) + .5, 0).rg; if (max(b.x, b.y) <= .004) return 0;
+    float n = Fbm(w * .85) - .5, there = smoothstep(_BloomHeal.z - 1, _BloomHeal.z + 1, distance(w, _BloomHeal.xy) + n * 7); return float2(smoothstep(.20, .46, b.x + n * .55 * step(.004, b.x)), (b.y > .004 ? b.y + (Fbm(w * 1.5 + 9) - .5) * .8 - .34 : 0)) * there;
+}
+float3 Ash(float3 c) { return dot(c, float3(.30, .56, .14)) * float3(.60, .59, .66); }
+/// What stands in the blight turns to ash from its foot upwards.
+float3 Blighted(float3 c, float3 ws)
+{
+    if (_BloomHeal.w <= 0) return c; float front = exp(-pow((distance(ws.xz, _BloomHeal.xy) - _BloomHeal.z) * .35, 2)); return lerp(c, Ash(c), Blight(ws.xz).x * smoothstep(5, 2, ws.y)) + _BloomHealTint.rgb * front * (.12 + c);
+}
+
 /// Takes the colour out of the world. Things that matter right now keep theirs.
 float3 Drain(float3 c, float keep)
 {

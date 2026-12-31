@@ -15,7 +15,7 @@ Shader "BloomGame/Ground"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Common.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            TEXTURE2D(_BloomPaint); SAMPLER(sampler_BloomPaint); float4 _BloomPaintArea;       // half size, texel
+            TEXTURE2D(_BloomPaint); SAMPLER(sampler_BloomPaint);
             TEXTURE2D(_BloomLand); SAMPLER(sampler_BloomLand); float _BloomLandHalf;           // distance to water, road and the nearest vein, then which vein and how far along it
             TEXTURE2D(_BloomFlow); SAMPLER(sampler_BloomFlow);                                  // how far down its river a place lies, how far from the middle, and how much the water runs there
             float4 _BloomGrove, _BloomLamp, _BloomHero;                                        // Grove: the maples and the silver grass. Lamp: a light behind black water, how strong, and how strong the light at her feet
@@ -54,6 +54,23 @@ Shader "BloomGame/Ground"
             {
                 float2 c = floor(w), f = frac(w); float2 a = 9; float id = 0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { float2 g = float2(x, y), h = g + .5 + .36 * (float2(Hash(c + g), Hash(c + g + 57)) - .5) * 2 - f; float d = dot(h, h); if (d < a.x) { a.y = a.x; a.x = d; id = Hash(c + g + 13); } else a.y = min(a.y, d); }
                 return float2(sqrt(a.y) - sqrt(a.x), id);
+            }
+
+            /// Dead paper with cracks in it, and on top the ooze: black, wet, and full of the sky.
+            float3 Fouled(float3 c, float2 w, inout float through)
+            {
+                float2 b = Blight(w); if (b.x > 0)
+                {
+                    through *= 1 - .4 * b.x;
+                    float crack = abs(Noise(w * 1.1 + Noise(w * .6) * 2.2) - .5), hair = abs(Noise(w * 3.1 + 20) - .5); float3 dead = Ash(c) * (1 - .62 * smoothstep(.040, .008, crack) - .28 * smoothstep(.05, .01, hair)) * (.86 + .28 * Noise(w * 6));
+                    c = lerp(c, dead, b.x); c *= 1 - .55 * exp(-pow((b.x - .5) * 3.6, 2));
+                }
+                if (b.y > 0)
+                {
+                    float2 q = w * 1.5 + float2(_BloomTime * .05, -_BloomTime * .035); float h = Noise(q), sx = Noise(q + float2(.16, 0)) - h, sy = Noise(q + float2(0, .16)) - h, deep = smoothstep(0, .10, b.y), lip = smoothstep(.015, .05, b.y) * smoothstep(.17, .08, b.y);
+                    float shine = smoothstep(.098, .108, sx * .8 + sy * .6) * smoothstep(.10, .22, b.y) * .6; through *= 1 - .88 * deep; float3 ooze = float3(.010, .008, .014) + float3(.020, .017, .030) * smoothstep(.4, .7, h) + float3(.30, .27, .40) * lip * smoothstep(.38, .62, Noise(w * 1.1 + 31)) + float3(.62, .60, .74) * shine; c = lerp(c, ooze, deep);
+                }
+                return c + _BloomHealTint.rgb * exp(-pow((distance(w, _BloomHeal.xy) - _BloomHeal.z + (Fbm(w * .4) - .5) * 5) * .45, 2)) * (.15 + c);
             }
 
             /// White rings that spread and fade on black water.
@@ -122,7 +139,7 @@ Shader "BloomGame/Ground"
                 float sh = smoothstep(.35, .65, sun.shadowAttenuation + (fibre - .5) * .35); float3 light = lerp(float3(.56, .53, .62), 1, sh);
                 float3 col = lerp(Recolour(paper * light, i.ws, runs), p.rgb * grain * lerp(1, fibre + .45, .35) * light, saturate(p.a * (.80 + .25 * fibre)) * inside);      // her strokes and running water have their colour before the land has
                 col *= 1 - rim * .45;
-                float through = 0, calm = smoothstep(.1, -1.2, shore) * (.55 + .45 * smoothstep(.35, .65, Noise(lerp(float2(w.x * .7, w.y * 5 + _BloomTime * .35), float2((river.x - _BloomTime * 1.7) * .4, river.y * 3), step(.5, river.z))))) * (1 - runs * .78); col *= 1 - calm * .18; through = calm * .42;
+                float through = 0, calm = smoothstep(.1, -1.2, shore) * (.55 + .45 * smoothstep(.35, .65, Noise(lerp(float2(w.x * .7, w.y * 5 + _BloomTime * .35), float2((river.x - _BloomTime * 1.7) * .4, river.y * 3), step(.5, river.z))))) * (1 - runs * .78); col *= 1 - calm * .18; through = calm * .42; if (_BloomHeal.w > 0) col = Fouled(col, w, through);
                 if (_BloomVoid.x > 0) return Forgotten(w, col, known, path, through);
                 return float4(Aerial(col, i.ws), through);
             }

@@ -9,7 +9,14 @@ CBUFFER_END
 
 float4 _BloomHero;      // what the camera must see: the girl, or a beaten boss. w is how wide the view opens, 0 for not at all
 
-struct Attributes { float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float2 bone : TEXCOORD1; uint iid : SV_InstanceID; };
+struct Attributes
+{
+    float3 positionOS : POSITION; float3 normalOS : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; float2 bone : TEXCOORD1;
+    #if defined(_OOZE)
+    float3 rest : TEXCOORD2;
+    #endif
+    uint iid : SV_InstanceID;
+};
 struct Point { float3 ws, n; float3 color; float outline; float4 fx; float3 mood; float4 plate; };          // fx: flash, dissolve, pigment, height. mood: about to strike, dazed, filling with colour
 
 #if defined(_CROWD)
@@ -42,6 +49,7 @@ Point Fetch(Attributes v)
     float age = _BloomTime - a.birth, g = saturate(age / .45), grow = 1 - pow(1 - g, 3) + sin(g * 3.14159) * .22;
     if (a.life > 0) grow *= 1 - smoothstep(a.life - .5, a.life, age);
     if (_BloomHero.w > 0) grow *= lerp(.22, 1, smoothstep(.8, 2.6, distance(a.pos.xz, _BloomHero.xz))) * smoothstep(1.5, 4.5, distance(a.pos, _WorldSpaceCameraPos));      // plants bow around the girl and never cover the lens
+    grow *= 1 - .45 * Blight(a.pos.xz).x;      // plants wither in the blight
     p *= a.scale * grow;
     float w = sin(_BloomTime * 1.7 + a.pos.x * .35 + a.pos.z * .22) + .4 * sin(_BloomTime * 4.1 + a.pos.x);
     p.xz += float2(.07, .03) * w * _Sway * p.y * p.y;
@@ -52,5 +60,20 @@ Point Fetch(Attributes v)
 #endif
     o.fx.x = max(o.fx.x, _Flash.a); o.fx.y = max(o.fx.y, _Dissolve);
     return o;
+}
+
+void Dissolve(float amount, float3 ws)
+{
+    #if !defined(_CROWD) && !defined(_FLORA)
+    if (_BloomHero.w > 0 && _Mirror <= 0)      // roofs, trees and giants open up when they stand between the camera and the girl
+    {
+        float3 to = _BloomHero.xyz - _WorldSpaceCameraPos, at = ws - _WorldSpaceCameraPos; float len = length(to); to /= len; float along = dot(at, to);
+        bool before = along < len - 1.3 - 4 * (_BloomHero.w - 1);
+        if (before) amount = max(amount, .95 * smoothstep(2.5, 1.5, length(at - to * along) / _BloomHero.w * lerp(1.6, 1, saturate(along / len))));
+        if (before) amount = max(amount, .95 * (1 - smoothstep(3.5, 6.5, length(at))));
+    }
+    #endif
+    if (_BloomVoid.x > 0 && _Keep < .5 && _Mirror <= 0) clip(Known(ws) - .02);      // what is forgotten is not even a shadow
+    if (amount > 0) clip(Fbm(ws.xz * 5 + ws.y * 6) - amount * .9);
 }
 #endif

@@ -40,6 +40,9 @@ namespace BloomGame
             }
         }
 
+        /// <summary>One heavy drop of ooze.</summary>
+        public void Drop(Vector3 at, Vector3 vel, float size, float fall) => drops.Emit(new ParticleSystem.EmitParams { position = at, velocity = vel, startSize = size * 1.6f, startLifetime = fall * 1.5f, startColor = new Color(.055f, .045f, .07f) }, 1);
+
         public void Petals(Vector3 at, float radius, Pigment p, int n)
         {
             var c = p == Pigment.W ? new Color(1, .93f, .78f) : Look.Of(p); n = Mathf.CeilToInt(n * Amount);

@@ -5,19 +5,28 @@ using UnityEngine.Rendering;
 
 namespace BloomGame
 {
-    /// <summary>Brush strokes in the air, and the same strokes drying on the ground.</summary>
+    /// <summary>Brush strokes in the air, and the same strokes drying on the ground. A second picture holds the blight: where foes took the colour out of the land, until a stroke of hers wipes it away.</summary>
     public sealed class StrokeView
     {
         sealed class Stroke
         {
             public readonly Mesh Mesh = new() { name = "Stroke" }; public readonly MaterialPropertyBlock Block = new(); public readonly List<Vector3> Spine = new();
-            public float Born, Dur, Fade, Painted, Paint; public Pigment Pigment; public bool Live;
+            public float Born, Dur, Fade, Painted, Paint; public Pigment Pigment; public bool Live, Foul;
         }
 
-        const int Size = 4096;
-        readonly Stroke[] pool = new Stroke[40]; readonly Material mat; readonly RenderTexture paint; readonly CommandBuffer cmd = new() { name = "Bloom paint" }; readonly FloraView flora;
+        const int Size = 4096, Coarse = 1024; const float Wet = 9, Ashen = 150;      // seconds until ooze has dried, and until land that nobody paints comes back by itself
+        readonly Stroke[] pool = new Stroke[40]; readonly Material mat; readonly RenderTexture paint, blight; readonly CommandBuffer cmd = new() { name = "Bloom paint" }; readonly FloraView flora;
         readonly List<Vector3> v = new(); readonly List<Vector2> uv = new(), data = new(); readonly List<Color> col = new(); readonly List<int> tri = new();
-        readonly List<Vector3> bv = new(); readonly List<Vector2> bu = new(), bd = new(); readonly List<Color> bc = new(); readonly List<int> bt = new(); readonly Mesh blots = new() { name = "Blots" };
+        sealed class Blots
+        {
+            readonly List<Vector3> v = new(); readonly List<Vector2> u = new(), d = new(); readonly List<Color> c = new(); readonly List<int> t = new(); readonly Mesh mesh = new() { name = "Blots" }; public bool Any => v.Count > 0;
+            public void Add(Vector3 at, Color color, float size, Vector2 seed)
+            {
+                int i = v.Count; for (int k = 0; k < 4; k++) { var q = new Vector2(k is 0 or 3 ? -1 : 1, k < 2 ? -1 : 1); v.Add(new Vector3(at.x + q.x * size, 0, at.z + q.y * size)); u.Add(q); d.Add(seed); c.Add(color); } t.Add(i); t.Add(i + 2); t.Add(i + 1); t.Add(i); t.Add(i + 3); t.Add(i + 2);
+            }
+            public Mesh Take() { mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, u); mesh.SetUVs(1, d); mesh.SetColors(c); mesh.SetTriangles(t, 0); v.Clear(); u.Clear(); d.Clear(); c.Clear(); t.Clear(); return mesh; }
+        }
+        readonly Blots blots = new(), foul = new(), clean = new(); float fouled, wet, ash, last, heal = -1; Vector3 healAt; Color healTint;      // fouled: how much longer there can be any blight
         Rng rng = new(99); Stroke cur; bool clear = true;
         public Texture Painting => paint;
 
@@ -25,10 +34,10 @@ namespace BloomGame
         {
             mat = art.stroke; flora = f; for (int k = 0; k < pool.Length; k++) { pool[k] = new Stroke(); pool[k].Mesh.MarkDynamic(); }
             paint = new RenderTexture(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Ground painting", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; paint.Create();
-            Shader.SetGlobalTexture("_BloomPaint", paint);
+            Shader.SetGlobalTexture("_BloomPaint", paint); blight = new RenderTexture(Coarse, Coarse, 0, RenderTextureFormat.RG16, RenderTextureReadWrite.Linear) { name = "Blight", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear }; blight.Create(); Shader.SetGlobalTexture("_BloomBlight", blight);
         }
 
-        public void Dispose() { paint.Release(); cmd.Release(); }
+        public void Dispose() { paint.Release(); blight.Release(); cmd.Release(); }
         public void Clear() { clear = true; flora.Clear(); }
         /// <summary>Stretches the picture over the whole map.</summary>
         public void Cover(ChapterDef d) => Shader.SetGlobalVector("_BloomPaintArea", new Vector4(Mathf.Max(d.halfX, d.halfZ) + 10, 1f / Size, 0, 0));
@@ -37,7 +46,7 @@ namespace BloomGame
         Stroke Open(Pigment p, float born, float dur, float fade, float paintAmount)
         {
             Stroke s = null; foreach (var x in pool) if (!x.Live) { s = x; break; } else if (s == null || x.Born < s.Born) s = x;
-            s.Live = true; s.Pigment = p; s.Born = born; s.Dur = dur; s.Fade = fade; s.Painted = 0; s.Paint = paintAmount; s.Spine.Clear(); v.Clear(); uv.Clear(); data.Clear(); col.Clear(); tri.Clear(); return cur = s;
+            s.Live = true; s.Foul = false; s.Pigment = p; s.Born = born; s.Dur = dur; s.Fade = fade; s.Painted = 0; s.Paint = paintAmount; s.Spine.Clear(); v.Clear(); uv.Clear(); data.Clear(); col.Clear(); tri.Clear(); return cur = s;
         }
 
         void Close()
@@ -172,10 +181,12 @@ namespace BloomGame
             Close(); Plant(e.Pigment, 7, now, .16f);
         }
 
-        /// <summary>The ink a boss leaves where its attack lands. Count is the zone shape.</summary>
-        public void Slash(in SimEvent e, float now)
+        /// <summary>The ooze a boss leaves where its attack lands: the whole place loses its colour. Count is the zone shape. Power: how corrupted it still is.</summary>
+        public void Slash(in SimEvent e, float now, float power)
         {
-            float yaw = Hero.YawOf(e.Dir); Open(Pigment.K, now, .22f, .6f, .8f);
+            float yaw = Hero.YawOf(e.Dir), wide = Mathf.Lerp(.55f, 1, power), size = e.Size; var at = e.Pos; void Spot(float turn, float far, float r) => Foul(at + Hero.Dir(yaw + turn) * far, r * wide, 1, .5f * power);
+            switch ((Zone)e.Count) { case Zone.Lane: for (float d = 1; d < size; d += 2.4f) Spot(0, d, 3.4f); break; case Zone.Fan: Spot(0, size * .3f, size * .45f); for (int k = -2; k < 3; k++) Spot(k * 30, size * .68f, size * .42f); break; case Zone.Ring: for (int k = 0; k < 12; k++) Spot(k * 30, size, 2.6f); break; default: Foul(at, size * 1.35f * wide, 1, .8f * power); break; }
+            Open(Pigment.K, now, .22f, .6f, .8f); cur.Foul = true;
             switch ((Zone)e.Count)
             {
                 case Zone.Lane: Wave(e.Pos, yaw, e.Size, 2.1f, .5f, 0, .6f, 30); Wave(e.Pos, yaw, e.Size, .7f, 1.7f, 2, 1.1f, 60); break;
@@ -190,7 +201,7 @@ namespace BloomGame
         public void Last(FinaleDef way, Vector3 at, float yaw, float size, Pigment p, float now)
         {
             float t = now; foreach (var d in way.draw) { Open(p, t, .34f, 1.5f, 1); Draw(d, at, yaw, size, 1); Close(); Plant(p, 50, t, .34f); t += .13f; }
-            Blot(at, Look.Of(p), size * 1.5f, .9f); for (int k = 0; k < 16; k++) Blot(at + Hero.Dir(rng.Range(0f, 360f)) * (size * rng.Range(.9f, 2.4f)), Look.Of(p), rng.Range(1f, 3.4f));
+            Blot(at, Look.Of(p), size * 1.5f, .9f); Heal(at, Look.Of(p)); for (int k = 0; k < 16; k++) Blot(at + Hero.Dir(rng.Range(0f, 360f)) * (size * rng.Range(.9f, 2.4f)), Look.Of(p), rng.Range(1f, 3.4f));
         }
 
         /// <summary>The wake behind the brush while surfing.</summary>
@@ -207,19 +218,23 @@ namespace BloomGame
             var d = b - a; d.y = 0; float yaw = Hero.YawOf(d), len = d.magnitude; for (int n = 0; n < 4; n++) { Open(Pigment.B, now + n * .12f, .7f, 3.2f, 1); Wave(a + Hero.Dir(yaw + 90) * ((n - 1.5f) * .9f), yaw, len, .95f, .35f, n * 1.7f, .10f + n * .04f, 14); Close(); }
         }
 
-        public void Blot(Vector3 at, Color c, float size, float alpha = .85f)
-        {
-            int i = bv.Count; var o = new Vector2(rng.Range(0f, 90f), rng.Range(0f, 90f)); c = c.linear; c.a = alpha;
-            for (int k = 0; k < 4; k++) { var q = new Vector2(k is 0 or 3 ? -1 : 1, k < 2 ? -1 : 1); bv.Add(new Vector3(at.x + q.x * size, 0, at.z + q.y * size)); bu.Add(q); bd.Add(o); bc.Add(c); }
-            bt.Add(i); bt.Add(i + 2); bt.Add(i + 1); bt.Add(i); bt.Add(i + 3); bt.Add(i + 2);
-        }
+        /// <summary>Colour on the ground. It drives out the blight beneath it.</summary>
+        public void Blot(Vector3 at, Color c, float size, float alpha = .85f) { c = c.linear; c.a = alpha; blots.Add(at, c, size, Seed()); Cleanse(at, size * .8f); }
+        Vector2 Seed() => new(rng.Range(0f, 90f), rng.Range(0f, 90f));
+
+        /// <summary>Takes the colour out of the land (ash) and leaves ooze on it (ooze), both from 0 to 1. Size: the outer radius, a ragged edge included.</summary>
+        public void Foul(Vector3 at, float size, float ash, float ooze) { if (heal >= 0) return; foul.Add(at, new Color(ash, ooze, 0, 1), size, Seed()); fouled = Ashen; }
+        /// <summary>Gives a place its colour back.</summary>
+        public void Cleanse(Vector3 at, float size) { if (fouled > 0) clean.Add(at, Color.white, size, Seed()); }
+        /// <summary>A guardian is itself again: the land gets back everything it lost, in a wave that starts here.</summary>
+        public void Heal(Vector3 at, Color c) { if (fouled <= 0) return; heal = 0; healAt = at; healTint = c.linear; }
 
         // ------------------------------------------------------------ per frame
         public void Draw(float now)
         {
             cmd.Clear(); cmd.SetRenderTarget(paint);
-            if (clear) { var p = Look.Paper.linear; p.a = 0; cmd.ClearRenderTarget(false, true, p); clear = false; }
-            if (bv.Count > 0) { blots.Clear(); blots.SetVertices(bv); blots.SetUVs(0, bu); blots.SetUVs(1, bd); blots.SetColors(bc); blots.SetTriangles(bt, 0); cmd.DrawMesh(blots, Matrix4x4.identity, mat, 0, 2); bv.Clear(); bu.Clear(); bd.Clear(); bc.Clear(); bt.Clear(); }
+            if (clear) { var p = Look.Paper.linear; p.a = 0; cmd.ClearRenderTarget(false, true, p); clear = false; Purge(); }
+            if (blots.Any) cmd.DrawMesh(blots.Take(), Matrix4x4.identity, mat, 0, 2); bool any = fouled > 0; if (any) Decay(now - last); last = now;
             foreach (var s in pool)
             {
                 if (!s.Live || now < s.Born) continue;
@@ -227,13 +242,26 @@ namespace BloomGame
                 var b = s.Block; b.SetFloat("_Pig", (float)s.Pigment); b.SetFloat("_Reveal", reveal);
                 if (s.Painted < 1 && reveal > s.Painted)
                 {
-                    b.SetFloat("_From", s.Painted <= 0 ? -1 : s.Painted); b.SetFloat("_Alpha", s.Paint); cmd.DrawMesh(s.Mesh, Matrix4x4.identity, mat, 0, 1, b); s.Painted = reveal;
+                    b.SetFloat("_From", s.Painted <= 0 ? -1 : s.Painted); b.SetFloat("_Alpha", s.Paint); if (any && s.Paint > 0) wipes.Add(s); if (!s.Foul) cmd.DrawMesh(s.Mesh, Matrix4x4.identity, mat, 0, 1, b); s.Painted = reveal;
                 }
                 if (erode >= 1) { s.Live = false; continue; }
                 b.SetFloat("_Erode", erode); b.SetFloat("_Alpha", 1 - erode * erode);
                 Graphics.RenderMesh(new RenderParams(mat) { matProps = b, worldBounds = s.Mesh.bounds }, s.Mesh, 0, Matrix4x4.identity);
             }
+            if (any) { cmd.SetRenderTarget(blight); if (foul.Any) cmd.DrawMesh(foul.Take(), Matrix4x4.identity, mat, 0, 4); foreach (var s in wipes) cmd.DrawMesh(s.Mesh, Matrix4x4.identity, mat, 0, s.Foul ? 3 : 5, s.Block); if (clean.Any) cmd.DrawMesh(clean.Take(), Matrix4x4.identity, mat, 0, 6); wipes.Clear(); }
             Graphics.ExecuteCommandBuffer(cmd);
         }
+        readonly List<Stroke> wipes = new();
+
+        /// <summary>Ooze dries, ash slowly takes on colour again, and the wave of a freed guardian runs over everything.</summary>
+        void Decay(float dt)
+        {
+            dt = Mathf.Clamp(dt, 0, .1f); fouled -= dt; if (heal >= 0) heal += dt * (9 + heal * .9f); if (heal > 170 || fouled <= 0) { Purge(); return; }
+            wet += dt * 255 / Wet; ash += dt * 255 / Ashen; int w = (int)wet, a = (int)ash; if (w > 1) { wet -= w; ash -= a; cmd.SetRenderTarget(blight); cmd.SetGlobalVector("_Dry", new Vector4(a / 255f, w / 255f)); cmd.DrawProcedural(Matrix4x4.identity, mat, 7, MeshTopology.Triangles, 3); cmd.SetRenderTarget(paint); }
+            Shader.SetGlobalVector("_BloomHeal", new Vector4(healAt.x, healAt.z, heal < 0 ? -20 : heal, 1)); Shader.SetGlobalVector("_BloomHealTint", healTint * (heal < 0 ? 0 : 1.1f * Mathf.Clamp01(1 - heal / 150)));
+        }
+
+        /// <summary>No blight anywhere.</summary>
+        void Purge() { heal = -1; fouled = 0; cmd.SetRenderTarget(blight); cmd.ClearRenderTarget(false, true, Color.clear); cmd.SetRenderTarget(paint); Shader.SetGlobalVector("_BloomHeal", new Vector4(0, 0, -20, 0)); Shader.SetGlobalVector("_BloomHealTint", Vector4.zero); if (foul.Any) foul.Take(); if (clean.Any) clean.Take(); }
     }
 }
