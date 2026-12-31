@@ -32,7 +32,7 @@ namespace BloomGame
         /// <summary>The prologue begins, or goes on with some of its colours. Got: what is hers. Did: what she has used, and so given back to the land.</summary>
         public void Begin(ChapterDef d, bool black, int got, int did)
         {
-            own = true; clear = true; washing = false; down[0] = down[1] = false; dark = new Vector4(black ? 1 : 0, -30, 0, 36); held = got; spread = did; hues = new Vector4(got & 1, got >> 1 & 1, got >> 2 & 1, 1); for (int k = 0; k < 3; k++) waves[k] = new Vector4(0, 0, (did >> k & 1) != 0 ? Whole : -40, 0); System.Array.Clear(rings, 0, rings.Length); paper = Look.Hex(d.paper); Shader.SetGlobalFloat("_BloomStones", 1); Vector3 At(string id) => System.Array.Find(d.marks, m => m.id == id).Pos; Vector3 g = At("grove"), f = At("fire"), m = At("maple"); maple = new Vector4(m.x, m.z, 13, 0); Shader.SetGlobalVector("_BloomGrove", new Vector4(g.x, g.z, f.x, f.z)); Lamp(default, 0, 0); Send();
+            own = true; clear = true; washing = false; down[0] = down[1] = false; dark = new Vector4(black ? 1 : 0, -30, 0, 36); held = got; spread = did; hues = new Vector4(got & 1, got >> 1 & 1, got >> 2 & 1, 1); for (int k = 0; k < 3; k++) waves[k] = new Vector4(0, 0, (did >> k & 1) != 0 ? Whole : -40, 0); System.Array.Clear(rings, 0, rings.Length); paper = Look.Hex(d.paper); Shader.SetGlobalFloat("_BloomStones", 1); Vector3 At(string id) => System.Array.Find(d.marks, m => m.id == id).Pos; Vector3 g = At("grove"), f = At("fire"), m = At("maple"); maple = new Vector4(m.x, m.z, 13, 0); Shader.SetGlobalVector("_BloomGrove", new Vector4(g.x, g.z, f.x, f.z)); Lamp(default, 0); Send();
         }
 
         /// <summary>Draws a stroke of the path to here. Who: 0 Sumi, 1 Tabi.</summary>
@@ -43,8 +43,8 @@ namespace BloomGame
             tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i); tri.Add(i + 3); tri.Add(i + 2); far[who] += m; pen[who] = at;
         }
 
-        /// <summary>A light that stands on the black water, and the light around her own feet.</summary>
-        public void Lamp(Vector3 at, float shine, float feet) => Shader.SetGlobalVector("_BloomLamp", new Vector4(at.x, at.z, shine, feet));
+        /// <summary>A light that stands on the black water.</summary>
+        public void Lamp(Vector3 at, float shine) => Shader.SetGlobalVector("_BloomLamp", new Vector4(at.x, at.z, shine, 0));
         /// <summary>A white ring spreads over black water.</summary>
         public void Ring(Vector3 at, float strength, float now) { rings[ring] = new Vector4(at.x, at.z, now, strength); ring = (ring + 1) % rings.Length; }
         /// <summary>The first drop of ink falls, and paper spreads from it through the whole land.</summary>

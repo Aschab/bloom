@@ -18,7 +18,7 @@ Shader "BloomGame/Ground"
             TEXTURE2D(_BloomPaint); SAMPLER(sampler_BloomPaint);
             TEXTURE2D(_BloomLand); SAMPLER(sampler_BloomLand); float _BloomLandHalf;           // distance to water, road and the nearest vein, then which vein and how far along it
             TEXTURE2D(_BloomFlow); SAMPLER(sampler_BloomFlow);                                  // how far down its river a place lies, how far from the middle, and how much the water runs there
-            float4 _BloomGrove, _BloomLamp, _BloomHero;                                        // Grove: the maples and the silver grass. Lamp: a light behind black water, how strong, and how strong the light at her feet
+            float4 _BloomGrove, _BloomLamp;                                        // Grove: the maples and the silver grass. Lamp: a light behind black water and how strong
             float4 _BloomRings[12]; float _BloomStones;                                         // rings on dark water: x, z, birth, strength. 1: the roads are laid with stones
             float4 _BloomWash[4], _BloomVeins[4];                                             // restored wells: x, z, radius, pigment. Their veins: how much has filled, pigment, length
 
@@ -79,11 +79,10 @@ Shader "BloomGame/Ground"
                 float s = 0; for (int k = 0; k < 12; k++) { float4 r = _BloomRings[k]; float age = _BloomTime - r.z; if (r.w <= 0 || age < 0 || age > 3) continue; float d = distance(w, r.xy), at = .25 + age * .95, thin = .016 + age * .020; s += r.w * (exp(-pow((d - at) / thin, 2)) + .40 * exp(-pow((d - at * .62) / thin, 2))) * pow(1 - age / 3, 2) * smoothstep(.18, .62, Noise(w * 2.3 + k * 7)); } return s;
             }
 
-            /// Forgotten ground is still black water with a skin of light around her. Where somebody walked the brush has left paper.
+            /// Forgotten ground is still black water. Where somebody walked the brush has left paper.
             float4 Forgotten(float2 w, float3 col, float known, float path, float through)
             {
                 float ripple = Rings(w) * (1 - known) * (1 - path), streak = smoothstep(.30, .70, Noise(float2(w.x * 1.1, w.y * 7 + _BloomTime * .25)));
-                float2 her = w - _BloomHero.xz; float hd = length(her), turn = atan2(her.x, her.y); ripple += _BloomLamp.w * (1 - known) * (1 - path) * smoothstep(1.15, .25, hd + (Noise(float2(turn * 2.2, hd * 3)) - .5) * .8) * smoothstep(.36, .60, Noise(float2(turn * 1.4 + 5, hd * 10 - _BloomTime * .5)) + .22 * smoothstep(.9, .1, hd));
                 if (_BloomLamp.z > 0) { float2 to = _WorldSpaceCameraPos.xz - _BloomLamp.xy; to /= max(length(to), .01); float2 r = w - _BloomLamp.xy; float along = dot(r, to), lat = dot(r, float2(-to.y, to.x)), eye = distance(w, _WorldSpaceCameraPos.xz), band = Noise(float2(lat * .5 + 3, along * 1.5 + _BloomTime * .3)), edge = Noise(float2(lat * 1.3, along * 4 + 9)); ripple += _BloomLamp.z * exp(-pow(lat / (.06 + eye * (.014 + .040 * band * band)), 2)) * smoothstep(-.1, .6, along) * smoothstep(3, 9, eye) * exp(-max(0, along) * .11) * smoothstep(.34, .62, band * .7 + edge * .4) * (1 - known) * (1 - path); }
                 col = lerp(float3(.0015, .0015, .002), col, max(known * .96, path)); col = lerp(col, col * .35 + _BloomPaper.rgb * .68, path * (1 - known * .45)); col += ripple * float3(.72, .685, .62); through = max(through, (1 - max(known, path)) * (.45 + .45 * streak) * saturate(1 - _BloomVoid.y * .1)); return float4(Drain(col, 0), through);
             }
