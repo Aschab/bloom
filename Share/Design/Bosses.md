@@ -1,5 +1,5 @@
 # Thirty guardians
-First ideas to react to, not a contract. All thirty can be fought now with rough bodies, from *Guardians* on the title. They follow the rules of the Blight in `Guardians.md`; its table says how each riddle really works, and it counts where the two differ. Most kept their lesson and gained a third form with an army in it; shapes and washes are simpler than below, and nothing they open is on the wheel yet. To mark each one as keep, change or cut, open `Bosses.html` in this folder; it is made from this file by `python3 Share/Tools/bosses.py`.
+First ideas to react to, not a contract. All thirty can be fought now with rough bodies, from *Guardians* on the title. They follow the rules of the Blight in `Guardians.md`; its table says how each riddle really works, and it counts where the two differ. Most kept their lesson and gained a third form with an army in it; shapes and washes are simpler than below, and nothing they open is on the wheel yet. To write notes on each one after fighting it, open `Bosses.html` in this folder; `python3 Share/Tools/bosses.py` makes it.
 
 Six later worlds, five guardians each. One of the five is the **master** of that world: these six come from the user's own notes (`Notes/2026-12-30.md`). The other 24 are new.
 

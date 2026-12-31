@@ -26,7 +26,7 @@
 - The Goddess is met in the chapter after the valley, not before.
 
 ## Waiting for the user
-- Fight the guardians and give each a verdict: keep, needs work, drop. Then the ones to keep get their own maps, bodies and music.
+- Fight the guardians and write notes on each in `Share/Design/Bosses.html` (keep, needs work, drop, and why). Then the ones to keep get their own maps, bodies and music.
 - Should scrolls where she falls hang in the gallery too? Today only winning ones do.
 - Paintings of the deer and the General (`Share/Art/PROMPTS.md`); stand-ins hang there now. Sounds for `poised`, `shift` (a guardian dissolves) and `wave`.
 - 3D models, best first: the six small enemies, Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw (`Share/Models/README.md`). For the prologue: the deer, a maple, a great cedar.

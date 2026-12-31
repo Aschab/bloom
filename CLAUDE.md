@@ -51,7 +51,7 @@ Target 60 fps at 1080p on a mid-range PC and at 1280x800 on Steam Deck. Steam De
 - Work on `master` in small working commits, and push after each one. Binary files go through LFS (10 GB free quota: do not commit large files that will churn).
 - Never commit a project that does not compile.
 - Editor: `/Volumes/Arturonchis/Unity/Hub/Editor/6000.3.9f1/Unity.app/Contents/MacOS/Unity`. Batch mode fails while the user has the project open; never close their editor.
-- After changing `Share/Data`, run `python3 Share/Tools/validate.py`. After changing `Share/Design/Bosses.md`, run `python3 Share/Tools/bosses.py` for the user's review page.
+- After changing `Share/Data`, run `python3 Share/Tools/validate.py`. After changing `Share/Design/Bosses.md`, the table in `Guardians.md`, or the name or order of a guardian, run `python3 Share/Tools/bosses.py`: it writes `Share/Design/Bosses.html`, where the user notes what they think of each guardian and copies it into the conversation (pictures: `Share/Design/Guardians/<id>.jpg`, 640x360, cut from a film).
 
 ## Where things are
 - Live tuning: `Assets/BloomGame/Resources/Data/` (`Combat.json`, `Enemies.csv`, `Bosses.json`, `World.json` for the three maps, `Wheel.json` for the colour wheel, `Painting.json`, `Music.json`, `English.csv`). `Share/Data` is only the original proposal.
