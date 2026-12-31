@@ -34,7 +34,7 @@ Where this section and the rest differ, this section is right. Health, timing, d
 - The heart still opens. All three primary colours into it break the Wolf.
 - It howls in every phase and calls two files of 12.
 
-Not built yet: lily pads in the eclipse phase, evolutions from the Serpent's scales, and the guardians of the later worlds (the user's ideas are in `Notes/2026-12-30.md`).
+Not built yet: lily pads in the eclipse phase, and the guardians of the later worlds (the user's ideas are in `Notes/2026-12-30.md`).
 
 ## River Serpent
 Jade antlers, flowing water mane, moon scale behind the jaw. Patrol a figure eight through (−38,−26), (35,5), (−36,20), (35,−18) at 7 m/s. Engage within 20 m. Ground contact hurts only during signalled attacks. Only head and three marked coils take damage. Deduplicate across volumes. On reaching patrol boundary redirect through player. Sample head at 4 Hz for last 12 s.

@@ -43,6 +43,7 @@ namespace BloomGame.Core
                 case "harmony": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "white": i.White = true; i.R = On(60); break;
                 case "jump": i.Jump = On(90); i.R = On(90, 10); break;
+                case "air": i.Jump = On(90); i.Y = On(90, 8); i.B = On(90, 30); break;
                 case "dodge": if (!t.Holding) { i = Next(b, yaw, c); if (!i.HoldDodge) i.Dodge = false; } else i.Dodge = true; break;
                 case "black": i.R = t.Holding || On(30); break;
                 case "surf": i.Dodge = On(120); i.HoldDodge = true; i.Move = Hero.Dir(since * 2); break;

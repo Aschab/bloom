@@ -16,12 +16,11 @@ Where this section and the brief below differ, this section is right. The valley
 
 - **Every run is laid out anew.** The three quests take three of eight possible places, the hidden things five to seven of ten to twelve. The same seed always gives the same map.
 - **No arrows, no distances.** The top of the screen says what to do and what to look for, for nine seconds after it changes; the pause menu repeats it. After about 75 seconds without progress Tabi turns into the lantern and leads the way.
-- **Hidden things**, all opened with any stroke: a *jar* holds ink and a colour buff, a *shrine* heals half and gives a white charge, a *scroll* offers a card.
+- **Hidden things**, all opened with any stroke: a *jar* holds ink and a colour buff, a *shrine* heals half and gives a white charge, a *scroll* holds four times as much ink as a banner, well or tree.
 - Three strokes of the right colour are enough for a banner or tree; any other colour works too, only slower. A well is filled the same way once its three waves are beaten, or slowly by standing in the ring. The next wave comes when 3 soldiers are left.
 - Banners and trees heal 8%, wells 30%. The third one is optional and helps in the fight that follows: the General arrives without his helmet, and Sumi meets the Wolf with one more white charge.
-- When the second tree wakes, a masterpiece is offered, so that it helps against the Wolf.
 - Camps are asleep until she comes near, and only those around her exist. That keeps a big map as cheap as a small one.
-- Every cleared place saves the run. After a defeat the player may try again from the last one, with cards and strokes kept.
+- Every cleared place saves the run. After a defeat the player may try again from the last one. Ink and everything bought stay.
 
 **Enemies.** Everywhere: Ashigaru and *Ink Blots*, small drops that jump at her and die from one stroke. Numbers are in `Enemies.csv`.
 - *War Drummer* (pass): hurts nobody, but his beat makes everyone around him faster. Beat him first.
@@ -32,7 +31,7 @@ Where this section and the brief below differ, this section is right. The valley
 - The Parasol belongs to the pass, the Tengu to the pass, the Oni to the lake.
 
 ## The guardians as a long tutorial
-The user's idea, and the plan: these three chapters teach. The General teaches single colours and the counter, the Serpent mixtures and jumping, the Wolf three-colour phrases. The real challenge starts after them, with guardians that ask for everything at once (`World.md`).
+The user's idea, and the plan: the prologue and these three chapters teach. The prologue teaches the brush, the three pigments and the first mixture; the General the counter, the Serpent jumping and strokes in the air, the Wolf three-colour phrases. The real challenge starts after them, with guardians that ask for everything at once (`World.md`).
 
 ## Objective state machine
 Hidden → available → engaged → resolved → claimed. Entry inside radius starts. Leaving suspends local progress and resets active enemy positions after 20 s without damage. Never reset completed waves or issue duplicate rewards. Once a well is claimed, adjacent forces may threaten it but never revoke it.

@@ -8,20 +8,20 @@ A sheet of paper that keeps Sumi company and folds itself into whatever the mome
 | Bonsai | standing still for 2.4 s | takes root beside her; its red blossoms open one by one over seven seconds, then petals fall |
 | Koi | ink surfing | swims alongside in the wet paint and leaps out of it |
 | Lantern | about 75 s without progress, more than 24 m from every goal | floats ahead towards the nearest goal, glowing. Nothing else in the game points the way |
-| Butterfly | choosing cards, the colour wheel | flutters to the selection and settles on it |
+| Butterfly | the colour wheel | flutters to the selection and settles on it |
 | Lotus | Sumi falls | folds itself beside her and closes its petals |
 | Dragon | Goddess | his true form, seven metres long: weaves behind her and rushes along her strokes |
 
 A form is kept for at least 1.6 s, or 0.5 s when danger, water or a transformation calls. The dragon opens up where he would hide Sumi.
 
 ## Tabi teaches
-There is no tutorial. Tabi explains each thing at the moment it is first needed. `Core/Teacher.cs` decides what and when, the profile remembers what is known.
+The prologue teaches the first steps inside its story, without cards (`Prologue/The_First_Stroke.md`). After it Tabi explains each thing at the moment it is first needed. `Core/Teacher.cs` decides what and when, the profile remembers what is known.
 - **The world stops for a card**: a short clip of how it looks, two or three sentences, and the buttons, which light up when they are pressed in the clip. It waits as long as the player likes. Fight buttons do not close it by accident.
 - **Then the player tries it.** A small card stays until it has worked. The dodge and the counter stop the world a second time, at the very moment the button counts.
 - A blow or a place goes before any other lesson. Between two others there are at least eight seconds.
-- **Guardians:** the first time a move is seen, the same kind of card shows how to answer it. When the move has hurt her twice, or after losing to that guardian more than once, a small reminder is enough. Texts are the `learn.*` and `tip.*` keys in `English.csv`.
+- **Guardians are never interrupted.** No lesson starts during a boss fight or after a chapter is won. Tabi calls out one short hint in the middle of the fight instead, when a move is seen for the first time, when it has hurt her twice, or after losing to that guardian more than once. Texts are the `learn.*` and `tip.*` keys in `English.csv`.
 - The pause menu has "I know this already". Settings can turn Tabi's explanations off, and on again from the beginning.
-- **The clips are filmed in the game itself.** `Share/Tools/clips.sh` acts out every row of `ArtSource/clips.csv` and writes them to `Resources/Lessons`. Run it again for a lesson when what it shows has changed.
+- **The clips are filmed in the game itself.** `Share/Tools/clips.sh` acts out every row of `ArtSource/clips.csv` and writes them to `Resources/Lessons`. The colour wheel shows clips of its moves and strokes from the same folder. Film one again when what it shows has changed.
 
 ## How the folding works
 Every model is cut into 26 to 48 flat **facets**. Facets never bend. Each one is hinged on a neighbour along the edge they share, so together they form a tree that starts at one facet in the middle of the body.

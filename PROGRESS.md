@@ -1,41 +1,42 @@
 # Progress
 
-**Now:** the round after the user's fourth playtest is built and waits for them to play it. Each guardian has its own bigger map to explore and its own minions. Tabi's lessons stop the game and show a clip. The Goddess heals, protects and says what she does. The user's exact words are in `Share/Design/Notes/2026-12-30-evening.md`.
+**Now:** the round after the user's night notes is built and waits for them to play it. A playable prologue opens the game, music is played from stems and grows with each chapter, ink flies to the brush, Tabi only hints during boss fights, and cards are gone: moves, air combos and variations are bought on the colour wheel. The user's exact words are in `Share/Design/Notes/2026-12-30-night.md`.
 
 ## Playable
 `Builds/Mac/Bloom.app`, or scene `Assets/BloomGame/Scenes/Arena` in the editor.
-- Title: Continue, Begin a scroll, The colour wheel, Free painting, Gallery, Settings, Quit.
-- One run is three chapters: the Banner Pass (General), the Dry River (Serpent), the Sleeping Lake (Wolf). In each, two of three quests open the way. Places are new in every run, nothing points to them but smoke, veins and petals. Tabi leads after about 75 s without progress (`Valley.md`).
-- Ink blots everywhere; drummers in the pass, kappas and toads at the river, shadow wolves and lantern ghosts at the lake.
-- 39 three-colour phrases, colours learned from guardian to guardian, ink buffs, cards, the colour wheel between chapters (`Colour.md`, `Run.md`).
-- 43 lessons and hints, each with a clip filmed in the game (`Tabi.md`).
+- **Prologue** "The First Stroke": black water, Tabi's fox, the brush, three pigments in any order, the deer, the first painting becomes the title. It can be skipped, and played again from the title.
+- **One run is three chapters:** the Banner Pass (General), the Dry River (Serpent), the Sleeping Lake (Wolf). In each, two of three quests open the way (`Valley.md`).
+- **Combat:** 39 three-colour phrases, up to three strokes in one jump, finishers after a held breath, strokes out of a dodge, held strokes, white, black, the Goddess (`Combat.md`).
+- **The colour wheel:** 69 upgrades, 12 of them ways to strike with a primary, one in use per colour, each shown in a clip (`Run.md`).
+- **Music:** seven songs in stems, cut into parts that loop until the next is wanted (`Presentation.md`).
 
 ## Checked
-- 51 rule tests pass. The real game was driven with a simulated controller, silent: lessons (four times), painting, a run to the end through the wheel, bug reports, and a run saved by the version before. No failures.
-- An automated player that knows every place needs about 1 minute for the pass, 1.5 for the river, 2 for the lake. A person who explores needs far longer; nobody has measured it yet.
-- Filmed and looked at: the three maps, every guardian in its place, all clips, the cards.
-- M4 Pro at 1920 wide, while another program used about nine cores: median 4.6 to 5.3 ms a frame on the three maps, 6.0 to 7.1 at the 99th percentile, 13.5 at worst. Not measured on a mid-range PC or Steam Deck.
-- Not judged by anyone yet: size of the maps, whether the clues are enough, pace of the lessons, strength of the Goddess, the new enemies, all sounds since the third playtest.
+- 76 rule tests pass. The real game was driven with a simulated controller, silent: prologue, lessons, a run through all three guardians and the wheel, painting, bug reports, a save from an older version. No failures at the end.
+- Filmed and looked at: the prologue, the pass, the lake, every new move, the wheel.
+- Nobody has judged yet: the pace of the prologue, how the music feels in play, whether the new moves are fun, whether prices are right.
+- The prologue's music was rendered to files and measured: no gaps, no clipping, no clicks where parts change.
+- M4 Pro at 1920 wide: median 4.5 to 5.1 ms a frame on the three maps, 5.7 to 6.8 at the 99th percentile, 8.7 at worst. Not measured on a mid-range PC or Steam Deck, nor in the prologue.
 
 ## Decisions
-- The three guardians are the long tutorial. The real challenge starts with the later worlds (`World.md`).
-- The masterpiece card comes before the Wolf, not after, so that it is of use.
+- The prologue and the three guardians are the long tutorial. The real challenge starts with the later worlds (`World.md`).
+- Growth is permanent and only on the wheel. A run is a journey and a painting, not a build.
 
 ## Waiting for the user
 - Play the round and say how it feels.
 - Which later world comes first.
 - Should scrolls where she falls hang in the gallery too? Today only winning ones do.
-- 3D models, best first: the six small enemies, Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw (`Share/Models/README.md`).
+- A painting of the deer (`Share/Art/PROMPTS.md`). A sound for `poised`, the glint of the brush.
+- 3D models, best first: the six small enemies, Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw (`Share/Models/README.md`). For the prologue: the deer, a maple, a great cedar.
 
 ## Next
-1. Fix what the playtest shows, then tune difficulty, map size, buffs and prices.
-2. The first world of the real challenge.
-3. The Goddess model, then a better Wolf.
-4. Button rebinding. Time it on Windows and Steam Deck.
+1. Fix what the playtest shows, then tune prices, map size and difficulty.
+2. Carry the look and pace of the prologue into the chapters: arrivals, guardians, endings.
+3. The first world of the real challenge.
+4. The Goddess model, then a better Wolf. Button rebinding. Time it on Windows and Steam Deck.
 
 ## Open risks
+- Without cards one run is much like the next, apart from the map. If that is felt, runs need another source of surprise.
 - Long fights leave dense plants and colour; the girl can still be hard to find.
-- The three charges of white are easy to earn for a good player: the Goddess may come too often now that she heals.
 - White pigment is weak on cream paper.
 - Buttons cannot be rebound yet. Saving a 4K picture freezes the screen for a moment.
 - IL2CPP Windows builds need a Windows machine.

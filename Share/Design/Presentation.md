@@ -11,11 +11,11 @@ Resolve saved locale → supported system locale → en. A missing entry falls b
 | Surface | Presentation and first focus | Exit |
 |---|---|---|
 | Title | Continue if there is a saved run. Begin a scroll, The colour wheel, Free painting, Gallery, Settings, Quit | Nothing |
-| Tabi's cards | One short line and the button, at the moment it is needed (`Tabi.md`). Basic ones stop the world until the button is pressed | Pause menu, "I know this already" |
-| Colour wheel | Twelve colours in a ring, Tabi as a butterfly on the chosen one, its boost and two variations, ink left (`Run.md`) | Back to results or title |
+| Tabi's cards | One short line and the button, at the moment it is needed (`Tabi.md`). Lessons stop the world until the button is pressed, never during a boss fight | Pause menu, "I know this already" |
+| Prologue | No interface but a few words, and a button when nothing happens for a while. First black, then the forest. Ends as the title | Pause menu, skip |
+| Colour wheel | Twelve colours, white, black and Sumi. On the right what can be bought, in groups: moves, its strokes, its ink. In the middle a clip of the chosen one with its buttons (`Run.md`) | Back to results or title |
 | Workshop | Brush rack, gallery, sketchbook, seal, scroll. List equivalent to walking | Back to title |
 | Field | Top left HP, portrait, white diamonds. Map top right. Bottom left three wells with glyphs, triangle R, leaf G, wave B. Ink slash, Inspiration flower, current pair preview. | Menu pauses, View opens map |
-| Reward | Compare candidate to current with branch path, formulas, tags and replace costs. Focus first card. | Back banks, confirm commits once |
 | Lake | Boss bar at top, phase ticks, readable danger arcs. Hide optional pins | Final stroke then reveal |
 | Results | Full artwork first. Watch, save PNG, export video, continue | Back to gallery or return to route |
 | Gallery | Chronological thumbnails, filter unfinished, pan and zoom scroll, replay, cancel export | Restore focus to selected work |
@@ -27,6 +27,14 @@ Dialogue priority story > tutorial > chatter. Pin lines to a safe margin with sp
  
 ## Nonverbal score
 Original instrumental layers only. Workshop dry brush and sparse plucked notes. Valley bed is bamboo wind and water, add low drums at first well, string tremolo as river rises and wide resonant percussion at eclipse. Crossfade layers at phrase boundaries without scheduling combat to music. R wood impact, G reed crack, B water sweep, M echo, Y bell, C whirl, K brief silence, W breath of air. Prioritise threats over score, duck music 4 dB for major attacks. Aggregate fodder impacts per 60 ms window. Separate master, music, environment, combat, narrative cue and UI buses. Provide optional visual sound-direction markers. No vocal stems or music in default share exports.
+
+## Music in the game now
+Every song is the user's, delivered as stems: plucked strings, strings, winds, brass, bass, drums and voice. `Score.cs` plays them out of `Resources/Data/Music.json`, where a song is cut into parts counted in bars.
+- A part repeats until the game wants another, and changes at the end of a bar. Parts are entries, loops and endings.
+- **Each chapter grows.** It begins with a few instruments. Every cleared place adds more, and a fight nearby brings in the drums and bass that belong to its heat. The guardian has a song of its own, and an ending when it falls.
+- **The prologue** plays *Awakening of the Goddess* without its voice, because the brief asks for no singing there. Each pigment brings its own instruments; all three together play the full theme. The voice comes back at the lake.
+- **The title and the wheel** play *Origami Fox's Journey*.
+- `Share/Tools/mix.sh` prepares new stems. A new song is its files in `Share/Audio/Music` and an entry in `Music.json`.
 
 ## In the game now
 - No arrows or distances to a goal. The aim is one line, what to look for a smaller one below it, shown for nine seconds when it changes.

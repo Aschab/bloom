@@ -6,7 +6,7 @@ namespace BloomGame.Core
 {
     /// <summary>
     /// Tabi's lessons. Each comes when it is first needed: the world stops for a card that shows and explains it, then the player tries it, and it never comes back once it has worked.
-    /// The dodge and the counter stop the world a second time, at the very moment the button counts.
+    /// The dodge and the counter stop the world a second time, at the very moment the button counts. Against a guardian there are no lessons: Tabi only calls out a short hint and the fight goes on.
     /// </summary>
     public sealed class Teacher
     {
@@ -16,12 +16,12 @@ namespace BloomGame.Core
             public Func<Battle, Chapter, bool> When, Moment; public Func<InputFrame, bool> Press; public Func<SimEvent, Battle, bool> Count; public Func<Battle, Chapter, float> Measure;      // Moment: hold the world here until Press. Progress by events, or by a value that reaches 1
         }
 
-        const int Patience = 1500, Again = 2400, TipTicks = 420, Gap = 480;
+        const int Patience = 1500, Again = 2400, TipTicks = 300, Rest = 100, Gap = 480;
         public static readonly string[] Basics = { "move", "strokes" };
         public readonly Lesson[] Lessons; readonly Lesson black; readonly List<string> known; readonly IList<string> falls; readonly Dictionary<string, int> later = new(), pain = new(); readonly HashSet<string> told = new(), read = new();
 
         public Lesson Now { get; private set; }
-        /// <summary>A hint about a guardian that is being shown, as a text key.</summary>
+        /// <summary>What Tabi calls out about a guardian right now, as a text key. Nothing waits for it.</summary>
         public string Tip { get; private set; }
         /// <summary>The lesson that was just learned, for a moment of praise.</summary>
         public string Learned { get; private set; }
@@ -33,7 +33,7 @@ namespace BloomGame.Core
         /// <summary>The colours already used in the lesson about the three strokes, as bits.</summary>
         public int Tried { get; private set; }
         /// <summary>True once after something was learned, so that it can be saved.</summary>
-        public bool News; int t, done, pause = 20, praise, clock, tipT, calm; float walked, turned, surfed, lastYaw; Vector3 lastPos;
+        public bool News; string about; int t, done, pause = 20, praise, clock, tipT, calm; float walked, turned, surfed, lastYaw; Vector3 lastPos;
 
         public bool Knows(string id) => known.Contains(id);
         /// <summary>Still to be taught, and not put off for a while.</summary>
@@ -57,8 +57,9 @@ namespace BloomGame.Core
                 new Lesson { Id = "find", Told = true, Here = true, When = (b, c) => Near(b, c, s => s.Find, 14) != null },
                 new Lesson { Id = "mix", When = (b, c) => b.Hero.Tier > 1 && Foes(b, 9) > 4, Count = (e, b) => Hit(e) && e.Pigment.Tier() == 2 },
                 new Lesson { Id = "third", When = (b, c) => b.Hero.Tier > 2 && Foes(b, 9) > 4, Count = (e, b) => Hit(e) && e.Pigment.Tier() == 3 },
-                new Lesson { Id = "goddess", When = (b, c) => b.Hero.White >= b.Data.Hero.whiteMax && b.Hero.Divine == 0 && b.Hero.Grounded && (Foes(b, 12) > 4 || b.Boss != null), Count = (e, b) => e.Kind == EventKind.Ascend },
+                new Lesson { Id = "goddess", When = (b, c) => b.Hero.White >= b.Data.Hero.whiteMax && b.Hero.Divine == 0 && b.Hero.Grounded && Foes(b, 12) > 4, Count = (e, b) => e.Kind == EventKind.Ascend },
                 new Lesson { Id = "jump", When = (b, c) => Foes(b, 6) > 3, Count = (e, b) => e.Kind == EventKind.StrikeActive && e.Strike.id.StartsWith("Air") },
+                new Lesson { Id = "air", When = (b, c) => b.Data.Gift.Wings > 0 && Foes(b, 6) > 3, Count = (e, b) => e.Kind == EventKind.StrikeActive && b.Hero.Climb > 0 },
                 new Lesson { Id = "ink", Told = true, When = (b, c) => Array.Exists(b.Hero.Buff, x => x > 0) && b.Kills > 25 },
                 new Lesson { Id = "white", When = (b, c) => b.Hero.White > 0 && (Foes(b, 9) > 5 || b.Hero.Hp < b.Hero.MaxHp * .4f && Foes(b, 9) > 1), Count = (e, b) => Brush(e, Pigment.W) },
                 new Lesson { Id = "harmony", When = (b, c) => b.Hero.White == 0 && Foes(b, 9) > 7 && b.Kills > 40, Count = (e, b) => e.Kind == EventKind.WhiteGained },
@@ -78,7 +79,7 @@ namespace BloomGame.Core
         /// <summary>The card was read. Now it is the player's turn.</summary>
         public void Read()
         {
-            if (!Reading) return; Reading = false; if (Tip != null) { Tip = null; pause = Gap / 2; return; } if (Now.Told) { Learn(Now.Id, false); return; } t = done = Tried = 0; walked = turned = surfed = 0;
+            if (!Reading) return; Reading = false; if (Now.Told) { Learn(Now.Id, false); return; } t = done = Tried = 0; walked = turned = surfed = 0;
         }
 
         /// <summary>While the world waits for a button: true once the right one was used. Only that input may then reach the battle.</summary>
@@ -88,15 +89,16 @@ namespace BloomGame.Core
         public bool Step(Battle b, Chapter c)
         {
             clock++; var h = b.Hero; walked += Flat(h.Pos - lastPos) is var m && m < 1 ? m : 0; lastPos = h.Pos; turned += Mathf.Abs(Mathf.DeltaAngle(lastYaw, b.CameraYaw)); lastYaw = b.CameraYaw; if (h.Mode == HeroMode.Surf) surfed++; if (calm > 0) calm--;
-            bool polite = !Ready, hold = !Knows("move"), changed = b.Peaceful != polite || c != null && c.Wait != hold; b.Peaceful = polite; if (c != null) c.Wait = hold; if (!Knows("black") && h.Hp < h.MaxHp * .5f && h.Mode != HeroMode.Dead) { h.Hp = h.MaxHp * .5f; changed = true; }
+            bool polite = !Ready, hold = !Knows("move"), changed = b.Peaceful != polite || c != null && c.Wait != hold; b.Peaceful = polite; if (c != null) c.Wait = hold; if (!Knows("black") && b.Boss == null && h.Hp < h.MaxHp * .5f && h.Mode != HeroMode.Dead) { h.Hp = h.MaxHp * .5f; changed = true; }
             if (praise > 0 && --praise == 0) Learned = null; if (Frozen || h.Mode == HeroMode.Dead) return changed;
+            if (b.Boss is { Dead: false } boss) { if (Now != null) { later[Now.Id] = clock + 300; Now = null; } if (boss.Dying) { Tip = null; tipT = 0; } else if (tipT > 0) { if (boss.Advice != about) tipT = Mathf.Min(tipT, 150); if (--tipT == 0) { Tip = null; pause = Rest; } } else if (pause > 0) pause--; else Advise(b, boss); return changed; }
+            Tip = null; tipT = 0; if (c is { Finished: true }) { Now = null; return changed; }      // the way on opens in a moment
             bool urgent = Ready && (Due("dodge") && Now?.Id != "dodge" && Incoming(b) || Due("black") && Now?.Id != "black" && black.When(b, c)), here = false; if (Ready && !urgent) foreach (var l in Lessons) here |= l.Here && Now != l && Due(l.Id) && l.When(b, c);
             if ((urgent || here) && Now is { Here: false } && (Now.Moment == null || here && b.Hero.Ink == 0 && Foes(b, 9) == 0)) { later[Now.Id] = clock + 300; Now = null; pause = 0; }      // a blow or a place does not wait for the end of another lesson
-            if (Now != null) { Progressing(b, c); return changed; } if (tipT > 0) { if (--tipT == 0 || b.Boss is not { Dead: false, Dying: false }) { tipT = 0; Tip = null; pause = Gap / 2; } return changed; } if (pause > 0) { pause--; if (!urgent && !here) return changed; }
-            if (b.Boss is { Dead: false } boss) { if (!boss.Dying) Advise(b, boss); if (Tip != null) return changed; }
+            if (Now != null) { Progressing(b, c); return changed; } if (pause > 0) { pause--; if (!urgent && !here) return changed; }
             foreach (var l in Lessons)
             {
-                if (!Due(l.Id) || (urgent || here) && !l.Here && l.Moment == null || polite && Array.IndexOf(Basics, l.Id) < 0 || b.Boss is { Dead: false } && l.Id is not ("dodge" or "black" or "goddess") || !l.When(b, c)) continue;
+                if (!Due(l.Id) || (urgent || here) && !l.Here && l.Moment == null || polite && Array.IndexOf(Basics, l.Id) < 0 || !l.When(b, c)) continue;
                 Now = l; Progress = 0; Reading = true; Learned = null; praise = 0; if (!read.Add(l.Id) && !l.Told) Read(); break;      // the card opens once; after that a reminder is enough
             }
             return changed;
@@ -107,23 +109,21 @@ namespace BloomGame.Core
             t++; foreach (var e in b.Events) if (e.Kind == EventKind.StrikeHit && b.Hero.Base.Primary()) Tried |= 1 << (b.Hero.Base.Digit() - 1);
             if (Now.Measure != null) Progress = Mathf.Clamp01(Now.Measure(b, c)); else { foreach (var e in b.Events) if (Now.Count(e, b)) done++; Progress = Mathf.Clamp01(done / (float)Now.Times); }
             if (Progress >= 1) { Learn(Now.Id, true); return; } if (Now.Moment != null && calm == 0 && Now.Moment(b, c)) { Holding = true; return; }
-            bool basic = Array.IndexOf(Basics, Now.Id) >= 0; if (basic ? false : t > (Now.Id == "dodge" ? 900 : Now.Id == "black" ? 150 : Patience)) { later[Now.Id] = clock + (Now.Moment != null ? 60 : Again); Now = null; pause = 30; }
+            bool stays = Array.IndexOf(Basics, Now.Id) >= 0 || Now.Here && Now.When(b, c); if (!stays && t > (Now.Id == "dodge" ? 900 : Now.Id == "black" ? 150 : Patience)) { later[Now.Id] = clock + (Now.Moment != null ? 60 : Again); Now = null; pause = 30; }
         }
 
         void Learn(string id, bool well) { known.Add(id); News = true; if (well) { Learned = id; praise = 70; } Now = null; pause = Array.IndexOf(Basics, id) >= 0 ? 50 : id == "dodge" ? 60 : Gap; }
 
-        /// <summary>Hints about a guardian: what it is doing now, the first time it does it; how to avoid what has hurt her twice; and all of it again for someone who fell to it before.</summary>
+        /// <summary>Hints about a guardian: what it is doing now, the first time it does it; what has hurt her twice; and all of it again for someone who fell to it before.</summary>
         void Advise(Battle b, Boss boss)
         {
-            foreach (var e in b.Events) if (e.Kind == EventKind.HeroHurt && boss.Move is { damage: > 0 }) { string key = "tip." + boss.Id + "." + boss.Doing; pain[key] = pain.TryGetValue(key, out int n) ? n + 1 : 1; if (pain[key] == 2 && Say(key, Meet(key))) return; }
-            if (boss.Advice is not { } now) return; string id = "tip." + boss.Id + "." + now; int fell = 0; foreach (var f in falls) if (f == boss.Id) fell++; if (!Knows(id)) Say(id, Meet(id)); else if (fell > 1) Say(id, false);
+            foreach (var e in b.Events) if (e.Kind == EventKind.HeroHurt && boss.Move is { damage: > 0 }) { string key = "tip." + boss.Id + "." + boss.Doing; pain[key] = pain.TryGetValue(key, out int n) ? n + 1 : 1; if (pain[key] == 2 && Say(key, boss)) return; }
+            if (boss.Advice is not { } now) return; string id = "tip." + boss.Id + "." + now; if (!Knows(id) || falls.Contains(boss.Id)) Say(id, boss);
         }
 
-        bool Meet(string key) { if (Knows(key)) return false; known.Add(key); return News = true; }
-        /// <summary>The first time a hint stops the world like a lesson. Later it is only a reminder at the edge of the fight.</summary>
-        bool Say(string key, bool first) { if (!told.Add(key)) return false; Tip = key; Reading = first; tipT = first ? 0 : TipTicks; return true; }
+        bool Say(string key, Boss boss) { if (!told.Add(key)) return false; if (!Knows(key)) { known.Add(key); News = true; } Tip = key; tipT = TipTicks; about = boss.Advice; return true; }
 
         /// <summary>The player knows this already.</summary>
-        public void Skip() { Reading = Holding = false; if (Tip != null) { Tip = null; tipT = 0; } if (Now != null) Learn(Now.Id, false); }
+        public void Skip() { Reading = Holding = false; if (Now != null) Learn(Now.Id, false); }
     }
 }

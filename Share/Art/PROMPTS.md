@@ -68,6 +68,10 @@ Expansion 02 is in the game: 145 pictures in all. More looks of the same subject
 | `Wolf_Howling`, `Wolf_Lying` | played from 21 to 5; won without falling and hurt fewer than 10 times |
 | `Serpent3`, `Paper2` | surfed 30 times; a combo of 150 |
 
+**Wanted: `Deer`.** The first painting of every player ends with the deer of the prologue. What hangs there now is a stand-in made from the 3D model.
+
+> a young deer standing in profile facing left, head turned to the viewer, slender legs, small antlers, painted with a few loose wet brushstrokes in blue, yellow and red ink with orange and violet where they meet, black ink outlines, calm and curious, full body, plain white background
+
 **Useful next:** a night look for the mountains (`Peaks_Night`), then the subjects of the next world once it is chosen.
 
 **Rules a picture can follow.** Tell me when a picture should appear and I will write it. The scroll knows how long the fight lasted, how fast you were, the hour and month you played, the colours you used, your combo, counters, perfect dodges, falls, time spent surfing and which bosses you beat. For example: `Peaks_Night` after 10 in the evening.

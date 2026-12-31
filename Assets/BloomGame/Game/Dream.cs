@@ -91,15 +91,15 @@ namespace BloomGame
         /// <summary>The prologue is over: the first painting, and then the game.</summary>
         void Awake2()
         {
-            ending = true; log.Stats["won"] = log.Stats["prologue"] = 1; var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); Store.SaveProfile(); painting.Again = false; Show(() => { caption.Clear(); Title(); }); painting.Hang();
+            ending = true; log.Stats["won"] = log.Stats["prologue"] = 1; var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); foreach (var l in Taught) if (!p.known.Contains(l)) p.known.Add(l); Store.SaveProfile(); painting.Again = false; Show(() => { caption.Clear(); Title(); }); painting.Hang();
         }
-        const int Done = 9;
+        const int Done = 9; public static readonly string[] Taught = { "move", "strokes", "surf", "mix", "dodge", "black", "harmony", "white" };      // lessons that need no card after the prologue
 
         /// <summary>Everything of the prologue that moves between two steps of the rules.</summary>
         void DrawDream(Vector3 pos, float real, float dt, bool still)
         {
-            hero.Mirror = voids.Glass; tabi.Mirror = voids.Glass; voids.Draw(dt); if (story == null) return; float feet = story.Beat == Beat.Dark ? .8f : 0; voids.Lamp(story["tree"], story.Beat == Beat.Dark && !(story.Scene == "tree" && story.SceneT > 310) ? .9f : 0, feet); hud.Show(story.Armed && !story.Busy && story.Beat < Beat.Hand); if (story.Scene == "deer" && story.SceneT is > 150 and < 530) Shader.SetGlobalVector("_BloomHero", (Vector4)(story["deer"] + Vector3.up * .7f) + new Vector4(0, 0, 0, 1)); bool dark = voids.Dark;
-            if (!painting.Open && Playing) { if (caption.Say(story.Lines, story.Busy, dark, controls, real, bot != null)) story.Heard(); if (caption.Letters && clock > lipT) { lipT = clock + .085f; sfx.Play("tabi_warn", .10f, rng.Range(1.25f, 1.6f), .05f); } } caption.Hint(!Playing || painting.Open || story.Busy ? "" : story.Hint, dark, controls, real);
+            hero.Mirror = voids.Glass; tabi.Mirror = voids.Glass; voids.Draw(dt); if (Playing && story == null) caption.Call(teacher?.Tip ?? "", controls, still ? 0 : real); if (caption.Letters && clock > lipT) { lipT = clock + .085f; sfx.Play("tabi_warn", .10f, rng.Range(1.25f, 1.6f), .05f); } if (story == null) return; float feet = story.Beat == Beat.Dark ? .8f : 0; voids.Lamp(story["tree"], story.Beat == Beat.Dark && !(story.Scene == "tree" && story.SceneT > 310) ? .9f : 0, feet); hud.Show(story.Armed && !story.Busy && story.Beat < Beat.Hand); if (story.Scene == "deer" && story.SceneT is > 150 and < 530) Shader.SetGlobalVector("_BloomHero", (Vector4)(story["deer"] + Vector3.up * .7f) + new Vector4(0, 0, 0, 1)); bool dark = voids.Dark;
+            if (!painting.Open && Playing) { if (caption.Say(story.Lines, story.Busy, dark, controls, real, bot != null)) story.Heard(); } caption.Hint(!Playing || painting.Open || story.Busy ? "" : story.Hint, dark, controls, real);
             scene.Draw(story, hero, pos, Cam, clock, dt); Post();
             Herd(dt);
         }

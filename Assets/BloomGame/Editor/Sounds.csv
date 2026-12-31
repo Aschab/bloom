@@ -2,6 +2,7 @@ slot;volume;order;placeholder;when;feel
 perfect;0.8;1;MAGIC_SPELL_Snappy_Distancing;You dodge at the last moment and time slows down;A held breath: one bright strike, then the world goes under water. Must cut through a crowd. 0.5 to 1 s
 counter;0.9;1;SWORD_Hit_Sword_Hard_RR10;You release the black ink and dash at the enemy;A blade drawn and a heavy brush swing in one gesture. Starts at once, no fade in. 0.3 to 0.6 s
 counter_hit;1;1;IMPACT_Metal_Cling_Deep;The counter lands: black and white frame, everyone nearby is stunned;The biggest hit of normal play. Deep drum, ink bursting, a short metal ring. 0.6 to 1.2 s
+poised;0.4;3;NOTIFICATION_Glass_04;The brush glints after a short pause: the next stroke is a finisher of its own;One drop falling into still water. 0.2 s
 cue;0.5;1;SWORD_Hit_Sword_RR2,SWORD_Hit_Sword_RR9;An enemy weapon glints: press dodge now (a quarter of a second before the hit);Short and high, a clear "ting" that never tires. It plays very often. Under 0.2 s
 hit;0.55;2;IMPACT_Punch_0;The brush hits soldiers (the most heard sound of the game);A wet brush slapping paper with some weight. Soft top end. 4 to 6 variations. 0.1 to 0.2 s
 hit_big;0.75;2;IMPACT_Punch_1,IMPACT_Generic_14,IMPACT_Generic_15;The third strike of a colour lands;Same family as hit, deeper and wider. 3 or 4 variations. 0.2 to 0.4 s

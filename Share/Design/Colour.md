@@ -36,17 +36,17 @@ Colours sit where an Xbox pad has them: **B red, Y yellow, X blue, A jump**. Key
 Each of the 39 has its own animation (`clip`) and its own look (`draw`, a short list of brush shapes). A phrase is forgotten 2.5 s after its last stroke. Dodging does not break it.
 
 ## Learning colours
-- **Tier 1, from the start:** strokes keep their place in the phrase but stay pure. R then Y then B plays R, YY, BBB.
-- **Tier 2, after the General:** the second stroke mixes. The third stays pure.
-- **Tier 3, after the Serpent:** the third stroke mixes too, white included.
+- **In the prologue** she finds the three pigments one by one, in any order, and mixes the first two of them.
+- **From the first chapter:** the second stroke mixes. The third stays pure.
+- **After the General:** the third stroke mixes too, white included.
 - White charges (three different colours landed in a row), healing, black counters and the Goddess work at every tier.
 
-Colours are learned inside a run and kept through its later chapters.
+What was learned stays for every later run.
 
 ## Ink from the beaten
-A beaten soldier bursts into ink of the colour that beat it and the ink flies to Sumi. It gives that colour's buff for five seconds. More kills refresh the time and never raise the strength. Different colours add up. Draining drops under the health bar show them.
+A beaten soldier bursts into ink of the colour that beat it, and the ink flies into her brush as long strokes, like the ones she paints with. It gives that colour's buff for five seconds. More kills refresh the time and never raise the strength. Different colours add up. Draining drops under the health bar show them.
 
-The same ink is the currency of the colour wheel. It is kept between runs, also after a fall.
+The same ink is the currency of the colour wheel, where each primary has four ways of striking and every colour two or three kinds of ink to choose from (`Run.md`). It is kept between runs, also after a fall.
 
 ## Damage against guardians
 Ordinary strokes 100%, a colour that suits the moment 150%, a perfect answer 250% and a stagger. Everything can be won with any colour. A check that demands one colour is short, announced and shown by Tabi.

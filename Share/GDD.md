@@ -19,7 +19,7 @@ Workshop → select three techniques → open battlefield → take strongholds a
 | Play | One contiguous field and lake | Three of seven landscapes per run, branching routes |
 | Loadout | Six techniques with two decisions each, six mixtures, three white and three black | 24 bases, 9 white, 6 black |
 | Opposition | Four common types, General, Serpent, Wolf | 12 common, 6 officers, 14 subjects, 7 guardians and epilogue |
-| Rewards | 15 regular modifiers and 3 Masterpieces | 100+ regular, 20 Masterpieces |
+| Growth | The colour wheel: moves, 4 ways to strike for each primary, 2 or 3 inks for each colour. Nothing is chosen during a run | New moves and styles with every world |
 | Output | Local gallery, PNG, MP4 and two-panel seam test | Three-panel exports and journey playback |
 | Performance | Start at 100 agents, profile 300 | 300–500 where hardware permits |
  

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace BloomGame.Core
 {
-    [Serializable] public sealed class SiteDef { public string id, kind, reward = "", pigment = "", guard = ""; public float x, z, radius = 8; public Vector3 Pos => new(x, 0, z); }
+    [Serializable] public sealed class SiteDef { public string id, kind, pigment = "", guard = ""; public float x, z, radius = 8; public Vector3 Pos => new(x, 0, z); }
     [Serializable] public sealed class PropDef { public string id; public float x, z, yaw, s = 1, r; }      // r: blocks the way
     [Serializable] public sealed class CampDef { public float x, z, yaw; public string who; }
     [Serializable] public sealed class SpotDef { public float x, z; }
@@ -16,7 +16,7 @@ namespace BloomGame.Core
     /// <summary>One map as written in World.json: what is fixed, and what each run may arrange anew.</summary>
     [Serializable] public sealed class ChapterDef
     {
-        public string id, quest, reward = "", music = "flower"; public float halfX, halfZ, startX, startZ, questInk = 30; public int needed = 2, breath = 25; public string crowd = "", edge = "Pine";
+        public string id, quest, music = "flower"; public float halfX, halfZ, startX, startZ, questInk = 30; public int needed = 2, breath = 25; public string crowd = "", edge = "Pine";
         public string[] colours = Array.Empty<string>(), guards = Array.Empty<string>(), hidden = Array.Empty<string>(), waves = Array.Empty<string>(), arrival = Array.Empty<string>(); public int[] population; public SiteDef gate; public SpotDef[] spots = Array.Empty<SpotDef>(), finds = Array.Empty<SpotDef>(); public CampDef[] camps = Array.Empty<CampDef>(); public SiteDef[] marks = Array.Empty<SiteDef>(); public PropDef[] props = Array.Empty<PropDef>(); public ScatterDef[] scatter = Array.Empty<ScatterDef>(); public LineDef[] water = Array.Empty<LineDef>(), roads = Array.Empty<LineDef>(); public PoolDef[] pools = Array.Empty<PoolDef>();
         public string paper = "F3E6CA", sun = "CB2E31"; public float night, ranks = 1; public int Index { get; set; }
     }
@@ -37,8 +37,8 @@ namespace BloomGame.Core
         public Plan(ChapterDef d, uint seed, GameData data)
         {
             Def = d; Seed = seed; var r = new Rng(seed * 2654435761 ^ (uint)(d.Index + 1) * 40503); Water = Array.ConvertAll(d.water, l => Bend(l.path)); Roads = Array.ConvertAll(d.roads, l => Bend(l.path)); var sites = new List<SiteDef>(); var taken = new List<Vector2>();
-            var places = Choose(d.spots, d.colours.Length, Apart, taken, ref r); for (int k = 0; k < places.Length; k++) sites.Add(new SiteDef { id = d.quest + k, kind = d.quest, pigment = d.colours[k], guard = d.guards[k % d.guards.Length], x = places[k].x, z = places[k].y, radius = d.quest == "well" ? 13 : 8, reward = d.quest == "well" ? "technique" : "" });
-            places = Choose(d.finds, d.hidden.Length, 24, taken, ref r); for (int k = 0; k < places.Length; k++) sites.Add(new SiteDef { id = d.hidden[k] + k, kind = d.hidden[k], x = places[k].x, z = places[k].y, radius = 4, reward = d.hidden[k] == "scroll" ? "regular" : "" });
+            var places = Choose(d.spots, d.colours.Length, Apart, taken, ref r); for (int k = 0; k < places.Length; k++) sites.Add(new SiteDef { id = d.quest + k, kind = d.quest, pigment = d.colours[k], guard = d.guards[k % d.guards.Length], x = places[k].x, z = places[k].y, radius = d.quest == "well" ? 13 : 8 });
+            places = Choose(d.finds, d.hidden.Length, 24, taken, ref r); for (int k = 0; k < places.Length; k++) sites.Add(new SiteDef { id = d.hidden[k] + k, kind = d.hidden[k], x = places[k].x, z = places[k].y, radius = 4 });
             sites.Add(d.gate); Sites = sites.ToArray(); Veins = d.quest == "well" ? Array.ConvertAll(Array.FindAll(Sites, s => s.kind == "well"), s => Vein(new Vector2(s.x, s.z), ref r)) : Array.Empty<Vector2[]>();
             var props = new List<PropDef>(d.props); foreach (var s in d.scatter) Strew(s, props, ref r); Props = props.ToArray(); var blocks = props.FindAll(p => p.r > 0).ConvertAll(p => new Vector3(p.x, p.z, p.r)); foreach (var s in Sites) if (s.kind == "well") blocks.Add(new Vector3(s.x, s.z, 2.3f)); Walls = new Walls(blocks.ToArray());
             Weights = new float[data.Enemies.Length]; foreach (var part in d.crowd.Split(',', StringSplitOptions.RemoveEmptyEntries)) { var w = part.Trim().Split(' '); int at = Array.FindIndex(data.Enemies, e => e.Id == w[0]); if (at < 0) throw new ArgumentException(w[0]); Weights[at] = float.Parse(w[1], System.Globalization.CultureInfo.InvariantCulture); }

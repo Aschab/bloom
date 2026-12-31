@@ -8,7 +8,7 @@ namespace BloomGame
     /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n] [-bloompaint n]. With -bloomreport folder it replays a bug report, with -bloomreport file.json it paints that battle again.</summary>
     public sealed class AutoPlay
     {
-        readonly Game game; readonly string dir, script, mode, cleared, cards, report; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army, at0; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
+        readonly Game game; readonly string dir, script, mode, cleared, row, report; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army, at0; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
 
         public static AutoPlay FromCommandLine(Game g)
         {
@@ -18,7 +18,7 @@ namespace BloomGame
         AutoPlay(Game g, string[] a, string d)
         {
             string Arg(string n, string def) { int i = Array.IndexOf(a, n); return i < 0 ? def : a[i + 1]; }
-            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); cards = Arg("-bloomcards", ""); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
+            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); row = Arg("-bloomrow", ""); Store.Profile.owned.AddRange(Arg("-bloomwheel", "").Split(',', StringSplitOptions.RemoveEmptyEntries)); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
             int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0;
         }
 
@@ -26,22 +26,21 @@ namespace BloomGame
         /// <summary>Plays without Tabi's lessons.</summary>
         public bool Alone => mode != "lessons";
 
-        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomcards), title, lessons, chapter, pause, cards, wheel, or boss with its name as -bloomcleared (a + after it for its second phase). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared.</summary>
+        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomrow), title, lessons, chapter, wheel (with a colour and a line as -bloomcleared 4,2), or boss with its name as -bloomcleared (a + after it for its second phase). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared. -bloomwheel names what the wheel has already sold.</summary>
         public void Start()
         {
             switch (mode)
             {
                 case "title": game.ShowTitle(); break;
-                case "clip": act = new Rehearsal(game, cards); break;
+                case "clip": act = new Rehearsal(game, row); break;
                 case "report": game.Open(report); break;
                 case "painting": game.Recall(report); break;
-                case "lessons": game.Chapter_(new RunSave { seed = seed }); break;
-                case "cards": var q = new RunSave { seed = seed, reward = "gate" }; q.cleared.AddRange(new[] { "banner0", "banner1", "gate" }); game.Chapter_(q); break;
-                case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 2; pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b" }); pr.off.Add("B.a"); game.ShowTitle(); game.Wheel(null); break;
+                case "lessons": var fresh = new RunSave { seed = seed, chapter = at0 }; fresh.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); if (fresh.cleared.Count > 0) Store.Profile.known.AddRange(Game.Taught); game.Chapter_(fresh); break;
+                case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 3; if (pr.owned.Count == 0) { pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "R.sun", "R.tremor", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b", "life", "wings" }); pr.off.AddRange(new[] { "B.a", "R.sun" }); } var spot = (cleared == "" ? "4,-1" : cleared).Split(','); game.ShowTitle(); game.Wheel(null, int.Parse(spot[0]), int.Parse(spot[1])); break;
                 case "boss": string who = cleared.TrimEnd('+'); game.Arena(who, cleared.Length - who.Length, seed); break;
                 case "prologue": var from = cleared.Split(','); if (cleared == "") game.Dream(true); else game.Dream(true, 1, int.Parse(from[0]), int.Parse(from[1])); break;
                 case "tabi": game.Free(); game.Battle.Population = 0; break;
-                case "chapter": var r = new RunSave { seed = seed, chapter = at0 }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); r.cards.AddRange(cards.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
+                case "chapter": var r = new RunSave { seed = seed, chapter = at0 }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
                 default: game.Free(); game.Battle.Population = army; break;
             }
         }
@@ -72,7 +71,7 @@ namespace BloomGame
 
         public void AfterFrame()
         {
-            frame++; game.Assist(frame); bool shot = frame >= 60 && frame / every > shots; if (shot || every > 5000) { game.Cam.Render(); if (!shot) { var old = RenderTexture.active; RenderTexture.active = rt; sync.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = old; } }   // the read waits for the GPU, so timings are honest
+            frame++; bool shot = frame >= 60 && frame / every > shots; if (shot || every > 5000) { game.Cam.Render(); if (!shot) { var old = RenderTexture.active; RenderTexture.active = rt; sync.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = old; } }   // the read waits for the GPU, so timings are honest
             if (!shot && frame > 130) { double ms = watch.Elapsed.TotalMilliseconds; times.Add(ms); }
             if (shot)
             {

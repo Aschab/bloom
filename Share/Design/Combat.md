@@ -9,13 +9,12 @@
 | White modifier | LB + colour | E + colour |
 | Goddess | LT + RT, three white charges | F |
 | Lock / change | RS click / flick | MMB / wheel |
-| Use / open reward | D-pad up | R |
 | Map, pause | View, Menu | Tab, Esc |
 
 Colours, phrases, statuses and buffs are described in `Colour.md`. R Y B mean pigments, never physical button letters. Use action glyphs in prompts. All bindings remappable with conflict warnings. One press yields one action. No autofire or beat scoring. Sample edges before simulation. Queue the latest valid attack for 150 ms, ignore input carried from menus until released. Movement remains live.
  
 ## Locomotion and camera
-One metre per unit. Ground acceleration 48 m/s², brake 65. Run 7 m/s, sprint 11 after 1.2 s continuous movement out of combat. Turn max 720°/s. Camera-relative input. Auto-step 0.35 m, slide above 48° slope. Soft separation against fodder, sweep against terrain and heavy cores. Jump at 10 m/s with gravity 25 m/s², 80 ms coyote grace. One air dodge and one air attack per jump. Air R dive radius 5 m at 145 damage, Y lift in 6 m circle for 70, B dash 8 m for 80. An air stroke leaves the phrase alone. No air reset until landing.
+One metre per unit. Ground acceleration 48 m/s², brake 65. Run 7 m/s, sprint 11 after 1.2 s continuous movement out of combat. Turn max 720°/s. Camera-relative input. Auto-step 0.35 m, slide above 48° slope. Soft separation against fodder, sweep against terrain and heavy cores. Jump at 10 m/s with gravity 25 m/s², 80 ms coyote grace. One air dodge per jump, and one stroke until Wings are owned (below). Air R dive radius 5 m at 145 damage, Y lift in 6 m circle for 70, B dash 8 m for 80. No air reset until landing.
  
 Dodge 5 m over 0.32 s, immune [0,0.20). A blow that would land in the first 0.2 s of a dodge makes it perfect, once per dodge. It grants black ink for a few seconds, refresh only. Three sequential dodges, refill all after 0.65 s without starting one. Holding past dodge enters surf on ground at 16 m/s, steer 220°/s, no continued immunity. Release brakes. Jump retains momentum for 0.4 s. Attack exits surf with 3 m extra sweep, damage unchanged. The last colour shown sets the wake, default dry ink. Surf trails are cosmetic and sparsely sampled.
 
@@ -25,6 +24,20 @@ Dodge 5 m over 0.32 s, immune [0,0.20). A blow that would land in the first 0.2 
  
 Camera defaults 8 m back, downward 25°, vertical FOV 55°. Above 20 threats within 16 m approach 12 m/40° over 0.6 s, return below 12 for 1 s. Exploration 6 m/18°. Boss frames player, nearest weak point and warning polygon up to 16 m/48°. Sphere cast to avoid walls, fade canopy, never invert controls. Manual yaw suspends recenter for 2 s. Free aim uses stick then facing, correct at most 12° towards densest visible group within reach. Lock officers within 24 m, release beyond 30 m or after 1 s occlusion. Dodge direction always manual.
  
+## Moves that are bought
+She starts with the phrases, the jump, the dodge, white and black. The rest is bought with ink on the colour wheel (`Run.md`) and shown there in a clip. The user's direction: more action game, fewer crowds for their own sake.
+
+| Move | Buttons | What it does |
+|---|---|---|
+| **Wings**, two ranks | strokes in the air | two, then three strokes in one jump. Red ends the flight with a crash that hits 35% harder for every stroke before it. The third yellow or blue in the air is a finisher of its own. The first rank is the Serpent's gift |
+| **Held breath** | two strokes, wait for the glint, strike | a finisher of its own for each colour. The brush glints after 0.45 s and stays ready until 1.5 s |
+| **Out of a dodge**, one for each colour | dodge, colour | Passing Flame whirls through them, Comet thrusts a long way, Rising Tide sweeps them into the air |
+| **Held stroke**, yellow and blue | keep the button down | Sun Lance, a beam through everyone; Great Wave, as wide as a street |
+
+- A move adds its colour to the phrase like any other stroke; one out of a dodge starts a new phrase.
+- Holding a button no longer spends a white charge. White is always its own button with a colour.
+- Finishers for every upgrade that names them: the third stroke of a phrase, the third stroke in the air, and the one after a held breath.
+
 ## Being attacked, dodging and countering (in the game now)
 Every threat answers three questions before it lands: **who** (the attacker glows red, a dab of ink hangs over it, a crescent at Sumi's feet points to it), **when** (a ring closes on her) and **what to press** (the ring turns gold, the weapon glints with its own sound and the dodge button appears beside her, about a quarter of a second before the blow). Hints can be turned off in Settings.
 
@@ -36,7 +49,7 @@ Every threat answers three questions before it lands: **who** (the attacker glow
 Numbers are in `Combat.json` (`perfectMs`, `counterDash`, `daze...`) and `Bosses.json` (`reel...`).
 
 ## Fixed-step resolution
-Resolve pause, death, transformation chord, dodge, special, jump, primary in that order. Chord triggers on second shoulder down while first held and eligible, including during perfect dodge. Otherwise RB remains immediate. A primed black overrides a plain attack. Explicit white modifier can preserve black. No resources means a normal attack. Hold variant starts a normal primary immediately, then schedules one additional white follow-through at first legal recovery after 300 ms held if charged. Consume only on special start. Cancel pending hold on dodge, release before threshold, menu or interruption. Option to disable hold. No aerial white except a queued landing input.
+Resolve pause, death, transformation chord, dodge, special, jump, primary in that order. Chord triggers on second shoulder down while first held and eligible, including during perfect dodge. Otherwise RB remains immediate. A primed black overrides a plain attack. Explicit white modifier can preserve black. No resources means a normal attack. A colour whose held stroke is owned starts its normal stroke at once and goes over into the held one after 300 ms.
  
 A colour adds one stroke to the phrase; the strike is the one named after the phrase in `Combat.json`. Timings are startup, active, recovery in ms, rounded up to 60 Hz ticks per segment. Deduplicate targets across the active sweep. The phrase advances at the first active tick even on a miss. Dodge cancels any grounded stroke and keeps the phrase. The next swing can cancel the final 35% of recovery. No damage or resources on cancelled startup. A phrase ends after three strokes or 2.5 s.
 

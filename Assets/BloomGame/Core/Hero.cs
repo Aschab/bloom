@@ -23,9 +23,8 @@ namespace BloomGame.Core
         public Vector3 Origin;
         public float StrikeYaw, Reach, Damage, Width, Poise;
         public int Pulses, Evaded = -1;          // Evaded: the tick of the last perfect dodge
-        public Effect Effect; public EvoDef Evo; public bool Finisher;
-        public readonly Build Build;
-        public float MaxHp => r.hp + Build.MaxHp;
+        public Effect Effect; public StyleDef Style; public bool Finisher;
+        public float MaxHp => r.hp;
         public int S, R;                         // start-up and recovery of this strike in ticks, with buffs
         public bool Crit;
 
@@ -35,7 +34,7 @@ namespace BloomGame.Core
         /// <summary>How many strokes of a phrase mix: 1 with primaries only, 2 once secondary colours are learned, 3 with tertiary ones.</summary>
         public int Tier = 3;
         /// <summary>The primaries in her brush, as bits (red 1, yellow 2, blue 4). Without its pigment a stroke is dry: it moves like any other and leaves nothing. Grip: the ones she can hold for a heavy stroke.</summary>
-        public int Palette = 7, Grip;
+        public int Palette = 7, Grip = 1;
         static bool In(int set, Pigment c) => (set >> c.Digit() - 1 & 1) != 0;
 
         // counter: after a perfect dodge the next strike is black and goes where the player points, or back at the attacker
@@ -47,10 +46,10 @@ namespace BloomGame.Core
         Pigment h1, h2; int harmonyExpire;
         Want want; int wantT;
         bool ghost; int primaries, pure;
-        int immune, refill, coyote, holdT; bool airStrike, airDodge, perfectUsed, counted;
+        int immune, refill, coyote, holdT, aloft; bool crashed, airDodge, perfectUsed, counted;
         Vector3 dodgeDir, dodgeFrom, carry;
 
-        public Hero(GameData d) { data = d; r = d.Hero; Hp = r.hp; Dodges = r.dodges; Build = new Build(d); }
+        public Hero(GameData d) { data = d; r = d.Hero; Hp = r.hp; Dodges = r.dodges; Grip = d.Gift.Hold; }
 
         public Vector3 Forward => Dir(Yaw);
         public static Vector3 Dir(float yaw) => new(Mathf.Sin(yaw * Mathf.Deg2Rad), 0, Mathf.Cos(yaw * Mathf.Deg2Rad));
@@ -62,6 +61,9 @@ namespace BloomGame.Core
         int Follow(Pigment c) => (Phrase >= 16 ? 0 : Phrase) * 4 + c.Digit();
         /// <summary>The strike a phrase gives. Strokes that cannot mix yet keep their place but stay pure: R then Y is the second yellow stroke.</summary>
         StrikeDef Technique(int p) { int n = Pigments.Strokes(p); return data.Phrases[n <= Tier ? p : p % 4 * (n == 2 ? 5 : 21)]; }
+        /// <summary>Two strokes are written and the brush has rested for a moment: the third becomes a finisher of its own, if she knows how.</summary>
+        public bool Poised => data.Gift.Breath > 0 && Grounded && Pigments.Strokes(Phrase) == 2 && Pause >= GameData.Ticks(r.pauseMs) && Pause <= GameData.Ticks(r.pauseEndMs);
+        int Pause => GameData.Ticks(r.memoryMs) - phraseExpire;
         /// <summary>The colour the next stroke would have.</summary>
         public Pigment Preview(Pigment c) => Technique(Follow(c)).Pigment;
         Pigment Wanted => Pigments.Primaries[(int)want - 1];
@@ -76,6 +78,8 @@ namespace BloomGame.Core
         /// <summary>Ticks left in which nothing can hurt her after a hit.</summary>
         public int Mercy { get; private set; }
         public int Safe => Mathf.Max(immune, Mercy);
+        /// <summary>How many strokes came before this one in the same jump.</summary>
+        public int Climb { get; private set; }
 
         public void Step(in InputFrame i, Battle b)
         {
@@ -108,7 +112,7 @@ namespace BloomGame.Core
             if (Buffed(Pigment.G) && b.Tick % 12 == 0) Heal(data.Buff.regen / 5);
             if (Mode != HeroMode.Strike || StrikeT > S + Strike.A)
             {
-                if (phraseExpire > 0) phraseExpire--;
+                if (phraseExpire > 0) { bool was = Poised; phraseExpire--; if (Poised && !was) b.Emit(EventKind.Poised, LastPigment, Pos); }
                 if (harmonyExpire > 0 && --harmonyExpire == 0) h1 = h2 = Pigment.None;
             }
             if (immune > 0) immune--; if (Mercy > 0) Mercy--;
@@ -166,7 +170,7 @@ namespace BloomGame.Core
             Pos = b.Keep(Pos, 0);
             if (Pos.y <= 0)
             {
-                if (!Grounded) { Grounded = true; airStrike = airDodge = false; b.Emit(EventKind.Land, Pigment.None, Pos, size: -vy); }
+                if (!Grounded) { Grounded = true; airDodge = crashed = false; aloft = 0; b.Emit(EventKind.Land, Pigment.None, Pos, size: -vy); }
                 Pos.y = 0; Vel.y = 0;
             }
         }
@@ -201,9 +205,9 @@ namespace BloomGame.Core
         void Surf(in InputFrame i, Battle b)
         {
             if (i.Move.sqrMagnitude > .04f) Yaw = Mathf.MoveTowardsAngle(Yaw, YawOf(i.Move), r.surfTurn / 60);
-            if (want == Want.Jump) { b.Emit(EventKind.SurfEnd, LastPigment, Pos); Jump(b, Forward * (r.surf * Build.SurfSpeed * Haste)); return; }
+            if (want == Want.Jump) { b.Emit(EventKind.SurfEnd, LastPigment, Pos); Jump(b, Forward * (r.surf * Haste)); return; }
             if (WantsStrike && StartStrike(Wanted, i, b, true)) { b.Emit(EventKind.SurfEnd, LastPigment, Pos); return; }
-            Move(Vector3.MoveTowards(new Vector3(Vel.x, 0, Vel.z), Forward * (r.surf * Build.SurfSpeed * Haste), 1.6f), b);
+            Move(Vector3.MoveTowards(new Vector3(Vel.x, 0, Vel.z), Forward * (r.surf * Haste), 1.6f), b);
             b.SurfThrough(this);
             if (i.HoldDodge) return;
             b.Emit(EventKind.SurfEnd, LastPigment, Pos); To(HeroMode.Free);
@@ -212,16 +216,20 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ strikes
         bool StartStrike(Pigment c, in InputFrame i, Battle b, bool surfed)
         {
-            StrikeDef d; Pigment shown; bool primary = false, dryStroke = false;
-            if (!In(Palette, c)) { if (!Grounded) { if (airStrike) return false; airStrike = true; } d = Grounded ? Technique(Follow(c)) : data.Strikes["Air" + c]; next = Follow(c); shown = Pigment.None; dryStroke = true; }
-            else if (i.White && White > 0 && Grounded) { White--; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
-            else if (Ink > 0) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; }
-            else if (!Grounded) { if (airStrike) return false; airStrike = true; d = data.Strikes["Air" + c]; shown = Tier > 1 && phraseExpire > 0 ? Pigments.Mix(last, c) : c; }
+            StrikeDef d; Pigment shown; bool dry = !In(Palette, c), white = !dry && i.White && White > 0 && Grounded, black = !dry && !white && Ink > 0, air = !Grounded && !black, primary = false; 
+            if (air) { if (crashed || aloft > data.Gift.Wings) return false; Climb = aloft++; crashed = c == Pigment.R; } else Climb = 0;      // red falls on whoever is below and ends the flight
+            next = Follow(c); var technique = Technique(next);
+            if (dry) { d = air ? data.Strikes["Air" + c] : technique; shown = Pigment.None; }
+            else if (white) { White--; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
+            else if (black) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; }
             else
             {
-                primary = true; next = Follow(c); d = Technique(next); shown = d.Pigment;
+                primary = true; d = technique; shown = d.Pigment;
+                if (air) d = data.Strikes[(Climb == 2 && c != Pigment.R ? "Fall" : "Air") + c];
+                else if (Mode is HeroMode.Dodge or HeroMode.Surf && In(data.Gift.Dash, c)) { next = c.Digit(); d = data.Strikes["Dash" + c]; shown = c; }
+                else if (Poised) d = data.Strikes["Rest" + c];
             }
-            Begin(d, c, shown, primary, i, b, surfed); if (dryStroke) Damage = Poise = 0;
+            Begin(d, c, shown, primary, i, b, surfed); if (dry) Damage = Poise = 0; else if (d.id == "AirR") { float rise = r.climb * Climb; Damage *= 1 + rise; Poise *= 1 + rise; Reach *= 1 + rise * .4f; }
             return true;
         }
 
@@ -229,14 +237,13 @@ namespace BloomGame.Core
         {
             Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; StrikeT = 0; HitsThisStrike = KillsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
             StrikeId = b.NextId(); var buff = data.Buff; S = Mathf.Max(3, Mathf.RoundToInt(d.S * (Buffed(Pigment.Y) ? buff.speed : 1))); R = Mathf.RoundToInt(d.R * (Buffed(Pigment.Y) ? buff.speed : 1) * (Buffed(Pigment.B) ? buff.recovery : 1));
-            Finisher = primary && d.id.Length == 3; Evo = primary ? Build.For(c, d.id.Length) : null; float grow = (IsDivine ? r.goddessReach : 1) * (Buffed(Pigment.O) ? buff.reach : 1);
-            Reach = d.reach * grow * (primary ? Build.Reach : 1) * (Evo?.reach ?? 1) * data.Gift.Reach[(int)shown];
-            Width = d.width * grow * (Evo?.width ?? 1);
-            Damage = d.damage * (IsDivine ? r.goddessDamage : 1) * (Evo?.damage ?? 1) * Build.Colour[(int)shown] * data.Gift.Damage[(int)shown] * (shown == Pigment.W ? Build.White : shown == Pigment.K ? Build.Black * (Buffed(Pigment.K) ? buff.counter : 1) : 1)
-                * (d.id.StartsWith("Air") ? Build.Air : 1) * (surfed ? Build.Surf : 1) * (Finisher && shown == c ? Build.Mono : 1) * (Buffed(Pigment.R) ? buff.damage : 1);
+            int stroke = Pigments.Strokes(next); bool written = primary && d == Technique(next); Finisher = primary && (written ? stroke == 3 : d.id.StartsWith("Fall") || d.id.StartsWith("Rest")); Style = written ? data.Gift.For(c, stroke) : null; float grow = (IsDivine ? r.goddessReach : 1) * (Buffed(Pigment.O) ? buff.reach : 1);
+            Reach = d.reach * grow * (Style?.reach ?? 1) * data.Gift.Reach[(int)shown];
+            Width = d.width * grow * (Style?.width ?? 1);
+            Damage = d.damage * (IsDivine ? r.goddessDamage : 1) * (Style?.damage ?? 1) * data.Gift.Damage[(int)shown] * (shown == Pigment.K && Buffed(Pigment.K) ? buff.counter : 1) * (Buffed(Pigment.R) ? buff.damage : 1);
             Crit = Buffed(Pigment.P) && b.Rng.Value < buff.crit; if (Crit) Damage *= buff.critDamage;
-            Poise = d.poise * Build.Poise * (Evo?.poise ?? 1); Pulses = Evo is { pulses: > 0 } ? Evo.pulses : d.pulses; Effect = Evo != null && Evo.effect != "" ? (Effect)System.Enum.Parse(typeof(Effect), Evo.effect, true) : d.Effect;
-            if (primary) { primaries++; ghost = Build.Ghost > 0 && primaries % Build.Ghost == 0 || Buffed(Pigment.M) && primaries % buff.phantom == 0; }
+            Poise = d.poise * (Style?.poise ?? 1); Pulses = Style is { pulses: > 0 } ? Style.pulses : d.pulses; Effect = Style != null && Style.effect != "" ? (Effect)System.Enum.Parse(typeof(Effect), Style.effect, true) : d.Effect;
+            if (primary) { primaries++; ghost = data.Gift.Ghost > 0 && primaries % data.Gift.Ghost == 0 || Buffed(Pigment.M) && primaries % buff.phantom == 0; }
             Yaw = b.Aim(Pos, i.Move.sqrMagnitude > .06f ? YawOf(i.Move) : Yaw, i.Move.sqrMagnitude > .06f ? 16 : 70, Reach + 1.5f);
             carry = new Vector3(Vel.x, 0, Vel.z) * .25f; lunge = 0;
             if (shown == Pigment.K) { Yaw = b.CounterAim(this, i.Move, out float gap); lunge = Mathf.Clamp(gap - Reach * .4f, 0, r.counterDash); immune = Mathf.Max(immune, S + d.A + 12); b.Emit(EventKind.Counter, c, Pos, Forward, size: lunge); }
@@ -266,7 +273,7 @@ namespace BloomGame.Core
             var flat = Vector3.zero;
             if (Active) flat = Forward * (move * 60 / d.A);
             else if (StrikeT < S) { flat = lunge > 0 ? Forward * (lunge * 60 / (S - 1)) : carry; carry *= .85f; }
-            bool held = !Grounded && StrikeT <= S + d.A; if (held) Vel.y = Shown == Pigment.K ? -Pos.y * 60 / Mathf.Max(1, S - StrikeT) : d.id == "AirB" ? 0 : Hang(d.id == "AirY" ? 1.5f : -2f);      // a counter from the air dives at its target
+            bool held = !Grounded && StrikeT <= S + d.A; if (held) Vel.y = Shown == Pigment.K ? -Pos.y * 60 / Mathf.Max(1, S - StrikeT) : d.id switch { "AirB" => 0, "AirY" or "FallY" => Hang(1.5f), "FallB" => StrikeT < S ? Hang(0) : -Mathf.Max(8, Origin.y * 60 / d.A), _ => Hang(-2f) };      // a counter from the air dives at its target
             Move(flat, b, !held);
             if (Active) b.Sweep(this);
 
@@ -275,23 +282,19 @@ namespace BloomGame.Core
             if (ghost && into == 0) { ghost = false; StrikeT = S - 1; StrikeId = b.NextId(); Primary = false; b.Emit(EventKind.Echo, Shown, Pos, Forward, this); return; }
             if (into >= R) { To(HeroMode.Free); return; }
             if (into < R * (1 - r.cancel)) return;
-            if (Primary && White > 0 && holdT >= GameData.Ticks(r.holdMs) && Grounded)
-            {
-                var w = i; w.White = true; StartStrike(Base, w, b, false); return;
-            }
             if (Primary && In(Grip, Base) && holdT >= GameData.Ticks(r.holdMs) && Grounded) { Begin(data.Strikes["H" + Base], Base, Base, false, i, b); return; }
             if (WantsStrike) StartStrike(Wanted, i, b, false);
             else if (want == Want.Jump && Grounded) Jump(b, Vector3.zero);
             else if (into > R * .75f && i.Move.sqrMagnitude > .25f) To(HeroMode.Free);
         }
 
-        /// <summary>Called on the first contact of a primary. Three different colours in a row earn a white charge.</summary>
+        /// <summary>Called on the first contact of a stroke that belongs to a phrase. Three different colours in a row earn a white charge.</summary>
         public void Connected(Battle b)
         {
             if (!Primary || counted) return;
             counted = true;
             var c = Base;
-            if (Build.PureWhite > 0 && Finisher) { pure = Shown == c ? pure + 1 : 0; if (pure >= Build.PureWhite) { pure = 0; Charge(b); } }
+            if (data.Gift.Pure > 0 && Finisher) { pure = Shown == c ? pure + 1 : 0; if (pure >= data.Gift.Pure) { pure = 0; Charge(b); } }
             if (h1 != Pigment.None && h2 != Pigment.None && h1 != h2 && c != h1 && c != h2)
             {
                 h1 = h2 = Pigment.None; harmonyExpire = 0;
@@ -302,7 +305,6 @@ namespace BloomGame.Core
 
         void Charge(Battle b) { if (White < r.whiteMax && !IsDivine) { White++; b.Emit(EventKind.WhiteGained, Pigment.W, Pos); } }
 
-
         // ------------------------------------------------------------ being hit
         /// <summary>From is where the blow lands from, foe who struck it when that is somewhere else.</summary>
         public bool TakeHit(float dmg, Vector3 from, Battle b, Vector3? foe = null)
@@ -310,7 +312,7 @@ namespace BloomGame.Core
             if (Mode == HeroMode.Dead) return false;
             if (Mode == HeroMode.Dodge && ModeT <= PerfectTicks && !perfectUsed)
             {
-                perfectUsed = true; Evaded = b.Tick; Rival = foe ?? from; RivalIsBoss = foe != null; immune = 34; Ink = GameData.Ticks(r.inkMs + Build.InkMs); CounterYaw = YawOf(Rival - Pos);
+                perfectUsed = true; Evaded = b.Tick; Rival = foe ?? from; RivalIsBoss = foe != null; immune = 34; Ink = GameData.Ticks(r.inkMs); CounterYaw = YawOf(Rival - Pos);
                 b.Emit(EventKind.PerfectDodge, Pigment.K, dodgeFrom, (Rival - Pos).normalized);
                 return false;
             }
@@ -337,8 +339,6 @@ namespace BloomGame.Core
         /// <summary>Stands still, whatever she was doing.</summary>
         public void Rest() { Vel = Vector3.zero; Pos.y = 0; Grounded = true; Sprint = 0; Used(); if (Mode != HeroMode.Dead) To(HeroMode.Free); }
         public void Refresh() { Dodges = r.dodges; refill = 0; }
-
-        public void Take(string card) { float before = MaxHp; Build.Take(card); Hp += MaxHp - before; }
 
         /// <summary>The last stroke against a boss: a white strike in the chosen colour that cannot be interrupted.</summary>
         public void Finish(Pigment p, Vector3 towards, Battle b)

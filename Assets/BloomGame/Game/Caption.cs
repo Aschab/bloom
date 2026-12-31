@@ -21,17 +21,28 @@ namespace BloomGame
         }
 
         public void CaptureWith(Camera c) => ui.CaptureWith(c);
-        public void Clear() { now = shownHint = ""; t = bars = hintIn = titleIn = 0; line.enabled = more.enabled = hint.enabled = band.enabled = plate.enabled = title.enabled = false; keys.Hide(); Bars(); }
+        public void Clear() { now = shownHint = called = ""; callA = 0; t = bars = hintIn = titleIn = 0; line.enabled = more.enabled = hint.enabled = band.enabled = plate.enabled = title.enabled = false; keys.Hide(); Bars(); }
         void Bars() { float h = Mathf.SmoothStep(0, 1, bars) * 74; Ui.Place(top.rectTransform, new Vector2(.5f, 1), new Vector2(0, -h * .5f), new Vector2(4000, h)); Ui.Place(low.rectTransform, new Vector2(.5f, 0), new Vector2(0, h * .5f), new Vector2(4000, h)); top.enabled = low.enabled = h > .5f; }
 
         /// <summary>Shows the first line that waits. True when it has been read or its time is over. Scene: the player may go on by pressing, because nothing else listens.</summary>
         public bool Say(Queue<string> lines, bool scene, bool dark, Controls c, float dt, bool alone)
         {
             string key = lines.Count > 0 ? lines.Peek() : ""; if (key != now) { now = key; t = 0; } bars = Mathf.MoveTowards(bars, scene ? 1 : 0, dt * 1.3f); Bars(); line.enabled = key != ""; more.enabled = false; band.enabled = false; Letters = false; if (key == "") return false;
-            var s = Loc.Get(key); float pace = Pace * Store.Settings.text; t += dt; int n = Mathf.Min(s.Length, Mathf.FloorToInt(t * pace)); Letters = n < s.Length; float written = s.Length / pace, hold = (1.5f + s.Length * .045f) / Store.Settings.text, left = written + hold - t, a = Mathf.Clamp01(left * 4);
-            line.text = n < s.Length ? s[..n] + "<color=#00000000>" + s[n..] + "</color>" : s; var ink = scene || dark ? pale : Look.Ink; ink.a = a; line.color = ink; float y = scene ? 37 : 104; line.rectTransform.anchoredPosition = band.rectTransform.anchoredPosition = new Vector2(0, y);
-            if (!scene) { band.enabled = true; band.rectTransform.sizeDelta = new Vector2(Mathf.Min(900, line.preferredWidth) * 1.18f + 90, line.preferredHeight > 50 ? 104 : 66); var b = dark ? new Color(0, 0, 0, .45f * a) : new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .92f * a); band.color = b; }
-            bool pressed = !alone && scene && (c.Confirm.WasPressedThisFrame() || c.Click.WasPressedThisFrame()); if (pressed && n < s.Length) { t = written; return false; } if (pressed || left <= 0) { now = ""; return true; } return false;
+            var s = Loc.Get(key); float written = s.Length / (Pace * Store.Settings.text), hold = (1.5f + s.Length * .045f) / Store.Settings.text, left = written + hold - t; Write(s, Mathf.Clamp01(left * 4), scene || dark, scene ? 37 : 104, !scene, dt);
+            bool pressed = !alone && scene && (c.Confirm.WasPressedThisFrame() || c.Click.WasPressedThisFrame()); if (pressed && Letters) { t = written; return false; } if (pressed || left <= 0) { now = ""; return true; } return false;
+        }
+
+        void Write(string s, float a, bool dark, float y, bool strip, float dt)
+        {
+            t += dt; int n = Mathf.Min(s.Length, Mathf.FloorToInt(t * Pace * Store.Settings.text)); Letters = n < s.Length; line.enabled = true; line.text = n < s.Length ? s[..n] + "<color=#00000000>" + s[n..] + "</color>" : s; var ink = dark ? pale : Look.Ink; ink.a = a; line.color = ink; line.rectTransform.anchoredPosition = band.rectTransform.anchoredPosition = new Vector2(0, y);
+            band.enabled = strip; if (!strip) return; band.rectTransform.sizeDelta = new Vector2(Mathf.Min(900, line.preferredWidth) * 1.18f + 90, line.preferredHeight > 50 ? 104 : 66); band.color = dark ? new Color(0, 0, 0, .45f * a) : new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .92f * a);
+        }
+
+        string called = ""; float callA;
+        /// <summary>Something Tabi calls out in the middle of a fight. It writes itself, stays as long as the rules want it and asks for nothing. An empty key lets it fade.</summary>
+        public void Call(string key, Controls c, float dt)
+        {
+            if (key != "" && key != called) { called = key; t = 0; } callA = Mathf.MoveTowards(callA, key != "" ? 1 : 0, dt * 4); if (callA > 0) { Write(c.Fill(Loc.Get(called)), callA, false, 62, true, dt); return; } if (called != "") { called = ""; Letters = line.enabled = band.enabled = false; }
         }
 
         /// <summary>The button that matters now, with a few words. Empty hides it.</summary>

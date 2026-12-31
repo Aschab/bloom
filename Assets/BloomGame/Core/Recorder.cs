@@ -16,7 +16,7 @@ namespace BloomGame.Core
 
         public Recorder(GameData d, Plan plan) { state = new State(d, plan); bought = string.Join(" ", d.Bought); chapter = plan.Def.Index; seed = plan.Seed; for (int k = 0; k < Copies; k++) copies[k] = new Copy(); }
 
-        /// <summary>Something outside the rules changed the battle: a card, a new fight, a test control. Playing on from an older copy would no longer be true.</summary>
+        /// <summary>Something outside the rules changed the battle: a purchase, a new fight, a test control. Playing on from an older copy would no longer be true.</summary>
         public void Cut() => fresh = true;
 
         /// <summary>Call before every step.</summary>

@@ -1,6 +1,6 @@
 {"prologue":
  {"id": "prologue", "music": "goddess", "edge": "Cedar", "paper": "F1ECDF", "sun": "CB2E31", "night": 0, "ranks": 0, "halfX": 104, "halfZ": 146, "startX": 0, "startZ": -128, "quest": "", "crowd": "Blot 100", "population": [0, 0, 0, 0],
-  "gate": {"id": "clearing", "kind": "clearing", "reward": "", "pigment": "", "guard": "", "x": 0, "z": 40, "radius": 19},
+  "gate": {"id": "clearing", "kind": "clearing", "pigment": "", "guard": "", "x": 0, "z": 40, "radius": 19},
   "marks": [{"id": "tree", "x": 0, "z": -102, "radius": 0, "kind": "tree"}, {"id": "brush", "x": 0, "z": 36, "radius": 5, "kind": "brush"}, {"id": "bridge", "x": -50.6, "z": 42, "radius": 0, "kind": "bridge"}, {"id": "ripple", "x": -55, "z": 42, "radius": 0, "kind": "ripple"}, {"id": "deckA", "x": -49.2, "z": 42, "radius": 2.6, "kind": "deck"}, {"id": "deckB", "x": -60.6, "z": 42, "radius": 2.4, "kind": "deck"}, {"id": "deckC", "x": -55.6, "z": 84, "radius": 8.4, "kind": "deck"}, {"id": "fire", "x": 11, "z": 105, "radius": 7, "kind": "fire"}, {"id": "lantern0", "x": 4.4, "z": 110.5, "radius": 1, "kind": "lamp"}, {"id": "lantern1", "x": 11, "z": 113, "radius": 1, "kind": "lamp"}, {"id": "lantern2", "x": 17.6, "z": 110.5, "radius": 1, "kind": "lamp"}, {"id": "grove", "x": 66, "z": 28, "radius": 8, "kind": "grove"}, {"id": "leaf", "x": 69, "z": 29, "radius": 1, "kind": "leaf"}, {"id": "root0", "x": 72.6, "z": 33.6, "radius": 2, "kind": "root"}, {"id": "root1", "x": 74.4, "z": 25.4, "radius": 2, "kind": "root"}, {"id": "root2", "x": 68.6, "z": 19.4, "radius": 2, "kind": "root"}, {"id": "deer", "x": 0, "z": 50, "radius": 4, "kind": "deer"}],
   "roads": [{"width": 2.7, "path": [0, -102, 9, -84, 25, -66, 19, -46, -7, -34, -23, -19, -15, -1, 0, 16]},
    {"width": 2.2, "path": [0, 16, 0, 24]}, {"width": 2.0, "path": [-16, 40, -34, 45, -52, 42]}, {"width": 1.8, "path": [-59, 42, -69, 50, -74, 66, -68, 80, -62, 84, -48, 84, -34, 78, -22, 66, -12, 56]},
@@ -35,7 +35,6 @@
  {
   "id": "pass", "music": "flower",
   "quest": "banner",
-  "reward": "",
   "halfX": 122,
   "halfZ": 112,
   "startX": 0,
@@ -55,7 +54,7 @@
   "waves": [],
   "arrival": ["Ashigaru 18", "Ashigaru 26, Blot 10", "Ashigaru 32, Parasol 3, Tengu 2"],
   "population": [34, 72, 105, 120],
-  "gate": {"id": "gate", "kind": "general", "reward": "regular", "pigment": "", "guard": "", "x": 0, "z": 74, "radius": 15},
+  "gate": {"id": "gate", "kind": "general", "pigment": "", "guard": "", "x": 0, "z": 74, "radius": 15},
   "spots": [
    {"x": -80, "z": -62}, {"x": 76, "z": -72}, {"x": -94, "z": 2}, {"x": 92, "z": -8}, {"x": -34, "z": -14},
    {"x": 42, "z": 14}, {"x": -70, "z": 66}, {"x": 80, "z": 58}
@@ -113,7 +112,6 @@
  {
   "id": "river", "music": "wind",
   "quest": "well",
-  "reward": "",
   "halfX": 140,
   "halfZ": 126,
   "startX": -6,
@@ -133,7 +131,7 @@
   "waves": ["Ashigaru 34, Kappa 3", "Ashigaru 28, Blot 14, Kappa 5", "Ashigaru 34, Kappa 5, Toad 2"],
   "arrival": [],
   "population": [60, 105, 145, 165],
-  "gate": {"id": "basin", "kind": "serpent", "reward": "evolution", "pigment": "", "guard": "", "x": 0, "z": 74, "radius": 17},
+  "gate": {"id": "basin", "kind": "serpent", "pigment": "", "guard": "", "x": 0, "z": 74, "radius": 17},
   "spots": [
    {"x": -92, "z": -62}, {"x": 84, "z": -28}, {"x": -108, "z": 20}, {"x": 108, "z": 52}, {"x": -78, "z": 92},
    {"x": 76, "z": 104}, {"x": -40, "z": -28}, {"x": 58, "z": -98}
@@ -191,7 +189,6 @@
  {
   "id": "lake", "music": "goddess wolf",
   "quest": "tree",
-  "reward": "masterpiece",
   "halfX": 152,
   "halfZ": 138,
   "startX": 0,
@@ -211,7 +208,7 @@
   "waves": [],
   "arrival": [],
   "population": [70, 125, 165, 180],
-  "gate": {"id": "moon", "kind": "wolf", "reward": "", "pigment": "", "guard": "", "x": 0, "z": 88, "radius": 17},
+  "gate": {"id": "moon", "kind": "wolf", "pigment": "", "guard": "", "x": 0, "z": 88, "radius": 17},
   "spots": [
    {"x": -98, "z": -74}, {"x": 92, "z": -82}, {"x": -122, "z": 8}, {"x": 118, "z": -10}, {"x": -50, "z": -20},
    {"x": 56, "z": 20}, {"x": -96, "z": 80}, {"x": 100, "z": 84}

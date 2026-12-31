@@ -1,28 +1,41 @@
-# Objectives, builds and memory
-One chapter is one coherent painting. Start with Scarlet Crescent, Awakening Spring and Flowing River. Future runs may choose any discovered base in each colour. Keep equipped items, health and technique tiers across chapter boundaries, heal 30% max HP on transition, clear temporary counters. Only discoveries, cosmetics, story and paintings survive a run.
- 
-## In the game now
-Where this section and the rest differ, this section is right.
-- Three chapters make one run: the pass, the river, the lake (`Valley.md`). The General, each well and the Serpent offer three cards, chosen with the battle paused, and so do hidden scrolls. Two woken trees offer a masterpiece. The General teaches secondary colours and the Serpent tertiary ones (`Colour.md`). Wells offer techniques, the Serpent an evolution. The offer is saved before it is shown, so leaving and returning never rerolls it.
-- One painting is made of all three chapters. She enters the next one with at least 80% health.
-- **Ink** is what beaten enemies leave. It is kept between runs, also after a fall. A banner gives 30 more, a well 40, a tree 50, and a hidden jar twice as much. Free painting earns none.
-- **The colour wheel** opens between two chapters, after the last one and from the title. Each of the twelve colours has a boost with three ranks (80, 160, 280 ink for a primary, about 20% and 50% more for secondary and tertiary ones) and two variations (220, 260 or 300), of which one is in use. Changing between owned variations is free.
-- **What the hand remembers** (900, then 1800 ink) lets every new scroll start with secondary, then tertiary colours.
-- Everything together costs 18 690 ink. Prices and effects are in `Resources/Data/Wheel.json`; the rules in `Core/Wheel.cs`.
-- Not built yet: Inspiration, replacing cards at a cap, difficulty levels.
+# A run and what stays
+Sumi grows in one way only: with ink, on the colour wheel, for good. There are no cards or other upgrades inside a run (the user's decision, `Notes/2026-12-30-night.md`). Prices and effects are in `Resources/Data/Wheel.json`, the rules in `Core/Wheel.cs`, the styles and strikes in `Combat.json`.
 
-## Rewards
-No kill XP. Each objective issues one idempotent reward keyed by run, chapter and objective ID. Bank offers without interrupting combat. Resolve oldest first at player request or before guardian. Freeze simulation while choosing. Save offer IDs before showing. Reopening never rerolls. Use a separate seeded random stream per reward. Draw distinct eligible options without replacement. If fewer than three remain, offer heal 20% or add one white as fallback. No unwanted auto-replacement.
- 
-- A well offers three evolutions, one per primary colour.
-- General and shrine offer regular modifiers from Data/Upgrades.json, optional grove draws utility first. Equip eight distinct regular modifiers max. At cap choose a replacement or pass. For a mixture slot at most one override per pair. Show affected attacks before confirming.
-- Serpent awards two tier decisions in the slice, one per exposed scale and victory respectively, the first banked at half HP. Pick colour then branch. Each base has two tier-two options, each leading to two final choices. Apply parent plus leaf effects once. Can spread upgrades. Full game splits decisions across two minibosses. 
-- Guardian gives one of three distinct Masterpieces for the next chapter. On last chapter convert to one permanent sketchbook discovery, never offer an unusable run buff. Three equipped maximum.
- 
-## Inspiration
-Count successful actions only, one award per attack ID per category. A repeat is eligible again after three different action IDs by category and colour, or 8 s. Switch +2, mixture +3, primary finisher +5, aerial +3, surf attack +4, perfect evade +5, black +6, white +8, body collision +5. Maximum 10 per swing. Start at zero, cap 100. No base penalty. Lose 2/s only after 10 s of idle time in active combat. Freeze outside threat, in menus and during transitions. A red-only player can use landing, collision, surf, finisher and counter.
- 
-Each 20 points opens a petal and adds 3% additive primary damage up to 15%. Average rank sampled at 1 Hz during objective engagement. At 40 give one reroll, at 80 add fourth eligible option, at 100 do both with double rare weight. Initial weight 3 common to 1 rare. Fixed binary evolutions ignore extra choices, bank one reroll instead. Avoid changing frame data or tying artistic quality to rank.
- 
-## Beyond the slice
-Choose two distinct unseen landscapes from the remainder at each fork. Show guardian silhouette, dominant motifs and likely rewards. Offer three difficulties (Story ×0.7 incoming, Standard ×1, Master ×1.2 and one more attack slot). On first finished chapter unlock its alternate illustration set. First encounter registers a sketch. First win against a guardian opens its alternate move next visit. Permanent pigment buys horizontal choices only. Award one per new subject found and two per completed chapter, alternative starter costs three, seal costs two. Archive before spending. No duplicates on retries. Test zero-cost default loadout through epilogue.
+## One run
+- The prologue comes before the first run (`Prologue/The_First_Stroke.md`). After that three chapters make one run: the pass, the river, the lake (`Valley.md`). They paint one picture together. She enters the next one with at least 80% health.
+- Every cleared place saves. After a fall the player goes on from the last one, or gives the scroll up. Ink and everything bought stay either way.
+- The General teaches the third stroke of a phrase to mix (`Colour.md`). The Serpent leaves her leap: the first rank of Wings, free.
+
+## Ink
+What beaten enemies leave. A banner gives 30 more, a well 40, a tree 50. A hidden jar gives twice that, a hidden scroll four times, a guardian five times. Free painting earns none. In tests an automated player who wastes no time earned about 550 in the pass, 1100 at the river and 690 at the lake.
+
+## The colour wheel
+It opens between two chapters, after the last one and from the title. Twelve colours in a ring, white and black in the middle, Sumi herself below them. Whatever is chosen shows a short clip of itself, with the buttons lighting up as they are pressed.
+
+| Group | What it is | Price |
+|---|---|---|
+| Boost | three ranks for each colour: 6% more damage and a stronger buff | 80, 160, 280 for a primary, more for a mixture |
+| Moves | new strokes with their own button (below) | 200 to 260 |
+| Its strokes | how a primary behaves. Four for each, **one in use** | 240 |
+| Its ink | what a colour does to enemies and to her. Two or three for each, **one in use** | 220, 260 or 300 |
+| Sumi | life (four ranks), wings (two), held breath, light feet, fast ink | 90 to 340 |
+
+Changing between owned variations is free, and a variation can be set aside. The whole wheel costs 23 440 ink in 101 purchases.
+
+**Strokes to choose from**
+
+| Red | Yellow | Blue |
+|---|---|---|
+| Crimson Cyclone: the finisher spins three times | Reed Bed: holds soldiers in place | Current: a second current follows |
+| Falling Sun: the finisher drops a sun a moment later | Deep Root: finishers pull and heal | Deep Water: much wider, lifts everyone |
+| Tremor: every stroke sends a wave ahead | Lake Garden: finishers leave a garden that hurts | Cloud Step: hits give dodges back |
+| Summit: heavier, breaks guards and giants | Lotus Heart: heals for each soldier hit | Dewpoint: every stroke bursts again |
+
+**Moves:** see "Moves that are bought" in `Combat.md`.
+
+Profiles from before this change keep their worth: what had no equal on the new wheel was paid back in ink, and whoever had finished a chapter owns the first Wings.
+
+## Later
+- Difficulty: Story, Standard, Master.
+- Forks between two unseen landscapes, with the guardian's silhouette and the main motifs shown.
+- New moves and styles come with new worlds. Buying must keep changing how she plays, not only how hard she hits.

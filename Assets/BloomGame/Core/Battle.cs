@@ -36,7 +36,6 @@ namespace BloomGame.Core
         public bool Peaceful;
         public Boss Boss;
         public readonly List<Hazard> Hazards = new(16);
-        public Build Build => Hero.Build;
         public readonly List<SimEvent> Events = new(512);
         public readonly List<Threat> Threats = new(24); public const int CueTicks = 16;      // the moment to press dodge, a little before the perfect window so that a person can react
         public Rng Rng;
@@ -136,14 +135,14 @@ namespace BloomGame.Core
         public void StrikeActive(Hero h)
         {
             Emit(EventKind.StrikeActive, h.Shown, h.Pos, h.Forward, h);
-            More(h.Strike); if (h.Evo != null) More(h.Evo);
-            void More(Extra evo)
+            More(h.Strike); if (h.Style != null) More(h.Style);
+            void More(Extra x)
             {
-                if (evo.blast > 0) blasts.Add(new Blast { Pos = h.Pos + h.Forward * evo.blastAhead, Dir = h.Forward, Radius = evo.blastRadius, Length = evo.blastLength, Damage = h.Damage * evo.blast, At = Tick + GameData.Ticks(evo.blastMs), Pigment = h.Shown });
-                if (evo.zone > 0) Plant(h.Pos + h.Forward * 2, evo.zoneRadius, evo.zone, GameData.Ticks(evo.zoneMs), h.Shown);
+                if (x.blast > 0) blasts.Add(new Blast { Pos = h.Pos + h.Forward * x.blastAhead, Dir = h.Forward, Radius = x.blastRadius, Length = x.blastLength, Damage = h.Damage * x.blast, At = Tick + GameData.Ticks(x.blastMs), Pigment = h.Shown });
+                if (x.zone > 0) Plant(h.Pos + h.Forward * 2, x.zoneRadius, x.zone, GameData.Ticks(x.zoneMs), h.Shown);
             }
             if (h.IsDivine && h.Primary) blasts.Add(new Blast { Pos = h.Pos + h.Forward * 2, Dir = h.Forward, Radius = 1.5f, Length = 12, Damage = h.Damage * Data.Hero.goddessWave, At = Tick + 7, Pigment = h.Shown });      // the dragon flies on where the brush stops
-            if (Build.Garden > 0 && h.Finisher && h.Shown == h.Base) Plant(h.Pos, 4, 25, (int)(Build.Garden * 60), h.Shown);
+            if (Data.Gift.Garden > 0 && h.Finisher && h.Shown == h.Base) Plant(h.Pos, 4, 25, (int)(Data.Gift.Garden * 60), h.Shown);
         }
 
         public void Sweep(Hero h)
@@ -161,17 +160,17 @@ namespace BloomGame.Core
                 if (a.Hp > 0 || h.Shown is Pigment.O or Pigment.A or Pigment.M) Soil(ref a, k, h, h.HitsThisStrike + hits);
                 if (light && a.State != AgentState.Air)
                 {
-                    int root = Mathf.Max(h.Shown == Pigment.Y ? GameData.Ticks(Build.YellowStun) : 0, h.Evo != null ? GameData.Ticks(h.Evo.root) : 0); if (root > 0) { if (a.State != AgentState.Stagger) Set(ref a, AgentState.Stagger); a.Root = root; }
-                    float pull = Data.Gift.Pull[(int)h.Shown] + (h.Shown == Pigment.B ? Build.BluePull : 0); if (pull > 0 && m > 2) { a.Vel = to / -m * (pull * 5); a.Drag = 12; }
+                    int root = h.Style != null ? GameData.Ticks(h.Style.root) : 0; if (root > 0) { if (a.State != AgentState.Stagger) Set(ref a, AgentState.Stagger); a.Root = root; }
+                    float pull = Data.Gift.Pull[(int)h.Shown]; if (pull > 0 && m > 2) { a.Vel = to / -m * (pull * 5); a.Drag = 12; }
                 }
             }
             if (Boss is { Dying: false, Dead: false } && Boss.HitId != id)
                 for (int n = 0; n < Boss.Body.Count; n++) if (Boss.Body[n] is var p && Touches(h, p, p.w, q, sweep)) { Boss.HitId = id; hits++; at += (Vector3)p; foe = Boss.Id; Boss.Hurt(this, h.Damage, h.Poise * (breaks ? 1.5f : 1), h.Shown, h.Base, n); if (h.Countering || d.id == "Ascend") Boss.Reel(this, h.Shown); break; }
             if (hits == 0) return; if (h.Countering && h.HitsThisStrike == 0) { Daze(at / hits); Emit(EventKind.CounterHit, h.Base, at / hits, f, count: hits, foe: foe); }
-            h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Evo is { heal: > 0 }) h.Heal(h.Evo.heal * Mathf.Min(hits, 8)); if (h.Evo is { dodge: true } || Data.Gift.Fresh[(int)h.Shown] > 0) h.Refresh(); h.Heal(Data.Gift.Heal[(int)h.Shown] * Mathf.Min(hits, 8)); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
-            if (h.Primary && h.Shown != h.Base && Build.MixedEcho > 0 && h.HitsThisStrike == hits) blasts.Add(new Blast { Pos = Flat(at / hits), Radius = 4, Damage = h.Damage * Build.MixedEcho, At = Tick + 30, Pigment = h.Shown });
+            h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Style is { heal: > 0 }) h.Heal(h.Style.heal * Mathf.Min(hits, 8)); if (h.Style is { dodge: true } || Data.Gift.Fresh[(int)h.Shown] > 0) h.Refresh(); h.Heal(Data.Gift.Heal[(int)h.Shown] * Mathf.Min(hits, 8)); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
+            if (h.Primary && h.Shown != h.Base && Data.Gift.Echo > 0 && h.HitsThisStrike == hits) blasts.Add(new Blast { Pos = Flat(at / hits), Radius = 4, Damage = h.Damage * Data.Gift.Echo, At = Tick + 30, Pigment = h.Shown });
             h.Connected(this);
-            Events.Add(new SimEvent { Kind = EventKind.StrikeHit, Pigment = h.Shown, Pos = at / hits, Dir = f, Count = hits, Strike = d, StrikeId = h.StrikeId, Size = d.id[0] == 'A' ? 1 : 0, Foe = foe });
+            Events.Add(new SimEvent { Kind = EventKind.StrikeHit, Pigment = h.Shown, Pos = at / hits, Dir = f, Count = hits, Strike = d, StrikeId = h.StrikeId, Size = d.id[0] is 'A' or 'F' ? 1 : 0, Foe = foe });
         }
 
         /// <summary>Whether the brush reaches a body right now. q is how far this sweep has come, sweep the side it starts from.</summary>
@@ -347,7 +346,7 @@ a.Pos = Keep(a.Pos, 8);
                 {
                     if (o == index || o >= Count) continue; ref var b = ref Agents[o];
                     if (!Hittable(b) || b.State == AgentState.Air || a.Pos.y > 2f || Flat(b.Pos - a.Pos).sqrMagnitude > 1.1f) continue;
-                    a.Bodies--; Hurt(ref b, Data.Crowd.bodyHit, 30, Effect.Hit, Flat(a.Vel).normalized, 1.2f, a.Tint, a.Pos, false); Emit(EventKind.BodyHit, a.Tint, b.Pos); if (Build.Splash > 0) blasts.Add(new Blast { Pos = b.Pos, Radius = Build.Splash, Damage = 60, At = Tick + 1, Pigment = a.Tint == Pigment.None ? Pigment.R : a.Tint });
+                    a.Bodies--; Hurt(ref b, Data.Crowd.bodyHit, 30, Effect.Hit, Flat(a.Vel).normalized, 1.2f, a.Tint, a.Pos, false); Emit(EventKind.BodyHit, a.Tint, b.Pos); if (Data.Gift.Splash > 0) blasts.Add(new Blast { Pos = b.Pos, Radius = Data.Gift.Splash, Damage = 60, At = Tick + 1, Pigment = a.Tint == Pigment.None ? Pigment.R : a.Tint });
                 }
             }
             if (a.Hp <= 0 && (a.Vel.y < -1 || a.T > 30)) { if (Def(a).Style == Style.Burst) blasts.Add(new Blast { Pos = Flat(a.Pos), Radius = Def(a).Size, Damage = Def(a).Damage * 1.4f, At = Tick + 1, Pigment = a.Tint is Pigment.None or Pigment.K ? Pigment.R : a.Tint }); a.Fuse = Def(a).Cost > 1 ? 64 : 14 + (int)(a.Phase * 30); Set(ref a, AgentState.Float); return; }

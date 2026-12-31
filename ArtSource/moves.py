@@ -87,6 +87,9 @@ posed = [
     atk('AirY', [(0, dict(bg=(40, .34, 1.5), ba=(60, 40), tw=0.0, lf=(-.12, .2, .1), rf=(.12, .26, -.1))), (4, dict(bg=(20, .26, 1.66), ba=(120, 14)), 'out'), (12, dict(spin=-720.0, ba=(100, 4), lh=(-.55, 1.35, .05)), 'lin'), (20, dict(OUT, spin=-720.0))], [4, 12, 20]),
     atk('AirB', [(0, dict(hr=(20, 20, 0), bg=(80, .36, 1.1), ba=(10, 0), lf=(-.1, .3, 0), rf=(.1, .3, -.2))), (3, dict(hr=(62, 0, 0), spine=(8, 0, 0), head=(-10, 0, 0), bg=(10, .60, 1.05), ba=(0, -4), lf=(-.08, .62, -.50), rf=(.08, .56, -.56), lfr=(80, 0), rfr=(80, 0), tw=0.0, lh=(-.32, .95, -.32)), 'out'), (10, dict(bg=(10, .60, 1.05))), (18, OUT)], [3, 10, 18]),
 
+    atk('FallY', [(0, dict(bg=(40, .34, 1.5), ba=(60, 40), tw=0.0, lf=(-.12, .2, .1), rf=(.12, .26, -.1))), (4, dict(hr=(30, 0, 0), spine=(24, 0, 0), bg=(0, .44, 1.0), ba=(0, -62), tw=1.0, lf=(-.14, .42, -.20), rf=(.14, .50, -.30), lfr=(60, 0), rfr=(70, 0)), 'out'), (16, dict(spin=-1080.0, ba=(0, -70)), 'lin'), (24, dict(OUT, spin=-1080.0))], [4, 16, 24]),
+    atk('FallB', [(0, dict(hr=(-14, 30, 0), spine=(-14, 20, 0), bg=(100, .34, 1.6), ba=(150, 40), lf=(-.1, .3, 0), rf=(.1, .3, -.2))), (4, dict(hr=(-18, 40, 0), bg=(120, .30, 1.7), ba=(170, 50)), 'out'), (9, dict(hr=(48, -10, 0), spine=(20, -20, 0), head=(-14, 0, 0), bg=(-20, .58, .80), ba=(-30, -34), lf=(-.10, .40, -.40), rf=(.12, .16, .10), lfr=(70, 0), rfr=(20, 0)), 'in'), (14, dict(hips=(0, -.34, .10), bg=(-40, .56, .72), ba=(-60, -20), lf=(-.24, 0, .40), rf=(.24, 0, -.44), lfr=(0, 0), rfr=(30, 0))), (26, OUT)], [4, 10, 26]),
+
     # Black: counter cuts
     atk('KR', [(0, dict(A, hips=(0, -.36, 0), hr=(14, -40, 0), spine=(18, -34, 0), bg=(-70, .40, .78), ba=(-140, -20))), (3, dict(hips=(0, -.40, -.05)), 'out'), (7, dict(hips=(.05, -.30, .18), hr=(4, 24, 0), spine=(-4, 30, -10), bg=(34, .56, 1.32), ba=(48, 34), lf=(-.30, 0, .50), rf=(.26, 0, -.44), tw=.6), 'in'), (15, dict(bg=(40, .56, 1.36), ba=(56, 38))), (24, OUT)], [3, 9, 24]),
     atk('KY', [(0, dict(A, bg=(0, .2, 1.6), ba=(0, -80), lift=.15)), (3, dict(lift=.25), 'out'), (6, dict(lift=0.0, hips=(0, -.44, 0), hr=(14, 0, 0), spine=(26, 0, 0), bg=(0, .30, .92), ba=(0, -84), lf=(-.28, 0, .16), rf=(.28, 0, -.16)), 'in'), (14, dict(hips=(0, -.45, 0))), (22, OUT)], [3, 9, 22]),
@@ -137,6 +140,11 @@ captured = [
     cap('BBR', 'HeavyB', 8, 20, 31, 64, mirror=True, spin=360, swing=14, **H), cap('BRB', 'Twirl', 0, 8, 42, 53, mirror=True, lift=.7, swing=20, spin=360), cap('RBB', 'LightB', 0, 4, 12, 30, mirror=True),
     cap('RRB', 'Flourish', 8, 20, 48, 80, mirror=True, swing=20), cap('RBR', 'HeavyC', 0, 10, 35, 60, mirror=True, swing=20, **H),
     cap('RYB', 'Leaping', 4, 16, 35, 58, lift=.5), cap('YRB', 'Flourish', 8, 20, 48, 80, lift=.6, swing=20), cap('YBR', 'HeavyC', 0, 10, 35, 60, lift=.9, swing=20, **H), cap('BRY', 'LightB', 0, 4, 12, 30, mirror=True, spin=720, lift=.8, swing=18), cap('BYR', 'HeavyA', 16, 28, 40, 66, lift=1.1, swing=12, **H),
+
+    # heavy strokes, strokes out of a dodge, and the finishers after a pause
+    cap('HY', 'Stab', 8, 21, 28, 60, wind=12, swing=20, sink=.10, **H), cap('HB', 'HeavyA', 16, 28, 40, 66, mirror=True, wind=12, swing=16, sink=.14, **H),
+    cap('DashR', 'Twirl', 0, 8, 42, 53, wind=3, swing=12, spin=360, sink=.18), cap('DashY', 'Stab', 14, 21, 28, 60, wind=3, swing=8, lift=.25), cap('DashB', 'ParryL', 0, 1, 14, 34, wind=3, swing=11, sink=.24, **H),
+    cap('RestR', 'HeavyC', 0, 10, 35, 60, wind=10, swing=14, lift=1.5, spin=360, **H), cap('RestY', 'LightC', 0, 8, 14, 38, wind=8, swing=24, spin=720), cap('RestB', 'Flourish', 8, 20, 48, 80, wind=8, swing=26, lift=.9, spin=720),
 ]
 
 

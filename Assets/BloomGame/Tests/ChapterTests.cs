@@ -27,11 +27,10 @@ namespace BloomGame.Tests
             {
                 b.Events.Clear(); yaw = Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f); b.Step(bot.Next(b, yaw, c)); log.Observe(b); c.Step(b); most = Mathf.Max(most, b.Count); foreach (var e in b.Events) { if (e.Kind == EventKind.HeroHurt) hurt++; if (e.Kind == EventKind.Learn) learned = e.Count; }
                 foreach (var n in c.News) if (n.Kind is NewsKind.Done or NewsKind.Boss) when.Add($"{n.Site.Def.id}.{n.Kind} {t / 3600}:{t / 60 % 60:00}");
-                while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); var o = b.Build.Offer(c.Reward(s), c.RewardSeed(s)); Assert.AreEqual(3, o.Distinct().Count()); b.Hero.Take(o[t % 3]); }
                 b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400);      // this checks the course of the chapter, not the difficulty
             }
             Debug.Log($"{c.Def.id} {seed}: {string.Join(", ", when)}; kills {b.Kills}, times hurt {hurt}, ink {b.Harvest:0}, most soldiers {most}"); Assert.IsTrue(c.Finished, string.Join(", ", when) + " stuck at " + (c.Active?.Def.id ?? "nothing") + " " + b.Hero.Pos);
-            Assert.AreEqual(chapter < 2 ? chapter + 2 : 0, learned, "colours learned from the guardian");
+            Assert.AreEqual(chapter == 0 ? 3 : 0, learned, "only the General teaches the third stroke"); Assert.Greater(b.Harvest, 150);
         }
 
         [Test] public void AMapIsTheSameForTheSameRunAndNewForTheNext([Values(0, 1, 2)] int chapter)
@@ -45,46 +44,45 @@ namespace BloomGame.Tests
             var d = Map(chapter, 1).Def; foreach (var key in new[] { "chapter." + d.id, "story." + d.id, "aim." + d.quest + "s", "aim." + d.quest + "s.hint", "aim." + d.gate.kind, "aim." + d.gate.kind + ".hint", "open." + d.gate.kind }) Assert.IsTrue(english.Contains("\n" + key + ","), "no text for " + key);
         }
 
-        [Test] public void EveryCardWorksAndSavesByName()
-        {
-            var d = Data(); var ids = d.Cards.Select(c => c.id).Concat(d.Evos.Select(e => "evo." + e.id)).Append("keep.Y").ToList(); foreach (var id in ids) { var b = new Build(d); Assert.DoesNotThrow(() => b.Take(id), id); }
-            foreach (var p in Pigments.Primaries) Assert.GreaterOrEqual(d.Evos.Count(e => e.Pigment == p), 2, p.ToString());
-            var english = Load("English.csv"); foreach (var id in ids.Where(i => !i.StartsWith("keep."))) { string key = id.Contains('.') ? id : "upgrade." + id; Assert.IsTrue(english.Contains("\n" + key + ","), "no name for " + key); Assert.IsTrue(english.Contains("\neffect." + id + ","), "no text for effect." + id); }
-        }
-
         [Test] public void EveryColourOnTheWheelWorksAndIsPaidOnce()
         {
             var d = Data(); var english = Load("English.csv"); foreach (var n in d.Nodes) { var ids = Enumerable.Repeat(n.id, n.cost.Length).ToArray(); Assert.DoesNotThrow(() => d.With(ids), n.id); foreach (var end in new[] { "", ".text" }) Assert.IsTrue(english.Contains("\nnode." + n.id + end + ","), "no text for " + n.id); }
             Assert.Greater(d.With(new[] { "R.a" }).Stain.bleed, d.Stain.bleed); Assert.Greater(d.With(new[] { "O.boost" }).Gift.Damage[(int)Pigment.O], 1); Assert.AreEqual(1, d.With(new[] { "O.boost" }).Gift.Damage[(int)Pigment.R]);
-            var p = new Profile { ink = 500 }; NodeDef a = d.Nodes.First(n => n.id == "R.a"), b = d.Nodes.First(n => n.id == "R.b"); Assert.IsTrue(p.Take(a)); Assert.IsTrue(p.Take(b)); float left = p.ink; Assert.AreEqual(500 - a.cost[0] - b.cost[0], left); CollectionAssert.AreEqual(new[] { "R.b" }, p.InUse);
-            Assert.IsTrue(p.Take(a)); Assert.AreEqual(left, p.ink); CollectionAssert.AreEqual(new[] { "R.a" }, p.InUse); Assert.IsFalse(p.Take(d.Nodes.First(n => n.id == "memory"))); Assert.AreEqual(left, p.ink);
+            var p = new Profile { ink = 500 }; NodeDef a = d.Nodes.First(n => n.id == "R.a"), b = d.Nodes.First(n => n.id == "R.b"); Assert.IsTrue(p.Take(a, d.Nodes)); Assert.IsTrue(p.Take(b, d.Nodes)); float left = p.ink; Assert.AreEqual(500 - a.cost[0] - b.cost[0], left); CollectionAssert.AreEqual(new[] { "R.b" }, p.InUse);
+            Assert.IsTrue(p.Take(a, d.Nodes)); Assert.AreEqual(left, p.ink); CollectionAssert.AreEqual(new[] { "R.a" }, p.InUse); Assert.IsTrue(p.Take(a, d.Nodes)); CollectionAssert.IsEmpty(p.InUse); Assert.AreEqual(left, p.ink);
         }
 
-        [Test] public void OffersNeverReroll() { var b = new Build(Data()); foreach (var k in new[] { "regular", "technique", "evolution", "masterpiece" }) CollectionAssert.AreEqual(b.Offer(k, 5), b.Offer(k, 5)); }
+        [Test] public void OneInkAndOneStyleOfAColourAtATime()
+        {
+            var d = Data(); var p = new Profile { ink = 1e5f }; NodeDef N(string id) => d.Nodes.First(n => n.id == id); foreach (var id in new[] { "R.a", "R.sun", "Y.lotus", "R.dash", "R.tremor", "O.a", "O.splash", "wings" }) Assert.IsTrue(p.Take(N(id), d.Nodes), id); CollectionAssert.AreEquivalent(new[] { "R.a", "Y.lotus", "R.dash", "R.tremor", "O.splash", "wings" }, p.InUse);
+            var use = d.With(p.InUse); Assert.AreEqual("R.tremor", use.Gift.Style[(int)Pigment.R].id); Assert.AreEqual(1, use.Gift.Wings); Assert.AreEqual(0, d.Gift.Wings); p.ink = 0; Assert.IsFalse(p.Take(N("wings"), d.Nodes), "bought without ink"); Assert.IsFalse(p.Take(N("R.dash"), d.Nodes), "a move is not put away");
+        }
+
+        [Test] public void AnOldProfileKeepsItsWorth() { var d = Data(); var p = new Profile { ink = 10, chapters = 1, owned = new List<string> { "memory", "R.a", "gone" }, off = new List<string> { "gone" } }; p.Tidy(d.Nodes); Assert.AreEqual(910, p.ink); CollectionAssert.AreEquivalent(new[] { "R.a", "wings" }, p.owned); CollectionAssert.IsEmpty(p.off); }
 
         [Test] public void AContinuedChapterRemembersWhatWasDone()
         {
-            var b = new Battle(Data(), 3); var c = new Chapter(Map(1, 3)); c.Load(new[] { "well1", "well0" }); c.Enter(b); Assert.IsTrue(c.Arrived); Assert.AreEqual(2, c.Done); Assert.AreEqual(SiteState.Open, c["well2"].State); Assert.AreEqual(SiteState.Open, c.Gate.State); Assert.AreEqual(0, c.Rewards.Count); Assert.AreEqual(2, b.Hero.Tier);
+            var b = new Battle(Data(), 3); var c = new Chapter(Map(1, 3)); c.Load(new[] { "well1", "well0" }); c.Enter(b); Assert.IsTrue(c.Arrived); Assert.AreEqual(2, c.Done); Assert.AreEqual(SiteState.Open, c["well2"].State); Assert.AreEqual(SiteState.Open, c.Gate.State); Assert.AreEqual(3, b.Hero.Tier);
             var log = new Chronicle(); log.Do("general", Pigment.Y, Vector3.one); log.Marks.Add(new Mark { Tick = 5, Pigment = Pigment.R, Weight = 9, Foe = "general" }); log.Count("kills", 7); var back = Chronicle.FromJson(log.ToJson()); Assert.AreEqual("general", back.Deeds[0].Name); Assert.AreEqual("general", back.Marks[0].Foe); Assert.AreEqual(7, back["kills"]);
         }
 
         [Test] public void TabiStopsForEachThingOnceAndWaitsForTheRightButton()
         {
-            var known = new List<string>(); var english = Load("English.csv"); var stops = new List<string>(); int from = 0, last = -999; var pupil = new Bot(); bool Said(string key) => english.Contains("\n" + key + ",");
+            var known = new List<string>(); var hints = new HashSet<string>(); var english = Load("English.csv"); var stops = new List<string>(); int from = 0, last = -999; var pupil = new Bot(); bool Said(string key) => english.Contains("\n" + key + ",");
             for (int chapter = 0; chapter < 3; chapter++)
             {
-                var b = new Battle(Data(), 4); var c = new Chapter(Map(chapter, 4)); c.Enter(b); var t = new Teacher(known, new List<string>()); float yaw = 0;
+                var b = new Battle(chapter == 2 ? Data().With(new[] { "wings" }) : Data(), 4); var c = new Chapter(Map(chapter, 4)); c.Enter(b); var t = new Teacher(known, new List<string>()); float yaw = 0;
                 for (int k = 0; k < 60 * 60 * 14 && !c.Finished; k++)
                 {
-                    if (t.Now != null) { Assert.IsTrue(Said("learn." + t.Now.Id), t.Now.Id); Assert.IsTrue(Said("learn." + t.Now.Id + ".text"), t.Now.Id); Assert.IsTrue(t.Now.Told || Said("learn." + t.Now.Id + ".try"), t.Now.Id); } if (t.Tip != null) { Assert.IsTrue(Said(t.Tip), "no text for " + t.Tip); Assert.IsTrue(Said(t.Tip.Replace("tip.", "tip.title.")), "no title for " + t.Tip); }
-                    if (t.Reading) { stops.Add(t.Tip ?? t.Now.Id); Assert.IsTrue(t.Tip != null || t.Now.Here || t.Now.Moment != null || k - last > 50, stops[^1] + " came right after another card"); last = k; Assert.IsFalse(t.Offer(new InputFrame { R = true, Dodge = true }), "the card closed by itself"); t.Read(); Assert.IsFalse(t.Reading); continue; }
+                    if (t.Now != null) { Assert.IsTrue(Said("learn." + t.Now.Id), t.Now.Id); Assert.IsTrue(Said("learn." + t.Now.Id + ".text"), t.Now.Id); Assert.IsTrue(t.Now.Told || Said("learn." + t.Now.Id + ".try"), t.Now.Id); } if (t.Tip != null && hints.Add(t.Tip)) Assert.IsTrue(Said(t.Tip), "no text for " + t.Tip); if (b.Boss is { Dead: false }) Assert.IsFalse(t.Frozen || t.Now != null, "a lesson during a guardian");
+                    if (t.Reading) { stops.Add(t.Now.Id); Assert.IsTrue(t.Now.Here || t.Now.Moment != null || k - last > 50, stops[^1] + " came right after another card"); last = k; Assert.IsFalse(t.Offer(new InputFrame { R = true, Dodge = true }), "the card closed by itself"); t.Read(); Assert.IsFalse(t.Reading); continue; }
                     var i = pupil.Learn(t, b, yaw, c); yaw = i.CameraYaw == yaw ? Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f) : i.CameraYaw; i.CameraYaw = yaw;
                     if (t.Holding) { Assert.IsFalse(t.Offer(new InputFrame { CameraYaw = yaw }), t.Now.Id + " let an empty input through"); if (!t.Offer(i)) continue; }
-                    b.Events.Clear(); b.Step(i); c.Step(b); t.Step(b, c); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); while (c.Rewards.Count > 0) { var s = c.Rewards.Dequeue(); b.Hero.Take(b.Build.Offer(c.Reward(s), c.RewardSeed(s))[0]); }
+                    b.Events.Clear(); b.Step(i); c.Step(b); t.Step(b, c); b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400);
                 }
                 CollectionAssert.AllItemsAreUnique(stops.Skip(from), "a card opened twice in one chapter"); from = stops.Count; last = -999;
             }
-            Debug.Log("Tabi taught " + string.Join(" ", known) + "; stopped for " + string.Join(" ", stops)); CollectionAssert.AllItemsAreUnique(known); CollectionAssert.AreEqual(Teacher.Basics, known.Take(2)); CollectionAssert.IsSubsetOf(new[] { "dodge", "black", "smoke", "banner", "ink", "mix", "well", "third", "tree" }, known);
+            Debug.Log("Tabi taught " + string.Join(" ", known) + "; stopped for " + string.Join(" ", stops)); CollectionAssert.AllItemsAreUnique(known); Assert.Greater(hints.Count, 5); CollectionAssert.AreEqual(Teacher.Basics, known.Take(2)); CollectionAssert.IsSubsetOf(new[] { "dodge", "black", "smoke", "banner", "ink", "mix", "well", "third", "tree" }, known);
         }
     }
 }

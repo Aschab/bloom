@@ -193,7 +193,7 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
 
         static readonly System.Collections.Generic.Dictionary<string, string> keys = new()
         {
-            ["move"] = "Move Look", ["strokes"] = "Red Yellow Blue", ["mix"] = "Red Yellow", ["third"] = "Red Blue Blue", ["harmony"] = "Red Yellow Blue", ["white"] = "White+ Red", ["jump"] = "Jump Red", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess",
+            ["move"] = "Move Look", ["strokes"] = "Red Yellow Blue", ["mix"] = "Red Yellow", ["third"] = "Red Blue Blue", ["harmony"] = "Red Yellow Blue", ["white"] = "White+ Red", ["jump"] = "Jump Red", ["air"] = "Jump Yellow Blue", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess",
             ["tip.general.slash"] = "Dodge", ["tip.general.double"] = "Dodge", ["tip.general.leap"] = "Dodge", ["tip.general.answer"] = "Dodge", ["tip.serpent.tail"] = "Jump", ["tip.serpent.coil"] = "Jump", ["tip.serpent.mirror"] = "Dodge", ["tip.wolf.paw"] = "Dodge", ["tip.wolf.sweep"] = "Jump", ["tip.wolf.bite"] = "Dodge", ["tip.wolf.lanes"] = "Dodge", ["tip.wolf.reflection"] = "Dodge", ["tip.wolf.heart"] = "Red Yellow Blue"
         };
 
@@ -202,16 +202,15 @@ plate = ui.Img(a.uiBar, new Vector2(.5f, 0), new Vector2(0, 118), new Vector2(70
         /// <summary>The card of a new lesson. True when it has been read.</summary>
         public bool Lecture(Teacher t, Controls c, float dt)
         {
-            string id = t.Tip ?? t.Now.Id; bool tip = t.Tip != null; card.Hide(); thread.enabled = false; shadeT = Mathf.MoveTowards(shadeT, 1.5f, dt * 8); return lesson.Show(id, Loc.Get(tip ? id.Replace("tip.", "tip.title.") : "learn." + id), c.Fill(Loc.Get(tip ? id : "learn." + id + ".text")), Keys(id), c, dt);
+            string id = t.Now.Id; card.Hide(); thread.enabled = false; shadeT = Mathf.MoveTowards(shadeT, 1.5f, dt * 8); return lesson.Show(id, Loc.Get("learn." + id), c.Fill(Loc.Get("learn." + id + ".text")), Keys(id), c, dt);
         }
 
         /// <summary>What Tabi reminds of while the player tries it, with a thread of ink to wherever Tabi is. While the world waits for a button the scene dims and the buttons pulse.</summary>
         public void Teach(Teacher t, Controls c, Vector3 tabi, float dt)
         {
             if (lesson.Open && t is not { Reading: true }) lesson.Hide(); if (t is { Reading: true }) return;
-            shadeT = Mathf.MoveTowards(shadeT, t is { Holding: true } ? 1 : 0, dt * 6); thread.enabled = false; bool good = t is { Now: null, Tip: null, Learned: not null }; if (t == null || t.Now == null && t.Tip == null && !good) { card.Hide(); return; }
+            shadeT = Mathf.MoveTowards(shadeT, t is { Holding: true } ? 1 : 0, dt * 6); thread.enabled = false; bool good = t is { Now: null, Learned: not null }; if (t == null || t.Now == null && !good) { card.Hide(); return; }
             if (good) card.Show(Keys(t.Learned), Loc.Get("learn." + t.Learned), Loc.Get("learn.good"), 1, c, _ => 0, true, false, .8f);
-            else if (t.Tip != null) card.Show("", Loc.Get(t.Tip.Replace("tip.", "tip.title.")), c.Fill(Loc.Get(t.Tip)), -1, c, _ => 0, false, false, .86f);
             else { string id = t.Now.Id; float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 9); card.Show(Keys(id), Loc.Get("learn." + id), Loc.Get("learn." + id + ".try"), t.Progress, c, k => id == "strokes" ? (t.Tried >> k & 1) : t.Holding ? beat : 0, false, t.Holding, t.Holding ? 1 : .8f); }
             card.Foot(""); if (good || tabi.z < 0 || tabi.x is < .02f or > .98f || tabi.y is < .02f or > .98f) return; var from = card.Edge(ui.Size, tabi); var to = new Vector2(tabi.x, tabi.y) * ui.Size; var d = to - from; if (d.magnitude < 60) return; to -= d.normalized * 34; d = to - from;
             thread.enabled = true; thread.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, .62f); Ui.Place(thread.rectTransform, Vector2.zero, (from + to) * .5f, new Vector2(d.magnitude, 5)); thread.rectTransform.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);

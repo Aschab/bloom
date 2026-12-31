@@ -1,76 +1,4 @@
 key,en,context
-evo.crescent.a,Crimson Cyclone,Evolution
-evo.crescent.a1,Infernal Vortex,Evolution
-evo.crescent.a2,Thousand Petals,Evolution
-evo.crescent.b,Falling Sun,Evolution
-evo.crescent.b1,Meteor Shower,Evolution
-evo.crescent.b2,Solar Eclipse,Evolution
-evo.hammer.a,Tremor,Evolution
-evo.hammer.a1,Twin Fault,Evolution
-evo.hammer.a2,Ash Cloud,Evolution
-evo.hammer.b,Summit,Evolution
-evo.hammer.b1,Caldera,Evolution
-evo.hammer.b2,Peak Breaker,Evolution
-evo.roots.a,Reed Bed,Evolution
-evo.roots.a1,Willow Cage,Evolution
-evo.roots.a2,Flying Leaves,Evolution
-evo.roots.b,Deep Root,Evolution
-evo.roots.b1,Thicket,Evolution
-evo.roots.b2,Sacred Knot,Evolution
-evo.lotus.a,Lake Garden,Evolution
-evo.lotus.a1,Floating Isles,Evolution
-evo.lotus.a2,Petal Rain,Evolution
-evo.lotus.b,Lotus Heart,Evolution
-evo.lotus.b1,Reflection,Evolution
-evo.lotus.b2,Golden Seed,Evolution
-evo.river.a,Current,Evolution
-evo.river.a1,Riptide,Evolution
-evo.river.a2,Silver Spray,Evolution
-evo.river.b,Deep Water,Evolution
-evo.river.b1,Undertow,Evolution
-evo.river.b2,Whitecap,Evolution
-evo.mist.a,Cloud Step,Evolution
-evo.mist.a1,Vapour Ring,Evolution
-evo.mist.a2,Ice Needles,Evolution
-evo.mist.b,Dewpoint,Evolution
-evo.mist.b1,Double Moon,Evolution
-evo.mist.b2,Frost Edge,Evolution
-upgrade.wide,Wide Brush,Card title
-effect.wide,Increase primary reach by 15%.,Card body
-upgrade.weight,Heavy Ink,Card title
-effect.weight,Deal 35% more poise damage.,Card body
-upgrade.surf,Foam Trail,Card title
-effect.surf,Deal 40% more damage on a surfing strike.,Card body
-upgrade.landing,Falling Leaf,Card title
-effect.landing,Deal 35% more aerial damage.,Card body
-upgrade.mono,Single Hue,Card title
-effect.mono,Finishers of one pure colour deal 30% more damage.,Card body
-upgrade.ink,Deep Ink,Card title
-effect.ink,Store black ink for 1.5 seconds longer.,Card body
-upgrade.paper,Layered Paper,Card title
-effect.paper,Gain 180 maximum and current health.,Card body
-upgrade.stitch,Paper Mender,Card title
-effect.stitch,Heal 65 after each completed objective.,Card body
-upgrade.harmony,Quiet Harmony,Card title
-effect.harmony,Earn white after three pure finishers.,Card body
-upgrade.echo,Double Exposure,Card title
-effect.echo,Mixed strokes echo once after half a second for 35%.,Card body
-upgrade.flash,Golden Dust,Card title
-effect.flash,Yellow strokes stun ordinary soldiers for 0.8 seconds.,Card body
-upgrade.tide,River Mouth,Card title
-effect.tide,Blue strokes pull nearby soldiers 3 metres on impact.,Card body
-upgrade.white,Dawn,Card title
-effect.white,White strikes deal 30% more damage.,Card body
-upgrade.counter,Nightfall,Card title
-effect.counter,Black strikes deal 40% more damage.,Card body
-upgrade.wind,Tailwind,Card title
-effect.wind,Surf 20% faster.,Card body
-upgrade.ghost,The Hundred Hands,Card title
-effect.ghost,Every tenth primary repeats once at full power.,Card body
-upgrade.sun,The Red Sun,Card title
-effect.sun,Body collisions splash 60 damage within 3 metres.,Card body
-upgrade.garden,Endless Spring,Card title
-effect.garden,Finishers of one pure colour grow a five-second garden dealing 50 damage each second.,Card body
 title.game,BLOOM,title
 title.continue,Continue,title
 title.new,Begin a scroll,title
@@ -92,12 +20,6 @@ hint.red,Press {action} to sweep the line.,hint
 hint.surf,Hold {action} after dodging to surf.,hint
 hint.black,Dodge just before impact. Point and strike to counter.,hint
 hint.harmony,Land three different colours to earn white.,hint
-reward.choose,Choose one,reward
-reward.retain,Keep and strengthen,reward
-reward.bank,Open rewards,reward
-reward.reroll,Reroll,reward
-reward.pass,Pass,reward
-reward.swap,Replace {item},reward
 pause.resume,Resume,pause
 pause.retire,Retire and keep the painting,pause
 pause.confirm,Finish this run?,pause
@@ -159,18 +81,6 @@ painting.saved,Saved to,Painting screen followed by a path
 painting.skip,Skip,Painting screen
 painting.again,Watch again,Painting screen
 painting.covered,painted,Painting screen before a percentage
-effect.evo.crescent.a,The red finisher spins three times and reaches further.,Card body
-effect.evo.crescent.b,The red finisher drops a sun ahead of you a moment later.,Card body
-effect.evo.hammer.a,Every red stroke sends a shockwave 10 metres ahead.,Card body
-effect.evo.hammer.b,Red strokes hit harder and break guards and giants twice as fast.,Card body
-effect.evo.roots.a,Yellow strokes root soldiers for a second.,Card body
-effect.evo.roots.b,Yellow finishers pull from further away and heal you for each soldier hit.,Card body
-effect.evo.lotus.a,Yellow finishers leave a garden that keeps hurting whoever stands in it.,Card body
-effect.evo.lotus.b,Yellow strokes heal you for each soldier hit.,Card body
-effect.evo.river.a,A second current follows every blue strike.,Card body
-effect.evo.river.b,Blue strikes are much wider and lift everyone.,Card body
-effect.evo.mist.a,Blue hits give your dodges back.,Card body
-effect.evo.mist.b,Every blue strike bursts again half a second later.,Card body
 title.free,Free painting,slice
 title.sub,A battle becomes a painting,slice
 common.select,Select,slice
@@ -192,23 +102,12 @@ settings.rumble,Vibration,slice
 settings.hints,Dodge hints,slice
 settings.look,Camera speed,slice
 settings.invert,Invert camera up and down,slice
-help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Jump}  Jump\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nThree strokes make a phrase. Different colours mix once you have learned to.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",slice
 aim.arrive,Break through the army,slice
 aim.waves,Hold the inkwell,slice
 aim.left,Left,slice
 aim.stand,Stand by the inkwell and let the colour return,slice
 learn.good,Good!,slice
 final.text,Press one colour. Press a second one quickly to mix them.,slice
-kind.tech,New technique,slice
-kind.evo,Evolution,slice
-kind.keep,Stronger colour,slice
-kind.regular,Upgrade,slice
-kind.rare,Rare upgrade,slice
-kind.masterpiece,Masterpiece,slice
-keep.R,Deeper Red,slice
-keep.Y,Deeper Yellow,slice
-keep.B,Deeper Blue,slice
-effect.keep,This colour does 15% more damage.,slice
 lost.title,This part stays open,slice
 lost.retry,Try again from the last place,slice
 lost.new,Begin a new scroll,slice
@@ -217,7 +116,6 @@ done.again,Paint another,slice
 done.time,Time,slice
 done.ko,Soldiers,slice
 done.best,Longest combo,slice
-done.cards,Cards,slice
 painting.other,Another arrangement,slice
 memory.perfect,Perfect dodge,Caption in the timelapse
 memory.counter,Counter,Caption in the timelapse
@@ -247,10 +145,7 @@ report.failed,The report could not be saved. Is the disk full?,slice
 report.open,Open the folder,slice
 report.key,Report saved,slice
 report.auto,Something odd happened. A report was saved.,slice
-banner.secondary,TWO COLOURS MIX,slice
 banner.tertiary,THREE COLOURS MIX,slice
-learn.secondary,"The second stroke now mixes with the first: orange, green and purple.",slice
-learn.tertiary,"The third stroke now mixes too. Order picks the move, amounts pick the colour.",slice
 colour.R,Red,slice
 colour.Y,Yellow,slice
 colour.B,Blue,slice
@@ -269,15 +164,7 @@ wheel.title,The colour wheel,wheel
 wheel.foes,On enemies:,wheel
 wheel.her,Its ink gives you:,wheel
 wheel.unknown,A colour you have not met,wheel
-wheel.memory,What the hand remembers,wheel
-wheel.memory.text,Start every scroll with colours you have already learned.,wheel
-wheel.full,Full,wheel
-wheel.use,Use this,wheel
-wheel.used,In use,wheel
 wheel.buy,Paint it,wheel
-node.memory,Memory of colour,wheel
-node.memory.text,Begin with the secondary colours.,wheel
-node.memory.text2,Begin with the tertiary colours too.,wheel
 foes.R,bleeding,wheel
 her.R,more damage,wheel
 node.R.boost,Deeper red,wheel
@@ -450,7 +337,6 @@ open.wolf,The moon is getting darker. Follow its light.,quest
 tabi.lead,You have been looking for a while. Follow my light!,tabi
 find.jar,"A jar full of ink! That is yours now.",quest
 find.shrine,"A shrine. You feel rested, and a white charge is waiting.",quest
-find.scroll,A hidden scroll. It teaches you something.,quest
 name.blot,Ink Blot,name
 name.drummer,War Drummer,name
 name.kappa,Kappa,name
@@ -459,8 +345,6 @@ name.shadowwolf,Shadow Wolf,name
 name.chochin,Chochin,name
 memory.toad,An Inkwell Toad burst here,Caption in the timelapse
 note.descend,The Goddess beat {count},note
-wheel.locked.2,You learn it when the General gives way.,wheel
-wheel.locked.3,You learn it when the River Serpent shows you the depths.,wheel
 learn.move,Walk and look around,lesson
 learn.move.text,I am Tabi! Walk with {Move} and turn the view with {Look}. I will keep up.,lesson
 learn.move.try,Walk a little and look around,lesson: what to try now
@@ -489,7 +373,7 @@ learn.tree,Sleeping tree,lesson
 learn.tree.text,It dreams of one colour. The drops at the top show the three strokes that make it. Any order wakes it.,lesson
 learn.tree.try,Paint the tree in its colour,lesson: what to try now
 learn.find,Something hidden,lesson
-learn.find.text,"Jars are full of ink, shrines give you rest and a white charge, and scrolls teach you something. One stroke of any colour opens them. Look behind things!",lesson
+learn.find.text,"Jars are full of ink, scrolls hold even more, and shrines give you rest and a white charge. One stroke of any colour opens them. Look behind things!",lesson
 learn.mix,Mix two colours,lesson
 learn.mix.text,"The colours run together now! {Red}, then {Yellow} makes orange. Red and blue make purple, yellow and blue make green.",lesson
 learn.mix.try,Use two different colours in a row,lesson: what to try now
@@ -513,54 +397,30 @@ learn.harmony.try,Three different colours in a row,lesson: what to try now
 learn.surf,Surf,lesson
 learn.surf.text,"It is a long way. Press {Dodge} and keep holding it to ride your own ink. You run through soldiers, too.",lesson
 learn.surf.try,Keep holding to surf,lesson: what to try now
-tip.title.general.slash,The wide cut,hint
-tip.general.slash,"His blade covers all in front of him. Go through him with {Dodge} at the last moment, then hit his back.",hint
-tip.title.general.double,"Front, then back",hint
-tip.general.double,"He cuts twice: first in front, then behind. Dodge the first and do not stay at his back.",hint
-tip.title.general.leap,He jumps,hint
-tip.general.leap,"Watch the circle, not him. Leave it when he comes down, then strike while he is on one knee.",hint
-tip.title.general.order,His order,hint
-tip.general.order,He is calling a charge down that lane. Step to the side and he stands open.,hint
-tip.title.general.armour,Painted armour,hint
-tip.general.armour,"Each piece of his armour has a colour. Strokes in the same colour crack it, and every lost piece makes him weaker. The drops under his life show what is left.",hint
-tip.title.general.chest,The last piece,hint
-tip.general.chest,"Look, only his chest plate is left! Hit it in its own colour.",hint
-tip.title.general.prison,A cage of ink,hint
-tip.general.prison,Paint one wall in its own colour to break out before he lands.,hint
-tip.title.general.fan,A forbidden colour,hint
-tip.general.fan,"He forbids the crossed out colour. Use another one, or use it on purpose and dodge his answer.",hint
-tip.title.general.sequence,He writes,hint
-tip.general.sequence,"He is writing three strokes in the air. Write the same three, in order, and he loses his balance!",hint
-tip.title.general.answer,His answer,hint
-tip.general.answer,That was the forbidden colour. Dodge his answer late and strike back in black.,hint
-tip.title.serpent.rush,Stop the rush,hint
-tip.serpent.rush,See the colour at its head? Meet the rush with that colour and it stops dead. Or just step aside.,hint
-tip.title.serpent.tail,Jump the tail,hint
-tip.serpent.tail,Rolling lines mean you can jump it. {Jump} when the tail comes around.,hint
-tip.title.serpent.mirror,The river repeats,hint
-tip.serpent.mirror,"The river repeats what it does. After the first rush, watch for the blue one from the side.",hint
-tip.title.serpent.coil,The ring closes,hint
-tip.serpent.coil,It closes around you. {Jump} as the ring reaches you.,hint
-tip.title.serpent.scales,Hard scales,hint
-tip.serpent.scales,"Its scales got used to one colour. Any other works, and the opposite one shatters them.",hint
-tip.title.serpent.spiral,Rings of water,hint
-tip.serpent.spiral,"Run through the gaps or jump the rings, and strike the head in the middle.",hint
-tip.title.wolf.paw,The paw,hint
-tip.wolf.paw,"The paw lands where the circle is. Dodge late, then paint the paw while it stays down.",hint
-tip.title.wolf.sweep,The low sweep,hint
-tip.wolf.sweep,Rolling lines again: the sweep is low. {Jump} over it.,hint
-tip.title.wolf.bite,The bite,hint
-tip.wolf.bite,It bites straight ahead and its muzzle stays down for a while. Step aside and strike.,hint
-tip.title.wolf.lanes,Two lanes,hint
-tip.wolf.lanes,"Two lanes, one after the other. Stand clear of the first, then walk into the place it left.",hint
-tip.title.wolf.reflection,Three paws,hint
-tip.wolf.reflection,"Three paws in a row: the real one, its mirror, and one more for you. Keep moving.",hint
-tip.title.wolf.paint,Its white coat,hint
-tip.wolf.paint,"Its coat takes your colour. Cover every part of it: painted paws hit softer, painted legs are slower.",hint
-tip.title.wolf.shake,It will shake,hint
-tip.wolf.shake,"It is almost covered! It will shake the paint off, and that costs it dearly. Then watch your feet.",hint
-tip.title.wolf.heart,Its open heart,hint
-tip.wolf.heart,"Its heart is open! Red, yellow and blue together fill it with white.",hint
+tip.general.slash,His blade covers all in front of him. Go right through him with {Dodge}!,said during the fight: one short line
+tip.general.double,"He cuts twice: in front, then behind.",said during the fight: one short line
+tip.general.leap,"Watch the circle, not him!",said during the fight: one short line
+tip.general.order,He is calling a charge. Out of the lane!,said during the fight: one short line
+tip.general.armour,See the colours on his armour? The same colour cracks it.,said during the fight: one short line
+tip.general.chest,Only his chest plate is left!,said during the fight: one short line
+tip.general.prison,Paint one wall in its own colour. Quick!,said during the fight: one short line
+tip.general.fan,Not the crossed out colour!,said during the fight: one short line
+tip.general.sequence,He is writing three strokes. Write them too!,said during the fight: one short line
+tip.general.answer,"That was the forbidden one. Dodge late, then strike!",said during the fight: one short line
+tip.serpent.rush,See the colour at its head? Meet it with the same.,said during the fight: one short line
+tip.serpent.tail,The tail rolls in low. {Jump} over it!,said during the fight: one short line
+tip.serpent.mirror,The river repeats it. Look to the side!,said during the fight: one short line
+tip.serpent.coil,It closes around you. {Jump} when it arrives!,said during the fight: one short line
+tip.serpent.scales,Its scales know that colour by now. Try the opposite one.,said during the fight: one short line
+tip.serpent.spiral,Run through the gaps! The head is in the middle.,said during the fight: one short line
+tip.wolf.paw,"The paw lands where the circle is, and then it rests.",said during the fight: one short line
+tip.wolf.sweep,It sweeps low. {Jump}!,said during the fight: one short line
+tip.wolf.bite,It bites straight ahead. Step aside!,said during the fight: one short line
+tip.wolf.lanes,"First one lane, then the other. Walk into the one it left.",said during the fight: one short line
+tip.wolf.reflection,"The paw, its mirror, and one more for you. Keep moving!",said during the fight: one short line
+tip.wolf.paint,Its coat takes your colours. Paint all of it!,said during the fight: one short line
+tip.wolf.shake,It is almost covered. Watch your feet!,said during the fight: one short line
+tip.wolf.heart,"Its heart is open! Red, yellow and blue together.",said during the fight: one short line
 learn.go,Go on,lesson
 goddess.gifts,All colours at once   ·   Foes heal you   ·   Nothing stops you,hud
 title.prologue,The first stroke,title
@@ -612,3 +472,79 @@ intro.hint.final,Which colour shall it wear?,Quiet hint in the prologue
 memory.river,The river remembered,Caption in the timelapse
 memory.lanterns,One light woke another,Caption in the timelapse
 memory.grove,The maples burned again,Caption in the timelapse
+node.R.cyclone,Crimson Cyclone,wheel
+node.R.sun,Falling Sun,wheel
+node.R.tremor,Tremor,wheel
+node.R.summit,Summit,wheel
+node.Y.reeds,Reed Bed,wheel
+node.Y.root,Deep Root,wheel
+node.Y.lake,Lake Garden,wheel
+node.Y.lotus,Lotus Heart,wheel
+node.B.current,Current,wheel
+node.B.deep,Deep Water,wheel
+node.B.cloud,Cloud Step,wheel
+node.B.dew,Dewpoint,wheel
+node.R.cyclone.text,The red finisher spins three times and reaches further.,wheel
+node.R.sun.text,The red finisher drops a sun ahead of you a moment later.,wheel
+node.R.tremor.text,Every red stroke sends a wave through the ground ahead.,wheel
+node.R.summit.text,Red strokes hit harder and break guards and giants twice as fast.,wheel
+node.Y.reeds.text,Yellow strokes hold soldiers in place for a second.,wheel
+node.Y.root.text,Yellow finishers pull from further away and heal you for each soldier they hit.,wheel
+node.Y.lake.text,Yellow finishers leave a garden that keeps hurting whoever stands in it.,wheel
+node.Y.lotus.text,Yellow strokes heal you for each soldier they hit.,wheel
+node.B.current.text,A second current follows every blue stroke.,wheel
+node.B.deep.text,Blue strokes are much wider and lift everyone.,wheel
+node.B.cloud.text,Blue hits give your dodges back.,wheel
+node.B.dew.text,Every blue stroke bursts again half a second later.,wheel
+node.O.splash,The Red Sun,wheel
+node.O.splash.text,Thrown soldiers burst where they hit someone.,wheel
+node.G.garden,Endless Spring,wheel
+node.G.garden.text,Finishers of one pure colour grow a garden for five seconds.,wheel
+node.P.echo,Double Exposure,wheel
+node.P.echo.text,Mixed strokes strike again half a second later.,wheel
+node.M.hands,The Hundred Hands,wheel
+node.M.hands.text,Every tenth stroke strikes twice.,wheel
+node.W.harmony,Quiet Harmony,wheel
+node.W.harmony.text,Three finishers of one pure colour in a row earn a white charge.,wheel
+node.R.dash,Passing Flame,wheel
+node.R.dash.text,"{Dodge}, then {Red}: whirl right through them.",wheel
+node.Y.dash,Comet,wheel
+node.Y.dash.text,"{Dodge}, then {Yellow}: a long thrust that carries you along.",wheel
+node.B.dash,Rising Tide,wheel
+node.B.dash.text,"{Dodge}, then {Blue}: sweep them off their feet and into the air.",wheel
+node.Y.hold,Sun Lance,wheel
+node.Y.hold.text,Keep {Yellow} held after a stroke: a beam that goes through everyone.,wheel
+node.B.hold,Great Wave,wheel
+node.B.hold.text,Keep {Blue} held after a stroke: a wave as wide as a street.,wheel
+node.life,Stronger paper,wheel
+node.life.text,60 more life.,wheel
+node.wings,Wings,wheel
+node.wings.text,"Two strokes in one jump. {Red} still crashes down, harder after each of them.",wheel
+node.wings.text2,"Three strokes in one jump. The third, in {Yellow} or {Blue}, is a finisher.",wheel
+node.breath,Held breath,wheel
+node.breath.text,"After two strokes wait until the brush glints, then strike: a different finisher for each colour.",wheel
+node.step,Light feet,wheel
+node.step.text,One more dodge.,wheel
+node.surf,Fast ink,wheel
+node.surf.text,Surf 20% faster and hit much harder on the way.,wheel
+wheel.sumi,Sumi,wheel
+wheel.sumi.text,What her hand has learned,wheel
+wheel.group.ink,Its ink: choose one,wheel
+wheel.group.style,Its strokes: choose one,wheel
+wheel.group.move,Moves,wheel
+wheel.full,Yours,wheel
+wheel.used,In use,wheel
+wheel.plain,Set aside,wheel
+wheel.put,Use it,wheel
+wheel.locked.2,The First Stroke teaches you to mix it.,wheel
+wheel.locked.3,The General guards it. It is yours once he gives way.,wheel
+find.scroll,"A hidden scroll, still wet. So much ink!",wheel
+learn.tertiary,"The third stroke now mixes too. Order picks the move, amounts pick the colour.",wheel
+banner.wings,WINGS,wheel
+learn.wings,The Serpent leaves you its leap: two strokes in one jump.,wheel
+learn.air,Stay in the air,wheel
+learn.air.text,"You can strike twice in one jump now. {Yellow} lifts you, {Blue} carries you on, and {Red} crashes down harder after each of them.",wheel
+learn.air.try,Two strokes in one jump,wheel
+help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Red} held  A heavy stroke\n{Jump}  Jump. Any colour strikes from the air.\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nThree strokes make a phrase, and different colours mix.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",wheel
+wheel.away,Set it aside,wheel
+done.ink,Ink,slice

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace BloomGame.Core
 {
     public enum SiteState : byte { Hidden, Open, Fighting, Waiting, Done }
-    public enum NewsKind : byte { Opened, Wave, Boss, Cleared, Done, Reward, Finished, Lost, Painted }      // Painted: a stroke reached something that waits for colour
+    public enum NewsKind : byte { Opened, Wave, Boss, Cleared, Done, Saved, Finished, Lost, Painted }      // Painted: a stroke reached something that waits for colour
 
     /// <summary>A place where something is to be done: a side quest, something hidden, or where the guardian waits.</summary>
     public sealed class Site
@@ -24,7 +24,7 @@ namespace BloomGame.Core
     public sealed class Chapter
     {
         public const float HoldTicks = 420, Seen = 80, Forgotten = 118;      // HoldTicks: a well also fills by itself while she stands beside it. Seen: how far away a camp is set up
-        public readonly Plan Plan; public readonly Site[] Sites; public readonly List<News> News = new(8); public readonly Queue<Site> Rewards = new(); public readonly List<string> Cleared = new();
+        public readonly Plan Plan; public readonly Site[] Sites; public readonly List<News> News = new(8); public readonly List<string> Cleared = new();
         public bool Arrived, Finished, Lost, Wait; public int Shield;      // Shield: a quiet moment after a victory. Wait: the army holds back while Tabi explains how to walk
         sealed class Camp { public Vector3 At; public float Yaw; public string Who; public byte Group; public bool Here, Over; public Site Of; }
         readonly List<Camp> camps = new(); int arrival, clock; bool quiet;
@@ -41,22 +41,15 @@ namespace BloomGame.Core
         public Site Active { get { foreach (var s in Sites) if (s.State is SiteState.Fighting or SiteState.Waiting) return s; return null; } }
         public int Done { get { int n = 0; foreach (var s in Sites) if (s.Def.kind == Def.quest && s.State == SiteState.Done) n++; return n; } }
         public bool Ready => Done >= Def.needed;
-        /// <summary>How many strokes of a phrase mix here: the General guards the secondary colours, the Serpent the tertiary ones.</summary>
-        int Tier => Mathf.Min(3, Def.Index + 1);
+        /// <summary>How many strokes of a phrase mix here: two since the prologue, three once the General has given way.</summary>
+        int Tier => Mathf.Min(3, Def.Index + 2);
         byte Group(Site s) => (byte)(200 + Array.IndexOf(Sites, s));
-        public uint RewardSeed(Site s) { uint h = (Plan.Seed + (uint)Def.Index * 7919) * 2654435761; foreach (char c in s.Def.id) h = (h ^ c) * 16777619; return h; }
+        uint SeedOf(Site s) { uint h = (Plan.Seed + (uint)Def.Index * 7919) * 2654435761; foreach (char c in s.Def.id) h = (h ^ c) * 16777619; return h; }
 
-        /// <summary>The pool of cards a finished place offers. A chapter can keep one for the quest that opens the way to its guardian.</summary>
-        public string Reward(Site s)
+        /// <summary>Puts a fresh or continued chapter into the battle. Known: the strokes that mix because an earlier run got further.</summary>
+        public void Enter(Battle b, int known = 1)
         {
-            if (s.Def.reward != "" || s.Def.kind != Def.quest) return s.Def.reward; int n = 0;
-            foreach (var id in Cleared) if (this[id] is { } c && c.Def.kind == Def.quest && ++n == Def.needed) return c == s ? Def.reward : ""; return "";
-        }
-
-        /// <summary>Puts a fresh or continued chapter into the battle.</summary>
-        public void Enter(Battle b)
-        {
-            Plan.Shape(b); b.Hero.Tier = Mathf.Max(Tier, b.Data.Gift.Tier); b.Population = 0; b.Breath = Def.breath; Rank(b); var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
+            Plan.Shape(b); b.Hero.Tier = Mathf.Max(Tier, known); b.Population = 0; b.Breath = Def.breath; Rank(b); var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
             b.Hero.Pos = last != null ? last.Pos + new Vector3(0, 0, -6) : new Vector3(Def.startX, 0, Def.startZ); Arrived = last != null || Def.arrival.Length == 0; foreach (var c in camps) c.Over = c.Of is { State: SiteState.Done } || (c.At - b.Hero.Pos).magnitude < 22; Settle(b); Open(b); Shield = 180;
         }
 
@@ -120,7 +113,7 @@ namespace BloomGame.Core
         void Begin(Battle b, Site s)
         {
             s.State = SiteState.Fighting; s.Hold = 0; if (s != Gate) { Wave(b, s); return; }
-            b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, RewardSeed(s)); if (Done > Def.needed) b.Boss.Favour(b); Tell(NewsKind.Boss, s);
+            b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, SeedOf(s)); if (Done > Def.needed) b.Boss.Favour(b); Tell(NewsKind.Boss, s);
         }
 
         void Wave(Battle b, Site s)
@@ -143,10 +136,10 @@ namespace BloomGame.Core
             {
                 case "jar": b.Harvest += Def.questInk * 2; h.Soak(b.Rng.Value < .34f ? Pigment.R : b.Rng.Value < .5f ? Pigment.Y : Pigment.B); break;
                 case "shrine": h.Heal(h.MaxHp * .5f); h.White = Mathf.Min(b.Data.Hero.whiteMax, h.White + 1); break;
-                case "scroll": break;
-                default: h.Heal(s.Canvas ? h.MaxHp * .08f : h.MaxHp * .3f + b.Build.Mend); if (s != Gate) b.Harvest += Def.questInk; Shield = Mathf.Max(Shield, s.Canvas ? 150 : 420); break;
+                case "scroll": b.Harvest += Def.questInk * 4; break;
+                default: h.Heal(s.Canvas ? h.MaxHp * .08f : h.MaxHp * .3f); b.Harvest += Def.questInk * (s == Gate ? 5 : 1); Shield = Mathf.Max(Shield, s.Canvas ? 150 : 420); break;
             }
-            if (s == Gate) { Finished = true; int next = Def.Index + 2; if (next <= 3) b.Emit(EventKind.Learn, next == 2 ? Pigment.O : Pigment.M, h.Pos, count: next); Tell(NewsKind.Finished, s); } if (Reward(s) != "") Rewards.Enqueue(s); Tell(NewsKind.Reward, s); Rank(b); Open(b);
+            if (s == Gate) { Finished = true; if (Def.Index == 0) b.Emit(EventKind.Learn, Pigment.M, h.Pos, count: 3); Tell(NewsKind.Finished, s); } Tell(NewsKind.Saved, s); Rank(b); Open(b);
         }
     }
 }

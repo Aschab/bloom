@@ -7,10 +7,10 @@ namespace BloomGame.Tests
 {
     public class CombatTests
     {
-        static Battle Arena(int dummies)
+        static Battle Arena(int dummies, params string[] bought)
         {
             string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n);
-            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")), 7) { Population = 0, Peaceful = true };
+            var b = new Battle(GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")).With(bought), 7) { Population = 0, Peaceful = true };
             for (int k = 0; k < dummies; k++) { b.SpawnFile(new Vector3(0, 0, 2.5f), 3, 1); b.Agents[k].Hp = 1e6f; b.Agents[k].Poise = 1e6f; }
             return b;
         }
@@ -56,6 +56,33 @@ namespace BloomGame.Tests
 
         [Test] public void MissesEarnNothing() { var b = Arena(0); Play(b, "RYBRYB"); Assert.AreEqual(0, b.Hero.White); }
         [Test] public void OneAirStrikePerJump() { var b = Arena(1); var i = new InputFrame { Jump = true }; b.Step(i); for (int k = 0; k < 6; k++) b.Step(default); b.Step(new InputFrame { B = true }); for (int k = 0; k < 20; k++) b.Step(default); int id = b.Hero.StrikeId; b.Step(new InputFrame { B = true }); b.Step(default); Assert.AreEqual(id, b.Hero.StrikeId); }
+
+        /// <summary>Plays one button after another as soon as the last stroke lets go, without waiting for the ground. D dodges, a small letter keeps that button held, P rests.</summary>
+        static string Chain(Battle b, string keys)
+        {
+            var log = ""; int hold = 0; char kept = ' ';
+            foreach (char c in keys + "...")
+            {
+                var i = new InputFrame { R = c is 'R' or 'r', Y = c is 'Y' or 'y', B = c is 'B' or 'b', Jump = c == 'J', Dodge = c == 'D' }; if (char.IsLower(c)) { kept = c; hold = 70; }
+                int id = b.Hero.StrikeId; for (int t = 0; t < (hold > 0 ? 75 : c is 'P' or '.' ? 50 : c is 'J' or 'D' ? 10 : 70); t++)
+                {
+                    if (hold > 0) { hold--; i.HoldR = kept == 'r'; i.HoldY = kept == 'y'; i.HoldB = kept == 'b'; } b.Events.Clear(); b.Step(i); i = default; foreach (var e in b.Events) if (e.Kind == EventKind.StrikeActive) log += e.Strike.id + " "; var h = b.Hero;
+                    if (hold == 0 && h.StrikeId != id && (h.Mode != HeroMode.Strike || h.StrikeT > h.S + h.Strike.A)) break;
+                }
+            }
+            return log.Trim();
+        }
+
+        [TestCase("", "JYB", "AirY")] [TestCase("wings", "JYBY", "AirY AirB")] [TestCase("wings,wings", "JYYYB", "AirY AirY FallY")] [TestCase("wings,wings", "JYBBY", "AirY AirB FallB Y")] [TestCase("wings,wings", "JYRB", "AirY AirR YRB")]
+        public void WingsGiveMoreStrokesInOneJumpAndRedEndsIt(string bought, string keys, string strikes) { var b = Arena(0, bought.Split(',')); Assert.AreEqual(strikes, Chain(b, keys)); Assert.IsTrue(b.Hero.Grounded); }
+
+        [TestCase("", "DR", "R")] [TestCase("R.dash", "DR", "DashR")] [TestCase("R.dash", "DY", "Y")] [TestCase("", "y", "Y")] [TestCase("Y.hold", "y", "Y HY")] [TestCase("", "r", "R HR")] [TestCase("", "RYPB", "R RY RYB")] [TestCase("breath", "RYPB", "R RY RestB")] [TestCase("breath", "RYB", "R RY RYB")]
+        public void MovesWorkOnlyOnceTheyAreBought(string bought, string keys, string strikes) { var b = Arena(0, bought.Split(',')); Assert.AreEqual(strikes, Chain(b, keys)); }
+
+        [Test] public void TheCrashHitsHarderAfterEachStrokeInTheAir()
+        {
+            float Crash(string keys) { var b = Arena(0, "wings", "wings"); Chain(b, keys); return b.Hero.Damage; } float one = Crash("JR"), two = Crash("JYR"), three = Crash("JYYR"); Assert.Greater(two, one * 1.2f); Assert.Greater(three, two * 1.1f);
+        }
 
         [Test] public void PerfectDodgeOnlyEarlyInTheDodge()
         {
@@ -118,14 +145,14 @@ namespace BloomGame.Tests
         /// <summary>A bug report is only useful if playing it again gives exactly the same battle.</summary>
         [Test] public void AReportReplaysExactly()
         {
-            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var d = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")); var world = WorldDef.Parse(Load("World.json"));
+            string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var plain = GameData.Parse(Load("Combat.json"), Load("Enemies.csv"), Load("Bosses.json"), Load("Wheel.json")); var d = plain.With(new[] { "wings", "wings", "B.cloud", "R.sun", "Y.hold", "B.dash", "breath", "G.garden", "O.splash" }); var world = WorldDef.Parse(Load("World.json"));
             foreach (var (chapter, cleared) in new[] { (0, new string[0]), (0, new[] { "banner0", "banner1" }), (1, new[] { "well0" }), (1, new[] { "well0", "well1" }), (2, new[] { "tree0", "tree1" }) })
             {
                 var place = new Plan(world.chapters[chapter], 9, d);
-                var b = new Battle(d, 9); var c = new Chapter(place); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && !site.Find) b.Hero.Pos = site.Pos + Vector3.back * 6; b.Hero.Take("evo.mist.a");
-                for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, Y = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, White = p > 20, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); if (k == 900) { b.Hero.Take("wide"); rec.Cut(); } b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
-                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs, there) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), d, world); Assert.AreEqual(chapter, there.Def.Index); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
-                byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(d, x == b ? place : there).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), place.Def.id + ", " + cleared.Length + " places cleared");
+                var b = new Battle(d, 9); var c = new Chapter(place); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && !site.Find) b.Hero.Pos = site.Pos + Vector3.back * 6; 
+                for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, Y = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, HoldY = k % 200 < 60, White = p > 20, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
+                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs, there) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), plain, world); Assert.AreEqual(chapter, there.Def.Index); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
+                byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(x.Data, x == b ? place : there).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), place.Def.id + ", " + cleared.Length + " places cleared");
             }
         }
 
