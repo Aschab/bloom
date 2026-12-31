@@ -9,7 +9,15 @@ The artist can imagine every consequence before she makes a mark. To recover sur
 - Epilogue. The Goddess copies the player's three most used techniques by saved counts, stable ID ties. Begin with immaculate geometric versions. Under half HP replay the player's own imperfect marks behind her. At one HP both lower their brushes. Present story.first over the archived work, then story.reveal and story.end. A loss returns to workshop with immediate retry. Credits roll through prior works with skip. A blank starter remains available forever. Keep all progress.
  
 ## Order
-The Valley's three guardians are the long tutorial (`Valley.md`). The worlds below are where the real challenge starts: each guardian asks for all twelve colours, the counter, the jump and the surf together, and each world brings two or three minions of its own beside the ink blots.
+The journey is one long scroll (`Presentation.md`, stops in `World.json`).
+1. **The First Stroke**, the prologue.
+2. **Valley of a Thousand Moons:** General, Serpent, Wolf. The long tutorial: primary colours, mixtures, combos (`Valley.md`).
+3. **The forks.** From here the player chooses the way. Every chapter has three guardians, drawn at random from a large selection, so that no two journeys meet the same ones.
+4. **The last chapter:** guardians already beaten come back, two at a time.
+
+Only 1 and 2 are built. The rest is the direction (`Notes/2026-12-31.md`), to be worked out later. For it, guardians must not depend on their map, and two must be able to share an arena.
+
+The worlds below are where the real challenge starts: each guardian asks for all twelve colours, the counter, the jump and the surf together, and each world brings two or three minions of its own beside the ink blots.
 
 ## Expansion atlas
 | Landscape and influence | Two subjects and player control | Guardian and challenge | Composition |

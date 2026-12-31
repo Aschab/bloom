@@ -21,11 +21,12 @@ namespace BloomGame
         public CrowdModel[] crowd;
         public NamedMesh[] props;
         public PaperForm[] tabi;
-        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, backdrop, light;
-        public Texture2D uiBlob, uiBar, uiRing;
+        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, backdrop, light, uiInk;
+        public Texture2D[] ui;
         public SoundGroup[] sounds; public AudioClip[] stems;
         public PaintImage[] paintings;
 
+        public Texture2D Piece(string n) => Array.Find(ui, t => t.name == n);
         public Mesh Prop(string n) => Array.Find(props, p => p.name == n).mesh;
         /// <summary>Paintings use a handful of well over a hundred pictures, so each is loaded when needed. PaintingView lets them go.</summary>
         public Texture2D Image(string n) => Resources.Load<Texture2D>("Painting/" + n);

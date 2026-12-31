@@ -10,20 +10,21 @@ Resolve saved locale → supported system locale → en. A missing entry falls b
 ## Flow and focus
 | Surface | Presentation and first focus | Exit |
 |---|---|---|
-| Title | Continue if there is a saved run. Begin a scroll, The colour wheel, Free painting, Gallery, Settings, Quit | Nothing |
+| Title | Continue if there is a saved run. The journey, The colour wheel, Free painting, Gallery, Settings, Quit | Nothing |
+| The journey | One long painted scroll with every chapter. What was played is painted, guardians in the colour of their last stroke; the rest is bare paper. Opens after the prologue and after a finished run, and paints the new part first | Title |
 | Tabi's cards | One short line and the button, at the moment it is needed (`Tabi.md`). Lessons stop the world until the button is pressed, never during a boss fight | Pause menu, "I know this already" |
-| Prologue | No interface but a few words, and a button when nothing happens for a while. First black, then the forest. Ends as the title | Pause menu, skip |
+| Prologue | No interface but a few words, and a button when nothing happens for a while. First black, then the forest. Ends with the first painting and the journey | Pause menu, skip |
 | Colour wheel | Twelve colours, white, black and Sumi. On the right what can be bought, in groups: moves, its strokes, its ink. In the middle a clip of the chosen one with its buttons (`Run.md`) | Back to results or title |
 | Workshop | Brush rack, gallery, sketchbook, seal, scroll. List equivalent to walking | Back to title |
-| Field | Top left HP, portrait, white diamonds. Map top right. Bottom left three wells with glyphs, triangle R, leaf G, wave B. Ink slash, Inspiration flower, current pair preview. | Menu pauses, View opens map |
-| Lake | Boss bar at top, phase ticks, readable danger arcs. Hide optional pins | Final stroke then reveal |
+| Field | Top left a plum blossom that turns gold when the Goddess is ready, life as a brushstroke, white charges as diamonds, buffs as pots of ink. Top right the combo. Bottom left three pots of ink with their buttons and the strokes of the current phrase. Ink only when it changes | Menu pauses, View opens map |
+| Guardian | Name, life as a brushstroke, a gold line for its poise, what fits as pots of ink | The last stroke: three scrolls, one for each attack button (`Guardians.md`) |
 | Results | Full artwork first. Watch, save PNG, export video, continue | Back to gallery or return to route |
 | Gallery | Chronological thumbnails, filter unfinished, pan and zoom scroll, replay, cancel export | Restore focus to selected work |
 | Settings | Controls, language, mix, assists, motion, contrast and text | Apply, cancel and reset with confirmation |
  
 South confirms and East cancels in UI, D-pad navigates. Keep a focus stack for nested modals, block gameplay on UI frames. On disconnect auto-pause and show reconnect or keyboard. Provide remapping, invert Y, hold alternative, vibration scale, camera shake zero, high contrast, no flashes, reduced particles and optional fixed framing. Friendly text cannot obscure enemy tells. 
    
-Dialogue priority story > tutorial > chatter. Pin lines to a safe margin with speaker name and symbol, two lines at normal scale, wrap to pages by measured width. Ambient duration max(3 s, graphemes/14 + 1 s), postpone during hard tells. No mandatory input during battle. Critical text pauses in safe scenes and awaits confirmation by default. Allow instant whole lines, history, adjustable auto advance. Cancel cosmetic chatter at transitions, queue important entries. Never time a critical choice against reading speed. Final Stroke has a pause-to-choose assist.
+Dialogue priority story > tutorial > chatter. Pin lines to a safe margin with speaker name and symbol, two lines at normal scale, wrap to pages by measured width. Ambient duration max(3 s, graphemes/14 + 1 s), postpone during hard tells. No mandatory input during battle. Critical text pauses in safe scenes and awaits confirmation by default. Allow instant whole lines, history, adjustable auto advance. Cancel cosmetic chatter at transitions, queue important entries. Never time a critical choice against reading speed. The last stroke waits for the player for as long as it takes.
  
 ## Nonverbal score
 Original instrumental layers only. Workshop dry brush and sparse plucked notes. Valley bed is bamboo wind and water, add low drums at first well, string tremolo as river rises and wide resonant percussion at eclipse. Crossfade layers at phrase boundaries without scheduling combat to music. R wood impact, G reed crack, B water sweep, M echo, Y bell, C whirl, K brief silence, W breath of air. Prioritise threats over score, duck music 4 dB for major attacks. Aggregate fodder impacts per 60 ms window. Separate master, music, environment, combat, narrative cue and UI buses. Provide optional visual sound-direction markers. No vocal stems or music in default share exports.
@@ -35,6 +36,18 @@ Every song is the user's, delivered as stems: plucked strings, strings, winds, b
 - **The prologue** plays *Awakening of the Goddess* a tenth slower (the song `dawn`, same pitch) and without its voice, because the brief asks for no singing there. Each pigment brings its own instruments; all three together play the full theme. The voice comes back at the lake.
 - **The title and the wheel** play *Origami Fox's Journey*.
 - `Share/Tools/mix.sh` prepares new stems; `mix.sh dawn` makes the slower ones of the prologue from `goddess`, and its last number is the speed. After changing it, `first` and `bar` of `dawn` in `Music.json` are those of `goddess` divided by that speed. A new song is its files in `Share/Audio/Music` and an entry in `Music.json`.
+
+## The look
+After the user's mockup `Share/Art/BetterUx.png`: everything is made of the same few things. Paper scrolls between wooden rollers with gold ends, black brushstrokes that paint themselves in, red for what is selected, plum blossoms, gold only for what is special.
+
+| Font | For |
+|---|---|
+| Moonfold | names of places and guardians, titles, menu rows |
+| Inkstorm | the combo and what is shouted in battle |
+| Reed | short labels: buttons, HITS |
+| Alegreya Sans | everything longer than a few words, and every language the three above cannot write |
+
+The pieces are drawn by `ArtSource/textures.py` and moved by `Shaders/UiInk.shader`. `Ui.cs` has the parts to build a screen from: `Inked` (a stroke that paints itself), `Hanging` (a scroll), `Pot` (ink in a black rim); `KeyRow.cs` shows buttons and the line of hints at the foot of a screen.
 
 ## In the game now
 - No arrows or distances to a goal. The aim is one line, what to look for a smaller one below it, shown for nine seconds when it changes.

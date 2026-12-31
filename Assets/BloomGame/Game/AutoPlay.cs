@@ -8,7 +8,7 @@ namespace BloomGame
     /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n] [-bloompaint n]. With -bloomreport folder it replays a bug report, with -bloomreport file.json it paints that battle again.</summary>
     public sealed class AutoPlay
     {
-        readonly Game game; readonly string dir, script, mode, cleared, row, report; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army, at0; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
+        readonly Game game; readonly string dir, script, mode, cleared, row, report, way; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army, at0; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
 
         public static AutoPlay FromCommandLine(Game g)
         {
@@ -18,15 +18,15 @@ namespace BloomGame
         AutoPlay(Game g, string[] a, string d)
         {
             string Arg(string n, string def) { int i = Array.IndexOf(a, n); return i < 0 ? def : a[i + 1]; }
-            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); row = Arg("-bloomrow", ""); Store.Profile.owned.AddRange(Arg("-bloomwheel", "").Split(',', StringSplitOptions.RemoveEmptyEntries)); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
-            int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0;
+            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); row = Arg("-bloomrow", ""); way = Arg("-bloomlast", ""); Store.Profile.owned.AddRange(Arg("-bloomwheel", "").Split(',', StringSplitOptions.RemoveEmptyEntries)); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
+            int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0; if (every < 5000) Time.captureDeltaTime = 1 / 60f;      // filmed frames come faster than real time, and particles must not notice
         }
 
         public bool Turns => act != null;
         /// <summary>Plays without Tabi's lessons.</summary>
         public bool Alone => mode != "lessons";
 
-        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomrow), title, lessons, chapter, wheel (with a colour and a line as -bloomcleared 4,2), or boss with its name as -bloomcleared (a + after it for its second phase). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared. -bloomwheel names what the wheel has already sold.</summary>
+        /// <summary>Opens what the capture asked for: free (default), clip (a row of clips.csv as -bloomrow), title, lessons, chapter, journey (with guardians remembered as -bloomcleared general:R:wind), menu (settings, pause or lost, as -bloomcleared), last (a guardian that kneels at once, with -bloomlast rain,T to see that way in that colour), wheel (with a colour and a line as -bloomcleared 4,2), or boss with its name as -bloomcleared (a + after it for its second phase). -bloomchapter 0, 1 or 2 picks the map, and a chapter can start after some of its places are cleared. -bloomwheel names what the wheel has already sold.</summary>
         public void Start()
         {
             switch (mode)
@@ -38,6 +38,9 @@ namespace BloomGame
                 case "lessons": var fresh = new RunSave { seed = seed, chapter = at0 }; fresh.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); if (fresh.cleared.Count > 0) Store.Profile.known.AddRange(Game.Taught); game.Chapter_(fresh); break;
                 case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 3; if (pr.owned.Count == 0) { pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "R.sun", "R.tremor", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b", "life", "wings" }); pr.off.AddRange(new[] { "B.a", "R.sun" }); } var spot = (cleared == "" ? "4,-1" : cleared).Split(','); game.ShowTitle(); game.Wheel(null, int.Parse(spot[0]), int.Parse(spot[1])); break;
                 case "boss": string who = cleared.TrimEnd('+'); game.Arena(who, cleared.Length - who.Length, seed); break;
+                case "last": game.Arena(cleared, 0, seed); break;
+                case "journey": var mine = Store.Profile; mine.intro = 9; if (cleared != "") { mine.chapters = 1; foreach (var m in cleared.Split(',')) { var w = m.Split(':'); mine.Remember(w[0], Pigments.Parse(w[1]), w[2]); } } game.ShowTitle(); game.Journey(true); break;
+                case "menu": if (cleared == "settings") game.ShowTitle(); else game.Chapter_(new RunSave { seed = seed }); game.Menu(cleared); break;
                 case "prologue": var from = cleared.Split(','); if (cleared == "") game.Dream(true); else game.Dream(true, 1, int.Parse(from[0]), int.Parse(from[1])); break;
                 case "tabi": game.Free(); game.Battle.Population = 0; break;
                 case "chapter": var r = new RunSave { seed = seed, chapter = at0 }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
@@ -49,7 +52,7 @@ namespace BloomGame
         public InputFrame Next(Battle b, float yaw)
         {
             if (act != null) return act.Next(b, yaw); if (game.Story is { } s) return player.Dream(s, b, yaw, script == "" ? "BYR" : script); if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
-            tick++; if (game.Replay is { } r) return at < r.Length ? r[at++] : default; if (game.Teacher != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Learn(game.Teacher, b, yaw, game.Chapter); } if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (script.Length == 0) return player.Next(b, yaw);
+            if (mode == "last") return Kneel(b, yaw); tick++; if (game.Replay is { } r) return at < r.Length ? r[at++] : default; if (game.Teacher != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Learn(game.Teacher, b, yaw, game.Chapter); } if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (script.Length == 0) return player.Next(b, yaw);
             if (mode == "boss") b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; var near = Vector3.zero; float best = 1e9f; for (int k = 0; k < b.Count; k++) { var d = b.Agents[k].Pos - h.Pos; d.y = 0; if (Battle.Hittable(b.Agents[k]) && d.sqrMagnitude < best) { best = d.sqrMagnitude; near = d; } }
             if (best > 16) f.Move = near.normalized; if (tick < 100) return f;
             if (idle > 0) { idle--; f.HoldDodge = holding; if (holding) f.Move = Hero.Dir(h.Yaw + 28); return f; }
@@ -59,6 +62,13 @@ namespace BloomGame
             idle = 14; return f;
         }
         bool holding;
+
+        /// <summary>Beats the guardian at once and presses the button for the wanted last stroke.</summary>
+        InputFrame Kneel(Battle b, float yaw)
+        {
+            tick++; var f = new InputFrame { CameraYaw = yaw }; if (tick == 90) { b.Hero.Pos = b.Boss.Pos - Hero.Dir(20) * (b.Boss.Def.stand * .8f); b.Hero.Yaw = 20; b.Boss.Fall(b); } if (tick == 90 && way != "") { var w = way.Split(','); b.Offers = new[] { new Offer { Colour = Pigments.Parse(w[1]), Way = w[0], Why = "most" }, new Offer { Colour = Pigment.W, Way = w[0] == "snow" ? "dusk" : "snow", Why = "calm" }, new Offer { Colour = Pigments.Parse(w[1]).Opposite(), Way = w[0] == "tide" ? "wind" : "tide", Why = "opposite" } }; }
+            if (tick > 330) { f.R = script is "" or "R"; f.Y = script == "Y"; f.B = script == "B"; } return b.Offers != null ? f : new InputFrame { CameraYaw = yaw };
+        }
 
         /// <summary>Saves several arrangements of the battle just played, the timelapse of the first, and the painting screen.</summary>
         void Paint()

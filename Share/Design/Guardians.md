@@ -14,7 +14,7 @@ Where this section and the rest differ, this section is right. Health, timing, d
 - Moments that ask for a colour are short, announced, and always have another way out.
 - Warnings on the ground: red means dodge, orange with rolling lines can be jumped, blue is a mirrored attack.
 - A counter makes any guardian reel: it drops its move, stands open for a little over a second and loses about a fifth of its poise.
-- Every hit washes the nearest part of the body in the brush's colour. The final stroke waits for one colour, or two quick ones for a mixture, and falls back on the most used colour.
+- Every hit washes the nearest part of the body in the brush's colour. The last stroke is chosen from three (below).
 
 **The General: order.** Three pieces of painted armour, each in another primary colour, and a chest under them.
 - A piece breaks to its own colour. Without the helmet he calls no more spearmen, without the shoulders he reaches less far, without the gauntlets he is slower. The bare chest takes 25% more.
@@ -40,7 +40,7 @@ Not built yet: lily pads in the eclipse phase, and the guardians of the later wo
 Jade antlers, flowing water mane, moon scale behind the jaw. Patrol a figure eight through (−38,−26), (35,5), (−36,20), (35,−18) at 7 m/s. Engage within 20 m. Ground contact hurts only during signalled attacks. Only head and three marked coils take damage. Deduplicate across volumes. On reaching patrol boundary redirect through player. Sample head at 4 Hz for last 12 s.
 - First half. Ribbon rush locks a 24 × 4 m lane, then head rests at endpoint. Tail sweeps a 120° fan of radius 9. Dodge through the tip or jump. Head remains hittable from ground.
 - Half HP. Shed first scale and queue evolution. Reflect the rush lane after 0.7 s with a separate visible dashed outline. Coil constricts a 10 m ring towards centre. Use blue to cross, jump or evade. Broken poise exposes head for 3 s at ×1.35 damage. No immunity required.
-- At zero, open Final Stroke. Convert route into river. Release second evolution. If path includes bridge, add reflected lanterns. Use fallback curve for extremely short paths.
+- At zero, offer the last stroke. Convert route into river. Release second evolution. If path includes bridge, add reflected lanterns. Use fallback curve for extremely short paths.
  
 ## Moon Devourer
 ![Blue vs claw](../Art/GirlBlue.png)
@@ -49,8 +49,20 @@ Giant white wolf with eclipse in chest. It has watched from the ridges since arr
 2. **Eclipse, 65–30%.** Ink floods sky. The wolf swallows the moon. Three dim lily pads at 12 m intervals light on any hit, restoring colour. Every lit pad adds 1 s next stagger duration, never necessary for progress. Alternate paw and crossing lanes, then expose chest reflection at lake centre. Lanes 5 m wide, second crosses 1 s later. Safe quadrants remain. 
 3. **Reflection, below 30%.** Reflected claw follows real one 0.85 s later on mirrored X with separate warning. Perfect evade of either exposes heart for 3 s. Every pair ends with a 4 s grounded opening regardless. Consume no further adds. Keep hazard contrast independent of colour grade.
  
-## Final Stroke
-At lethal damage freeze hostile AI and give 4 s real play time, suspend in menus. Show a preview ring with last direct pigment. First primary previews its pure colour, second within 0.8 s commits the mixture or same primary. Single settles on timeout of pair. Explicit white or black can spend earned resources immediately. Perfect evades during final phase bank an extra cosmetic black finish choice until encounter end (RB). No input picks highest accumulated direct damage pigment, tie latest then R. Never let a passive steal intent. Use last grounded contact X for the Wolf. Track pigment histogram throughout. Save subject once then play reveal. If player and boss would die on same tick resolve player strikes first, cancel incoming on final stroke.
+## The last stroke
+A guardian at zero health kneels and the world waits. Three small scrolls unroll, one for each attack button, each with a painted preview: how will you remember it? There is no time limit, and whatever button was being hammered is ignored for 1.3 s. Rules in `Core/Finale.cs`, data in `finales` of `Bosses.json`.
+
+| Button | Colour | Why |
+|---|---|---|
+| Red | the one used most in this fight | |
+| Blue | the one across the wheel from it | |
+| Yellow | the third, always for a reason that is written under it | never hit: white. Very close: violet. Many counters: black. The second most used, the guardian's own, the colour of the hour, or one never used |
+
+**How it plays** is drawn separately from eight stagings: Wind, Dusk, Rain, Tide, Snowfall, Blossoms, Thunder, Lanterns. Each has its own pose, camera, weather, sky and strokes, and each likes a kind of fight: counters call the rain, surfing the wind. Ways, colours and reasons that were offered in the last fights come back less. The deer only gets the gentle ones.
+
+The guardian fills with the chosen colour and falls apart into it. The choice stays in the profile: it colours that guardian on the chapter scroll, and it is the strongest mark in the painting of the run.
+
+A new staging is one entry in `finales` (shots, strokes, weather, sun), one picture in `scenes` and one pose in `moves.py`.
 
 ## Wolf damage contract
-Outside transitions and Final Stroke the Wolf always has a grounded target. Use nearest planted paw in Hunt, chest reflection in Eclipse, foreground mirror paw in Reflection. Use a 3 m radius, project within 9 m of player on move start, freeze through recovery and show a small ink rim. Damage ×0.75 while attacking, ×1 during recovery, ×1.35 during explicit heart windows or a 3 s poise break. Highest multiplier wins. One attack may damage the Wolf once across all hit volumes. During the heart move the 4 s recovery is an explicit opening. Eclipse pads extend only the next break then fade. Last grounded X is sampled on lethal resolution even for airborne or delayed finishes. Lock that position before the choice window. Review duration after first timed run.
+Outside transitions and the last stroke the Wolf always has a grounded target. Use nearest planted paw in Hunt, chest reflection in Eclipse, foreground mirror paw in Reflection. Use a 3 m radius, project within 9 m of player on move start, freeze through recovery and show a small ink rim. Damage ×0.75 while attacking, ×1 during recovery, ×1.35 during explicit heart windows or a 3 s poise break. Highest multiplier wins. One attack may damage the Wolf once across all hit volumes. During the heart move the 4 s recovery is an explicit opening. Eclipse pads extend only the next break then fade. Last grounded X is sampled on lethal resolution even for airborne or delayed finishes. Lock that position before the choice window. Review duration after first timed run.

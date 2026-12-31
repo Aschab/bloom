@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: f6cc9f7d575504023b50bd550838aaea
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Bloom Moonfold
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: cf9016e549eb044da997d58756ed2c84, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

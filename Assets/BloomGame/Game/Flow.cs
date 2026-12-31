@@ -14,13 +14,13 @@ namespace BloomGame
 
         static Row Do(string key, Action go) => new() { Label = () => Loc.Get(key), Go = go };
         static Row Toggle(string key, Func<bool> get, Action<bool> set) => new() { Label = () => Loc.Get(key), Value = () => Loc.Get(get() ? "common.on" : "common.off"), Adjust = _ => { set(!get()); Store.SaveSettings(); } };
-        static Row Slide(string key, Func<float> get, Action<float> set, float max = 1) => new() { Label = () => Loc.Get(key), Value = () => $"{get() * 100:0}%", Adjust = d => { set(Mathf.Clamp(Mathf.Round((get() + d * .1f) * 10) / 10, 0, max)); Store.SaveSettings(); } };
+        static Row Slide(string key, Func<float> get, Action<float> set, float max = 1) => new() { Label = () => Loc.Get(key), Value = () => $"{get() * 100:0}%", Level = () => get() / max, Adjust = d => { set(Mathf.Clamp(Mathf.Round((get() + d * .1f) * 10) / 10, 0, max)); Store.SaveSettings(); } };
 
         Plan Place(int at, uint s) => plan is { } p && p.Def.Index == at && p.Seed == s ? p : new Plan(world[at], s, rules);
 
         void Fresh(Mode m, uint s, Plan at = null)
         {
-            Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); at ??= Place(0, 7); if (use != data || at != plan) { data = use; plan = at; recorder = new Recorder(data, plan); valley.Build(plan); strokes.Cover(plan.Def); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; plan.Shape(battle); battle.Hero.Pos = new Vector3(plan.Def.startX, 0, plan.Def.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; story = null; voids.Off(); scene.Reset(null); deer.Reset(); ink.Clear(); caption.Clear(); hero.Armed = true; hero.Act(null); hud.Dress(true, 7, true); strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
+            Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); at ??= Place(0, 7); if (use != data || at != plan) { data = use; plan = at; recorder = new Recorder(data, plan); valley.Build(plan); strokes.Cover(plan.Def); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; battle.Past.AddRange(Store.Profile.past); battle.Hour = bot != null ? 12 : DateTime.Now.Hour; last.Clear(); choice.Hide(); journey.Close(); side = 0; plan.Shape(battle); battle.Hero.Pos = new Vector3(plan.Def.startX, 0, plan.Def.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; story = null; voids.Off(); scene.Reset(null); deer.Reset(); ink.Clear(); caption.Clear(); hero.Armed = true; hero.Act(null); hud.Dress(true, 7, true); strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
             focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f); tabi.Reset();
         }
 
@@ -33,7 +33,15 @@ namespace BloomGame
         {
             Fresh(Mode.Title, 5); battle.Hero.Pos = from = new Vector3(2.5f, 0, -67); battle.Peaceful = true; battle.SpawnBlock(new Vector3(0, 0, -26), 180, "Ashigaru 150", 1, true, 15); rig.Cut(battle.Hero.Pos + new Vector3(-2.6f, 1.9f, 3), 4, 5, 8.5f); var saved = Store.Run; var p = new Page { Title = Loc.Get("title.game"), Bare = true };
             if (saved != null) p.Rows.Add(Do("title.continue", () => veil.Through(() => Chapter_(saved))));
-            p.Rows.Add(Do("title.new", () => { if (saved != null) Again(); else Begin(); })); p.Rows.Add(Do("wheel.title", () => Wheel(null))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("title.prologue", () => { veil.Tone(Color.black); veil.Through(() => Dream(Store.Profile.intro >= Done)); })); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
+            p.Rows.Add(Do("title.journey", () => Journey(false))); p.Rows.Add(Do("wheel.title", () => Wheel(null))); p.Rows.Add(Do("title.free", () => veil.Through(Free))); p.Rows.Add(Do("work.gallery", () => Gallery())); p.Rows.Add(Do("title.settings", Options)); p.Rows.Add(Do("title.quit", Application.Quit)); screens.Push(p);
+        }
+
+        /// <summary>The scroll with all chapters. Fresh: the last of them was finished just now.</summary>
+        public void Journey(bool fresh) => journey.Show(Store.Profile, Store.Profile.intro < Done ? 0 : Store.Profile.chapters > 0 ? 2 : 1, Store.Run != null, fresh, Travel);
+        void Onto(bool fresh) => veil.Through(() => { Title(); Journey(fresh); });
+        void Travel(string id, bool anew)
+        {
+            if (id == "prologue") { veil.Tone(Color.black); veil.Through(() => Dream(Store.Profile.intro >= Done)); } else if (Store.Run is not { } r) Begin(); else if (anew) { journey.Close(); Again(); } else veil.Through(() => Chapter_(r));
         }
 
         void Again() => screens.Push(new Page { Title = Loc.Get("new.title"), Text = Loc.Get("new.text"), Back = screens.Pop, Rows = { Do("new.no", screens.Pop), Do("new.yes", Begin) } });
@@ -128,11 +136,11 @@ namespace BloomGame
         void Follow(float dt)
         {
             if (chapter == null) return; run.seconds += dt; run.best = Mathf.Max(run.best, battle.Combo);
-            if (endT <= 0 || (endT -= dt) > 0) return; if (chapter.Finished && !Last) { Onward(); return; } painting.Again = false; log.Stats[chapter.Finished ? "won" : "lost"] = 1; if (chapter.Finished) { var final = run; Store.Profile.chapters++; Show(() => Wheel(() => Finished(final))); painting.Hang(); Store.DropRun(); } else Show(Lost);
+            if (endT <= 0 || (endT -= dt) > 0) return; if (chapter.Finished && !Last) { Onward(); return; } painting.Again = false; log.Stats[chapter.Finished ? "won" : "lost"] = 1; if (chapter.Finished) { bool first = Store.Profile.chapters++ == 0; Store.SaveProfile(); Show(() => Wheel(() => Finished(first))); painting.Hang(); Store.DropRun(); } else Show(Lost);
         }
 
         void Lost() => screens.Push(new Page { Title = Loc.Get("lost.title"), Text = Stats(), Rows = { Do("lost.retry", () => veil.Through(() => { if (Store.Run is { } r) Chapter_(r); else Chapter_(new RunSave { seed = NextSeed() }); })), Do("wheel.title", () => Wheel(null)), Do("lost.new", Begin), Do("common.title", () => veil.Through(Title)) } });
-        void Finished(RunSave r) => screens.Push(new Page { Title = Loc.Get("done.title"), Text = Stats(), Rows = { Do("done.again", Begin), Do("wheel.title", () => Wheel(null)), Do("common.title", () => veil.Through(Title)) } });
+        void Finished(bool first) => screens.Push(new Page { Title = Loc.Get("done.title"), Text = Stats(), Rows = { Do("done.on", () => Onto(first)), Do("wheel.title", () => Wheel(null)), Do("common.title", () => veil.Through(Title)) } });
         string Stats() => $"{Loc.Get("done.time")}  <b>{(int)run.seconds / 60}:{(int)run.seconds % 60:00}</b>\n{Loc.Get("done.ko")}  <b>{battle.Kills}</b>\n{Loc.Get("done.best")}  <b>{run.best}</b>\n{Loc.Get("done.ink")}  <b>{run.ink:0}</b>";
 
         // ------------------------------------------------------------ painting
@@ -157,6 +165,7 @@ namespace BloomGame
         public void Aim(Vector3 at, float yaw, float tilt, bool shown) { from = wake = at; rig.Cut(at + Vector3.up * 1.25f, yaw, 18, 7.5f, tilt); hud.Show(shown); }
 
         public void ShowTitle() => Title();
+        public void Menu(string which) { if (which == "settings") Options(); else if (which == "lost") Lost(); else Pause(); }
         public bool Over => bot != null && chapter is { Finished: true } && painting.Open; public int At => plan.Def.Index;
     }
 }

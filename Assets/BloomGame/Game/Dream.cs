@@ -91,7 +91,7 @@ namespace BloomGame
         }
 
         /// <summary>The player has seen enough of the prologue, or knows it already.</summary>
-        void Leave() { var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); Store.SaveProfile(); veil.Through(Title); }
+        void Leave() { var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); Store.SaveProfile(); Onto(true); }
 
         int Lit() { int n = 0; foreach (int l in story.Light) if (l > 0) n++; return Mathf.Clamp(n, 1, 3); }
         void Remember() { if (again) return; var p = Store.Profile; p.intro = Mathf.Max(p.intro, 1); p.introGot = story.Got; p.introDid = story.Did; Store.SaveProfile(); }
@@ -99,7 +99,7 @@ namespace BloomGame
         /// <summary>The prologue is over: the first painting, and then the game.</summary>
         void Awake2()
         {
-            ending = true; log.Stats["won"] = log.Stats["prologue"] = 1; var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); foreach (var l in Taught) if (!p.known.Contains(l)) p.known.Add(l); Store.SaveProfile(); painting.Again = false; Show(() => { caption.Clear(); Title(); }); painting.Hang();
+            ending = true; log.Stats["won"] = log.Stats["prologue"] = 1; var p = Store.Profile; p.intro = Done; p.tier = Mathf.Max(p.tier, 2); foreach (var l in Taught) if (!p.known.Contains(l)) p.known.Add(l); Store.SaveProfile(); painting.Again = false; Show(() => { caption.Clear(); Title(); Journey(true); }); painting.Hang();
         }
         const int Done = 9; public static readonly string[] Taught = { "move", "strokes", "surf", "mix", "dodge", "black", "harmony", "white" };      // lessons that need no card after the prologue
 

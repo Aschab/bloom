@@ -10,7 +10,7 @@ namespace BloomGame
     public sealed class PaintingScreen
     {
         const float Seconds = 10, Hurry = 1.2f;      // the timelapse takes this long whatever the length of the fight
-        readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; RenderTexture canvas; readonly RawImage sheet; readonly Image gold, rim; readonly Text keys, label, note; readonly Text[] memory = new Text[2]; const float Read = .13f;      // share of the timelapse a caption stays
+        readonly ArtCatalog art; readonly PaintingKit kit; readonly Sfx sfx; readonly Ui ui = new("Painting", 5); readonly PaintingView view; RenderTexture canvas; readonly RawImage sheet; readonly Image rim; readonly Image[] rods = new Image[2]; readonly Hints keys; readonly Text label, note; readonly Text[] memory = new Text[2]; const float Read = .13f;      // share of the timelapse a caption stays
         Chronicle log; Painting painting; uint seed; bool old; string name = ""; float now, noteT, speed = 1 / Seconds; int heard; readonly float[] front = new float[65]; float unrolled, span, centre; Vector2 size;      // front: where the brush is along the timelapse. unrolled: 0 follows the brush, 1 shows the whole scroll
         public bool Open { get; private set; } public bool Again;      // Again: offers another free fight
         public PaintingView View => view; public bool Done => Open && now >= 1 && unrolled >= 1;
@@ -18,9 +18,9 @@ namespace BloomGame
         public PaintingScreen(ArtCatalog a, Sfx s)
         {
             art = a; sfx = s; kit = PaintingKit.Parse(Resources.Load<TextAsset>("Data/Painting").text); view = new PaintingView(a); var c = new Vector2(.5f, .5f);
-            ui.Img(null, c, Vector2.zero, new Vector2(4000, 4000), new Color(.16f, .13f, .17f)); gold = ui.Img(null, c, new Vector2(0, 22), new Vector2(1084, 620), new Color(.70f, .53f, .26f)); rim = ui.Img(null, c, new Vector2(0, 22), new Vector2(1076, 612), Look.Ink);
-            var raw = new GameObject("Canvas", typeof(RawImage)).GetComponent<RawImage>(); raw.transform.SetParent(ui.Root, false); raw.raycastTarget = false; sheet = raw;
-            keys = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 44), 19, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Normal); label = ui.Txt(new Vector2(.5f, 1), new Vector2(0, -22), 16, TextAnchor.MiddleCenter, Look.Paper, FontStyle.Italic); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 76), 18, TextAnchor.MiddleCenter, new Color(1, .85f, .5f), FontStyle.Bold); for (int k = 0; k < memory.Length; k++) memory[k] = ui.Txt(c, Vector2.zero, 21, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); foreach (var m in memory) foreach (float d in new[] { 1.2f, 2.4f }) { var o = m.gameObject.AddComponent<Outline>(); o.effectColor = Look.Paper; o.effectDistance = new Vector2(d, d); } ui.Show(false);
+            ui.Img("", c, Vector2.zero, new Vector2(4000, 4000), Ui.Night); rim = ui.Img("Sheet", c, new Vector2(0, 22), new Vector2(1076, 612), Color.white);
+            var raw = new GameObject("Canvas", typeof(RawImage)).GetComponent<RawImage>(); raw.transform.SetParent(ui.Root, false); raw.raycastTarget = false; sheet = raw; for (int k = 0; k < 2; k++) { rods[k] = ui.Img("Roller", c, Vector2.zero, new Vector2(700, 56), Color.white); rods[k].rectTransform.localRotation = Quaternion.Euler(0, 0, 90); }
+            keys = new Hints(ui, Look.Paper, 34); label = ui.Txt(new Vector2(.5f, 1), new Vector2(0, -24), 25, TextAnchor.MiddleCenter, Look.Paper, Face.Name); note = ui.Txt(new Vector2(.5f, 0), new Vector2(0, 74), 18, TextAnchor.MiddleCenter, new Color(1, .85f, .5f), Face.Strong); for (int k = 0; k < memory.Length; k++) memory[k] = ui.Txt(c, Vector2.zero, 25, TextAnchor.MiddleCenter, Look.Ink, Face.Name); foreach (var m in memory) foreach (float d in new[] { 1.2f, 2.4f }) { var o = m.gameObject.AddComponent<Outline>(); o.effectColor = Look.Paper; o.effectDistance = new Vector2(d, d); } ui.Show(false);
         }
 
         public void Dispose() { view.Dispose(); if (canvas) canvas.Release(); }
@@ -47,19 +47,19 @@ namespace BloomGame
         void Unroll(float dt)
         {
             float a = painting.aspect, near = Mathf.Min(Look16, a); unrolled = Mathf.MoveTowards(unrolled, now > .955f || speed > 1.5f / Seconds ? 1 : 0, dt * (speed > 1.5f / Seconds ? 2.2f : .8f)); float z = Mathf.SmoothStep(0, 1, unrolled), at = Mathf.Clamp01(now + .02f) * (front.Length - 1); int k = Mathf.Min((int)at, front.Length - 2);
-            span = Mathf.Lerp(near, a, z); centre = Mathf.Clamp(Mathf.Lerp(front[k], front[k + 1], at - k) - .12f, span * .5f, a - span * .5f); float w = Mathf.Lerp(1060, a > Look16 + .1f ? 1236 : 1060, z); size = new Vector2(w, w / span); var c = new Vector2(.5f, .5f); var o = new Vector2(0, 22);
-            sheet.uvRect = new Rect((centre - span * .5f) / a, 0, span / a, 1); Ui.Place(sheet.rectTransform, c, o, size); Ui.Place(rim.rectTransform, c, o, size + Vector2.one * 16); Ui.Place(gold.rectTransform, c, o, size + Vector2.one * 24);
+            span = Mathf.Lerp(near, a, z); centre = Mathf.Clamp(Mathf.Lerp(front[k], front[k + 1], at - k) - .12f, span * .5f, a - span * .5f); float w = Mathf.Lerp(1060, a > Look16 + .1f ? 1196 : 1060, z); size = new Vector2(w, w / span); var c = new Vector2(.5f, .5f); var o = new Vector2(0, 22);
+            sheet.uvRect = new Rect((centre - span * .5f) / a, 0, span / a, 1); Ui.Place(sheet.rectTransform, c, o, size); Ui.Place(rim.rectTransform, c, o, size + Vector2.one * 26); for (int r = 0; r < 2; r++) { rods[r].rectTransform.localScale = Vector3.one * .8f; Ui.Place(rods[r].rectTransform, c, o + new Vector2((r == 0 ? -1 : 1) * (size.x * .5f + 20), 0), new Vector2((size.y + 74) / .8f, 56)); }
         }
         const float Look16 = 1.7778f;
 
-        void Arrange(uint s, float from) { seed = s; Load(Compose(log, s)); now = from; unrolled = from; speed = 1 / Seconds; heard = 0; label.text = $"{name}   {painting.composition}   {Loc.Get("painting.arrangement")} {seed % 1000}   {Loc.Get("painting.covered")} {painting.covered * 100:0}%"; }
+        void Arrange(uint s, float from) { seed = s; Load(Compose(log, s)); now = from; unrolled = from; speed = 1 / Seconds; heard = 0; label.text = name; }
 
         public void Update(Controls input, float dt)
         {
             bool done = now >= 1; if (input.Again.WasPressedThisFrame()) { if (done) { now = unrolled = 0; heard = 0; speed = 1 / Seconds; } else speed = Mathf.Max(speed, (1.02f - now) / Hurry); }
             if (!old && input.Next.WasPressedThisFrame()) Arrange(seed + 1, 1); if (!old && input.Previous.WasPressedThisFrame()) Arrange(seed - 1, 1);
             if (input.Save.WasPressedThisFrame()) Say(Loc.Get("painting.saved") + " " + Save());
-            Advance(dt); noteT -= dt; note.enabled = noteT > 0; keys.text = (input.Gamepad ? "A  " : "Space  ") + Loc.Get(done ? "painting.again" : "painting.skip") + "      " + (old ? "" : "< >  " + Loc.Get("painting.other") + "      ") + input.Label("Save") + "  " + Loc.Get("painting.save") + "      " + input.Label("Back") + "  " + Loc.Get("common.back") + (Again ? "      " + input.Label("Fresh") + "  " + Loc.Get("painting.fresh") : "");
+            Advance(dt); noteT -= dt; note.enabled = noteT > 0; var all = new System.Collections.Generic.List<(string, string)> { ("Again", Loc.Get(done ? "painting.again" : "painting.skip")) }; if (!old) all.Add(("Next", Loc.Get("painting.other"))); all.Add(("Save", Loc.Get("painting.save"))); if (Again) all.Add(("Fresh", Loc.Get("painting.fresh"))); all.Add(("Back", Loc.Get("common.back"))); keys.Show(input, all.ToArray());
         }
 
         /// <summary>Moves the timelapse on and redraws it.</summary>

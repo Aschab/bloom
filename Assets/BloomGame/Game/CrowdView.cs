@@ -34,9 +34,10 @@ namespace BloomGame
         static float Loop(ClipInfo c, float seconds) => c.start + Mathf.Repeat(seconds * 30, c.count - 1);
         static float Once(ClipInfo c, float frame) => c.start + Mathf.Clamp(frame, 0, c.count - 1);
 
+        float step, was;
         public void Draw(Battle b, float time, float ahead)
         {
-            foreach (var k in kinds) k.Count = 0; System.Array.Clear(heat, 0, heat.Length); foreach (var t in b.Threats) if (t.Agent >= 0) heat[t.Agent] = t.Sure ? .35f + .65f * t.Progress : .22f * t.Progress;
+            step = Mathf.Clamp(time - was, 0, .1f); was = time; foreach (var k in kinds) k.Count = 0; System.Array.Clear(heat, 0, heat.Length); foreach (var t in b.Threats) if (t.Agent >= 0) heat[t.Agent] = t.Sure ? .35f + .65f * t.Progress : .22f * t.Progress;
             for (int n = 0; n < b.Count; n++)
             {
                 ref var a = ref b.Agents[n]; if (a.State == AgentState.Dead) continue; var k = kinds[a.Type]; var d = b.Data.Enemies[a.Type]; ref var g = ref k.Data[k.Count++];
@@ -77,8 +78,8 @@ namespace BloomGame
         /// <summary>His armour keeps its paint until it cracks. Without it he is an unfinished drawing: bare paper.</summary>
         void Dress(General o, Kind k)
         {
-            bool over = o.Dying || o.Dead; for (int n = 0; n < 4; n++) left[n] = Mathf.MoveTowards(left[n], over || o.Off(n) ? 0 : 1 - .75f * o.Crack[n], Time.deltaTime * 2); var names = k.Model.boneNames;
-            for (int n = 0; n < names.Length && n < plates.Length; n++) { int p = Piece(names[n]); bool bare = p < 0 ? over : left[p] <= .01f; var c = (p < 0 || bare ? Look.Paper : p == 3 && !o.Bare ? Look.Ink : Look.Of(o.Plate[p])).linear; c.a = p < 0 ? over ? 1 : 0 : bare ? 1 : left[p]; plates[n] = c; }
+            bool over = o.Dying || o.Dead; for (int n = 0; n < 4; n++) left[n] = Mathf.MoveTowards(left[n], over || o.Off(n) ? 0 : 1 - .75f * o.Crack[n], step * 2); var names = k.Model.boneNames; var blank = o.Dead ? Color.Lerp(Look.Paper, Look.Of(o.Tint), Mathf.Clamp01(o.Fallen / 16f)) : Look.Paper;
+            for (int n = 0; n < names.Length && n < plates.Length; n++) { int p = Piece(names[n]); bool bare = p < 0 ? over : left[p] <= .01f; var c = (p < 0 || bare ? blank : p == 3 && !o.Bare ? Look.Ink : Look.Of(o.Plate[p])).linear; c.a = p < 0 ? over ? 1 : 0 : bare ? 1 : left[p]; plates[n] = c; }
             k.Block.SetVectorArray("_Plates", plates); k.Block.SetFloat("_Plated", 1);
         }
 

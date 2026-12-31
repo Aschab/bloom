@@ -5,65 +5,29 @@ using UnityEngine.UI;
 
 namespace BloomGame
 {
-    /// <summary>The buttons of a lesson in a row, drawn as they look on the device in use.</summary>
-    public sealed class KeyRow
-    {
-        const int Max = 4; readonly Image[] key = new Image[Max]; readonly Text[] name = new Text[Max]; readonly Sprite round, flat;
-
-        public KeyRow(Ui ui, ArtCatalog a, Transform parent)
-        {
-            var c = new Vector2(.5f, .5f); for (int k = 0; k < Max; k++) { key[k] = ui.Img(a.uiBlob, c, Vector2.zero, Vector2.one, Look.Ink); name[k] = ui.Txt(c, Vector2.zero, 24, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold); key[k].transform.SetParent(parent, false); name[k].transform.SetParent(parent, false); }
-            round = key[0].sprite; flat = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.one * .5f);
-        }
-
-        public void Hide() { for (int k = 0; k < Max; k++) key[k].enabled = name[k].enabled = false; }
-
-        /// <summary>List: actions with spaces between them, a + behind one that is held. Lit: how strongly each is pressed right now, from 0 to 1.</summary>
-        public void Show(string list, Vector2 at, Controls c, Func<int, float> lit)
-        {
-            var parts = list == "" ? Array.Empty<string>() : list.Split(' '); float total = 0; foreach (var p in parts) total += Wide(p) + 14; float x = at.x - total * .5f;
-            for (int k = 0; k < Max; k++)
-            {
-                bool on = k < parts.Length; key[k].enabled = name[k].enabled = on; if (!on) continue; string a = parts[k].TrimEnd('+'), s = c.Label(a); float w = Wide(parts[k]), press = lit(k); bool ball = c.Gamepad && s.Length == 1; key[k].sprite = ball ? round : flat; var spot = new Vector2(x + w * .5f + 7, at.y);
-                var col = a switch { "Red" => Look.Of(Pigment.R), "Yellow" => Look.Of(Pigment.Y), "Blue" => Look.Of(Pigment.B), _ => Look.Ink }; key[k].color = Color.Lerp(col, new Color(1, .84f, .42f), press * .8f);
-                Ui.Place(key[k].rectTransform, new Vector2(.5f, .5f), spot, new Vector2(ball ? 56 : w, ball ? 56 : 42) * (1 + .16f * press)); Ui.Place(name[k].rectTransform, new Vector2(.5f, .5f), spot, new Vector2(w, 50)); name[k].text = s; name[k].fontSize = Mathf.RoundToInt((ball ? 28 : 21) * (1 + .12f * press)); x += w + 14;
-            }
-            float Wide(string p) { string s = c.Label(p.TrimEnd('+')); return c.Gamepad && s.Length == 1 ? 62 : 34 + s.Length * 12.5f; }
-        }
-    }
-
-    /// <summary>The big card of a lesson: a short clip from the game, what to do, and the buttons, which light up when they are pressed in the clip. The world waits behind it.</summary>
+    /// <summary>The big scroll of a lesson: a short clip from the game, what to do, and the buttons, which light up when they are pressed in the clip. The world waits behind it.</summary>
     public sealed class LessonCard
     {
-        public const float Wait = .9f, Quiet = .3f; const float Wide = 704, High = 396;
-        readonly Image edge, back, frame, goOn; readonly Text title, text, foot; readonly KeyRow keys; readonly Clip clip; readonly RectTransform root; string shown = ""; float open, quiet;
+        public const float Wait = .9f, Quiet = .3f; const float Wide = 712, High = 654, Film = 672;
+        readonly Hanging scroll; readonly Text title, text, foot; readonly Inked line, goOn; readonly Key key; readonly KeyRow keys; readonly Clip clip; string shown = ""; float open, quiet;
         public bool Open => shown != "";
 
-        public LessonCard(Ui ui, ArtCatalog a)
+        public LessonCard(Ui ui)
         {
-            root = new GameObject("Lesson", typeof(RectTransform)).GetComponent<RectTransform>(); root.SetParent(ui.Root, false); var c = new Vector2(.5f, .5f); Ui.Place(root, c, Vector2.zero, Vector2.zero);
-            edge = ui.Img(null, c, Vector2.zero, new Vector2(776, 706), Look.Ink); back = ui.Img(null, c, Vector2.zero, new Vector2(766, 696), Look.Paper); frame = ui.Img(null, c, new Vector2(0, 126), new Vector2(Wide + 8, High + 8), Look.Ink);
-            title = ui.Txt(c, new Vector2(0, -104), 34, TextAnchor.MiddleCenter, Look.Ink, FontStyle.BoldAndItalic); text = ui.Para(c, new Vector2(0, -180), new Vector2(690, 112), 23, TextAnchor.MiddleCenter, Look.Ink);
-            goOn = ui.Img(a.uiBar, c, new Vector2(0, -320), new Vector2(250, 40), Look.Of(Pigment.R)); foot = ui.Txt(c, new Vector2(0, -320), 21, TextAnchor.MiddleCenter, Color.white, FontStyle.Bold);
-            foreach (var t in new Component[] { edge, back, frame, title, text, goOn, foot }) t.transform.SetParent(root, false); clip = new Clip(root); Ui.Place(clip.Picture.rectTransform, c, new Vector2(0, 126), new Vector2(Wide, High)); keys = new KeyRow(ui, a, root); Hide();
+            scroll = new Hanging(ui); var c = new Vector2(.5f, 1); clip = new Clip(scroll.Inside); Ui.Place(clip.Picture.rectTransform, c, new Vector2(0, -26 - Film * .28125f), new Vector2(Film, Film * .5625f));
+            title = ui.Txt(c, new Vector2(0, -432), 36, TextAnchor.MiddleCenter, Ui.Night, Face.Name, false); line = ui.Paint("Line", c, new Vector2(0, -456), new Vector2(300, 9), Ui.Night, 40); text = ui.Para(c, new Vector2(0, -504), new Vector2(640, 90), 22, TextAnchor.MiddleCenter, Look.Ink); keys = new KeyRow(ui, scroll.Inside, c);
+            goOn = ui.Paint("Stroke", c, new Vector2(0, -624), new Vector2(330, 44), Look.Of(Pigment.R), 40); key = new Key(ui); foot = ui.Txt(c, new Vector2(24, -624), 22, TextAnchor.MiddleCenter, Look.Paper, Face.Strong, false); ui.Into(null); Hide();
         }
 
         public void Dispose() => clip.Dispose();
-
-        public void Hide()
-        {
-            shown = ""; foreach (var g in new Graphic[] { edge, back, frame, title, text, goOn, foot }) g.enabled = false; keys.Hide(); clip.Stop();
-        }
+        public void Hide() { shown = ""; scroll.Hide(); clip.Stop(); }
 
         /// <summary>Id: the name of the clip. Returns true when the player has had time to read and then pressed the button to go on. Buttons of the fight that was just interrupted do not count.</summary>
         public bool Show(string id, string head, string body, string list, Controls c, float dt)
         {
-            if (shown != id)
-            {
-                shown = id; open = 0; quiet = 0; foreach (var g in new Graphic[] { edge, back, title, text }) g.enabled = true; title.text = head; text.text = body; clip.Play(id); frame.enabled = clip.Any;
-            }
-            open += dt; float pop = 1 + .05f * Mathf.Pow(1 - Mathf.Clamp01(open * 5), 2); root.localScale = Vector3.one * pop; keys.Show(list, new Vector2(0, -262), c, k => clip.Lit(list.Split(' ')[k].TrimEnd('+')));
-            bool ready = open > Wait; goOn.enabled = foot.enabled = ready; if (ready) { foot.text = c.Label("Confirm") + "   " + Loc.Get("learn.go"); goOn.rectTransform.localScale = Vector3.one * (1 + .03f * Mathf.Sin(open * 5)); }
+            if (shown != id) { shown = id; open = quiet = 0; title.text = head; text.text = body; clip.Play(id); }
+            open += dt; scroll.Show(Vector2.one * .5f, new Vector2(0, -4), new Vector2(Wide, High), Ui.Out(open / .45f), 0, 60); line.Rect.sizeDelta = new Vector2(title.preferredWidth + 90, 9); line.Fill = Ui.Out((open - .3f) / .5f); keys.Show(list, new Vector2(0, -574), 40, c, k => clip.Lit(list.Split(' ')[k].TrimEnd('+')));
+            bool ready = open > Wait; goOn.Shown = foot.enabled = ready; if (ready) { goOn.Fill = Ui.Out((open - Wait) / .3f); foot.text = Loc.Get("learn.go"); string s = c.Label("Confirm"); key.Show(s, c.Gamepad, new Vector2(.5f, 1), new Vector2(-foot.preferredWidth * .5f - 24, -624), 31, .3f + .3f * Mathf.Sin(open * 5)); } else key.Hide();
             bool yes = ready && quiet > Quiet && c.Confirm.WasPressedThisFrame(); quiet = c.Pressed ? 0 : quiet + dt; return yes;
         }
     }

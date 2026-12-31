@@ -72,6 +72,10 @@ Expansion 02 is in the game: 145 pictures in all. More looks of the same subject
 
 > a young deer standing in profile facing left, head turned to the viewer, slender legs, small antlers, painted with a few loose wet brushstrokes in blue, yellow and red ink with orange and violet where they meet, black ink outlines, calm and curious, full body, plain white background
 
+**Wanted: `General` and `General_2`.** He hangs in the painting of a run, on the chapter scroll and on the three scrolls of the last stroke. What is there now is a stand-in made from the 3D model.
+
+> a towering samurai general in ornate layered armour and a horned helmet, holding a very long two-handed sword raised diagonally, long war skirt, painted with a few loose wet brushstrokes in black and grey ink wash with sparse dry-brush texture, proud and calm, full body in profile facing left, plain white background
+
 **Useful next:** a night look for the mountains (`Peaks_Night`), then the subjects of the next world once it is chosen.
 
 **Rules a picture can follow.** Tell me when a picture should appear and I will write it. The scroll knows how long the fight lasted, how fast you were, the hour and month you played, the colours you used, your combo, counters, perfect dodges, falls, time spent surfing and which bosses you beat. For example: `Peaks_Night` after 10 in the evening.

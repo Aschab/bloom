@@ -47,7 +47,7 @@ namespace BloomGame.Core
                     case EventKind.StrikeHit when e.StrikeId == strikeId && strikeMark >= 0:
                         var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.stop >= 65 ? 155 : 96); m.Hits = (byte)Mathf.Min(250, m.Hits + e.Count); if (e.Foe != null) m.Foe = e.Foe; Marks[strikeMark] = m; break;
                     case EventKind.Kill: Count("kills"); Falls.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Pos = Flat(e.Pos), Weight = 12 }); if (b.Data.Enemies[e.Count].Cost > 1) Do(b.Data.Enemies[e.Count].Key, e.Pigment, e.Pos); break;
-                    case EventKind.BossDown: Do(e.Foe, e.Pigment, e.Pos); break;
+                    case EventKind.BossDown: Do(e.Foe, e.Pigment, e.Pos); if (strikeMark >= 0) { var end = Marks[strikeMark]; end.Weight = 250; end.Foe = e.Foe; Marks[strikeMark] = end; } break;
                     case EventKind.Ascend: Do("goddess", Pigment.W, e.Pos); break;
                     case EventKind.PerfectDodge: Do("perfect", h.LastPigment, e.Pos); break;
                     case EventKind.CounterHit: Do("counter", Pigment.K, e.Pos, e.Count); break;

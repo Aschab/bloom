@@ -22,9 +22,12 @@ namespace BloomGame.Core
         public bool Closed => glades.Length > 0;
     }
 
+    /// <summary>A chapter on the scroll that shows the whole journey. X, wide: where on the paper, counted in its height. Built: it can be played. Tint: its colour while no guardian of it is remembered. Next: where its roads lead.</summary>
+    [Serializable] public sealed class StopDef { public string id = "", tint = "K"; public float x, y = .5f, wide = 1; public bool built; public string[] guardians = Array.Empty<string>(), next = Array.Empty<string>(); public SceneArt[] scene = Array.Empty<SceneArt>(); }
+
     [Serializable] public sealed class WorldDef
     {
-        public ChapterDef[] chapters; public ChapterDef prologue;
+        public ChapterDef[] chapters; public ChapterDef prologue; public StopDef[] stops;
         public ChapterDef this[int at] => at < 0 ? prologue : chapters[at];
         public static WorldDef Parse(string json) { var w = JsonUtility.FromJson<WorldDef>(json); for (int k = 0; k < w.chapters.Length; k++) w.chapters[k].Index = k; w.prologue.Index = -1; return w; }
     }

@@ -11,7 +11,7 @@ namespace BloomGame.Core
         public Deer(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; }
 
         public float Paint => Covered || Dying || Dead ? 1 : 1 - Share;
-        public override bool Patient => true;
+        public override bool Gentle => true;
         protected override float Leash => 17;
         protected override bool Ready(Battle b) => ToHero(b).magnitude < 15;
 

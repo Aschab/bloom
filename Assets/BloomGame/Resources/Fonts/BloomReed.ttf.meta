@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: 25a70760e89ea46559e50ab1a5429f4d
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Bloom Reed
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: cf9016e549eb044da997d58756ed2c84, type: 3}
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

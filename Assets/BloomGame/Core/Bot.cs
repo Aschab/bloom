@@ -10,7 +10,7 @@ namespace BloomGame.Core
         public InputFrame Next(Battle b, float yaw, Chapter c = null)
         {
             tick++; var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; Vector3 near = Vector3.zero; float best = 1e9f; bool threat = false;
-            if (b.Boss is { Dying: true }) { if (tick % 40 == 0) f.R = true; if (tick % 40 == 15) f.B = true; return f; }
+            if (b.Offers != null) { if (b.Choosing && b.Tick % 30 == 0) switch (b.Kills % 3) { case 0: f.R = true; break; case 1: f.Y = true; break; default: f.B = true; break; } return f; }
             for (int k = 0; k < b.Count; k++)
             {
                 ref var a = ref b.Agents[k]; if (!Battle.Hittable(a)) continue; var d = a.Pos - h.Pos; d.y = 0; float w = d.sqrMagnitude * (c?.Active is { Def: { kind: "well" } } && a.Group == 0 ? 6 : 1); if (w < best) { best = w; near = d; }

@@ -775,6 +775,94 @@
     30,
     40
    ]
+  },
+  {
+   "name": "LastWind",
+   "start": 3098,
+   "end": 3158,
+   "loop": false,
+   "marks": [
+    14,
+    22,
+    60
+   ]
+  },
+  {
+   "name": "LastDusk",
+   "start": 3163,
+   "end": 3243,
+   "loop": false,
+   "marks": [
+    12,
+    36,
+    80
+   ]
+  },
+  {
+   "name": "LastRain",
+   "start": 3248,
+   "end": 3328,
+   "loop": false,
+   "marks": [
+    12,
+    25,
+    80
+   ]
+  },
+  {
+   "name": "LastThunder",
+   "start": 3333,
+   "end": 3393,
+   "loop": false,
+   "marks": [
+    16,
+    20,
+    60
+   ]
+  },
+  {
+   "name": "LastSpring",
+   "start": 3398,
+   "end": 3488,
+   "loop": false,
+   "marks": [
+    8,
+    34,
+    90
+   ]
+  },
+  {
+   "name": "LastSnow",
+   "start": 3493,
+   "end": 3603,
+   "loop": false,
+   "marks": [
+    18,
+    25,
+    110
+   ]
+  },
+  {
+   "name": "LastLights",
+   "start": 3608,
+   "end": 3718,
+   "loop": false,
+   "marks": [
+    22,
+    50,
+    110
+   ]
+  },
+  {
+   "name": "LastTide",
+   "start": 3723,
+   "end": 3803,
+   "loop": false,
+   "marks": [
+    14,
+    30,
+    80
+   ]
   }
  ]
 }

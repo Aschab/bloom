@@ -32,6 +32,7 @@ namespace BloomGame.Core
                 case "Lotus": Lotus(); break; case "Chrysanthemum": Chrysanthemum(); break; case "Branch": Branch(); break; case "Crane": Crane(); break; case "Reeds": Reeds(); break;
                 case "Crescent": Crescent(); break; case "Butterflies": Butterflies(); break; case "Crows": Crows(); break; case "Lanterns": Lanterns(); break; case "Parasol": Parasol(); break; case "Koi": Koi(); break; case "Mask": Mask(); break; case "Tree": Tree(); break; case "Leaves": Leaves(); break;
                 case "Spill": Spill(); break; case "Planted": Planted(); break; case "Rain": Rain(); break; case "Gold": Gold(); break;
+                case "Sun": Dot(op.pigment, 0, 1, V(0, 0), .5f); break; case "Snow": Snow(); break; case "Bolt": Bolt(); break;
                 default: Debug.LogError("Unknown painting recipe " + o.recipe); break;
             }
             float sum = 0, at = 0; foreach (var s in Out) sum += s.Length + .02f; for (int k = 0; k < Out.Count; k++) { var s = Out[k]; s.T0 = at / sum; at += s.Length + .02f; s.T1 = at / sum; Out[k] = s; }
@@ -338,6 +339,16 @@ namespace BloomGame.Core
         void Rain()
         {
             sx = op.size.x; for (int k = 0; k < 90; k++) { float x = r.Range(-.5f, .5f), y = r.Range(0f, 1f), l = r.Range(.06f, .20f), w = r.Range(.0014f, .0032f); Line(Wet.Line, k % 3 == 0 ? Pigment.K : Pigment.W, 0, .8f, w * .4f, w, w * .3f, V(x, y), V(x - l * .11f, y - l * .5f), V(x - l * .22f, y - l)); }
+        }
+
+        void Snow()
+        {
+            sx = op.size.x; for (int k = 0; k < 90; k++) Dot(Pigment.W, 0, r.Range(.7f, 1f), V(r.Range(-.5f, .5f), r.Range(0f, 1f)), r.Range(.002f, .0085f));
+        }
+
+        void Bolt()
+        {
+            var a = V(r.Range(-.1f, .1f), 1); float side = 1; for (int k = 0; k < 6; k++) { var b = a + V(side * r.Range(.06f, .16f), -r.Range(.12f, .2f)); Line(Wet.Line, Pigment.W, 0, 1, .016f - k * .002f, .012f - k * .0015f, .008f - k * .001f, a, b); if (k is 1 or 3) Line(Wet.Line, Pigment.W, 0, .9f, .007f, .004f, .001f, b, b + V(side * .16f, -.10f), b + V(side * .20f, -.24f)); a = b; side = -side; }
         }
 
         /// <summary>Bands of golden cloud, the way old scrolls close a scene.</summary>

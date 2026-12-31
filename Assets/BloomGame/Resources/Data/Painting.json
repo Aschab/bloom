@@ -59,6 +59,7 @@
     {"id": "Peaks", "slot": "ridge", "max": 5, "detail": 1600, "variants": [{"id": "3", "when": ["hour>=17 hour<22"], "weight": 2}, {"id": "Waterfall", "when": ["b>.2"]}]},
     {"id": "Mist", "slot": "mist", "recipe": "Mist"},
     {"id": "Water", "slot": "water", "recipe": "Water", "follow": "Moon", "flip": false, "tint": "K"},
+    { "id": "General", "from": "general", "scale": 2.1, "body": true, "figure": true, "hole": 0.02, "detail": 1024 },
     {"id": "Serpent", "foe": "serpent", "slot": "beast", "body": true, "hole": 0.014, "hard": true, "detail": 1600, "variants": [{"id": "3", "when": ["surf>=30"], "weight": 2}]},
     {"id": "Wolf", "foe": "wolf", "slot": "beast", "body": true, "hole": 0.03, "mist": 1.15, "hard": true, "detail": 1600, "variants": [{"id": "Howling", "when": ["hour>=21", "hour<5"], "weight": 3}, {"id": "Lying", "when": ["won>0 falls<1 hurt<10"], "weight": 2}]},
     {"id": "Temple", "foe": "general", "slot": "landmark", "when": ["chapter>0", "general>0", "oni>=2"], "body": true, "mist": 1.1, "hard": true, "variants": [{"id": "Snow", "when": ["month>=12", "month<=2"], "weight": 3}, {"id": "Tall", "when": ["minutes>=8"], "weight": 2, "scale": 1.15}]},

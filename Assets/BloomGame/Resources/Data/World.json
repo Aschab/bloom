@@ -278,4 +278,15 @@
    {"id": "Lantern", "n": 14, "low": 1, "high": 1.25, "r": 0.6, "gap": 2.4, "where": "road"}
   ]
  }
-]}
+],
+ "stops": [
+  {"id": "prologue", "x": 0.80, "y": 0.80, "wide": 1.45, "built": true, "tint": "I", "guardians": ["deer"], "next": ["valley"], "scene": [
+   {"art": "@Moon", "x": 0.30, "y": 0.74, "h": 0.17}, {"art": "Peaks2", "x": 0.55, "y": 0.44, "h": 0.22}, {"art": "Tree", "x": 0.20, "y": 0.16, "h": 0.52}, {"art": "Lanterns", "x": 0.74, "y": 0.62, "h": 0.17}, {"art": "Bridge", "x": 0.80, "y": 0.18, "h": 0.17}, {"art": "Deer", "x": 0.55, "y": 0.06, "h": 0.32}, {"art": "Reeds", "x": 0.05, "y": 0.0, "h": 0.26}, {"art": "Lily", "x": 0.88, "y": 0.0, "h": 0.12}]},
+  {"id": "valley", "x": 2.75, "y": 0.80, "wide": 2.45, "built": true, "tint": "R", "guardians": ["general", "serpent", "wolf"], "next": ["north", "south"], "scene": [
+   {"art": "@Sun", "x": 0.70, "y": 0.60, "h": 0.26, "tint": "R"}, {"art": "Peaks", "x": 0.18, "y": 0.44, "h": 0.30}, {"art": "Peaks3", "x": 0.84, "y": 0.46, "h": 0.30}, {"art": "Temple", "x": 0.36, "y": 0.42, "h": 0.24}, {"art": "Torii", "x": 0.03, "y": 0.10, "h": 0.36}, {"art": "General", "x": 0.17, "y": 0.06, "h": 0.46}, {"art": "Serpent", "x": 0.52, "y": 0.10, "h": 0.40}, {"art": "Wolf", "x": 0.84, "y": 0.06, "h": 0.42}, {"art": "Pine", "x": 0.99, "y": 0.04, "h": 0.56, "flip": true}, {"art": "Lotus", "x": 0.66, "y": 0.0, "h": 0.14}, {"art": "Reeds", "x": 0.33, "y": 0.0, "h": 0.20}]},
+  {"id": "north", "x": 4.45, "y": 0.70, "wide": 0.8, "next": ["high"]},
+  {"id": "south", "x": 4.45, "y": 0.27, "wide": 0.8, "next": ["high", "low"]},
+  {"id": "high", "x": 5.35, "y": 0.74, "wide": 0.8, "next": ["last"]},
+  {"id": "low", "x": 5.35, "y": 0.24, "wide": 0.8, "next": ["last"]},
+  {"id": "last", "x": 6.30, "y": 0.50, "wide": 0.8}
+ ]}

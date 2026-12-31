@@ -1,7 +1,7 @@
 # The First Stroke
 ## Playable prologue · Unity implementation brief
 
-**Start** on the first silent black frame with the girl unarmed. **End** when the first painting becomes the title screen. Hand control back to the existing game flow there. Target 7–10 minutes for a first playthrough. Never rush a player who stops to look.
+**Start** on the first silent black frame with the girl unarmed. **End** when the first painting gives way to the journey, the scroll with all chapters. Hand control back to the existing game flow there. Target 7–10 minutes for a first playthrough. Never rush a player who stops to look.
 
 The player creates the path by walking, restores the forest by discovering colour, then helps a creature find its shape again. The first encounter should make the player understand what fighting means in this world.
 
@@ -14,7 +14,7 @@ What was built differs from the brief below in these points. Where they disagree
 - **A pigment is taken in a longer scene, about 13 seconds.** First the picture settles on her and on what holds the colour, with nothing moving, until Tabi has spoken. Then it wakes, climbs into the bristles in three long streams, and the land remembers it. The brush scene also shows both before she reaches out.
 - **Every pigment has a task, and she cannot leave before it is done.** When the colour is hers the trees close behind her, she turns to what waits to be painted, and the camera ends on it. It glows in the colour she holds, a ring opens around it now and then, Tabi waits beside it and the hint counts (`1 / 3`). Blue: strike the water, then hold to ride the stream over it; holding is enough, no press needed. Yellow: strike the three lanterns. Red: hold for a heavy stroke through the three roots. Then the way home opens, and the game saves. The deer comes when all three tasks are done.
 - **Every step on water sounds like water** and leaves its ring exactly when her foot comes down. Before she has the brush she walks and runs with free arms.
-- **It can be played again** from the title ("Play the prologue") and from the pause menu ("Start the prologue again").
+- **It can be played again** from the journey ("The First Stroke") and from the pause menu ("Start the prologue again").
 
 The rules are in `Prologue.cs`, the map is the `prologue` block of `World.json`.
 
@@ -142,7 +142,7 @@ Use the project's normal musou controls, damage reactions and generous combat ca
 | Deer sends an ink wave | Use the existing Black defensive action. | A successful defence absorbs the wave and exposes the flank. A miss gives another opening. |
 | Flank exposed | Paint the deer with broad attacks. | Visible colour spreads over its cracks. Every landed stroke adds coverage. Allow a single favourite colour to finish coverage. |
 | Coverage full | Guide the player through the existing White technique using all three distinct primaries. | Show the current input sequence with live glyphs. Let the deer kneel safely while the player tries. White cracks the shell and exposes the final blank shape. |
-| Final stroke | Accept any primary attack as the player's chosen colour. | Briefly slow time. The chosen pigment defines the deer's dominant markings. Preserve earlier strokes as smaller patterns. |
+| Last stroke | Three scrolls, one for each attack button: the colour used most, its opposite, and a third (`../Guardians.md`). Only the gentle stagings. | The world waits for the choice. The chosen pigment defines the deer's dominant markings. Preserve earlier strokes as smaller patterns. |
 
 Prevent death during this encounter. Clamp health above zero and let Tabi draw danger away on repeated misses. Keep dodge, defence and mixing lessons optional for progression. Normalize the deer's visible health and coverage together so depletion always enters the White lesson. Suppress normal death, drops and despawn. If the White input is still unresolved after two guided attempts, Tabi demonstrates the missing strokes and the next attack completes White. Clear the combo buffer before offering the final free colour choice. Never auto-select that colour.
 
@@ -223,5 +223,5 @@ Keep the camera behind the player through traversal. Use short guided reframes, 
 5. Leave a route after acquisition, reload and return. The pickup, music layer and reservoir must not duplicate. Complete each exercise with the recovery rules enabled.
 6. Verify all six musical orders on headphones. Check the first silent frame, first note, loop alignment, immediate pickup sounds and steadily increasing energy.
 7. Test a new player who misses every defensive cue and a veteran who rapidly depletes health. Both must reach the White lesson and keep control of the final stroke.
-8. Finish once with each primary. Confirm the deer and scroll reflect the chosen colour, the title appears only after hand contact, and the saved painting has no title or HUD.
+8. Finish once with each of the three choices. Confirm the deer and scroll reflect the chosen colour, the title appears only after hand contact, and the saved painting has no title or HUD.
 9. Check remapped controls, long localized strings, reduced motion, pause and resume. Verify that no prologue restrictions survive the title handoff.

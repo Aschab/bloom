@@ -1,6 +1,6 @@
 Shader "BloomGame/Fx"
 {
-    // Drops, petals, enemy warnings, rings and lights. _Kind: 0 drop, 1 petal, 2 warning, 3 light
+    // Drops, petals, enemy warnings, rings and lights. _Kind: 0 drop, 1 petal, 2 warning, 3 light, 4 light on a particle
     Properties { _Kind("Kind", Float) = 0 }
     SubShader
     {
@@ -27,7 +27,7 @@ Shader "BloomGame/Fx"
                 }
                 if (_Kind > 2.5)      // a small light: a hot core in a wide soft halo
                 {
-                    float r = length(i.uv.xy), core = smoothstep(.20, .06, r), halo = exp(-r * r * 5) * saturate(1 - r); return float4(lerp(i.color.rgb, 1, core * .75), saturate(core + halo * .55) * i.color.a);
+                    float r = length(_Kind > 3.5 ? i.uv.xy * 2 - 1 : i.uv.xy), core = smoothstep(.20, .06, r), halo = exp(-r * r * 5) * saturate(1 - r); return float4(lerp(i.color.rgb, 1, core * .75), saturate(core + halo * .55) * i.color.a);
                 }
                 float2 d = i.uv.xy, half_ = i.ex.xy; float p = i.uv.z, kind = i.uv.w, disc = length(d);
                 if (kind > 4.5)      // smoke or mist: puffs that climb, spread and lean with the wind. Fog does not hide it

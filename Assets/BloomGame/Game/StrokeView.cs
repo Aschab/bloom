@@ -111,6 +111,18 @@ namespace BloomGame
             var f = Hero.Dir(yaw); var s = Hero.Dir(yaw + 90); Ribbon(18, (to - from) * 1.4f, u => (c + f * Mathf.Lerp(from, to, u) + Vector3.up * (y + high * Mathf.Sin(u * Mathf.PI)), s * (w * Swell(u))));
         }
 
+        /// <summary>A ring that stands upright, painted from its foot around to its foot.</summary>
+        void Hoop(Vector3 c, float yaw, float r, float w, float y)
+        {
+            var s = Hero.Dir(yaw + 90); Ribbon(48, r * 6.28f, u => { float a = u * 6.1f - Mathf.PI * .5f + .1f; var d = s * Mathf.Cos(a) + Vector3.up * Mathf.Sin(a); return (c + Vector3.up * (y + r) + d * r, d * (w * Swell(u))); });
+        }
+
+        /// <summary>A stroke that comes down from the sky. Jag: how far it breaks to the side on the way.</summary>
+        void Fall(Vector3 c, float yaw, float high, float w, float jag)
+        {
+            var s = Hero.Dir(yaw + 90); float flip = rng.Value < .5f ? 1 : -1, lean = rng.Range(-.9f, .9f); Ribbon(jag > 0 ? 9 : 14, high, u => { int k = Mathf.RoundToInt(u * 9); return (c + Vector3.up * (high * (1 - u) + .05f) + s * (lean * (1 - u) + (jag > 0 && k is not 0 and not 9 ? (k % 2 == 0 ? jag : -jag) * flip : 0)), s * (w * (jag > 0 ? 1.1f - u * .6f : Swell(u)))); });
+        }
+
         /// <summary>Draws one brush shape of a strike, as often as it asks for.</summary>
         void Draw(DrawDef s, Vector3 c, float yaw, float reach, float sweep)
         {
@@ -122,11 +134,13 @@ namespace BloomGame
                 {
                     case "arc": Arc(c, a, to, s.angle, sweep * s.dir, s.w, s.y, y2, s.lift); break;
                     case "spiral": Spiral(c, a, from, to, s.angle * s.dir, s.w, s.y, y2); break;
-                    case "ray": Ray(c, a, Mathf.Max(from, .5f), to * near, s.w, s.bend, s.y); break;
+                    case "ray": Ray(c, a, from < 0 ? from : Mathf.Max(from, .5f), to * near, s.w, s.bend, s.y); break;
                     case "wave": Wave(c, a, to, s.w, s.bend, k * 3.3f, s.y, s.lift * 90); break;
-                    case "bolt": Bolt(c, a, Mathf.Max(from, .4f), to * near, s.w, s.bend, s.y); break;
+                    case "bolt": Bolt(c, a, from < 0 ? from : Mathf.Max(from, .4f), to * near, s.w, s.bend, s.y); break;
                     case "petal": Petal(c, a, from, to * near, s.w * reach, s.bend, s.lift * reach, s.y); break;
                     case "arch": Arch(c, a, from, to, s.w, s.lift * reach, s.y); break;
+                    case "hoop": Hoop(c, yaw, to, s.w * reach, s.y); break;
+                    case "fall": Fall(s.n > 1 ? c + Hero.Dir(rng.Range(0f, 360f)) * (to * Mathf.Sqrt(rng.Value)) : c, yaw, s.y, s.w, s.bend); break;
                 }
             }
         }
@@ -172,11 +186,11 @@ namespace BloomGame
             Close();
         }
 
-        /// <summary>The last stroke against a boss: one huge flower of colour.</summary>
-        public void Finale(Vector3 at, Pigment p, float now)
+        /// <summary>What a last stroke paints when it lands: the shapes of its way, as large as the guardian, one after the other.</summary>
+        public void Last(FinaleDef way, Vector3 at, float yaw, float size, Pigment p, float now)
         {
-            for (int n = 0; n < 3; n++) { Open(p, now + n * .13f, .5f, 1.1f, 1); Spiral(at, n * 120, 2, 15 + n * 3, 300, 1.7f, .3f, 1.6f + n); Spiral(at, n * 120 + 180, 2, 14 + n * 3, 300, 1.2f, .4f, 1.2f + n); Close(); Plant(p, 40, now + n * .13f, .5f); }
-            Blot(at, Look.Of(p), 11, .9f); for (int k = 0; k < 14; k++) Blot(at + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(7f, 17f), Look.Of(p), rng.Range(1f, 3.4f));
+            float t = now; foreach (var d in way.draw) { Open(p, t, .34f, 1.5f, 1); Draw(d, at, yaw, size, 1); Close(); Plant(p, 50, t, .34f); t += .13f; }
+            Blot(at, Look.Of(p), size * 1.5f, .9f); for (int k = 0; k < 16; k++) Blot(at + Hero.Dir(rng.Range(0f, 360f)) * (size * rng.Range(.9f, 2.4f)), Look.Of(p), rng.Range(1f, 3.4f));
         }
 
         /// <summary>The wake behind the brush while surfing.</summary>

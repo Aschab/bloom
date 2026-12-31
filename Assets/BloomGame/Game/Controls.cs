@@ -65,7 +65,7 @@ namespace BloomGame
         static readonly System.Collections.Generic.Dictionary<string, string> names = new()
         {
             ["<Gamepad>/buttonEast"] = "B", ["<Gamepad>/buttonSouth"] = "A", ["<Gamepad>/buttonWest"] = "X", ["<Gamepad>/buttonNorth"] = "Y", ["<Gamepad>/leftShoulder"] = "LB", ["<Gamepad>/rightShoulder"] = "RB", ["<Gamepad>/leftTrigger"] = "LT", ["<Gamepad>/rightTrigger"] = "RT",
-            ["<Gamepad>/leftStick"] = "Left stick", ["<Gamepad>/rightStick"] = "Right stick", ["<Gamepad>/start"] = "Start", ["<Gamepad>/select"] = "View", ["<Mouse>/leftButton"] = "Left click", ["<Mouse>/rightButton"] = "Right click", ["<Mouse>/delta"] = "Mouse", ["<Keyboard>/leftShift"] = "Shift", ["<Keyboard>/escape"] = "Esc"
+            ["<Gamepad>/leftStick"] = "Left stick", ["<Gamepad>/rightStick"] = "Right stick", ["<Gamepad>/start"] = "Start", ["<Gamepad>/select"] = "View", ["<Mouse>/leftButton"] = "LMB", ["<Mouse>/rightButton"] = "RMB", ["<Mouse>/delta"] = "Mouse", ["<Keyboard>/leftShift"] = "Shift", ["<Keyboard>/escape"] = "Esc", ["<Keyboard>/enter"] = "Enter", ["<Keyboard>/space"] = "Space", ["<Keyboard>/rightArrow"] = ">", ["<Keyboard>/leftArrow"] = "<", ["<Gamepad>/dpad/right"] = ">", ["<Gamepad>/dpad/left"] = "<"
         };
 
         /// <summary>The name of the button bound to an action on the device in use, so prompts follow rebinding.</summary>

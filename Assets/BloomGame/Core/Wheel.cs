@@ -32,6 +32,10 @@ namespace BloomGame.Core
     [Serializable] public sealed class Profile
     {
         public float ink; public int tier = 1, chapters, lessons, intro, introGot, introDid; public List<string> owned = new(), off = new(), known = new(), falls = new();
+        public List<string> past = new(), memories = new();      // past: what the latest last strokes offered (Battle.Past). memories: guardian:colour:way, how each guardian was painted the last time
+
+        public bool Remembered(string who, out Pigment colour, out string way) { foreach (var m in memories) if (m.StartsWith(who + ":", StringComparison.Ordinal)) { var w = m.Split(':'); colour = Pigments.Parse(w[1]); way = w[2]; return true; } colour = Pigment.None; way = ""; return false; }
+        public void Remember(string who, Pigment colour, string way) { memories.RemoveAll(m => m.StartsWith(who + ":", StringComparison.Ordinal)); memories.Add($"{who}:{colour}:{way}"); }
 
         public int Rank(string id) => owned.Count(x => x == id);
         public List<string> InUse => owned.Where(x => !off.Contains(x)).ToList();

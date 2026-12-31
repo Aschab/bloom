@@ -177,7 +177,7 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ the deer
         void Fight(Battle b)
         {
-            var d = Deer; d.Pos = InTheOpen(d.Pos); if (d.Dead) { if (d.Fallen > 150) { To(Beat.Hand); Calf = d.Pos; Play("hand", b); } return; } if (d.Dying) { Hint = "final"; return; }
+            var d = Deer; d.Pos = InTheOpen(d.Pos); if (d.Dead) { if (d.Fallen > 150 && b.Curtain == 0) { To(Beat.Hand); Calf = d.Pos; Play("hand", b); } return; } if (d.Dying) { Hint = ""; return; }
             Hint = d.Covered ? b.Hero.White > 0 ? "white" : "three" : T < 420 ? "mix" : d.Move?.id is "rush" && b.Hero.Ink == 0 && T < 3000 ? "dodge" : b.Hero.Ink > 0 ? "black" : "";
         }
 

@@ -7,7 +7,7 @@ namespace BloomGame
     public sealed partial class Game : MonoBehaviour
     {
         const float Dt = 1 / 60f;
-        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; QuestView quests; Tabi tabi; Sfx sfx; Score score; Hud hud; Screens screens; WheelScreen wheel; Veil veil; AutoPlay bot; GameData rules, data; WorldDef world; Plan plan; Chronicle log; PaintingScreen painting; uint seed;
+        ArtCatalog art; Battle battle; Controls controls; CameraRig rig; HeroView hero; CrowdView crowd; FloraView flora; StrokeView strokes; FxView fx; SignView signs; FlockView flock; BossView bossView; Valley valley; QuestView quests; Tabi tabi; Sfx sfx; Score score; Hud hud; Screens screens; WheelScreen wheel; ChapterScroll journey; LastCard choice; LastView last; Veil veil; AutoPlay bot; GameData rules, data; WorldDef world; Plan plan; Chronicle log; PaintingScreen painting; uint seed;
         Chapter chapter; Teacher teacher; float landT, acc, freeze, freezeSpent, slow = 1, slowT, clock, rumble, rumbleT, combat, breath, fps = 60, wakeT, readT; int strikeStop, wounds; Vector3 from, wake; Rng rng = new(3);
         public Battle Battle => battle;
         public Chapter Chapter => chapter;
@@ -22,22 +22,22 @@ namespace BloomGame
         {
             Store.Open(); QualitySettings.vSyncCount = 1; Application.targetFrameRate = -1; art = ArtCatalog.Load(); Look.Apply(); Cam = Camera.main; string Text(string n) => Resources.Load<TextAsset>("Data/" + n).text;
             data = rules = GameData.Parse(Text("Combat"), Text("Enemies"), Text("Bosses"), Text("Wheel")); world = WorldDef.Parse(Text("World")); Store.Profile.Tidy(rules.Nodes); plan = Place(0, 7); seed = (uint)System.DateTime.Now.Ticks | 1;
-            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); score = new Score(art, ScoreDef.Parse(Text("Music"))); hud = new Hud(art); voids = new VoidView(art, Cam); scene = new PrologueView(art); deer = new DeerView(art); caption = new Caption(art); ink = new InkView(art); ink.Landed = p => { if (landT < clock) { landT = clock + .04f; fx.Splash(hero.Tip + Vector3.down * .9f, Vector3.up, p, 2, .3f); } }; screens = new Screens(art, sfx); wheel = new WheelScreen(art, sfx); painting = new PaintingScreen(art, sfx); veil = new Veil(); valley = new Valley(art, flora, Cam); valley.Build(plan); strokes.Cover(plan.Def); quests = new QuestView(art, fx); tabi = new Tabi(art, sfx, fx, signs); Listen();
-            bot = AutoPlay.FromCommandLine(this); if (bot != null) { seed = 20261228; hud.CaptureWith(Cam); screens.CaptureWith(Cam); wheel.CaptureWith(Cam); painting.CaptureWith(Cam); veil.CaptureWith(Cam); caption.CaptureWith(Cam); }
+            controls = new Controls(); rig = new CameraRig(Cam); hero = new HeroView(art); crowd = new CrowdView(art); flora = new FloraView(art); strokes = new StrokeView(art, flora); fx = new FxView(art); signs = new SignView(art); flock = new FlockView(art); bossView = new BossView(art); sfx = new Sfx(art); score = new Score(art, ScoreDef.Parse(Text("Music"))); hud = new Hud(art); voids = new VoidView(art, Cam); scene = new PrologueView(art); deer = new DeerView(art); caption = new Caption(art); ink = new InkView(art); ink.Landed = p => { if (landT < clock) { landT = clock + .04f; fx.Splash(hero.Tip + Vector3.down * .9f, Vector3.up, p, 2, .3f); } }; screens = new Screens(art, sfx); wheel = new WheelScreen(art, sfx); painting = new PaintingScreen(art, sfx); journey = new ChapterScroll(art, sfx, world.stops); choice = new LastCard(art); last = new LastView(art); veil = new Veil(); valley = new Valley(art, flora, Cam); valley.Build(plan); strokes.Cover(plan.Def); quests = new QuestView(art, fx); tabi = new Tabi(art, sfx, fx, signs); Listen();
+            bot = AutoPlay.FromCommandLine(this); if (bot != null) { seed = 20261228; hud.CaptureWith(Cam); screens.CaptureWith(Cam); wheel.CaptureWith(Cam); painting.CaptureWith(Cam); veil.CaptureWith(Cam); caption.CaptureWith(Cam); journey.CaptureWith(Cam); choice.CaptureWith(Cam); }
             if (bot != null) bot.Start(); else if (Store.Profile.intro < Done) Dream(false); else Title();
         }
 
-        void OnDestroy() { Application.logMessageReceived -= Hear; Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); hud.Dispose(); voids.Dispose(); crowd.Dispose(); flora.Dispose(); flock.Dispose(); strokes.Dispose(); painting.Dispose(); wheel.Dispose(); Bank(); }
+        void OnDestroy() { Application.logMessageReceived -= Hear; Controls.Rumble(0, 0); controls.Dispose(); hero.Dispose(); hud.Dispose(); voids.Dispose(); crowd.Dispose(); flora.Dispose(); flock.Dispose(); strokes.Dispose(); painting.Dispose(); wheel.Dispose(); journey.Dispose(); choice.Dispose(); Bank(); }
         void OnApplicationFocus(bool on) { if (on || veil == null) return; Controls.Rumble(0, 0); if (bot == null && Playing) Pause(); }
 
-        bool Playing => mode != Mode.Title && !screens.Open && !wheel.Open && !painting.Open && !veil.Busy && introT <= 0;
+        bool Playing => mode != Mode.Title && !screens.Open && !wheel.Open && !journey.Open && !painting.Open && !veil.Busy && introT <= 0;
 
         void Update()
         {
             float real = bot != null ? Dt : Mathf.Min(Time.unscaledDeltaTime, .05f); fps = Mathf.Lerp(fps, 1 / Mathf.Max(Time.unscaledDeltaTime, .0001f), .05f); veil.Update(real);
             bool busy = !Playing;      // the press that closes a menu must not also swing the brush
-            if (painting.Open) Paint(real); else if (wheel.Open) wheel.Update(controls, real); else if (screens.Open) screens.Update(controls, real); else if (Playing) { if (controls.Pause.WasPressedThisFrame()) Pause(); else if (mode == Mode.Free) { if (controls.Finish.WasPressedThisFrame()) FinishFree(); Tools(); } }
-            bool still = busy || !Playing; if (bot == null) { bool menu = screens.Open || wheel.Open || painting.Open; Cursor.lockState = menu ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = menu && !controls.Gamepad; }
+            if (painting.Open) Paint(real); else if (wheel.Open) wheel.Update(controls, real); else if (journey.Open) journey.Update(controls, real); else if (screens.Open) screens.Update(controls, real); else if (Playing) { if (controls.Pause.WasPressedThisFrame()) Pause(); else if (mode == Mode.Free) { if (controls.Finish.WasPressedThisFrame()) FinishFree(); Tools(); } }
+            bool still = busy || !Playing; if (bot == null) { bool menu = screens.Open || wheel.Open || journey.Open || painting.Open; Cursor.lockState = menu ? CursorLockMode.None : CursorLockMode.Locked; Cursor.visible = menu && !controls.Gamepad; }
             bossView.Roar = introT > 0 ? Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01((2.3f - introT) / 1.9f) * Mathf.PI) * 1.6f) : 0;
             if (controls.Report.WasPressedThisFrame() && mode is Mode.Chapter or Mode.Free && controls.Report.WasPressedThisFrame() && Report("saved by the player", "player") != null) hud.Note(Loc.Get("report.key")); Watch();
             if (introT > 0) { recorder.Cut(); battle.Boss?.Parade(battle); introT -= real; if (introT <= 1.6f && (controls.Confirm.WasPressedThisFrame() || controls.Click.WasPressedThisFrame())) introT = 0; }
@@ -75,22 +75,26 @@ namespace BloomGame
 
         void Draw(float real, float dt, bool still)
         {
-            float u = Mathf.Clamp01(acc / Dt), ahead = (u - 1) * Dt; var pos = Vector3.Lerp(from, battle.Hero.Pos, u); if (still) { pos = battle.Hero.Pos; ahead = 0; } Shader.SetGlobalFloat("_BloomTime", clock); Shader.SetGlobalVector("_BloomHero", battle.Boss is { Dying: true, Dead: false } last ? new Vector4(last.Pos.x, 2.5f, last.Pos.z, 2.6f) : new Vector4(pos.x, pos.y + 1.1f, pos.z, mode != Mode.Title && introT <= 0 ? 1 : 0));
+            float u = Mathf.Clamp01(acc / Dt), ahead = (u - 1) * Dt; var pos = Vector3.Lerp(from, battle.Hero.Pos, u); if (still) { pos = battle.Hero.Pos; ahead = 0; } Shader.SetGlobalFloat("_BloomTime", clock); Shader.SetGlobalVector("_BloomHero", battle.Boss is { Dying: true, Dead: false } fallen ? new Vector4(fallen.Pos.x, 2.5f, fallen.Pos.z, 2.6f) : new Vector4(pos.x, pos.y + 1.1f, pos.z, mode != Mode.Title && introT <= 0 ? 1 : 0));
             focusT -= still ? 0 : real; focus = Mathf.MoveTowards(focus, still ? 0 : focusT > 0 ? 1 : battle.Hero.Ink > 0 ? .34f : 0, real * (focusT > 0 ? 12 : 2.6f)); impact -= real; Shader.SetGlobalVector("_BloomFocus", new Vector4(focus, impact > 0 ? 1 : 0, 0, 0)); rig.Tense = Mathf.SmoothStep(0, 1, (focus - .34f) / .66f); hud.Focus(rig.Tense);
-            DrawDream(pos, real, dt, still); hero.Update(battle.Hero, pos, dt); hero.DrawGhosts(clock); Film(pos, real, still); ink.Draw(hero.Tip, hero.Shaft, Cam, clock); crowd.Draw(battle, clock, ahead); bossView.Draw(battle.Boss, battle.Hero.Pos, clock, dt); valley.Update(chapter, battle.Boss, clock, dt); quests.Draw(chapter, battle.Hero.Pos, clock, dt); flora.Draw(); strokes.Draw(clock); fx.Draw(battle, chapter, Cam, clock, ahead); signs.Draw(battle, Cam, pos, clock, ahead, real); flock.Draw(clock);
+            DrawDream(pos, real, dt, still); hero.Update(battle.Hero, pos, dt); hero.DrawGhosts(clock); Film(pos, real, dt, still); ink.Draw(hero.Tip, hero.Shaft, Cam, clock); crowd.Draw(battle, clock, ahead); bossView.Draw(battle.Boss, battle.Hero.Pos, clock, dt); valley.Update(chapter, battle.Boss, clock, dt); quests.Draw(chapter, battle.Hero.Pos, clock, dt); flora.Draw(); strokes.Draw(clock); fx.Draw(battle, chapter, Cam, clock, ahead); signs.Draw(battle, Cam, pos, clock, ahead, real); flock.Draw(clock);
             if (still) dt = 0; tabi.Update(battle, introT > 0 ? null : chapter, pos, Cam, mode == Mode.Title ? real : dt); hud.WhiteHeld = battle.Hero.White > 0 && bot == null && controls.WhiteHeld; hud.Update(battle, controls, mode == Mode.Free ? $"{fps:0} fps   {battle.Count} / {battle.Population}" : "", still ? 0 : real); hud.Purse(chapter == null ? -1 : Store.Profile.ink + battle.Harvest - banked, real); hud.Prompt(battle, controls, Cam, pos, Playing && story is not { Beat: < Beat.Fight } && teacher is not { Frozen: true }, real);
-            hud.Guide(introT > 0 ? null : chapter, battle, still ? 0 : real); if (tabi.Calls) hud.Line("tabi.lead"); hud.Guardian(introT > 0 ? null : battle.Boss, Cam, clock, dt); if (battle.Boss is { Dying: true, Dead: false } && story == null) hud.Final(battle, controls); else hud.Teach(Playing ? teacher : null, controls, Cam.WorldToViewportPoint(tabi.Position), real);
+            hud.Guide(introT > 0 ? null : chapter, battle, still ? 0 : real); if (tabi.Calls) hud.Line("tabi.lead"); hud.Guardian(introT > 0 ? null : battle.Boss, Cam, clock, dt); bool staged = battle.Offers != null; hud.Quiet = staged; if (staged && battle.Chosen < 0 && !choice.Open) choice.Offer(battle.Offers, battle.Data, battle.Boss.Id, (uint)battle.Tick); choice.Update(controls, battle.Choosing, still ? 0 : real); last.Update(dt, !staged); if (!staged) hud.Teach(Playing ? teacher : null, controls, Cam.WorldToViewportPoint(tabi.Position), real);
             Music(real); rumbleT -= real; if (rumbleT <= 0 && rumble > 0) { rumble = 0; Controls.Rumble(0, 0); }
         }
 
         /// <summary>Chooses who holds the camera: the title, a boss entrance, the last stroke, or the player.</summary>
-        void Film(Vector3 pos, float real, bool still)
+        void Film(Vector3 pos, float real, float dt, bool still)
         {
             if (mode == Mode.Title) { rig.Cinema(pos + new Vector3(-2.6f, 1.9f, 3), 8 + Mathf.Sin(clock * .13f) * 7, 5, 8.5f, 3, real); return; }
+            if (last.On && battle.Offers != null) { if (!still) last.Film(rig, pos, dt); return; }
             if (story != null && Shoot(pos, real)) return;
-            if (battle.Boss is { } b && (introT > 0 || b.Dying && b.Fallen < 110)) { var at = new Vector3(b.Pos.x, b is Wolf ? 3.4f : b is General ? 2.7f : 1.8f, b.Pos.z); float face = Hero.YawOf(at - pos), far = b is Wolf ? 17 : b is Serpent ? 14 : 12; if (b.Dying) { at = Vector3.Lerp(at, pos, .35f); rig.Cinema(at, face + 28, 13, far + 3, 3.2f, real); } else rig.Cinema(at + Hero.Dir(b.Yaw) * (b is Serpent ? 2 : 0), b.Yaw + 152 + (2.6f - introT) * 11, b is Wolf ? 2 : 6, far - (2.6f - introT) * 1.2f, 5, real); return; }
+            // while a last stroke is chosen she stands a tenth into the picture and the guardian a fifth, however far apart they are, and the scrolls hang at the right
+            if (battle.Boss is { } b && (introT > 0 || b.Dying && !b.Dead)) { var at = new Vector3(b.Pos.x, b is Wolf ? 3.4f : b is General ? 2.7f : 1.8f, b.Pos.z); float face = Hero.YawOf(at - pos), far = b is Wolf ? 17 : b is Serpent ? 14 : 12; if (b.Dying) { if (side == 0) side = Mathf.Sign(Open(pos, b.Pos, 24, far)); float d = new Vector2(at.x - pos.x, at.z - pos.z).magnitude, wide = Mathf.Max(far * .85f, d * 1.6f), yaw = face + 36.5f - Mathf.Asin(Mathf.Min(1, .177f * wide / Mathf.Max(d, 1))) * Mathf.Rad2Deg; rig.Cinema(at + Hero.Dir(yaw + 90) * (wide * .52f), yaw, 6, wide, 2.6f, real); } else rig.Cinema(at + Hero.Dir(b.Yaw) * (b is Serpent ? 2 : 0), b.Yaw + 152 + (2.6f - introT) * 11, b is Wolf ? 2 : 6, far - (2.6f - introT) * 1.2f, 5, real); return; }
             rig.Update(pos, battle, bot != null || still ? Vector2.zero : controls.Look(real), still && !painting.Open ? 0 : real);
         }
+
+        float side;      // from where a last stroke is filmed: 1 or -1, 0 while there is none
 
         void LateUpdate() => bot?.AfterFrame();
 
@@ -129,7 +133,7 @@ namespace BloomGame
             {
                 hush = Mathf.MoveTowards(hush, 1, dt); if (!score.Silent && score.Now.EndsWith(" end")) { }      // an ending is always heard out
                 else if (painting.Open) score.Play("fox", "scroll"); else if (mode == Mode.Title) score.Play("fox", wheel.Open ? "wheel" : "title"); else if (wheel.Open) score.Play("fox", "wheel");
-                else if (chapter is { Finished: false }) { var song = plan.Def.music.Split(' '); int level = Mathf.Min(2, chapter.Done); if (chapter.Done > 2 || chapter.Ready && (chapter.Gate.Pos - battle.Hero.Pos).magnitude < 50) level = 3; score.Play(song[0], (song.Length > 1 ? song[1] : "") + level); } else if (mode == Mode.Free) score.Play(plan.Def.music.Split(' ')[0], battle.Stage.ToString());
+                else if (chapter is { Finished: false }) { var song = plan.Def.music.Split(' '); int level = Mathf.Min(2, chapter.Done); if (chapter.Done > 2 || chapter.Ready && (chapter.Gate.Pos - battle.Hero.Pos).magnitude < 50) level = 3; score.Play(song[0], (song.Length > 1 ? song[1] : "") + level); } else if (mode == Mode.Free) { var song = plan.Def.music.Split(' '); score.Play(song[0], (song.Length > 1 ? song[1] : "") + Mathf.Min(3, battle.Stage)); }
             }
             score.Heat = combat; score.Volume = Store.Settings.music * hush * (screens.Open && !rest ? .45f : 1); score.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
         }

@@ -26,7 +26,7 @@ namespace BloomGame.EditorTools
             c.props = Directory.GetFiles(Models, "*.fbx").Select(Path.GetFileNameWithoutExtension).Where(n => ModelImport.Read(Models + n + ".fbx") == null && !n.StartsWith("Tabi")).Select(n => new NamedMesh { name = n, mesh = Flatten(n) }).ToArray();
             c.ink = Mat("Ink", "Ink"); c.inkGirl = Mat("InkGirl", "Ink", m => m.SetTexture("_Paint", AssetDatabase.LoadAssetAtPath<Texture2D>(Models + "Girl.jpg"))); c.inkTwoSided = Mat("InkTwoSided", "Ink", m => m.SetFloat("_Cull", 0)); c.inkCrowd = Mat("InkCrowd", "Ink", m => { m.EnableKeyword("_CROWD"); m.SetFloat("_Mode", 1); m.SetFloat("_Outline", .014f); }); c.inkFlora = Mat("InkFlora", "Ink", m => { m.EnableKeyword("_FLORA"); m.SetFloat("_Mode", 2); m.SetFloat("_Cull", 0); });
             c.tabi = System.Enum.GetNames(typeof(TabiForm)).Select(Fold).ToArray(); c.paper = Mat("Paper", "Paper"); c.ground = Mat("Ground", "Ground"); c.stroke = Mat("Stroke", "Stroke"); c.drop = Mat("Drop", "Fx"); c.petal = Mat("Petal", "Fx", m => m.SetFloat("_Kind", 1)); c.warning = Mat("Warning", "Fx", m => { m.SetFloat("_Kind", 2); m.renderQueue = 3050; }); c.sky = Mat("Sky", "Sky");
-            c.uiBlob = Tex("Blob"); c.uiBar = Tex("Bar"); c.uiRing = Tex("Ring"); c.sounds = SoundImport.Groups(); c.stems = SoundImport.Stems(); c.painting = Mat("Painting", "Painting"); c.sign = Mat("Sign", "Sign"); c.flock = Mat("Flock", "Flock");
+            c.ui = Pieces(); c.uiInk = Mat("UiInk", "UiInk"); Fonts(); c.sounds = SoundImport.Groups(); c.stems = SoundImport.Stems(); c.painting = Mat("Painting", "Painting"); c.sign = Mat("Sign", "Sign"); c.flock = Mat("Flock", "Flock");
             c.paintings = Directory.GetFiles(PaintingImport.Folder, "*.png").OrderBy(f => f, System.StringComparer.Ordinal).Select(f => { ((TextureImporter)AssetImporter.GetAtPath(f)).GetSourceTextureWidthAndHeight(out int w, out int h); return new PaintImage { name = Path.GetFileNameWithoutExtension(f), aspect = (float)w / h }; }).ToArray();
             foreach (var n in new[] { "Girl", "Ashigaru", "Parasol", "Tengu", "Oni", "General" }) CheckFacing(n); foreach (var n in new[] { "SerpentHead", "SerpentJaw", "WolfHead", "WolfJaw" }) if (c.props.First(p => p.name == n).mesh.bounds.center.z <= 0) Debug.LogError($"BLOOM {n} faces the wrong way: {c.props.First(p => p.name == n).mesh.bounds}");
             EditorUtility.SetDirty(c); AssetDatabase.SaveAssets(); Scene(); Debug.Log($"BLOOM rebuilt: {c.girlClips.Length} hero clips, {c.crowd.Length} soldiers, {c.props.Length} props, {c.paintings.Length} painting images, {c.sounds.Sum(s => s.clips.Length)} sounds, {c.stems.Length} layers of music");
@@ -43,7 +43,23 @@ namespace BloomGame.EditorTools
             Object.DestroyImmediate(go);
         }
 
-        static Texture2D Tex(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>(Art + "UI/" + n + ".png");
+        /// <summary>The painted pieces of the interface. They are drawn at many sizes, so they keep every pixel and have smaller copies.</summary>
+        static Texture2D[] Pieces() => Directory.GetFiles(Art + "UI/", "*.png").OrderBy(f => f, System.StringComparer.Ordinal).Select(f =>
+        {
+            var i = (TextureImporter)AssetImporter.GetAtPath(f); if (i.textureCompression != TextureImporterCompression.Uncompressed || !i.mipmapEnabled || !i.alphaIsTransparency || i.npotScale != TextureImporterNPOTScale.None) { i.textureCompression = TextureImporterCompression.Uncompressed; i.mipmapEnabled = i.alphaIsTransparency = true; i.npotScale = TextureImporterNPOTScale.None; i.wrapMode = f.EndsWith("Ground.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp; i.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(f);
+        }).ToArray();
+
+        /// <summary>The three display fonts hold only basic letters. Whatever they lack comes from the text font. Rounded letter widths would close the gaps between small words.</summary>
+        static void Fonts()
+        {
+            const string at = "Assets/BloomGame/Resources/Fonts/"; var text = AssetDatabase.LoadAssetAtPath<Font>(at + "AlegreyaSans-Medium.ttf");
+            foreach (var f in Directory.GetFiles(at, "*.ttf"))
+            {
+                var i = (TrueTypeFontImporter)AssetImporter.GetAtPath(f); bool own = Path.GetFileName(f).StartsWith("Bloom"); if (!i.shouldRoundAdvanceValue && (!own || i.fontReferences?.FirstOrDefault() == text)) continue;
+                i.shouldRoundAdvanceValue = false; if (own) i.fontReferences = new[] { text }; i.SaveAndReimport();
+            }
+        }
 
         static ClipInfo[] Clips(string model, int framesBefore, bool baked)
         {

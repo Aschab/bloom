@@ -49,6 +49,7 @@ namespace BloomGame.Core
         [NonSerialized] public Shape Shape;
         [NonSerialized] public Effect Effect;
         [NonSerialized] public int S, A, R;
+        public StrikeDef Moving(float metres) { var d = (StrikeDef)MemberwiseClone(); d.move = metres; return d; }
     }
 
     public sealed class EnemyDef
@@ -64,14 +65,14 @@ namespace BloomGame.Core
     {
         [Serializable] sealed class File { public HeroRules hero; public CrowdRules crowd; public StainRules stain; public BuffRules buff; public StyleDef[] styles; public StrikeDef[] strikes; }
 
-        [Serializable] sealed class BossFile { public BossDef[] bosses; }
+        [Serializable] sealed class BossFile { public BossDef[] bosses; public FinaleDef[] finales; }
 
         public HeroRules Hero;
         public CrowdRules Crowd; public StainRules Stain; public BuffRules Buff;
         public readonly StrikeDef[] Phrases = new StrikeDef[64];      // by Pigments.Phrase
         public EnemyDef[] Enemies;
         public readonly Dictionary<string, StrikeDef> Strikes = new();
-        public StyleDef[] Styles; public BossDef[] Bosses = Array.Empty<BossDef>();
+        public StyleDef[] Styles; public BossDef[] Bosses = Array.Empty<BossDef>(); public FinaleDef[] Finales = Array.Empty<FinaleDef>(); public FinaleDef Finale(string id) => Array.Find(Finales, f => f.id == id);
 
         public static int Ticks(float ms) => Mathf.CeilToInt(ms * .06f - .001f);
 
@@ -87,7 +88,7 @@ namespace BloomGame.Core
                 s.S = Ticks(s.startup); s.A = Ticks(s.active); s.R = Ticks(s.recovery);
                 d.Strikes.Add(s.id, s);
             }
-            d.Bosses = JsonUtility.FromJson<BossFile>(bossesJson).bosses; foreach (var x in d.Bosses) foreach (var m in x.moves) { m.W = Ticks(m.windup); m.A = Ticks(m.active); m.R = Ticks(m.recovery); }
+            var guardians = JsonUtility.FromJson<BossFile>(bossesJson); d.Bosses = guardians.bosses; d.Finales = guardians.finales; foreach (var x in d.Bosses) foreach (var m in x.moves) { m.W = Ticks(m.windup); m.A = Ticks(m.active); m.R = Ticks(m.recovery); }
 
             d.Nodes = JsonUtility.FromJson<WheelRules>(wheelJson).nodes; foreach (var n in d.Nodes) n.Pigment = n.colour == "" ? Pigment.None : Pigments.Parse(n.colour);
 

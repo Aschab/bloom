@@ -41,7 +41,7 @@ namespace BloomGame.Core
     }
 
     [Serializable] public sealed class MoveDef { public string id; public float windup, active, recovery, damage; [NonSerialized] public int W, A, R; public MoveDef Slower(float by) { var m = (MoveDef)MemberwiseClone(); m.W = Mathf.RoundToInt(W * by); return m; } }
-    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise, match = 1.5f, perfect = 2.5f, shock = .25f, mark = .1f; public float[] phases; public string[] patterns; public MoveDef[] moves; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); }
+    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise, match = 1.5f, perfect = 2.5f, shock = .25f, mark = .1f, stand = 6; public string colour = "R"; public Pigment Pigment => Pigments.Parse(colour); public float[] phases; public string[] patterns; public MoveDef[] moves; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); }
 
     /// <summary>A part of a guardian that takes colour, for the display. Fill: how much is left, or how much is covered. Wanted: this colour would break something now.</summary>
     public struct Spot { public string Name; public Pigment Colour; public float Fill; public bool Gone, Wanted; }
@@ -75,8 +75,8 @@ namespace BloomGame.Core
         protected virtual float Leash => 26;
         /// <summary>Whether a blow that takes the last of its strength ends the fight.</summary>
         protected virtual bool Yields(Battle b, Pigment tint) => true;
-        /// <summary>The last stroke waits for the player as long as it takes, and one colour is enough.</summary>
-        public virtual bool Patient => false;
+        /// <summary>Its last stroke is not a killing blow.</summary>
+        public virtual bool Gentle => false;
 
         protected Boss(BossDef d, Vector3 home, uint seed) { Def = d; Hp = d.hp; Poise = d.poise; Pos = Home = home; rng = new Rng(seed); }
 
@@ -129,11 +129,14 @@ namespace BloomGame.Core
             if (how == 1) k *= Def.match; else if (how == 2) { k *= Def.perfect; poise += Def.poise * Def.shock; } else if (how < 0) k *= .6f; if (Lose(b, dmg * k, tint, how)) Wear(b, poise, tint);
         }
 
+        /// <summary>No strength is left: from here on only a last stroke happens to it.</summary>
+        public void Fall(Battle b) { Hp = 0; Dying = true; b.Hazards.Clear(); b.Threats.Clear(); Hush(); b.Emit(EventKind.FinalOffer, Tint, Pos, foe: Id); }
+
         /// <summary>False when this was the end of a phase or of the fight.</summary>
         protected bool Lose(Battle b, float hp, Pigment tint, int how)
         {
             Hp -= hp; Flash = 7; Tint = tint; if (Hp <= 0 && !Yields(b, tint)) { Hp = 1; b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: hp, count: how); return false; } b.Emit(EventKind.BossHit, tint, Pos, foe: Id, size: hp, count: how);
-            if (Hp <= 0) { Hp = 0; Dying = true; b.Hazards.Clear(); Hush(); b.Emit(EventKind.FinalOffer, tint, Pos, foe: Id); return false; }
+            if (Hp <= 0) { Fall(b); return false; }
             if (Phase + 1 >= Def.phases.Length || Share >= Def.phases[Phase + 1]) return true; Phase++; at = 0; b.Hazards.Clear(); Hush(); if (Broken == 0) Finish(70); b.Emit(EventKind.BossPhase, tint, Pos, foe: Id, count: Phase); return false;
         }
 

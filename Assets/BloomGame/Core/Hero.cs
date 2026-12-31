@@ -340,10 +340,12 @@ namespace BloomGame.Core
         public void Rest() { Vel = Vector3.zero; Pos.y = 0; Grounded = true; Sprint = 0; Used(); if (Mode != HeroMode.Dead) To(HeroMode.Free); }
         public void Refresh() { Dodges = r.dodges; refill = 0; }
 
-        /// <summary>The last stroke against a boss: a white strike in the chosen colour that cannot be interrupted.</summary>
-        public void Finish(Pigment p, Vector3 towards, Battle b)
+        /// <summary>The last stroke against a guardian: nothing interrupts it, and she keeps its last pose. Carry: how many metres it takes her forward. Rest: ticks before she moves again.</summary>
+        public void Finish(StrikeDef d, Pigment p, Vector3 towards, float carry, int rest, Battle b)
         {
-            Grounded = true; Pos.y = 0; Vel = Vector3.zero; if (towards.sqrMagnitude > .1f) Yaw = YawOf(towards); Mode = HeroMode.Free; var i = default(InputFrame); float yaw = Yaw; Begin(data.Strikes["WB"], Pigment.W, p, false, i, b); Yaw = yaw; immune = 240;
+            Rest(); if (Mode == HeroMode.Dead) To(HeroMode.Free); Yaw = YawOf(towards); d = d.Moving(carry); float yaw = Yaw; Begin(d, Pigment.R, p, false, default, b); Yaw = yaw; Crit = false; S = d.S; R = rest; immune = d.S + d.A + rest + 90;
         }
+        /// <summary>Ticks from the beginning of a strike to the end of its swing.</summary>
+        public int StrikeLands => S + Strike.A;
     }
 }

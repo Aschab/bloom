@@ -477,6 +477,54 @@ MonoBehaviour:
     loop: 0
     marks: 0c0000001e00000028000000
     clip: {fileID: -7476459896111400321, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastWind
+    start: 2790
+    count: 61
+    loop: 0
+    marks: 0e000000160000003c000000
+    clip: {fileID: 8987897184767073815, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastDusk
+    start: 2851
+    count: 81
+    loop: 0
+    marks: 0c0000002400000050000000
+    clip: {fileID: 3308042081927924050, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastRain
+    start: 2932
+    count: 81
+    loop: 0
+    marks: 0c0000001900000050000000
+    clip: {fileID: -8020470300356633316, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastThunder
+    start: 3013
+    count: 61
+    loop: 0
+    marks: 10000000140000003c000000
+    clip: {fileID: -1443275756078887693, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastSpring
+    start: 3074
+    count: 91
+    loop: 0
+    marks: 08000000220000005a000000
+    clip: {fileID: 5020556682300935559, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastSnow
+    start: 3165
+    count: 111
+    loop: 0
+    marks: 12000000190000006e000000
+    clip: {fileID: -3020677339827119602, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastLights
+    start: 3276
+    count: 111
+    loop: 0
+    marks: 16000000320000006e000000
+    clip: {fileID: 3468102305174684330, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
+  - name: LastTide
+    start: 3387
+    count: 81
+    loop: 0
+    marks: 0e0000001e00000050000000
+    clip: {fileID: 220757412266691377, guid: d8069f08d3c454446a15a1bedbb11ab9, type: 3}
   crowd:
   - name: Ashigaru
     mesh: {fileID: 4300000, guid: 557176c01806349bf9902527837761c0, type: 2}
@@ -102516,9 +102564,25 @@ MonoBehaviour:
   trail: {fileID: 2100000, guid: fefee4d783859422280d25ce0777f01c, type: 2}
   backdrop: {fileID: 2100000, guid: 67beb5b2621b044e393b69ff449a0151, type: 2}
   light: {fileID: 2100000, guid: 1e63583255016422abb16320153e0147, type: 2}
-  uiBlob: {fileID: 2800000, guid: e7909a6fed4a84e5aa63809fd0b7fa9c, type: 3}
-  uiBar: {fileID: 2800000, guid: fdf687e5ffd0a48d4ade41f3e7e6878f, type: 3}
-  uiRing: {fileID: 2800000, guid: 5e7a07cc33db445998a4aa55da14cdd5, type: 3}
+  uiInk: {fileID: 2100000, guid: 4d02cbe185f5c4ffdac50c0f6cb5ea83, type: 2}
+  ui:
+  - {fileID: 2800000, guid: fdf687e5ffd0a48d4ade41f3e7e6878f, type: 3}
+  - {fileID: 2800000, guid: e7909a6fed4a84e5aa63809fd0b7fa9c, type: 3}
+  - {fileID: 2800000, guid: d9526d0b994264f8e9362fbd915b1c86, type: 3}
+  - {fileID: 2800000, guid: 0c1062d64f7ae45a5930d8f447b7af4b, type: 3}
+  - {fileID: 2800000, guid: 07a438196f79d413991ac9f6bea61f61, type: 3}
+  - {fileID: 2800000, guid: 114cfe186b82f4a34b234e084be49726, type: 3}
+  - {fileID: 2800000, guid: a1244b52b4805408c8fe9d50a99a8a75, type: 3}
+  - {fileID: 2800000, guid: b6e5e1cf9fa6241e695059ce9d4b30b4, type: 3}
+  - {fileID: 2800000, guid: bc679cce23e344da9941e3e16a84c76a, type: 3}
+  - {fileID: 2800000, guid: cc27b190615264a31b74c6faf0c3da4a, type: 3}
+  - {fileID: 2800000, guid: 9d3977db970ae483a880aece28b4b0d7, type: 3}
+  - {fileID: 2800000, guid: 5e7a07cc33db445998a4aa55da14cdd5, type: 3}
+  - {fileID: 2800000, guid: 5472630ef06094335bc7daad7d89f597, type: 3}
+  - {fileID: 2800000, guid: cbad550ab3798419ba3366fb7b58f708, type: 3}
+  - {fileID: 2800000, guid: 23f456062875542acb987f3250c3f609, type: 3}
+  - {fileID: 2800000, guid: f46ae05a7f6e24a3885377f707733196, type: 3}
+  - {fileID: 2800000, guid: 4982ac1ede5f94136b6113e42ac65920, type: 3}
   sounds:
   - name: perfect
     clips:
@@ -102939,6 +103003,10 @@ MonoBehaviour:
     aspect: 0.6313726
   - name: Fallen_3
     aspect: 0.6784314
+  - name: General
+    aspect: 0.56916994
+  - name: General_2
+    aspect: 1.0585107
   - name: Girl_Back
     aspect: 0.6666667
   - name: Girl_Back_Ink1

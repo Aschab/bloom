@@ -3,6 +3,7 @@ Sumi grows in one way only: with ink, on the colour wheel, for good. There are n
 
 ## One run
 - The prologue comes before the first run (`Prologue/The_First_Stroke.md`). After that three chapters make one run: the pass, the river, the lake (`Valley.md`). They paint one picture together. She enters the next one with at least 80% health.
+- Those three are one chapter of the journey, the scroll that opens after the prologue, after a finished run and from the title. The chapters after it are not built (`World.md`).
 - Every cleared place saves. After a fall the player goes on from the last one, or gives the scroll up. Ink and everything bought stay either way.
 - The General teaches the third stroke of a phrase to mix (`Colour.md`). The Serpent leaves her leap: the first rank of Wings, free.
 
@@ -37,5 +38,5 @@ Profiles from before this change keep their worth: what had no equal on the new 
 
 ## Later
 - Difficulty: Story, Standard, Master.
-- Forks between two unseen landscapes, with the guardian's silhouette and the main motifs shown.
+- Forks on the journey: a choice of ways, each with three guardians from a large selection.
 - New moves and styles come with new worlds. Buying must keep changing how she plays, not only how hard she hits.

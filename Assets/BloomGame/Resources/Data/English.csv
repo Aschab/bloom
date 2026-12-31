@@ -1,7 +1,6 @@
 key,en,context
 title.game,BLOOM,title
 title.continue,Continue,title
-title.new,Begin a scroll,title
 title.settings,Settings,title
 title.quit,Quit,title
 work.gallery,Gallery,work
@@ -9,24 +8,12 @@ work.sketch,Sketchbook,work
 work.seal,Choose a seal,work
 work.brush,Brush rack,work
 work.route,Choose a landscape,work
-hud.hits,Hits {count},hud
-hud.counter,Counter,hud
-hud.form,Become the Goddess,hud
-hud.white,White charges {count}/3,hud
-hud.ink,Black ink ready,hud
-hud.rank,Inspiration,hud
-hud.final,Choose the final stroke,hud
 hint.red,Press {action} to sweep the line.,hint
 hint.surf,Hold {action} after dodging to surf.,hint
 hint.black,Dodge just before impact. Point and strike to counter.,hint
 hint.harmony,Land three different colours to earn white.,hint
 pause.resume,Resume,pause
-pause.retire,Retire and keep the painting,pause
-pause.confirm,Finish this run?,pause
 common.back,Back,common
-common.cancel,Cancel,common
-common.confirm,Confirm,common
-common.retry,Retry,common
 gallery.valley,Valley of a Thousand Moons,gallery
 gallery.unfinished,Unfinished work,gallery
 gallery.play,Watch timelapse,gallery
@@ -82,12 +69,10 @@ painting.skip,Skip,Painting screen
 painting.again,Watch again,Painting screen
 painting.covered,painted,Painting screen before a percentage
 title.free,Free painting,slice
-title.sub,A battle becomes a painting,slice
 common.select,Select,slice
 common.on,On,slice
 common.off,Off,slice
 common.title,Leave to title,slice
-common.gallery,Gallery,slice
 new.title,Begin a new scroll?,slice
 new.text,Your unfinished scroll will be lost.,slice
 new.yes,Begin again,slice
@@ -107,7 +92,6 @@ aim.waves,Hold the inkwell,slice
 aim.left,Left,slice
 aim.stand,Stand by the inkwell and let the colour return,slice
 learn.good,Good!,slice
-final.text,Press one colour. Press a second one quickly to mix them.,slice
 lost.title,This part stays open,slice
 lost.retry,Try again from the last place,slice
 lost.new,Begin a new scroll,slice
@@ -423,7 +407,6 @@ tip.wolf.shake,It is almost covered. Watch your feet!,said during the fight: one
 tip.wolf.heart,"Its heart is open! Red, yellow and blue together.",said during the fight: one short line
 learn.go,Go on,lesson
 goddess.gifts,All colours at once   ·   Foes heal you   ·   Nothing stops you,hud
-title.prologue,Play the prologue,title
 settings.text,Text speed,settings
 pause.scene,Skip this scene,pause
 pause.anew,Start the prologue again,pause
@@ -469,7 +452,6 @@ intro.hint.dodge,Dodge at the last moment,Quiet hint in the prologue
 intro.hint.black,Your brush drank its shadow. Strike!,Quiet hint in the prologue
 intro.hint.three,Red yellow and blue in one phrase become white,Quiet hint in the prologue
 intro.hint.white,Hold white and strike,Quiet hint in the prologue
-intro.hint.final,Which colour shall it wear?,Quiet hint in the prologue
 memory.river,The river remembered,Caption in the timelapse
 memory.lanterns,One light woke another,Caption in the timelapse
 memory.grove,The maples burned again,Caption in the timelapse
@@ -549,3 +531,59 @@ learn.air.try,Two strokes in one jump,wheel
 help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Red} held  A heavy stroke\n{Jump}  Jump. Any colour strikes from the air.\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nThree strokes make a phrase, and different colours mix.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",wheel
 wheel.away,Set it aside,wheel
 done.ink,Ink,slice
+title.journey,The journey,title
+done.on,Unroll the journey,slice
+common.change,Change,common
+hud.hitlabel,HITS,hud
+final.name,{colour} {way},Name of a last stroke: Crimson Wind
+final.ask.general,How will you remember the General?,last stroke
+final.ask.serpent,How will you remember the Serpent?,last stroke
+final.ask.wolf,How will you remember the Wolf?,last stroke
+final.ask.deer,Which colour shall it wear?,last stroke
+final.why.most,The colour you used most,last stroke
+final.why.opposite,Its opposite,last stroke
+final.why.calm,You were never hit,last stroke
+final.why.close,It was very close,last stroke
+final.why.counters,For all your counters,last stroke
+final.why.second,Never far from your brush,last stroke
+final.why.own,Its own colour,last stroke
+final.why.hour,The colour of this hour,last stroke
+final.why.never,The one you never used,last stroke
+hue.R,Crimson,colour in the name of a last stroke
+hue.Y,Golden,colour in the name of a last stroke
+hue.B,Azure,colour in the name of a last stroke
+hue.O,Ember,colour in the name of a last stroke
+hue.G,Jade,colour in the name of a last stroke
+hue.P,Violet,colour in the name of a last stroke
+hue.V,Scarlet,colour in the name of a last stroke
+hue.A,Amber,colour in the name of a last stroke
+hue.H,Moss,colour in the name of a last stroke
+hue.T,Teal,colour in the name of a last stroke
+hue.I,Indigo,colour in the name of a last stroke
+hue.M,Plum,colour in the name of a last stroke
+hue.W,White,colour in the name of a last stroke
+hue.K,Black,colour in the name of a last stroke
+way.wind,Wind,last stroke
+way.dusk,Dusk,last stroke
+way.rain,Rain,last stroke
+way.thunder,Thunder,last stroke
+way.spring,Blossoms,last stroke
+way.snow,Snowfall,last stroke
+way.lights,Lanterns,last stroke
+way.tide,Tide,last stroke
+scroll.title,The Journey,chapter scroll
+scroll.go,Enter,chapter scroll
+scroll.again,Play again,chapter scroll
+scroll.leave,Title,chapter scroll
+stop.prologue,The First Stroke,chapter scroll
+stop.prologue.text,Black water. Somewhere in the dark lies a brush.,chapter scroll
+stop.prologue.done,Black water and a forgotten forest. Here she took back her brush.,chapter scroll
+stop.valley,Valley of a Thousand Moons,chapter scroll
+stop.valley.text,Three guardians hold its colours and wait to be painted.,chapter scroll
+stop.valley.done,"Three guardians, remembered in your colours.",chapter scroll
+stop.blank,Not painted yet,chapter scroll
+stop.blank.text,The road forks here. Every path will lead to three guardians.,chapter scroll
+stop.last.text,"Where the paper ends, everyone you have painted comes back. Two at a time.",chapter scroll
+stop.done,Painted,chapter scroll
+stop.next,Waiting for you,chapter scroll
+stop.closed,Still white paper,chapter scroll

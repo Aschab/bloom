@@ -70,7 +70,7 @@ namespace BloomGame.Core
             if (Shield > 0) Shield--; if (++clock % 20 == 0) Settle(b); if (!Arrived) { Arrive(b); return; } Paint(b); var active = Active;
             int want = Def.population[Mathf.Min(Done, Def.population.Length - 1)]; if (active != null) want = active == Gate && Gate.Def.kind == "wolf" ? 0 : want / 3; if (Shield > 0) want /= 4; b.Population = quiet ? 0 : want;
             if (active == null) { foreach (var s in Sites) if (s.State == SiteState.Open && !s.Canvas && Within(b, s, s.Def.radius) && (s.Def.kind != "wolf" || Hold(b, s, 90))) { Begin(b, s); break; } return; }
-            if (active != Gate) Well(b, active); else if (b.Boss is { Dead: true, Fallen: > 150 } || b.Boss == null) Complete(b, active);
+            if (active != Gate) Well(b, active); else if (b.Curtain == 0 && (b.Boss is null or { Dead: true, Fallen: > 150 })) Complete(b, active);
         }
 
         /// <summary>Sends every camp home, so that a lesson can be filmed on an empty map.</summary>

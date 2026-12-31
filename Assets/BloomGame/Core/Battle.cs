@@ -58,10 +58,10 @@ namespace BloomGame.Core
         public void Emit(EventKind k, Pigment p, Vector3 pos, Vector3 dir = default, Hero h = null, float size = 0, int count = 0, string foe = null) =>
             Events.Add(new SimEvent { Kind = k, Pigment = p, Pos = pos, Dir = dir, Size = h != null ? h.Reach : size, Count = count, Strike = h?.Strike, StrikeId = h?.StrikeId ?? 0, Yaw = h?.Yaw ?? 0, Pulses = h?.Pulses ?? 1, Foe = foe });
 
-        public void Step(in InputFrame i)
+        public void Step(in InputFrame pressed)
         {
-            Tick++; camYaw = i.CameraYaw;
-            if (Boss is { Dying: true, Dead: false }) { Finale(i); return; }
+            Tick++; camYaw = pressed.CameraYaw;
+            if (Boss is { Dying: true, Dead: false }) { Finale(pressed); return; } var i = curtain > 0 ? new InputFrame { CameraYaw = pressed.CameraYaw } : pressed; if (curtain > 0 && --curtain == 0) { Offers = null; Chosen = -1; }
             if (ComboT > 0 && --ComboT == 0) Combo = 0;
             Hash();
             Hero.Step(i, this);
@@ -76,7 +76,7 @@ namespace BloomGame.Core
             Assign();
             for (int k = 0; k < Count; k++) Think(ref Agents[k], k);
             for (int k = Count - 1; k >= 0; k--) if (Agents[k].State == AgentState.Dead) Agents[k] = Agents[--Count];
-            if (Tick % 12 == 0) Fill(); Watch();
+            if (Tick % 12 == 0) Fill(); Watch(); if (Boss is { Dead: false }) duel.Note(this);
             if (Combo == 0) flow = 0; else if (flow < Marks.Length && Combo >= Marks[flow]) Emit(EventKind.Flow, Hero.Shown, Hero.Pos, count: Marks[flow++]);
         }
 
@@ -234,19 +234,6 @@ namespace BloomGame.Core
                 if (h.Live && !h.Done && h.Hits(Hero.Shadow) && !(Hero.Mode == HeroMode.Surf && h.Tint.Suits(Hero.Shown, Hero.Shown))) h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos) || Hero.Evaded == Tick;
                 if (h.T >= h.Windup + h.Active) { int at = Hazards.IndexOf(h); if (at >= 0) Hazards.RemoveAt(at); } if (k > Hazards.Count) k = Hazards.Count;
             }
-        }
-
-        Pigment first; int finaleT, firstT; public Pigment FinaleFirst => first; public float FinaleLeft => Mathf.Clamp01(1 - finaleT / 300f);
-
-        /// <summary>The world waits while the player chooses the last colour. A second colour within a moment mixes with the first.</summary>
-        void Finale(in InputFrame i)
-        {
-            finaleT++; var press = i.R ? Pigment.R : i.Y ? Pigment.Y : i.B ? Pigment.B : Pigment.None; var last = Pigment.None;
-            if (first == Pigment.None) { if (press != Pigment.None && finaleT > 20) { first = press; firstT = finaleT; if (Boss.Patient) last = press; } else if (finaleT > 300 && !Boss.Patient) last = Boss.Tint is Pigment.None or Pigment.K ? Pigment.R : Boss.Tint; }
-            else if (press != Pigment.None) last = Pigments.Mix(first, press); else if (finaleT > firstT + 48) last = first;
-            if (last == Pigment.None) return;
-            first = Pigment.None; finaleT = 0; Boss.Dead = true; Boss.Tint = last; Hero.Finish(last, Flat(Boss.Pos - Hero.Pos), this); Emit(EventKind.FinalStroke, last, Boss.Pos, foe: Boss.Id); Emit(EventKind.BossDown, last, Boss.Pos, foe: Boss.Id);
-            for (int k = 0; k < Count; k++) { ref var a = ref Agents[k]; if (!Hittable(a) || Flat(a.Pos - Boss.Pos).magnitude > 34) continue; a.Hp = 0; a.Tint = last; Kills++; Emit(EventKind.Kill, last, a.Pos, count: a.Type); Toss(ref a, Flat(a.Pos - Boss.Pos).normalized * 9 + Vector3.up * 8); }
         }
 
         void Hurt(ref Agent a, float dmg, float poise, Effect e, Vector3 dir, float power, Pigment tint, Vector3 from, bool breaks)

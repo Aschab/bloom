@@ -12,6 +12,8 @@ namespace BloomGame
         /// <summary>The drops of a white kill reach the girl.</summary>
         void Receive() { bool any = false; while (gifts.Count > 0 && gifts.Peek().at <= clock) { gifts.Dequeue(); any = true; } if (!any) return; hud.Mend(); hero.Flash(.4f); sfx.Play("heal", .8f, 1, .09f); }
 
+        FinaleDef Way => battle.Data.Finale(battle.Offers[battle.Chosen].Way);
+
         void React(in SimEvent e)
         {
             var h = battle.Hero; float pan = Mathf.Clamp(Vector3.Dot(e.Pos - h.Pos, Cam.transform.right) / 14, -.7f, .7f), far = 1 / (1 + (e.Pos - h.Pos).magnitude * .09f);
@@ -79,7 +81,11 @@ namespace BloomGame
                 case EventKind.BossBreak: hud.Banner("banner.broken", Look.Of(Pigment.Y)); slowT = .5f; Stop(110, .2f); sfx.Play("blast"); rig.Shake(.8f); rig.Kick(1); Rumble(1, .8f, .3f); fx.Splash(e.Pos + Vector3.up, Vector3.zero, e.Pigment, 60, 1.8f); fx.Petals(e.Pos, 4, e.Pigment, 60); break;
                 case EventKind.BossPhase: slowT = .4f; sfx.Play(battle.Boss is Wolf ? "howl" : battle.Boss is Serpent ? "roar_serpent" : "roar_general"); rig.Shake(.7f); strokes.Blot(e.Pos, Look.Of(e.Pigment), 7, .7f); fx.Petals(e.Pos, 6, e.Pigment, 70); break;
                 case EventKind.FinalOffer: slowT = .3f; sfx.Play("final"); Rumble(.4f, .4f, .4f); break;
-                case EventKind.FinalStroke: if (story != null) deer.Chosen = Look.Of(e.Pigment); slowT = 1.1f; Stop(130, .3f); sfx.Play("white"); sfx.Play("ascend"); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f); strokes.Finale(new Vector3(e.Pos.x, 0, e.Pos.z), e.Pigment, clock); fx.Petals(e.Pos + Vector3.up * 2, 7, e.Pigment, 220); fx.Splash(e.Pos + Vector3.up * 2, Vector3.zero, e.Pigment, 90, 2.4f); break;
+                case EventKind.FinalPick: choice.Pick(e.Count); sfx.Play("ui_go"); sfx.Play("final", .6f, 1.4f); Rumble(.2f, .5f, .12f); rig.Kick(.4f); deer.Chosen = Look.Of(e.Pigment); if (replay == null && !(story != null && again)) { var mine = Store.Profile; Battle.Remember(mine.past, battle.Offers); mine.Remember(e.Foe, e.Pigment, battle.Offers[e.Count].Way); Store.SaveProfile(); } break;
+                case EventKind.FinalStroke: last.Begin(Way, e.Pos, e.Dir, battle.Boss.Def.stand, e.Pigment, side == 0 ? 1 : side); last.Amount = Store.Settings.flashes ? 1 : .6f; sfx.Play("swing_big", 1, .8f); sfx.Say("voice_attack", 1, 0); sfx.Play("ascend", .6f); from = h.Pos; break;
+                case EventKind.BossDown:      // the stroke lands: everything at once, and then a long quiet
+                    last.Land(); side = 0; var under = new Vector3(e.Pos.x, 0, e.Pos.z); float grand = battle.Boss.Def.stand; slowT = .55f; Stop(140, .3f); if (Store.Settings.flashes) impact = .07f; strokes.Last(Way, under, h.Yaw, grand, e.Pigment, clock); sfx.Play("white"); sfx.Play("blast"); sfx.Play("slam", .8f); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f);
+                    fx.Petals(under + Vector3.up * 2, grand, e.Pigment, 160); fx.Splash(under + Vector3.up * 2, Vector3.zero, e.Pigment, 90, 2.4f); flock.Butterflies(under + Vector3.up * 2, e.Pigment, 12, clock + .4f); break;
             }
         }
 
