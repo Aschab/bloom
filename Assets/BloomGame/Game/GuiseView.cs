@@ -8,7 +8,7 @@ namespace BloomGame
     /// <summary>The shapes guardians take as paint (Core/Guises.cs): a moon over the field, a brush of living ink that writes on it, and the waves of a flood.</summary>
     public sealed class GuiseView
     {
-        const float High = 6.9f, Large = 3.3f; readonly ArtCatalog art; readonly Material sheet, bright, glow; readonly GooView goo; readonly FxView fx; readonly Mesh moon = Moon(), lump = Lump(), wave = Wave(false), foam = Wave(true), halo = Halo(); readonly MaterialPropertyBlock moonBlock = new(), moonGoo = new(), penBlock = new(), penGoo = new(), foamBlock = new(); readonly List<MaterialPropertyBlock> waves = new();
+        const float High = 6.9f, Large = 3.3f; readonly ArtCatalog art; readonly Material sheet, bright, glow; readonly GooView goo; readonly FxView fx; readonly Mesh moon = Moon(), lump = Shapes.Lump(), wave = Wave(false), foam = Wave(true), halo = Shapes.Halo(); readonly MaterialPropertyBlock moonBlock = new(), moonGoo = new(), penBlock = new(), penGoo = new(), foamBlock = new(); readonly List<MaterialPropertyBlock> waves = new();
         float up, fall, shown, hurt, owed, inked; Vector3 at, was, drag; Boss last; Rng rng = new(83);
 
         public GuiseView(ArtCatalog a, GooView g, FxView f) { art = a; goo = g; fx = f; sheet = new Material(a.ink); sheet.SetFloat("_Cull", 0); bright = new Material(a.ink); bright.SetFloat("_Keep", 2); glow = new Material(a.light); glow.SetFloat("_Kind", 4); foamBlock.SetVector("_Flash", new Vector4(1, 1, 1, .5f)); }
@@ -53,20 +53,11 @@ namespace BloomGame
         }
 
         // ------------------------------------------------------------ models
-        static Mesh Ball(int rings, System.Func<Vector3, (float r, Color c)> skin, string name)
-        {
-            int cols = rings * 2; var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>();
-            for (int y = 0; y <= rings; y++) for (int x = 0; x <= cols; x++) { float a = Mathf.PI * y / rings, b = Mathf.PI * 2 * (x % cols) / cols; var d = new Vector3(Mathf.Sin(a) * Mathf.Cos(b), Mathf.Cos(a), Mathf.Sin(a) * Mathf.Sin(b)); var (r, col) = skin(d); v.Add(d * r); c.Add(col); if (y == rings || x == cols) continue; int i = y * (cols + 1) + x; if (y > 0) { t.Add(i); t.Add(i + 1); t.Add(i + cols + 1); } if (y < rings - 1) { t.Add(i + 1); t.Add(i + cols + 2); t.Add(i + cols + 1); } }
-            var m = new Mesh { name = name }; m.SetVertices(v); m.SetColors(c); m.SetUVs(0, new Vector2[v.Count]); m.SetTriangles(t, 0); m.RecalculateNormals(); var n = m.normals; for (int y = 0; y <= rings; y++) { int i = y * (cols + 1); var seam = (n[i] + n[i + cols]).normalized; n[i] = n[i + cols] = seam; } for (int x = 0; x <= cols; x++) { n[x] = Vector3.up; n[rings * (cols + 1) + x] = Vector3.down; } m.normals = n; m.RecalculateBounds(); return m;
-        }
-
         static Mesh Moon()
         {
             var g = new Rng(12); var pits = new (Vector3 at, float wide)[26]; for (int k = 0; k < pits.Length; k++) pits[k] = (new Vector3(g.Range(-1f, 1f), g.Range(-1f, 1f), g.Range(-1f, 1f)).normalized, k < 5 ? g.Range(.30f, .46f) : g.Range(.08f, .22f));
-            return Ball(40, d => { float r = 1 + .02f * Mathf.PerlinNoise(d.x * 3 + 9, d.y * 3 + d.z * 2 + 9), dark = .10f * Mathf.PerlinNoise(d.x * 2 + 5, d.z * 2 + d.y + 5); foreach (var (at, wide) in pits) { float m = (d - at).magnitude / wide; if (m < 1) { r -= .10f * wide * (1 - m * m) * 2; dark += .34f * Mathf.SmoothStep(1, 0, m); } else if (m < 1.25f) { r += .05f * wide * (1.25f - m) * 4; dark -= .06f; } } float l = Mathf.Clamp(.92f - dark, .3f, 1); return (r, new Color(l, l * .97f, l * .88f)); }, "Moon");
+            return Shapes.Ball(40, d => { float r = 1 + .02f * Mathf.PerlinNoise(d.x * 3 + 9, d.y * 3 + d.z * 2 + 9), dark = .10f * Mathf.PerlinNoise(d.x * 2 + 5, d.z * 2 + d.y + 5); foreach (var (at, wide) in pits) { float m = (d - at).magnitude / wide; if (m < 1) { r -= .10f * wide * (1 - m * m) * 2; dark += .34f * Mathf.SmoothStep(1, 0, m); } else if (m < 1.25f) { r += .05f * wide * (1.25f - m) * 4; dark -= .06f; } } float l = Mathf.Clamp(.92f - dark, .3f, 1); return (r, new Color(l, l * .97f, l * .88f)); }, "Moon");
         }
-
-        static Mesh Lump() => Ball(14, d => { float r = .82f + .36f * Mathf.PerlinNoise(d.x * 1.7f + 7, d.y * 1.7f + d.z * 1.3f + 7); return (r, new Color(.05f, .04f, .06f)); }, "Lump");
 
         /// <summary>A breaking wave, one half wide unit to each side: a long back, a crest that leans over, a hollow front. It points forward. Foam: only the white water on it, hanging down in tongues.</summary>
         static Mesh Wave(bool foam)
@@ -79,11 +70,6 @@ namespace BloomGame
                 for (int y = 0; y < R; y++) { float k = foam ? Mathf.Lerp(up, down, y / (R - 1f)) : y; var p = On(k); if (foam) p += new Vector2(k > 5.5f ? .10f : -.04f, k < 5.5f ? .07f : 0); float h = p.y / 2.2f; v.Add(new Vector3(u, p.y * high, p.x * Mathf.Lerp(1, .8f + .4f * high, h) + lean * (.4f + .6f * h))); float l = foam ? 1 : .34f + .42f * streak * streak + .20f * h; c.Add(new Color(l, l, l)); if (x == Columns || y == R - 1) continue; int i = x * R + y; t.Add(i); t.Add(i + 1); t.Add(i + R); t.Add(i + 1); t.Add(i + R + 1); t.Add(i + R); }
             }
             var m = new Mesh { name = "Wave" }; m.SetVertices(v); m.SetColors(c); m.SetUVs(0, new Vector2[v.Count]); m.SetTriangles(t, 0); m.RecalculateNormals(); m.RecalculateBounds(); return m;
-        }
-
-        static Mesh Halo()
-        {
-            var m = new Mesh { name = "Halo", vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(.5f, .5f), new Vector3(-.5f, .5f) }, uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }, triangles = new[] { 0, 2, 1, 0, 3, 2 } }; var c = new Color(1, .84f, .50f, .85f); m.colors = new[] { c, c, c, c }; return m;
         }
     }
 }

@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 namespace BloomGame
 {
     /// <summary>
-    /// The black ooze on every corrupted creature, whatever its model is: a wet skin, strands that writhe out of it, eyes that look out of it, and what drips from it and takes the colour out of the land.
+    /// The Blight, black ooze on every corrupted creature, whatever its model is: a wet skin, strands that writhe out of it, eyes that look out of it, and what drips from it and takes the colour out of the land.
     /// How much there is comes from the rules (Boss.Foul, Battle.Foul) and only ever gets less.
     /// </summary>
     public sealed class GooView
@@ -19,6 +19,9 @@ namespace BloomGame
 
         const int Most = 1000, Stares = 128; readonly StrokeView strokes; readonly FxView fx; readonly Material skin, strand, eye; public readonly Material Crowd; readonly Mesh tube = Tube(), quad = Quad(); readonly GraphicsBuffer strandData, eyeData; readonly MaterialPropertyBlock strandBlock = new(), eyeBlock = new(); readonly Strand[] strands = new Strand[Most], eyes = new Strand[Stares]; int count, stares; static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 700);
         readonly Dictionary<Mesh, Skin> skins = new(); readonly List<(float at, Vector3 pos, float size)> falling = new(); Rng rng = new(31); float now, dt, tread; bool steps;
+
+        /// <summary>How soon the shell of a guardian breaks. Set before its skins are drawn, and back to 0 afterwards.</summary>
+        public float Cracks;
 
         public GooView(ArtCatalog art, StrokeView s, FxView f)
         {
@@ -51,7 +54,7 @@ namespace BloomGame
         /// <summary>The skin of one rigid piece of a body.</summary>
         public void Coat(Skin s, in Matrix4x4 at, float amount, float seed, float thick, Color flash, MaterialPropertyBlock block)
         {
-            if (amount <= .01f) return; block.SetFloat("_Amount", amount); block.SetFloat("_Seed", seed); block.SetFloat("_Thick", thick); block.SetFloat("_Grain", 2.6f / Mathf.Max(.8f, s.Size)); block.SetVector("_Flash", flash);
+            if (amount <= .01f) return; block.SetFloat("_Amount", amount); block.SetFloat("_Seed", seed); block.SetFloat("_Thick", thick); block.SetFloat("_Grain", 2.6f / Mathf.Max(.8f, s.Size)); block.SetVector("_Flash", flash); block.SetFloat("_Crack", Cracks);
             Graphics.RenderMesh(new RenderParams(skin) { matProps = block, shadowCastingMode = ShadowCastingMode.On }, s.Mesh, 0, at);
         }
 

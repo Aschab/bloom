@@ -87,7 +87,7 @@ namespace BloomGame.Core
                 case Style.Bow: shots.Add(new Shot { Target = a.Mark, From = a.Pos, Damage = pain, At = Tick + (int)Flight }); Events.Add(new SimEvent { Kind = EventKind.Arrow, Pos = a.Pos + Vector3.up * 1.4f, Dir = a.Mark, Count = (int)Flight }); break;
                 case Style.Drum: Drive(a.Pos, d.Size); Emit(EventKind.Drum, Pigment.None, a.Pos, size: d.Size); break;
                 case Style.Leap: a.Vel = Flat(a.Mark - a.Pos) / d.Active; a.Yaw = Hero.YawOf(a.Vel.sqrMagnitude > .001f ? a.Vel : f); break;
-                case Style.Burst: Emit(EventKind.EnemyStrike, Pigment.K, a.Pos, f, size: d.Size); if (Reach(a).Covers(Hero.Shadow)) Hero.TakeHit(pain, a.Pos, this); Scatter(a.Pos, d.Size, index, Shove); a.Hp = 0; a.Tint = Pigment.K; Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, Pigment.K, a.Pos + Vector3.up, count: a.Type, size: d.Scale); return;
+                case Style.Burst: Emit(EventKind.EnemyStrike, Pigment.K, a.Pos, f, size: d.Size); if (Reach(a).Covers(Hero.Shadow)) Hero.TakeHit(pain, a.Pos, this); Scatter(a.Pos, d.Size, index, Shove); Boss?.Blasted(this, a.Pos, d.Size, Pigment.K); a.Hp = 0; a.Tint = Pigment.K; Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, Pigment.K, a.Pos + Vector3.up, count: a.Type, size: d.Scale); return;
                 default: Emit(EventKind.EnemyStrike, Pigment.None, a.Pos + f * (style == Style.Smash ? 2.2f : style is Style.Spear or Style.Guard ? d.Range * .6f : 1), f, size: style == Style.Smash ? d.Size : 1); break;
             }
             if (a.T >= d.Windup && a.T < end)

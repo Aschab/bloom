@@ -76,19 +76,21 @@ namespace BloomGame
                 case EventKind.BossMove when battle.Boss is Deer: sfx.Play("reel", .7f, e.Foe == "rush" ? .8f : 1.1f, .3f, pan); break;
                 case EventKind.Shift:
                     sfx.Play("shift", 1, e.Foe == "" ? 1.25f : 1, .05f, pan); bool back = e.Foe == ""; if (!back) { hud.Banner("guise." + e.Foe, Look.Ink); slowT = .35f; } rig.Shake(back ? .8f : .45f); rig.Kick(.8f); Rumble(.7f, .4f, .25f); goo.Tear(e.Pos + Vector3.up * 2, Vector3.zero, 40, 1.5f); fx.Splash(e.Pos + Vector3.up * 1.5f, Vector3.zero, Pigment.K, 50, 1.8f); strokes.Foul(e.Pos, back ? 9 : 7, 1, .9f); for (int n = 0; n < 3; n++) signs.Puff(e.Pos + Vector3.up * 1.5f, Look.Ink, 4 + n * 2.5f, clock + n * .06f, .45f); break;
-                case EventKind.BossMove: if (e.Foe == "sequence") for (int n = 0; n < 3; n++) signs.Cut(e.Pos + new Vector3(-3.2f, 6.6f - n * .9f, 0), e.Pos + new Vector3(3.2f, 7.2f - n * .9f, 0), .42f, Look.Of(battle.Boss.Calls[n]), clock, 1.4f + n * .3f); if (e.Foe == "howl") sfx.Play("howl"); else sfx.Play(battle.Boss is Wolf ? "roar_wolf" : battle.Boss is Serpent ? "roar_serpent" : "roar_general", .8f, 1, .6f, pan); break;
+                case EventKind.BossMove: if (e.Foe == "sequence") for (int n = 0; n < 3; n++) signs.Cut(e.Pos + new Vector3(-3.2f, 6.6f - n * .9f, 0), e.Pos + new Vector3(3.2f, 7.2f - n * .9f, 0), .42f, Look.Of(battle.Boss.Calls[n]), clock, 1.4f + n * .3f); if (e.Foe == "howl") sfx.Play("howl"); else Roar(.8f, .6f, pan); break;
                 case EventKind.HazardHit:
                     if (e.Count == (int)Zone.Wave) { sfx.Play("wave", far, 1, .08f, pan); rig.Shake(.3f); break; }
                     strokes.Slash(e, clock, battle.Boss?.Foul ?? 0); float weight = Mathf.Clamp01(e.Size / 12) * far; sfx.Play("slam", .5f + weight, 1, .08f, pan); rig.Shake(.25f + .55f * weight); Rumble(.7f * weight, .3f * weight, .15f); bool lane = e.Count == (int)Zone.Lane;
-                    for (int n = 0; n < 4; n++) fx.Splash(e.Pos + (lane ? e.Dir * (e.Size * (n + .5f) / 4) : Hero.Dir(n * 90) * (e.Size * .5f)), Vector3.zero, e.Pigment != Pigment.None ? e.Pigment : battle.Boss is General ? Pigment.K : Pigment.B, 12, 1.3f); break;
+                    for (int n = 0; n < 4; n++) fx.Splash(e.Pos + (lane ? e.Dir * (e.Size * (n + .5f) / 4) : Hero.Dir(n * 90) * (e.Size * .5f)), Vector3.zero, e.Pigment != Pigment.None ? e.Pigment : battle.Boss is Serpent or Wolf or Deer ? Pigment.B : Pigment.K, 12, 1.3f); break;
                 case EventKind.BossHit:
                     if (story != null) deer.Paint(e.Pos + Vector3.up * 1.6f, Look.Of(e.Pigment)); bossView.Paint(h.Pos + h.Forward * 2.5f, e.Pigment); var blow = h.Pos + h.Forward * 2.6f + Vector3.up * rng.Range(1, 2.2f); if (e.Count < 0) { signs.Puff(blow, new Color(.5f, .48f, .5f), 1.2f, clock); sfx.Play("block", .7f, .8f, .06f, pan); break; }
                     if (battle.Boss.Foul is > .03f and var left) { goo.Tear(blow, -h.Forward + Vector3.up * .4f, Mathf.CeilToInt((3 + 5 * e.Count) * (.4f + .6f * left)), .9f + .2f * e.Count); sfx.Play("goo", .45f + .25f * e.Count, 1, .09f, pan); } signs.Splat(blow, Look.Of(e.Pigment), rng.Range(1.5f, 2.2f) * (1 + .35f * e.Count), clock, .28f + .06f * e.Count); fx.Splash(blow, -h.Forward, e.Pigment, 8 + 12 * e.Count, 1.1f + .25f * e.Count); if (e.Count == 1) sfx.Play("pop", .55f, 1.3f, .05f, pan); if (e.Count == 2) { sfx.Play("great", .8f); Stop(90, .2f); rig.Kick(.9f); rig.Shake(.5f); Rumble(.9f, .8f, .2f); } break;
                 case EventKind.BossPart: GiveWay(e); break;
                 case EventKind.BossBreak: hud.Banner("banner.broken", Look.Of(Pigment.Y)); slowT = .5f; Stop(110, .2f); sfx.Play("blast"); rig.Shake(.8f); rig.Kick(1); Rumble(1, .8f, .3f); fx.Splash(e.Pos + Vector3.up, Vector3.zero, e.Pigment, 60, 1.8f); fx.Petals(e.Pos, 4, e.Pigment, 60); break;
-                case EventKind.BossPhase: slowT = .4f; sfx.Play(battle.Boss is Wolf ? "howl" : battle.Boss is Serpent ? "roar_serpent" : "roar_general"); rig.Shake(.7f); strokes.Blot(e.Pos, Look.Of(e.Pigment), 7, .7f); goo.Tear(e.Pos + Vector3.up * 2.2f, Vector3.zero, 34, 1.4f); sfx.Play("goo_off"); fx.Petals(e.Pos, 6, e.Pigment, 70); break;
+                case EventKind.BossPhase: slowT = .4f; Roar(); rig.Shake(.7f); strokes.Blot(e.Pos, Look.Of(e.Pigment), 7, .7f); goo.Tear(e.Pos + Vector3.up * 2.2f, Vector3.zero, 34, 1.4f); sfx.Play("goo_off"); fx.Petals(e.Pos, 6, e.Pigment, 70); break;
+                case EventKind.Blight: Shell(e, pan); break;
+                case EventKind.Flurry: Rain(e); break;
                 case EventKind.FinalOffer: goo.Tear(e.Pos + Vector3.up * 2.4f, Vector3.zero, 46, 1.2f); sfx.Play("goo_off"); slowT = .3f; Koto("final"); Rumble(.4f, .4f, .4f); break;
-                case EventKind.FinalPick: choice.Pick(e.Count); sfx.Play("ui_go"); Koto("chosen"); Rumble(.2f, .5f, .12f); rig.Kick(.4f); deer.Chosen = Look.Of(e.Pigment); if (replay == null && !(story != null && again)) { var mine = Store.Profile; Battle.Remember(mine.past, battle.Offers); mine.Remember(e.Foe, e.Pigment, battle.Offers[e.Count].Way); Store.SaveProfile(); } break;
+                case EventKind.FinalPick: choice.Pick(e.Count); sfx.Play("ui_go"); Koto("chosen"); Rumble(.2f, .5f, .12f); rig.Kick(.4f); deer.Chosen = Look.Of(e.Pigment); if (replay == null && trial == null && !(story != null && again)) { var mine = Store.Profile; Battle.Remember(mine.past, battle.Offers); mine.Remember(e.Foe, e.Pigment, battle.Offers[e.Count].Way); Store.SaveProfile(); } break;
                 case EventKind.FinalStroke: last.Begin(Way, e.Pos, e.Dir, battle.Boss.Def.stand, e.Pigment, side == 0 ? 1 : side); last.Amount = Store.Settings.flashes ? 1 : .6f; sfx.Play("swing_big", 1, .8f); sfx.Say("voice_attack", 1, 0); from = h.Pos; break;
                 case EventKind.BossDown:      // the stroke lands: everything at once, and then a long quiet
                     last.Land(); side = 0; var under = new Vector3(e.Pos.x, 0, e.Pos.z); float grand = battle.Boss.Def.stand; slowT = .55f; Stop(140, .3f); if (Store.Settings.flashes) impact = .07f; strokes.Last(Way, under, h.Yaw, grand, e.Pigment, clock); Koto("boss_down"); sfx.Play("blast", .7f); sfx.Play("slam", .7f); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f);
@@ -102,20 +104,64 @@ namespace BloomGame
         /// <summary>The koto, in the key of the song that plays. Take: which of its chords.</summary>
         void Koto(string name, float volume = 1, int take = 0) => sfx.Play(name, volume, Mathf.Pow(2, score.Key / 12f), 0, 0, true, take);
 
-        /// <summary>A piece of armour, a wall, a coat of paint: something on a guardian answered to a colour.</summary>
+        void Roar(float volume = 1, float gap = .05f, float pan = 0) { var (name, pitch) = battle.Boss switch { Wolf => ("roar_wolf", 1f), Serpent => ("roar_serpent", 1), Jade => ("roar_serpent", 1.25f), Moth => ("howl", 1.5f), Weaver => ("roar_serpent", 1.6f), Monk => ("roar_general", .7f), Mountain => ("roar_wolf", .55f), Eraser => ("roar_serpent", .5f), _ => ("roar_general", 1) }; sfx.Play(name, volume, pitch, gap, pan); }
+
+        /// <summary>The shell of a guardian answers what was tried, and nobody has to read a word: muffled and black for nothing, a torn patch for a little, an eruption of colour for what is right.</summary>
+        void Shell(in SimEvent e, float pan)
+        {
+            var c = Look.Of(e.Pigment); var h = battle.Hero; var o = battle.Boss; switch (e.Count)
+            {
+                case 0: var toward = (h.Pos - e.Pos).normalized; goo.Tear(e.Pos + toward * 1.2f + Vector3.up * .4f, toward, 3, .7f); fx.Splash(e.Pos + toward * 1.4f, toward, Pigment.K, 9, .9f); signs.Splat(e.Pos + toward * 1.6f, Look.Ink, 1.3f, clock, .2f); sfx.Play("goo", .8f, .6f, .09f, pan); sfx.Play("body", .9f, .45f, .09f, pan); rig.Shake(.08f); Rumble(.35f, 0, .07f); break;
+                case 1: goo.Tear(e.Pos + Vector3.up * .4f, Vector3.up, 4, .9f); fx.Splash(e.Pos + Vector3.up * .4f, Vector3.up, e.Pigment, 7, 1); signs.Splat(e.Pos + Vector3.up * .5f, c, 1.2f, clock, .26f); bossView.Paint(e.Pos, e.Pigment, 1); sfx.Play("goo_off", .45f, 1.5f, .10f, pan); break;
+                case 2:
+                    var at = e.Pos + Vector3.up * .3f; goo.Tear(at, Vector3.zero, 34, 1.5f); fx.Splash(at, Vector3.zero, e.Pigment, 60, 1.9f); fx.Splash(at, Vector3.up, Pigment.K, 18, 1.4f); fx.Petals(at, 2.2f, e.Pigment, 34); signs.Splat(at, c, 3, clock, .4f); signs.Puff(at, c, 3, clock, .4f); strokes.Blot(new Vector3(e.Pos.x, 0, e.Pos.z), c, 3.2f, .8f); bossView.Paint(e.Pos, e.Pigment, 3);
+                    sfx.Play("goo_off", 1, 1, .06f, pan); sfx.Play("blast", .7f, 1.15f, .06f, pan); Koto("restored", .8f); rig.Kick(.7f); rig.Shake(.35f); Stop(55); Rumble(.7f, .8f, .16f); break;
+                case 3: sfx.Play("poised", 1, .55f); sfx.Play("cue", 1, .5f); Koto("wake", 1.2f); slowT = Mathf.Max(slowT, .35f); rig.Kick(.9f); for (int n = 0; n < 5; n++) signs.Glint(o.Pos + Hero.Dir(n * 72) * 1.6f + Vector3.up * (1 + n * .6f), 1.6f, clock + n * .05f); break;
+                case 4:      // the shell bursts, and for a few seconds the fight belongs to the player
+                    bool first = o.Round == 0; if (Store.Settings.flashes) impact = .07f; slowT = first ? 1 : .7f; Stop(170, .3f); Swoop(first ? 1.15f : .85f); score.Blaze(); hud.Shout(Loc.Get("banner.unleash"), Color.Lerp(c, Look.Of(Pigment.Y), .3f)); sfx.Play("blast"); sfx.Play("goo_off"); sfx.Play("counter_hit"); sfx.Play("great"); sfx.Play("slam"); Koto("ascend"); rig.Shake(1); rig.Kick(1.6f); Rumble(1, 1, .45f); strokes.Cleanse(e.Pos, 60);
+                    var mid = o.Pos + Vector3.up * (o.Def.high * .45f); goo.Tear(mid, Vector3.zero, 110, 2.3f); for (int n = 0; n < 6; n++) { var p = n % 2 == 0 ? Pigments.Primaries[n / 2] : e.Pigment; fx.Splash(mid, Hero.Dir(n * 60) + Vector3.up * .4f, p, 34, 2.5f); strokes.Blot(o.Pos + Hero.Dir(n * 60) * 5, Look.Of(p), 5.5f, .8f); signs.Splat(mid + Hero.Dir(n * 60) * (2 + o.Def.high * .3f) + Vector3.up * (n % 2 * 1.4f), Look.Of(p), 2.8f, clock + n * .025f, .4f); } for (int n = 0; n < 2; n++) signs.Puff(mid, n == 1 ? Look.Of(Pigment.W) : c, 3.5f + n * 2.5f, clock + n * .05f, .3f);
+                    strokes.Burst(new SimEvent { Pigment = e.Pigment, Pos = o.Pos, Size = 12 }, clock); fx.Petals(mid, 6, e.Pigment, 170); flock.Butterflies(mid, e.Pigment, 16, clock + .1f); flock.Birds(mid, Pigment.K, 8, clock); break;
+                case 5: slowT = .55f; Swoop(.8f); Roar(); sfx.Play("goo", 1, .5f); sfx.Play("shift"); rig.Shake(.7f); Rumble(.9f, .3f, .4f); goo.Tear(o.Pos + Vector3.up * 2, Vector3.zero, 50, 1.4f); strokes.Foul(o.Pos, 14, 1, .95f); for (int n = 0; n < 2; n++) signs.Puff(o.Pos + Vector3.up * 1.5f, Look.Ink, 6 - n * 2, clock + n * .06f, .4f); hud.Line("change." + o.Id + "." + Mathf.Min(o.Round, 2)); break;
+            }
+        }
+
+        /// <summary>One small hit of many: each a dab of colour somewhere on it, and the sound climbs.</summary>
+        void Rain(in SimEvent e)
+        {
+            bool heavy = e.Count % 10 == 0; var p = e.Count % 5 == 0 ? Pigments.Primaries[e.Count / 5 % 3] : e.Pigment; signs.Splat(e.Pos, Look.Of(p), rng.Range(.8f, 1.5f) * (heavy ? 1.9f : 1), clock, .22f); if (e.Count % 2 == 0) fx.Splash(e.Pos, (e.Pos - battle.Boss.Pos).normalized, p, heavy ? 14 : 4, heavy ? 1.7f : 1.2f); sfx.Play(heavy ? "hit_big" : "hit", .5f + (heavy ? .4f : 0), .9f + .012f * (e.Count % 50), .045f); if (!heavy) return;
+            var slash = Hero.Dir(e.Count * 47) * 3.4f + Vector3.up * rng.Range(-1.6f, 1.6f); signs.Cut(e.Pos - slash, e.Pos + slash, .13f, Look.Of(p), clock, .22f); rig.Shake(.18f); rig.Kick(.25f); Rumble(.35f, .6f, .06f); strokes.Blot(new Vector3(e.Pos.x + rng.Range(-4f, 4f), 0, e.Pos.z + rng.Range(-4f, 4f)), Look.Of(p), rng.Range(1.2f, 2.8f), .8f); if (e.Count % 50 == 0) { hud.Milestone(); fx.Petals(e.Pos, 3, p, 40); sfx.Play("great", .6f, 1 + e.Count / 50 * .06f); }
+        }
+
+        /// <summary>A company, a wall, a thread, a coat of paint: something of a guardian gave way.</summary>
         void GiveWay(in SimEvent e)
         {
             var c = Look.Of(e.Pigment); var up = e.Pos + Vector3.up * 2.4f; if (e.Foe == "") { sfx.Play("pop", .8f, 1.5f); fx.Splash(e.Pos + Vector3.up * 1.5f, Vector3.zero, e.Pigment, 10, 1); return; }
             switch (e.Foe)
             {
                 case "trail": fx.Splash(e.Pos + Vector3.up * .4f, -e.Dir, Pigment.K, 8, 1); strokes.Foul(e.Pos, 2.6f, 1, .8f); return;
+                case "company": case "turned": case "poison": case "choke": case "bound": case "leg": case "filled": case "clean": break;
+                case "muster": case "woven": case "tied": sfx.Play("goo", .8f, .7f); hud.Note(Loc.Get("part." + e.Foe)); return;
+                case "stream": fx.Splash(e.Pos * 0 + ((Serpent)battle.Boss).River[e.Count].At + Vector3.up * .2f, Vector3.up, e.Pigment, 9, 1.1f); strokes.Blot(((Serpent)battle.Boss).River[e.Count].At, c, 2.3f, .8f); sfx.Play("water", .6f, 1.2f, .05f); return;
+                case "dam": sfx.Play("splat"); sfx.Play("water"); rig.Shake(.2f); return;
+                case "stream2": sfx.Play("goo", .9f, .8f); return;
+                case "drop": sfx.Play("pop", .9f, 1.2f, .03f); rig.Kick(.3f); return;
+                case "returned": case "fed": case "slipped": case "buried": case "poured": sfx.Play("goo", 1, .6f); hud.Note(Loc.Get("part." + e.Foe)); for (int n = 0; n < 2; n++) signs.Puff(up, Look.Ink, 3 + n * 2, clock + n * .06f, .4f); return;
+                case "caught": sfx.Play("body", .8f, .7f); return;
+                case "thread": sfx.Play("flow", .7f, 1.3f); sfx.Play("arrow", .8f, .7f); rig.Shake(.2f); rig.Kick(.4f); fx.Splash(((Weaver)battle.Boss).Knot(e.Count, .6f), Vector3.zero, e.Pigment, 26, 1.3f); return;
+                case "swallow": sfx.Play("splat", .6f, .7f, .08f); fx.Splash(up, Vector3.zero, e.Pigment, 5, .7f); return;
+                case "thrown": sfx.Play("cue", .7f, .8f); sfx.Play("goo", .6f); return;
+                case "struck": sfx.Play("counter", 1, 1.2f); sfx.Play("hit_big"); Stop(70); rig.Kick(.6f); Rumble(.6f, .6f, .1f); signs.Splat(e.Pos, c, 2.4f, clock, .3f); fx.Splash(e.Pos, e.Dir, e.Pigment, 26, 1.7f); return;
+                case "returned2": sfx.Play("counter", 1, .8f); rig.Kick(.4f); signs.Puff(up, c, 3, clock, .3f); return;
+                case "spilled": sfx.Play("blast", .8f); sfx.Play("slam", .7f); rig.Shake(.4f + .04f * e.Count); Stop(60); fx.Splash(up, Vector3.zero, e.Pigment, 30 + 5 * e.Count, 1.5f); if (e.Count >= 5) hud.Shout(Loc.Get("part.spilled").Replace("{count}", e.Count.ToString()), c); return;
+                case "wet": sfx.Play("water", .9f); fx.Splash(((Mountain)battle.Boss).Foot(e.Count) + Vector3.up * 1.4f, Vector3.zero, Pigment.B, 24, 1.2f); return;
+                case "blown": sfx.Play("blast"); sfx.Play("goo_off"); rig.Shake(.5f); rig.Kick(.6f); Stop(60); goo.Tear(((Mountain)battle.Boss).Foot(e.Count) + Vector3.up * 1.3f, Vector3.zero, 24, 1.3f); fx.Splash(((Mountain)battle.Boss).Foot(e.Count) + Vector3.up, Vector3.zero, e.Pigment, 34, 1.6f); return;
+                case "choked": sfx.Play("blast"); rig.Shake(.8f); goo.Tear(up, Vector3.zero, 50, 1.6f); hud.Note(Loc.Get("part.choked")); return;
+                case "tremor": rig.Shake(.05f); fx.Splash(e.Pos + Vector3.up * .3f, Vector3.up, Pigment.K, 5, .9f); sfx.Play("body", .35f, .5f, .08f); return;
+                case "swallowed": sfx.Play("pop", .8f, .7f, .03f); ink.Fly(e.Pos + Vector3.up, 1, clock, e.Pigment, .12f, .4f, .2f); fx.Splash(e.Pos + Vector3.up, (battle.Boss.Pos - e.Pos).normalized, e.Pigment, 7, 1.4f); return;
                 case "lent": sfx.Play("tabi_warn", 1, 1.3f); ink.Fly(tabi.Position, 4, clock, Pigment.W); return;
                 case "covered": Koto("wake", 1.2f); slowT = .6f; rig.Kick(1); fx.Petals(up, 3, e.Pigment, 40); return;
-                case "forbidden": sfx.Play("cue", 1, .6f); hud.Banner("part.forbidden", c); return;
                 case "strain": sfx.Play("poised", 1, .85f + .12f * e.Count); guise.Hurt(); var middle = guise.Middle(battle.Boss); signs.Splat(middle, Look.Of(e.Pigment), battle.Boss is Wolf ? 3 : 1.7f, clock, .35f); fx.Splash(middle, Vector3.zero, e.Pigment, 26, 1.4f); return;
                 case "burn": sfx.Play("cue", 1, .55f); rig.Kick(.4f); return;
-                case "repaint": sfx.Play("block", 1, .8f); hud.Note(Loc.Get("part.repaint")); fx.Splash(up, Vector3.zero, e.Pigment, 30, 1.2f); return;
-                case "harden": sfx.Play("block", .9f, .7f); hud.Note(Loc.Get("part.harden")); return;
                 case "claws": case "legs": case "eyes": case "tail": case "back": sfx.Play("flow", .6f, 1.1f); fx.Petals(up, 3, e.Pigment, 24); hud.Note(Loc.Get("part." + e.Foe)); return;
                 case "wall": sfx.Play("blast"); rig.Shake(.5f); rig.Kick(.6f); fx.Splash(e.Pos + Vector3.up * 1.4f, (e.Pos - battle.Hero.Pos).normalized, e.Pigment, 46, 1.5f); strokes.Blot(e.Pos, c, 2.2f, .7f); hud.Note(Loc.Get("part.wall")); return;
                 case "rush": if (battle.Boss is Serpent s) for (int k = 0; k < Serpent.Links; k += 2) { var at = (Vector3)s.Spine[k]; fx.Splash(at + Vector3.up * .8f, Vector3.zero, e.Pigment, 14, 1.4f); strokes.Blot(new Vector3(at.x, 0, at.z), c, 1.4f, .7f); } break;

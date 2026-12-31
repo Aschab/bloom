@@ -5,7 +5,7 @@ namespace BloomGame.Core
 {
     /// <summary>
     /// Shapes. Now and then a guardian dissolves into paint and comes back as something else. Nothing can touch it then, and it does nothing but attack: the way out is to learn its rhythm.
-    /// Coming through an attack with skill wears the shape out (Strain). Worn out, the guardian drops and lies there broken; otherwise the shape ends by itself.
+    /// Coming through an attack with skill wears the shape out (Strain). Worn out, it falls out of that shape and a third of its shell with it; otherwise the shape ends by itself.
     /// A shape is a move like any other: the wind-up is the dissolving, the strike is all the shape does, the recovery is the time in which the guardian lies open.
     /// </summary>
     public abstract partial class Boss
@@ -26,8 +26,8 @@ namespace BloomGame.Core
         /// <summary>The player came through an attack at the last moment, or on a wave, or threw black ink at it.</summary>
         public void Slip(Battle b, Hazard h)
         {
-            if (!Away) return; Strain += 1f / Move.holds; Smudge(h); Tell(b, "strain", b.Hero.Shown, Mathf.RoundToInt(Strain * Move.holds)); if (Strain < .999f) return;
-            b.Hazards.Clear(); Land(b, true); b.Emit(EventKind.Shift, b.Hero.Shown, Pos); Wear(b, Def.poise * 2, b.Hero.Shown);
+            if (!Away) { if (h != null && Sealed) Dodged(b, h); return; } Strain += 1f / Move.holds; Smudge(h); Tell(b, "strain", b.Hero.Shown, Mathf.RoundToInt(Strain * Move.holds)); if (Strain < .999f) return;
+            b.Hazards.Clear(); Land(b, true); b.Emit(EventKind.Shift, b.Hero.Shown, Pos); if (!Shelled) { Wear(b, Def.poise * 2, b.Hero.Shown); return; } Halt(b, 110); Crack(b, .34f, b.Hero.Shown, Pos + Vector3.up);
         }
 
         /// <summary>It takes its own body again. Worn: because the player wore the shape out.</summary>
@@ -68,8 +68,7 @@ namespace BloomGame.Core
 
         protected override void Land(Battle b, bool worn)
         {
-            var d = ToHero(b); if (d.magnitude < 3) Pos = b.Hero.Shadow + (d.sqrMagnitude > .1f ? -d.normalized : Vector3.forward) * 4; Pos.y = 0; Yaw = Hero.YawOf(ToHero(b)); if (Level < 2 || worn) return;      // in the third wash he paints a lost piece of armour anew, in another colour
-            for (int k = 0; k < 3; k++) if (Off(k)) { Crack[k] = 0; Plate[k] = Pigments.Primaries[(Array.IndexOf(Pigments.Primaries, Plate[k]) + rng.Range(1, 3)) % 3]; Tell(b, "repaint", Plate[k], k); break; }
+            var d = ToHero(b); if (d.magnitude < 3) Pos = b.Hero.Shadow + (d.sqrMagnitude > .1f ? -d.normalized : Vector3.forward) * 4; Pos.y = 0; Yaw = Hero.YawOf(ToHero(b));
         }
     }
 
@@ -108,7 +107,7 @@ namespace BloomGame.Core
 
         protected override void Land(Battle b, bool worn)
         {
-            if (worn) { Pos = b.Hero.Shadow - Hero.Dir(b.Hero.Yaw) * 9; Pos.y = 0; } Yaw = Hero.YawOf(ToHero(b)); if (Level > 1 && !worn) for (int k = 0; k < 2; k++) b.Summon("ShadowWolf", Pos + Hero.Dir(Yaw + (k == 0 ? 80 : -80)) * 7, 3, 10);
+            if (worn) { Pos = b.Hero.Shadow - Hero.Dir(b.Hero.Yaw) * 9; Pos.y = 0; } Yaw = Hero.YawOf(ToHero(b)); if (Level > 1 && !worn) for (int k = 0; k < 2; k++) b.Summon("ShadowWolf", Pos + Hero.Dir(Yaw + (k == 0 ? 80 : -80)) * 7, 3, 16);
         }
     }
 }

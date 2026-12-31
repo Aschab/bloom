@@ -14,7 +14,7 @@ namespace BloomGame
         {
             public CrowdModel Model; public GraphicsBuffer Instances, Rows; public MaterialPropertyBlock Block; public Gpu[] Data = new Gpu[Battle.Max]; public int Count;
             public ClipInfo Idle, March, Attack, Stagger, Air, Down, GetUp, Point, Drum, Roll, Dizzy;
-            public GooView.Skin Skin; public bool Foul;      // the big ones wear black ooze
+            public GooView.Skin Skin; public bool Foul;      // somebody of this kind wears black ooze now
         }
 
         readonly GooView goo; readonly Kind[] kinds; readonly int general; readonly Material mat; readonly float[] heat = new float[Battle.Max]; static readonly Bounds everywhere = new(Vector3.zero, Vector3.one * 700);
@@ -26,7 +26,7 @@ namespace BloomGame
             {
                 var k = new Kind { Model = m, Block = new MaterialPropertyBlock(), Idle = m.Clip("Idle"), March = m.Clip("March"), Attack = m.Clip("Attack"), Stagger = m.Clip("Stagger"), Air = m.Clip("Air"), Down = m.Clip("Down"), GetUp = m.Clip("GetUp"), Point = m.Clip("Point"), Drum = m.Clip("Drum"), Roll = m.Clip("Roll"), Dizzy = m.Clip("Dizzy") };
                 k.Instances = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Battle.Max, 64); k.Rows = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m.rows.Length, 16); k.Rows.SetData(m.rows);
-                k.Block.SetBuffer("_Instances", k.Instances); k.Block.SetBuffer("_BoneRows", k.Rows); k.Block.SetFloat("_BoneCount", m.bones); if (m.name is "General" or "Oni" or "Toad") { k.Skin = goo.Of(m.mesh, m.name == "General" ? 16 : 9, b => m.boneNames[b] is "Hips" or "Spine" or "Chest" or "Neck" or "Head" or "Body" or "Bulk" || m.boneNames[b].EndsWith("Arm")); k.Block.SetFloat("_Grain", 2.1f); k.Block.SetFloat("_Thick", m.name == "Toad" ? .13f : .085f); k.Block.SetFloat("_Seed", m.name.Length * 3.3f); } return k;
+                k.Block.SetBuffer("_Instances", k.Instances); k.Block.SetBuffer("_BoneRows", k.Rows); k.Block.SetFloat("_BoneCount", m.bones); { bool big = m.name is "General" or "Oni" or "Toad"; k.Skin = goo.Of(m.mesh, m.name == "General" ? 16 : big ? 9 : 4, b => !big || m.boneNames[b] is "Hips" or "Spine" or "Chest" or "Neck" or "Head" or "Body" or "Bulk" || m.boneNames[b].EndsWith("Arm")); k.Block.SetFloat("_Grain", 2.1f); k.Block.SetFloat("_Thick", m.name == "Toad" ? .13f : big ? .085f : .06f); k.Block.SetFloat("_Seed", m.name.Length * 3.3f); } return k;
             });
         }
 
@@ -60,8 +60,9 @@ namespace BloomGame
                     case AgentState.Float:
                         float u = Mathf.Clamp01(t / a.Fuse); g.frameA = Loop(k.Air, own * .5f); g.tumble = -(2.2f + u * 1.3f) * (a.Phase > .35f ? 1 : -.6f); g.fill = .12f + .88f * u; g.scale *= 1 + .16f * Mathf.Sin(u * u * 9) * u + .10f * u * u * u; break;
                 }
+                if (a.Ally) { g.tint = (float)a.Tint; g.flash = .62f + .12f * Mathf.Sin(time * 12 + a.Phase * 6); }      // he has changed sides, and glows with what turned him
                 if (a.Haste > 0 && a.Flash == 0 && a.Tint == Pigment.None) { g.tint = (float)Pigment.R; g.flash = .10f + .09f * Mathf.Sin(time * 15 + a.Phase * 6); }      // driven on by a drum
-                g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB); g.spare = k.Skin == null || a.State == AgentState.Float ? 0 : b.Foul(a); if (g.spare > 0) Grow(k, g, a.State == AgentState.Attack && a.T < d.Windup + d.Active ? 1 : .2f, a.Vel);
+                g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB); g.spare = a.State == AgentState.Float ? 0 : b.Foul(a); if (g.spare > 0) Grow(k, g, a.State == AgentState.Attack && a.T < d.Windup + d.Active ? 1 : .2f, a.Vel);
             }
             if (b.Boss is General boss) Lead(boss, time); else foul = 1;
             foreach (var k in kinds)
@@ -85,24 +86,20 @@ namespace BloomGame
         }
 
         readonly float[] covers = new float[24]; float foul = 1, fury;
-        /// <summary>The ooze lets go of a piece of his armour as it cracks, and never hides which colour the piece wants.</summary>
+        /// <summary>The Blight on him: least on his weapon, so that his blade can be read.</summary>
         void Smear(General o, Kind k)
         {
-            foul = Mathf.MoveTowards(foul, o.Foul, step * (o.Dying ? 1.4f : .35f)); fury = Mathf.MoveTowards(fury, o.Attacking ? 1 : .25f, step * 3); var names = k.Model.boneNames; for (int n = 0; n < names.Length; n++) { int p = Piece(names[n]); covers[n] = foul * (p < 0 ? names[n] == "Weapon" ? .45f : .92f : p == 3 && !o.Bare ? .88f : .58f * (1 - .8f * o.Crack[p])); }
-            k.Block.SetFloatArray("_Covers", covers); k.Block.SetFloat("_Covered", 1);
+            foul = Mathf.MoveTowards(foul, o.Foul, step * (o.Bare > 0 || o.Dying ? 9 : 1.4f)); fury = Mathf.MoveTowards(fury, o.Attacking ? 1 : .25f, step * 3); var names = k.Model.boneNames; for (int n = 0; n < names.Length; n++) covers[n] = foul * (names[n] == "Weapon" ? .45f : 1); k.Block.SetFloatArray("_Covers", covers); k.Block.SetFloat("_Covered", 1); k.Block.SetFloat("_Crack", o.Cracks);
         }
 
-        readonly Vector4[] plates = new Vector4[24]; readonly float[] left = { 1, 1, 1, 1 };
-        /// <summary>Which piece of armour each bone wears: helmet, shoulders, gauntlets, chest. The skeleton is the one in bloomrig.py, in the order in which Unity lists its bones.</summary>
-        static int Piece(string bone) => bone switch { "Neck" or "Head" => 0, "LeftUpperArm" or "RightUpperArm" => 1, "LeftLowerArm" or "RightLowerArm" or "LeftHand" or "RightHand" => 2, "Chest" or "Spine" => 3, _ => -1 };
-
-        /// <summary>His armour keeps its paint until it cracks. Without it he is an unfinished drawing: bare paper.</summary>
+        readonly Vector4[] plates = new Vector4[24]; Rng rng = new(7); int volley;
+        /// <summary>Under the Blight he is an unfinished drawing, bare paper. While he lies open every hit paints another part of him.</summary>
         void Dress(General o, Kind k)
         {
-            bool over = o.Dying || o.Dead; for (int n = 0; n < 4; n++) left[n] = Mathf.MoveTowards(left[n], over || o.Off(n) ? 0 : 1 - .75f * o.Crack[n], step * 2); var names = k.Model.boneNames; var blank = o.Dead ? Color.Lerp(Look.Paper, Look.Of(o.Tint), Mathf.Clamp01(o.Fallen / 16f)) : Look.Paper;
-            for (int n = 0; n < names.Length && n < plates.Length; n++) { int p = Piece(names[n]); bool bare = p < 0 ? over : left[p] <= .01f; var c = (p < 0 || bare ? blank : p == 3 && !o.Bare ? Look.Ink : Look.Of(o.Plate[p])).linear; c.a = p < 0 ? over ? 1 : 0 : bare ? 1 : left[p]; plates[n] = c; }
+            if (o.Bare == 0 && !o.Dead) { volley = 0; for (int n = 0; n < plates.Length; n++) plates[n] = Vector4.MoveTowards(plates[n], Blank, step * 2); } else if (o.Volley > volley || o.Dead) { volley = o.Volley; var c = Look.Of(o.Dead || o.Bare > 0 ? o.Tint : Pigment.R).linear; c.a = 1; if (o.Dead) System.Array.Fill(plates, (Vector4)c); else plates[rng.Range(0, k.Model.boneNames.Length)] = c; }
             k.Block.SetVectorArray("_Plates", plates); k.Block.SetFloat("_Plated", 1);
         }
+        static readonly Vector4 Blank = new(Look.Paper.linear.r, Look.Paper.linear.g, Look.Paper.linear.b, .55f);
 
         /// <summary>The General: a soldier's model of his own, posed by its current move.</summary>
         void Lead(General o, float time)
@@ -113,12 +110,12 @@ namespace BloomGame
             else if (o.Dying || o.Stunned) g.frameA = Once(k.Stagger, 5 + Mathf.Sin(time * 5) * 2);
             else switch (o.Doing)
             {
-                case "slash": case "answer": g.frameA = Once(k.Attack, Swing(o.T, o.Move.W, 8, o.Move.R)); break;
+                case "slash": g.frameA = Once(k.Attack, Swing(o.T, o.Move.W, 8, o.Move.R)); break;
                 case "double": bool back = o.T > o.Move.W + 14; g.frameA = Once(k.Attack, back ? Swing(o.T - o.Move.W - 14, 20, 8, o.Move.R) : Swing(o.T, o.Move.W, 8, 40)); if (back) g.yaw += Mathf.PI * Mathf.Clamp01((o.T - o.Move.W - 14) / 18f); break;
                 case "leap": g.frameA = o.T < o.Move.W - 26 ? Once(k.Attack, m[0] * EaseOut(o.T / (o.Move.W - 26f))) : o.T < o.Move.W - 4 ? Once(k.Attack, m[0]) : Once(k.Attack, Swing(o.T - o.Move.W + 4, 0, 7, o.Move.R)); break;
                 case "prison": float down = o.T - o.Move.W + 26; g.frameA = o.T < 22 ? Once(k.Air, 6) : down < 0 ? Once(k.Attack, m[0] * EaseOut(Mathf.Clamp01((o.T - 22) / 40f))) : down < 22 ? Once(k.Attack, m[0]) : Once(k.Attack, Swing(down - 22, 0, 7, o.Move.R)); break;
                 case "sequence": float beat3 = o.T / (o.Move.W / 3.2f); g.frameA = b < 1 ? beat3 < 3 ? Once(k.Attack, Mathf.Lerp(m[0], m[1], Mathf.SmoothStep(0, 1, Mathf.Repeat(beat3, 1) * 2))) : Once(k.Attack, m[0]) : Once(k.Attack, Swing(o.T - o.Move.W, 0, 8, o.Move.R)); break;
-                case "fan": case "order": g.frameA = Once(k.Point, b < 2 ? o.T * .5f : (3 - b) * 15); break;
+                case "charge": case "order": g.frameA = Once(k.Point, b < 2 ? o.T * .5f : (3 - b) * 15); break;
             }
             g.frameA = Mathf.Floor(g.frameA); g.frameB = Mathf.Floor(g.frameB); g.spare = foul; if (foul > .01f) Grow(k, g, fury, Hero.Dir(o.Yaw) * o.Speed, covers);
         }

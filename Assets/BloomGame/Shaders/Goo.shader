@@ -11,6 +11,7 @@ Shader "BloomGame/Goo"
         _Seed("Seed", Float) = 0
         _Flash("Flash", Color) = (1,1,1,0)
         _Dissolve("Dissolve", Range(0,1)) = 0
+        _Crack("Golden cracks: how soon it breaks", Range(0,1)) = 0
     }
     SubShader
     {
@@ -22,7 +23,7 @@ Shader "BloomGame/Goo"
         #define _OOZE
         #include "InkVertex.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-        float _Amount, _Grain, _Thick, _Seed, _Covered, _Rested; float _Covers[24];      // Covers: how much ooze is on every bone. Rested: the mesh comes with its resting shape, because it was bent before it got here
+        float _Amount, _Grain, _Thick, _Seed, _Covered, _Rested, _Crack; float _Covers[24];      // Covers: how much ooze is on every bone. Rested: the mesh comes with its resting shape, because it was bent before it got here
         struct Strand { float3 root; float len; float3 dir; float wide, phase, lash, sag, seed; };
         StructuredBuffer<Strand> _Strands;
 
@@ -72,6 +73,9 @@ Shader "BloomGame/Goo"
                 #endif
                 float3 c = Wet(i.ws, n, round, view); float rim = pow(1 - saturate(dot(n, view)), 2);
                 c = lerp(c, float3(.95, .09, .04), i.heat * (.10 + .75 * rim)); float3 flash = i.fx.z > .5 ? _BloomPigments[(uint)i.fx.z].rgb : _Flash.rgb; c = lerp(c, flash, saturate(i.fx.x) * (.35 + .5 * rim));
+                #if !defined(_STRAND)
+                if (_Crack > .001) { float3 q = i.q * _Grain * .8 + _Seed; float vein = abs(Noise3(q + Noise3(q * 2.1 + 5) * .9) - .5), fork = abs(Noise3(q * 2.3 + 11) - .5), open = saturate(_Crack * 1.5 - Noise3(q * .55 + 23) * .8), gold = max(smoothstep(.020 + .045 * _Crack, .004, vein), smoothstep(.030, .006, fork) * .6 * _Crack) * smoothstep(0, .25, open); c = lerp(c, float3(1.75, 1.02, .22) * (1 + .35 * sin(_BloomTime * (5 + 9 * _Crack) + q.y * 3)), saturate(gold)); }
+                #endif
                 return float4(Aerial(c, i.ws, 1), 1);
                 #endif
             }

@@ -15,6 +15,7 @@ namespace BloomGame.Core
         public int StainT, T, Cool, Root, HitId, Flash, Bodies, Drag, Daze, Fuse, Haste;
         public Vector3 Mark;          // where a shot or a leap comes down
         public bool Asleep;           // stands in formation until someone comes near
+        public bool Black, Errand, Ally; public Vector3 Lure; public int LureT; public float Pace, Near;      // Army.cs. Black: carries Blight. Lure: where he was sent, for LureT more ticks. Errand: and nothing distracts him. Ally: he fights for her now
     }
 
     /// <summary>An attack on its way to the girl. Left: ticks until it lands. Sure: it hits if she stays where she is.</summary>
@@ -41,8 +42,8 @@ namespace BloomGame.Core
         public Rng Rng;
 
         /// <summary>How corrupted a soldier still is. Only big ones are; every stroke takes some of it away.</summary>
-        public float Foul(in Agent a) { var d = Data.Enemies[a.Type]; return d.Foul <= 0 || a.Hp <= 0 ? 0 : d.Foul * Mathf.Pow(Mathf.Clamp01(a.Hp / d.Hp), .8f); }
-        struct Blast { public Vector3 Pos, Dir; public float Radius, Length, Damage; public int At; public Pigment Pigment; }
+        public float Foul(in Agent a) { var d = Data.Enemies[a.Type]; return a.Black && a.Hp > 0 ? 1 : d.Foul <= 0 || a.Hp <= 0 ? 0 : d.Foul * Mathf.Pow(Mathf.Clamp01(a.Hp / d.Hp), .8f); }
+        struct Blast { public Vector3 Pos, Dir; public float Radius, Length, Damage; public int At; public Pigment Pigment; public bool Crew; }      // Crew: a soldier blew up
         struct Garden { public Vector3 Pos; public float Radius, Damage; public int Until; public Pigment Pigment; }
         readonly List<Garden> gardens = new(8);
         readonly List<Blast> blasts = new(64);
@@ -74,7 +75,7 @@ namespace BloomGame.Core
                     if (Flat(Hero.Shadow - s.Target).magnitude < 1.2f && Hero.Shadow.y < 1.4f) Hero.TakeHit(s.Damage, s.From, this);
                 }
             for (int k = gardens.Count - 1; k >= 0; k--) { var g = gardens[k]; if (Tick % 30 == 0) Ring(g.Pos, g.Radius, g.Damage, 8, Effect.Hit, g.Pigment); if (Tick >= g.Until) gardens.RemoveAt(k); }
-            Boss?.Step(this); if (Banks != null && Boss is not (null or Serpent)) Boss.Pos = Banks.Out(Boss.Pos); if (Boss is { Fallen: > 200 }) Boss = null; Threaten();
+            Boss?.Step(this); if (Banks != null && Boss is not (null or Serpent)) Boss.Pos = Banks.Out(Boss.Pos); if (Boss is { Fallen: > 200 }) { Boss = null; Disband(); } Threaten();
             Assign();
             for (int k = 0; k < Count; k++) Think(ref Agents[k], k);
             for (int k = Count - 1; k >= 0; k--) if (Agents[k].State == AgentState.Dead) Agents[k] = Agents[--Count];
@@ -116,7 +117,7 @@ namespace BloomGame.Core
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
         public ref readonly EnemyDef Def(in Agent a) => ref Data.Enemies[a.Type];
-        public static bool Hittable(in Agent a) => a.State != AgentState.Dead && a.Hp > 0;
+        public static bool Hittable(in Agent a) => a.State != AgentState.Dead && a.Hp > 0 && !a.Ally;
 
         // ------------------------------------------------------------ player contacts
         /// <summary>Soft aim: turns the strike towards the densest group inside the cone.</summary>
@@ -207,7 +208,7 @@ namespace BloomGame.Core
 
         void Explode(Blast b)
         {
-            Emit(EventKind.Blast, b.Pigment, b.Pos, b.Dir, size: b.Length > 0 ? b.Length : b.Radius);
+            Emit(EventKind.Blast, b.Pigment, b.Pos, b.Dir, size: b.Length > 0 ? b.Length : b.Radius); if (b.Crew) Boss?.Blasted(this, b.Pos, b.Radius, b.Pigment);
             if (b.Length == 0) { Ring(b.Pos, b.Radius, b.Damage, 30, b.Pigment == Pigment.M ? Effect.Launch : Effect.Hit, b.Pigment); return; }
             int id = NextId() * 8, hits = 0; bool In(Vector3 p, float rad) { var o = Flat(p - b.Pos); float al = Vector3.Dot(o, b.Dir); return al > -rad && al < b.Length + rad && (o - b.Dir * al).magnitude < b.Radius + rad; }
             for (int k = 0; k < Count; k++) { ref var a = ref Agents[k]; if (!Hittable(a) || !In(a.Pos, Def(a).Radius)) continue; a.HitId = id; hits++; Hurt(ref a, b.Damage, 30, b.Pigment == Pigment.M ? Effect.Launch : Effect.Hit, b.Dir, .7f, b.Pigment, b.Pos, true); }
@@ -254,7 +255,7 @@ namespace BloomGame.Core
             if (d.Style == Style.Roll && !breaks && a.State == AgentState.Attack && a.T >= d.Windup) { a.Hp -= dmg * Shell; a.Flash = 5; Emit(EventKind.GuardBlock, tint, a.Pos); if (a.Hp > 0) return; }      // a rolling shell
             a.Hp -= dmg; a.Poise -= poise; a.Flash = 8; a.Tint = tint; Emit(EventKind.Touch, tint, a.Pos, dir, size: d.Scale, count: a.Type);
             bool dead = a.Hp <= 0, heavy = d.Cost > 1, broken = a.Poise <= 0;
-            if (a.Asleep) Wake(a.Group); if (dead) { Kills++; if (a.Stain == Pigment.O) Burst(a.Pos, Pigment.O, Data.Stain.burst); else if (a.Stain == Pigment.T && Data.Stain.shatter > 0) Burst(a.Pos, Pigment.T, Data.Stain.shatter); a.StainT = 0; a.Stain = Pigment.None; Emit(EventKind.Kill, tint, a.Pos, dir, count: a.Type); }
+            if (a.Asleep) Wake(a.Group); if (dead) { Kills++; if (a.Stain == Pigment.O) Burst(a.Pos, Pigment.O, Data.Stain.burst); else if (a.Stain == Pigment.T && Data.Stain.shatter > 0) Burst(a.Pos, Pigment.T, Data.Stain.shatter); a.StainT = 0; a.Stain = Pigment.None; Emit(EventKind.Kill, tint, a.Pos, dir, count: a.Type); Boss?.Felled(this, a); a.LureT = 0; }
             if (heavy && !dead)
             {
                 if (broken) { a.Poise = d.Poise; Set(ref a, AgentState.Stagger); a.Cool = 40; a.Vel = dir * 3; a.Drag = 8; }
@@ -282,11 +283,11 @@ namespace BloomGame.Core
         {
             attackers = 0;
             for (int k = 0; k < Count; k++) if (Agents[k].State == AgentState.Attack && Def(Agents[k]) is var d && d.Style is not (Style.Drum or Style.Burst) && Agents[k].T < d.Windup + 4) attackers += d.Cost;
-            if (Peaceful || Hero.Mode == HeroMode.Dead || Hero.Mercy > Breather || Tick % 8 != 0 || attackers >= Data.Crowd.attackers[Mathf.Min(Stage, 3)]) return;
+            if (Peaceful || Wild || Hero.Mode == HeroMode.Dead || Hero.Mercy > Breather || Tick % 8 != 0 || attackers >= Data.Crowd.attackers[Mathf.Min(Stage, 3)]) return;
             int best = -1; float bs = 1e9f;
             for (int k = 0; k < Count; k++)
             {
-                ref var a = ref Agents[k]; if (a.State is not (AgentState.Wait or AgentState.March) || a.Cool > 0 || a.Root > 0 || a.Daze > 0 || a.Asleep || a.Stain == Pigment.Y) continue;
+                ref var a = ref Agents[k]; if (a.State is not (AgentState.Wait or AgentState.March) || a.Cool > 0 || a.Root > 0 || a.Daze > 0 || a.Asleep || a.Stain == Pigment.Y || a.Errand || a.Ally) continue;
                 var d = Def(a); if (d.Style is Style.Drum or Style.Burst || d.Style == Style.Bow && Tick < nextShot) continue; var to = Flat(Hero.Pos - a.Pos); float m = to.magnitude; if (m > d.Range + 1.2f) continue;
                 float off = Mathf.Abs(Mathf.DeltaAngle(camYaw, Hero.YawOf(-to)));           // favour attackers the player can see
                 float s = Mathf.Min(m, 6) + (off > 70 ? 8 : 0) - d.Cost * 1.5f + Rng.Value * 2;
@@ -307,7 +308,7 @@ namespace BloomGame.Core
             {
                 case AgentState.March:
                 case AgentState.Wait:
-                    if (a.Daze > 0) { Set(ref a, AgentState.Stagger); break; } if (a.Drag > 0) { Drift(ref a); Separate(ref a, index, d); break; }
+                    if (a.Daze > 0) { Set(ref a, AgentState.Stagger); break; } if (a.Drag > 0) { Drift(ref a); Separate(ref a, index, d); break; } if (Sent(ref a, index, d, want)) break;
                     a.Yaw = Mathf.MoveTowardsAngle(a.Yaw, want, 6); if (Alone(ref a, d, m)) break;
                     float gap = m - Stand(a, d);
                     float sp = Mathf.Clamp(gap * 1.6f, -d.Speed * .55f, d.Speed) * a.Speed * (a.Stain == Pigment.B ? Data.Stain.slow : 1) * (a.Haste > 0 ? Hasty : 1); if (Mathf.Abs(gap) < .5f) sp = 0;
@@ -331,7 +332,7 @@ namespace BloomGame.Core
 
         void Fly(ref Agent a, int index)
         {
-            a.Vel.y -= 23f / 60; a.Pos += a.Vel / 60;
+            a.Vel.y -= 23f / 60; a.Pos += a.Vel / 60; if (a.Bodies > 0) Meet(ref a);
             if (a.Bodies > 0 && a.Vel.x * a.Vel.x + a.Vel.z * a.Vel.z > 20)
             {
                 int gx = G(a.Pos.x), gz = G(a.Pos.z);
@@ -342,9 +343,9 @@ namespace BloomGame.Core
                     a.Bodies--; Hurt(ref b, Data.Crowd.bodyHit, 30, Effect.Hit, Flat(a.Vel).normalized, 1.2f, a.Tint, a.Pos, false); Emit(EventKind.BodyHit, a.Tint, b.Pos); if (Data.Gift.Splash > 0) blasts.Add(new Blast { Pos = b.Pos, Radius = Data.Gift.Splash, Damage = 60, At = Tick + 1, Pigment = a.Tint == Pigment.None ? Pigment.R : a.Tint });
                 }
             }
-            if (a.Hp <= 0 && (a.Vel.y < -1 || a.T > 30)) { if (Def(a).Style == Style.Burst) blasts.Add(new Blast { Pos = Flat(a.Pos), Radius = Def(a).Size, Damage = Def(a).Damage * 1.4f, At = Tick + 1, Pigment = a.Tint is Pigment.None or Pigment.K ? Pigment.R : a.Tint }); a.Fuse = Def(a).Cost > 1 ? 64 : 14 + (int)(a.Phase * 30); Set(ref a, AgentState.Float); return; }
+            if (a.Hp <= 0 && (a.Vel.y < -1 || a.T > 30)) { if (Def(a).Style == Style.Burst) blasts.Add(new Blast { Pos = Flat(a.Pos), Radius = Def(a).Size, Damage = Def(a).Damage * 1.4f, At = Tick + 1, Crew = true, Pigment = a.Tint is Pigment.None or Pigment.K ? Pigment.R : a.Tint }); a.Fuse = Def(a).Cost > 1 ? 64 : 14 + (int)(a.Phase * 30); Set(ref a, AgentState.Float); return; }
             if (a.Pos.y > 0) return;
-            a.Pos.y = 0; if (Drown(ref a)) return;
+            a.Pos.y = 0; if (Drown(ref a)) return; if (a.Bodies > 0) { Boss?.Landed(this, ref a); if (a.State != AgentState.Air) return; }
             if (a.Vel.y < -7 && a.T > 0) { a.Vel = new Vector3(a.Vel.x * .5f, -a.Vel.y * .32f, a.Vel.z * .5f); a.Bodies = 0; return; }
             a.Vel = Vector3.zero; Set(ref a, AgentState.Down);
         }
@@ -378,7 +379,7 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ reinforcements
         void Fill()
         {
-            if (Hero.Mode == HeroMode.Dead) return;
+            if (Hero.Mode == HeroMode.Dead) return; int Population = Boss is { Shelled: true, Dying: false, Dead: false } foe ? Mathf.Max(this.Population, foe.Def.army * (Wild ? 2 : 1)) : this.Population;      // a guardian never fights without an army, because the army is part of its answer
             if (spawnT > 0) { spawnT--; return; }
             int alive = 0;
             for (int k = Count - 1; k >= 0; k--)

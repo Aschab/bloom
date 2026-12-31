@@ -44,6 +44,15 @@ namespace BloomGame
             Settings = new Settings(); Profile = new Profile { lessons = Lessons }; return true;
         }
 
+        // ------------------------------------------------------------ fights against single guardians, also as a table for a spreadsheet
+        [Serializable] sealed class Book { public List<Fight> fights = new(); }
+        static Book book;
+        public static List<Fight> Fights => (book ??= (Off ? null : Read<Book>("trials.json")) ?? new Book()).fights;
+        public static void SaveFights()
+        {
+            var words = new[] { "", "keep", "work", "drop" }; string N(float x) => x.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture); var t = new System.Text.StringBuilder("when,guardian,wash,won,seconds,first opening,openings,longest without progress,damage per opening,hits taken,best combo,strength left,verdict\n"); foreach (var f in Fights) t.Append($"{f.when},{f.who},{f.wash + 1},{(f.won ? "yes" : "no")},{N(f.seconds)},{N(f.found)},{f.opened},{N(f.lost)},{string.Join(" ", f.damage.ConvertAll(x => N(x * 100) + "%"))},{f.hurt},{f.combo},{N(f.left * 100)}%,{words[f.verdict]}\n"); Write("trials.json", JsonUtility.ToJson(book, true)); Write("trials.csv", t.ToString());
+        }
+
         static T Read<T>(string name) where T : class
         {
             var p = Path.Combine(Dir, name); if (!File.Exists(p)) return null;

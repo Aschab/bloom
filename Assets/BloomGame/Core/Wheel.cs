@@ -29,6 +29,9 @@ namespace BloomGame.Core
     [Serializable] public sealed class WheelRules { public float grow; public NodeDef[] nodes; }
 
     /// <summary>What a player keeps between runs: ink, the wheel, and what Tabi has already explained.</summary>
+    /// <summary>One fight against a single guardian from the menu, with what is needed to tell whether its idea works. Found: seconds until its shell burst for the first time. Lost: the longest time without getting anywhere. Verdict: 0 none yet, 1 keep, 2 work on it, 3 drop.</summary>
+    [Serializable] public sealed class Fight { public string who = "", when = ""; public int wash, opened, hurt, combo, verdict; public bool won; public float seconds, found, lost, left; public List<float> damage = new(); }
+
     [Serializable] public sealed class Profile
     {
         public float ink; public int bestStroke, bestCombo, tier = 1, chapters, wash, lessons, intro, introGot, introDid; public List<string> owned = new(), off = new(), known = new(), falls = new(), beaten = new();      // wash: the hardest one that is open. beaten: guardian:wash

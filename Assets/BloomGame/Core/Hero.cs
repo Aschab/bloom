@@ -144,6 +144,9 @@ namespace BloomGame.Core
             if (Grace >= 1 && !Ripe) { Ripe = true; b.Emit(EventKind.Ripe, Pigment.W, Pos); } else if (Grace < .75f) Ripe = false;
         }
 
+        /// <summary>Something great has happened, and the Goddess is a step closer.</summary>
+        public void Kindled(float by) { if (Blessed && !IsDivine) Grace = Mathf.Min(1, Grace + by); }
+
         /// <summary>For lessons and automated players: she may become the Goddess now.</summary>
         public void Ripen() { Blessed = Ripe = true; Grace = 1; }
 
@@ -264,8 +267,8 @@ namespace BloomGame.Core
         void Begin(StrikeDef d, Pigment c, Pigment shown, bool primary, in InputFrame i, Battle b, bool surfed = false)
         {
             Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; StrikeT = 0; HitsThisStrike = KillsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
-            StrikeId = b.NextId(); var buff = data.Buff; S = Mathf.Max(3, Mathf.RoundToInt(d.S * (Buffed(Pigment.Y) ? buff.speed : 1))); R = Mathf.RoundToInt(d.R * (Buffed(Pigment.Y) ? buff.speed : 1) * (Buffed(Pigment.B) ? buff.recovery : 1));
-            int stroke = Pigments.Strokes(next); bool written = primary && d == Technique(next); Finisher = primary && (written ? stroke == 3 : d.id.StartsWith("Fall") || d.id.StartsWith("Rest")); Style = written ? data.Gift.For(c, stroke) : null; float grow = (IsDivine ? r.goddessReach : 1) * (Buffed(Pigment.O) ? buff.reach : 1);
+            StrikeId = b.NextId(); var buff = data.Buff; S = Mathf.Max(3, Mathf.RoundToInt(d.S * (Buffed(Pigment.Y) ? buff.speed : 1))); R = Mathf.RoundToInt(d.R * (Buffed(Pigment.Y) ? buff.speed : 1) * (Buffed(Pigment.B) ? buff.recovery : 1)); if (b.Wild) { S = Mathf.Max(3, Mathf.RoundToInt(S * .7f)); R = Mathf.RoundToInt(R * .55f); }
+            int stroke = Pigments.Strokes(next); bool written = primary && d == Technique(next); Finisher = primary && (written ? stroke == 3 : d.id.StartsWith("Fall") || d.id.StartsWith("Rest")); Style = written ? data.Gift.For(c, stroke) : null; float grow = (IsDivine ? r.goddessReach : 1) * (Buffed(Pigment.O) ? buff.reach : 1) * (b.Wild ? 1.15f : 1);
             Reach = d.reach * grow * (Style?.reach ?? 1) * data.Gift.Reach[(int)shown];
             Width = d.width * grow * (Style?.width ?? 1);
             Damage = d.damage * (IsDivine ? r.goddessDamage : 1) * (Style?.damage ?? 1) * data.Gift.Damage[(int)shown] * (shown == Pigment.K && Buffed(Pigment.K) ? buff.counter : 1) * (Buffed(Pigment.R) ? buff.damage : 1);

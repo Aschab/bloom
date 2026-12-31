@@ -1,5 +1,5 @@
 key,en,context
-title.game,BLOOM,title
+title.game,Inkfinity,title (working name)
 title.continue,Continue,title
 title.settings,Settings,title
 title.quit,Quit,title
@@ -268,33 +268,14 @@ aim.tree,Wake the tree with {colour},quest
 banner.flag,THE BANNER FALLS,quest
 banner.tree,IT BLOOMS,quest
 settings.teach,Tabi explains (on starts over),tabi
-part.helmet,Helmet broken,boss
-part.shoulders,Shoulders broken,boss
-part.gauntlets,Gauntlets broken,boss
-part.chest,Chest broken,boss
-part.forbidden,Forbidden,boss
 part.wall,A way out,boss
 part.sequence,Written back,boss
 part.rush,Stopped,boss
-part.harden,It got used to that,boss
-part.scales,Scales shattered,boss
-part.claws,Claws covered,boss
-part.legs,Legs covered,boss
-part.eyes,Eyes covered,boss
-part.tail,Tail covered,boss
-part.back,Back covered,boss
 part.shake,It shakes off the paint,boss
 part.heart,White heart,boss
-part.repaint,He paints his armour anew,boss
 guise.edict,The Edict,the shape a guardian takes: its name while it cannot be touched
 guise.flood,The Flood,the shape a guardian takes: its name while it cannot be touched
 guise.moon,The Swallowed Moon,the shape a guardian takes: its name while it cannot be touched
-spot.helmet,helmet,boss
-spot.shoulders,shoulders,boss
-spot.gauntlets,hands,boss
-spot.chest,chest,boss
-spot.scales,used to,boss
-spot.answer,weak to,boss
 spot.claws,claws,boss
 spot.legs,legs,boss
 spot.eyes,eyes,boss
@@ -391,12 +372,8 @@ tip.general.slash,His blade covers all in front of him. Go right through him wit
 tip.general.double,"He cuts twice: in front, then behind.",said during the fight: one short line
 tip.general.leap,"Watch the circle, not him!",said during the fight: one short line
 tip.general.order,He is calling a charge. Out of the lane!,said during the fight: one short line
-tip.general.armour,See the colours on his armour? The same colour cracks it.,said during the fight: one short line
-tip.general.chest,Only his chest plate is left!,said during the fight: one short line
 tip.general.prison,Paint one wall in its own colour. Quick!,said during the fight: one short line
-tip.general.fan,Not the crossed out colour!,said during the fight: one short line
 tip.general.sequence,He is writing three strokes. Write them too!,said during the fight: one short line
-tip.general.answer,"That was the forbidden one. Dodge late, then strike!",said during the fight: one short line
 tip.general.edict,"He is writing a sign, and then all of it burns. Stand where the paper is white!",said during the fight: one short line
 tip.serpent.flood,The river itself is coming. Ride over the wave on your brush!,said during the fight: one short line
 tip.wolf.moon,Nothing reaches the moon. Dodge late: every time its light grows weaker!,said during the fight: one short line
@@ -404,14 +381,12 @@ tip.serpent.rush,See the colour at its head? Meet it with the same.,said during 
 tip.serpent.tail,The tail rolls in low. {Jump} over it!,said during the fight: one short line
 tip.serpent.mirror,The river repeats it. Look to the side!,said during the fight: one short line
 tip.serpent.coil,It closes around you. {Jump} when it arrives!,said during the fight: one short line
-tip.serpent.scales,Its scales know that colour by now. Try the opposite one.,said during the fight: one short line
 tip.serpent.spiral,Run through the gaps! The head is in the middle.,said during the fight: one short line
 tip.wolf.paw,"The paw lands where the circle is, and then it rests.",said during the fight: one short line
 tip.wolf.sweep,It sweeps low. {Jump}!,said during the fight: one short line
 tip.wolf.bite,It bites straight ahead. Step aside!,said during the fight: one short line
 tip.wolf.lanes,"First one lane, then the other. Walk into the one it left.",said during the fight: one short line
 tip.wolf.reflection,"The paw, its mirror, and one more for you. Keep moving!",said during the fight: one short line
-tip.wolf.paint,Its coat takes your colours. Paint all of it!,said during the fight: one short line
 tip.wolf.shake,It is almost covered. Watch your feet!,said during the fight: one short line
 tip.wolf.heart,"Its heart is open! Red, yellow and blue together.",said during the fight: one short line
 learn.go,Go on,lesson
@@ -627,3 +602,156 @@ debug.reset.title,Reset everything?,debug
 debug.reset.text,"The journey, your ink and upgrades, the unfinished scroll, the gallery and these settings start over. The old files are moved to the folder Before reset.",debug
 debug.reset.no,Keep everything,debug
 debug.reset.yes,Reset everything,debug
+name.jade,The Jade Dragon,name
+memory.jade,The Jade Dragon,Caption in the timelapse
+final.ask.jade,How will you remember the Jade Dragon?,last stroke
+name.moth,The Moth,name
+memory.moth,The Moth,Caption in the timelapse
+final.ask.moth,How will you remember the Moth?,last stroke
+name.weaver,The Weaver,name
+memory.weaver,The Weaver,Caption in the timelapse
+final.ask.weaver,How will you remember the Weaver?,last stroke
+name.monk,The Monk,name
+memory.monk,The Monk,Caption in the timelapse
+final.ask.monk,How will you remember the Monk?,last stroke
+name.mountain,The Walking Mountain,name
+memory.mountain,The Walking Mountain,Caption in the timelapse
+final.ask.mountain,How will you remember the Walking Mountain?,last stroke
+name.eraser,The Eraser,name
+memory.eraser,The Eraser,Caption in the timelapse
+final.ask.eraser,How will you remember the Eraser?,last stroke
+blight.general,"He commands the Blight, and his army carries it to him.",said when the fight begins: what the Blight is to this guardian
+blight.wolf,It carries the Blight in its fur.,said when the fight begins: what the Blight is to this guardian
+blight.serpent,It spreads the Blight through rivers.,said when the fight begins: what the Blight is to this guardian
+blight.jade,The Blight circulates between two bodies.,said when the fight begins: what the Blight is to this guardian
+blight.moth,She feeds on the Blight.,said when the fight begins: what the Blight is to this guardian
+blight.weaver,She builds with the Blight.,said when the fight begins: what the Blight is to this guardian
+blight.monk,"He takes the Blight in, and returns it.",said when the fight begins: what the Blight is to this guardian
+blight.mountain,It buried itself beneath the Blight.,said when the fight begins: what the Blight is to this guardian
+blight.eraser,It is made of nothing but Blight.,said when the fight begins: what the Blight is to this guardian
+tip.general.how0,Look who feeds him! Beat a whole company and a third of it breaks.,said when nothing has worked for a while: how the shell comes off in this form
+tip.general.how1,"They hide him behind their parasols. Break the ring, one company at a time!",said when nothing has worked for a while: how the shell comes off in this form
+tip.general.how2,They charge for him now. {Dodge} at the last moment and they run into him instead!,said when nothing has worked for a while: how the shell comes off in this form
+tip.wolf.how0,Paint one part full and its Blight runs away. Do not let it come back!,said when nothing has worked for a while: how the shell comes off in this form
+tip.wolf.how1,The fur knows that colour now. Every part wants a new one!,said when nothing has worked for a while: how the shell comes off in this form
+tip.wolf.how2,It jumps into his soldiers. Catch them before they are home!,said when nothing has worked for a while: how the shell comes off in this form
+tip.serpent.how0,It drinks from its black river. Ride along it on your brush!,said when nothing has worked for a while: how the shell comes off in this form
+tip.serpent.how1,The river shows a colour. Clear each stretch with its own!,said when nothing has worked for a while: how the shell comes off in this form
+tip.serpent.how2,"Two colours in the water now. Mix them, then ride!",said when nothing has worked for a while: how the shell comes off in this form
+tip.jade.how0,"It moves from one body to the other. Cut it on the way, or throw soldiers into it!",said when nothing has worked for a while: how the shell comes off in this form
+tip.jade.how1,"Warm sends cool, cool sends warm. Look at the colour of the drops!",said when nothing has worked for a while: how the shell comes off in this form
+tip.jade.how2,Both ways at once! Stand where they cross.,said when nothing has worked for a while: how the shell comes off in this form
+tip.moth.how0,She eats where the light falls. Paint her meal before she lands!,said when nothing has worked for a while: how the shell comes off in this form
+tip.moth.how1,She knows that taste. Use another colour this time!,said when nothing has worked for a while: how the shell comes off in this form
+tip.moth.how2,"Two tables! Paint one, then ride to the other.",said when nothing has worked for a while: how the shell comes off in this form
+tip.weaver.how0,Every thread holds her up. Cut each one with its own colour!,said when nothing has worked for a while: how the shell comes off in this form
+tip.weaver.how1,Now soldiers hold the threads. Beat whoever holds one!,said when nothing has worked for a while: how the shell comes off in this form
+tip.weaver.how2,She tied herself to you. Ride circles around her!,said when nothing has worked for a while: how the shell comes off in this form
+tip.monk.how0,"He gives your strokes back. Hit them again, in the same colour!",said when nothing has worked for a while: how the shell comes off in this form
+tip.monk.how1,He returns it twice. Watch how the colour changes!,said when nothing has worked for a while: how the shell comes off in this form
+tip.monk.how2,Send it back through his own army. It grows with everyone it hits!,said when nothing has worked for a while: how the shell comes off in this form
+tip.mountain.how0,Strokes only scratch the mud. Knock a lantern against its legs!,said when nothing has worked for a while: how the shell comes off in this form
+tip.mountain.how1,Let it come up beneath a crowd!,said when nothing has worked for a while: how the shell comes off in this form
+tip.mountain.how2,"The mud is dry and hard. Something blue first, then a lantern!",said when nothing has worked for a while: how the shell comes off in this form
+tip.eraser.how0,It has no colour at all. Paint soldiers and let it swallow them!,said when nothing has worked for a while: how the shell comes off in this form
+tip.eraser.how1,Primary colours are not enough any more. Mix!,said when nothing has worked for a while: how the shell comes off in this form
+tip.eraser.how2,It lacks all six now. Look which one is missing.,said when nothing has worked for a while: how the shell comes off in this form
+change.general.1,Shields up. Now they stand between you and him.,one line as the shell grows back: what is different now
+change.general.2,He points at you. They will run through anything.,one line as the shell grows back: what is different now
+change.wolf.1,It has learned that colour.,one line as the shell grows back: what is different now
+change.wolf.2,The Blight looks for other bodies to hide in.,one line as the shell grows back: what is different now
+change.serpent.1,The water remembers which colour it was.,one line as the shell grows back: what is different now
+change.serpent.2,Two colours run in one river.,one line as the shell grows back: what is different now
+change.jade.1,Warm and cool. Each hides in the other.,one line as the shell grows back: what is different now
+change.jade.2,They pour into each other.,one line as the shell grows back: what is different now
+change.moth.1,She has tasted that before.,one line as the shell grows back: what is different now
+change.moth.2,She is hungrier now.,one line as the shell grows back: what is different now
+change.weaver.1,She gives her threads to the living.,one line as the shell grows back: what is different now
+change.weaver.2,"One thread is left, and you hold its end.",one line as the shell grows back: what is different now
+change.monk.1,He is not done returning.,one line as the shell grows back: what is different now
+change.monk.2,He turns every colour into its opposite.,one line as the shell grows back: what is different now
+change.mountain.1,It lets itself sink.,one line as the shell grows back: what is different now
+change.mountain.2,The mud has dried into stone.,one line as the shell grows back: what is different now
+change.eraser.1,It has forgotten the simple colours.,one line as the shell grows back: what is different now
+change.eraser.2,It wants everything.,one line as the shell grows back: what is different now
+tip.general.charge,"A whole company runs. {Dodge} late, and they cannot stop!",said during the fight: one short line
+tip.jade.cross,One after the other. Step aside twice!,said during the fight: one short line
+tip.jade.breath,Leave the cone!,said during the fight: one short line
+tip.jade.ring,Find the gap and run through!,said during the fight: one short line
+tip.jade.rain,Keep moving!,said during the fight: one short line
+tip.moth.dust,Her dust burns. Keep moving!,said during the fight: one short line
+tip.moth.gale,Ride over the wind on your brush!,said during the fight: one short line
+tip.moth.dive,She dives in a line. Step aside!,said during the fight: one short line
+tip.weaver.needles,Between the needles there is room!,said during the fight: one short line
+tip.weaver.net,Do not stand still!,said during the fight: one short line
+tip.weaver.leap,Watch the circle on the ground!,said during the fight: one short line
+tip.weaver.drum,{Jump} over the ring!,said during the fight: one short line
+tip.monk.palm,Get behind him!,said during the fight: one short line
+tip.monk.bell,It closes in. {Jump}!,said during the fight: one short line
+tip.monk.step,He comes down where the circle is!,said during the fight: one short line
+tip.monk.scatter,Five at once. Take the one in your colour!,said during the fight: one short line
+tip.mountain.stomp,"Watch the circle, not the leg!",said during the fight: one short line
+tip.mountain.stones,Keep moving!,said during the fight: one short line
+tip.mountain.shrug,Two rings. {Jump} twice!,said during the fight: one short line
+tip.mountain.burrow,It follows you under the ground. Lead it to them!,said during the fight: one short line
+tip.eraser.inhale,It pulls everything in. Do not get too close!,said during the fight: one short line
+tip.eraser.drops,Keep moving!,said during the fight: one short line
+tip.eraser.wipe,"Three lanes, one after the other!",said during the fight: one short line
+tip.eraser.blank,Only the small round place is safe!,said during the fight: one short line
+tip.eraser.tide,Ride over it on your brush!,said during the fight: one short line
+tip.eraser.slam,Watch the circle on the ground!,said during the fight: one short line
+part.company,A COMPANY FALLS,boss
+part.turned,THEY TURN ON HIM,boss
+part.muster,He calls a new company,boss
+part.clean,CLEAN,boss
+part.returned,The Blight is back in its fur,boss
+part.poison,IT IS SPOILED,boss
+part.choke,SHE CHOKES,boss
+part.fed,She has eaten,boss
+part.woven,A new thread,boss
+part.tied,She tied herself to you,boss
+part.slipped,The thread tore,boss
+part.bound,BOUND,boss
+part.poured,They pour him more,boss
+part.spilled,{count} WENT WITH IT,boss
+part.leg,A LEG IS FREE,boss
+part.buried,They bring more mud,boss
+part.choked,It came up among them,boss
+part.filled,IT HAS A COLOUR,boss
+spot.company,company,boss: under its life
+spot.river,river,boss: under its life
+spot.warm,warm,boss: under its life
+spot.cool,cool,boss: under its life
+spot.meal,meal,boss: under its life
+spot.taste,not again,boss: under its life
+spot.thread,thread,boss: under its life
+spot.wound,wound,boss: under its life
+spot.held,held,boss: under its life
+spot.coming,coming,boss: under its life
+spot.leg,leg,boss: under its life
+spot.lack,lacks,boss: under its life
+banner.unleash,UNLEASH,The shell of a guardian bursts
+guise.burrow,Under the Ground,the shape a guardian takes: its name while it cannot be touched
+trial.title,Guardians,fighting guardians one by one
+trial.text,Discover how to remove the black ink. Expose the guardian. Unleash everything.,fighting guardians one by one
+trial.wash,How dark,fighting guardians one by one
+trial.new,not met yet,fighting guardians one by one
+trial.open,still standing,fighting guardians one by one
+trial.none,not yet,fighting guardians one by one
+trial.keep,Keep,fighting guardians one by one
+trial.work,Needs work,fighting guardians one by one
+trial.drop,Drop,fighting guardians one by one
+trial.won,{name} has fallen,fighting guardians one by one
+trial.lost,{name} still stands,fighting guardians one by one
+trial.found,First opened,fighting guardians one by one
+trial.opened,Openings,fighting guardians one by one
+trial.verdict,What do you think of it?,fighting guardians one by one
+trial.again,Again,fighting guardians one by one
+trial.next,Next: {name},fighting guardians one by one
+trial.choose,Choose another,fighting guardians one by one
+trial.painting,See the painting,fighting guardians one by one
+part.claws,The Blight runs out of its claws,boss: catch it before it comes back
+part.legs,The Blight runs out of its legs,boss: catch it before it comes back
+part.eyes,The Blight runs out of its eyes,boss: catch it before it comes back
+part.tail,The Blight runs out of its tail,boss: catch it before it comes back
+part.back,The Blight runs off its back,boss: catch it before it comes back

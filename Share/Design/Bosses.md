@@ -1,5 +1,5 @@
 # Thirty guardians
-A proposal to react to, not a contract. Nothing here is built yet except the three guardians of the valley (`Guardians.md`). To mark each one as keep, change or cut, open `Bosses.html` in this folder; it is made from this file by `python3 Share/Tools/bosses.py`.
+A proposal to react to, not a contract. Six of them can be fought now as rough versions, from *Guardians* on the title: the Jade Dragon, the Moth, the Weaver, the Monk, the Walking Mountain and the Eraser. They follow the rules of the Blight in `Guardians.md`, which count where the two differ; the entries below are the first ideas for them. To mark each one as keep, change or cut, open `Bosses.html` in this folder; it is made from this file by `python3 Share/Tools/bosses.py`.
 
 Six later worlds, five guardians each. One of the five is the **master** of that world: these six come from the user's own notes (`Notes/2026-12-30.md`). The other 24 are new.
 
@@ -437,7 +437,7 @@ A white brush without anybody holding it. Behind it there is nothing, not even p
 - **Second wash:** what it wiped away comes back as its own soldiers, in white.
 - **Third wash:** it erases the painting of this run, from left to right. How far it gets decides how much is left on your scroll.
 - **Opens:** *Foundation.* Your strokes hold up what falls: no pit and no river while they are wet.
-- **Made of:** painted ground that counts, water rules in reverse. The strangest and the most Bloom of all.
+- **Made of:** painted ground that counts, water rules in reverse. The strangest of all, and the one that fits this game best.
 
 ---
 

@@ -47,6 +47,9 @@ namespace BloomGame
             if (string.IsNullOrEmpty(id)) { wanted = null; want = null; held = null; return; } if (wanted?.id != id) wanted = Array.Find(def.songs, s => s.id == id); if (want != at) { want = at; held = null; hurry = soon; }
         }
 
+        /// <summary>Everything at once, without waiting for the heat to rise.</summary>
+        public void Blaze() => heat = 1;
+
         public void Update(float dt)
         {
             double now = Clock(); heat = Mathf.MoveTowards(heat, Heat, dt * .45f);
