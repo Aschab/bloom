@@ -7,6 +7,16 @@ namespace BloomGame.Core
     {
         int tick, surf; Vector3 over;      // over: the way she rides across a river
 
+        /// <summary>The way out of a place no dodge helps in, or nothing.</summary>
+        public static Vector3 Out(Battle b)
+        {
+            bool Bad(Vector3 p) { foreach (var h in b.Hazards) if (h.Ask == Ask.Leave && !h.Done && h.T >= 0 && h.T < h.Windup + h.Active && h.Covers(p)) return true; for (int k = 0; k < b.Count; k++) { ref var a = ref b.Agents[k]; if (a.State == AgentState.Attack && b.Data.Enemies[a.Type].Blow == Blow.Sweep && b.Reach(a).Covers(p, .4f)) return true; } return false; }
+            var me = b.Hero.Pos; me.y = 0; if (!Bad(me)) return Vector3.zero; for (float r = 1.5f; r < 22; r += 1.5f) for (int k = 0; k < 16; k++) { var way = Hero.Dir(k * 22.5f); if (!Bad(me + way * r) && !Bad(me + way * (r + .8f))) return way; } return Hero.Dir(b.Tick);
+        }
+
+        /// <summary>A blow that has to be met now with a dodge, or leapt over.</summary>
+        static bool Near(Battle b, Ask ask) { foreach (var t in b.Threats) if (t.Sure && (ask == Ask.Leap ? t.Ask == Ask.Leap && t.Left is > 8 and < 19 : t.Ask is Ask.Meet or Ask.Dodge && t.Left is > 0 and < 6)) return true; return false; }
+
         /// <summary>Rides across a river that lies between her and where she wants to go.</summary>
         static bool Ahead(Battle b, Vector3 way) { for (int k = 0; k < 4; k++) if (b.Deep(b.Hero.Pos + way * (k * 1.5f))) return true; return false; }
 
@@ -25,7 +35,17 @@ namespace BloomGame.Core
                 ref var a = ref b.Agents[k]; if (!Battle.Hittable(a)) continue; var d = a.Pos - h.Pos; d.y = 0; float w = d.sqrMagnitude * (c?.Active is { Def: { kind: "well" } } && a.Group == 0 ? 6 : 1); if (w < best) { best = w; near = d; }
             }
             if (b.Boss is { Dead: false } boss) { best = 1e9f; foreach (var p in boss.Body) { var d = (Vector3)p - h.Pos; d.y = 0; float m = Mathf.Max(0, d.magnitude - p.w); if (m * m < best) { best = m * m; near = d; } } }
-            foreach (var t in b.Threats) if (t.Sure && t.Left is > 0 and < 6) threat = true;
+            threat = Near(b, Ask.Meet); if (h.Grounded && h.Mode is HeroMode.Free or HeroMode.Strike or HeroMode.Surf && Near(b, Ask.Leap) && b.Boss is not Wave { Away: false, Sealed: true, Band: not Pigment.K }) { f.Jump = true; return f; }
+            var flee = Out(b); if (flee != Vector3.zero && tick > 60 && !(b.Boss is { Sealed: true, Away: false } g && g.Help(b).Leap)) { f.Move = flee; int left = 99; foreach (var t in b.Threats) if (t.Sure && t.Ask == Ask.Leave) left = Mathf.Min(left, t.Left); if (h.Sharp && (threat || left < (h.Mode == HeroMode.Free ? 14 : 34))) f.Dodge = true; return f; }
+            f = Decide(b, yaw, c, f, near, best, threat); if (!f.HoldDodge && !f.Dodge && h.Mode == HeroMode.Free && Shut(b, h.Pos + f.Move * 1.6f)) f.Move = Vector3.zero; return f;
+        }
+
+        /// <summary>Ground nobody should walk into now.</summary>
+        static bool Shut(Battle b, Vector3 p) { p.y = 0; foreach (var h in b.Hazards) if (h.Ask == Ask.Leave && !h.Done && h.T >= h.Windup - 40 && h.T < h.Windup + h.Active && h.Covers(p)) return true; return false; }
+
+        InputFrame Decide(Battle b, float yaw, Chapter c, InputFrame f, Vector3 near, float best, bool threat)
+        {
+            var h = b.Hero;
             if (b.Boss is { Sealed: true, Away: false } foe && foe.Help(b) is { Any: true } aid && tick > 60) return Solve(b, foe, aid, f, threat);
             var goal = Goal(b, c, best); if (goal != Vector3.zero) near = goal;
             if (goal != Vector3.zero || best > 9) f.Move = near.normalized; if (tick < 60) return f;
@@ -43,7 +63,6 @@ namespace BloomGame.Core
         {
             var h = b.Hero; var way = aid.At - h.Pos; way.y = 0; float far = way.magnitude; if (h.Ripe && tick % 40 == 0) f.Goddess = true; if (far > aid.Near) f.Move = way.normalized;
             if (threat && h.Mode is HeroMode.Free or HeroMode.Strike && h.Dodges > 0) { f.Dodge = true; if (f.Move == Vector3.zero) f.Move = Quaternion.Euler(0, 80, 0) * h.Forward; return f; }
-            foreach (var t in b.Threats) if (t.Sure && t.Low && t.Left is > 2 and < 9 && h.Grounded && h.Mode == HeroMode.Free) f.Jump = true;
             if (aid.Ride || far > 15) { f.HoldDodge = true; if (h.Mode == HeroMode.Free) f.Dodge = true; if (aid.Ride) return f; } if (aid.Hold) return f; if (far <= aid.Near) f.Move = aid.Face != Vector3.zero ? aid.Face * .3f : way.normalized * .15f;
             if (aid.Leap) { if (far > aid.Near + 2) return f; if (h.Grounded) { f.Jump = h.Mode == HeroMode.Free && tick % 6 == 0; return f; } if (h.Vel.y > 3.5f || tick % 7 != 0) return f; } else if (far > aid.Near + 1.2f || !aid.Now && tick % 9 != 0) return f; string say = aid.Press == Pigment.None ? "RRYBBRYYBR" : aid.Press.Recipe();
             if (aid.Press != want || h.Phrase == 0) { want = aid.Press; said = aid.Press == Pigment.None ? said : 0; } char c = say[said++ % say.Length]; f.R = c == 'R'; f.Y = c == 'Y'; f.B = c == 'B'; return f;

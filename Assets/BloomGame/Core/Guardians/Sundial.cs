@@ -34,7 +34,7 @@ namespace BloomGame.Core
                 clock = 0; if (!met && Row > 0) { Row = 0; Say(b, "late", Pigment.K, At(Hour)); } var old = Stone(Hour); old.On = false; old.Tone = Tone(); met = false; Hour = Next; Next = Then(); if (Phase == 1 && ++sentry % 2 == 0) { var at = At(Next); b.Muster("Ashigaru", at, Hero.YawOf(Home - at), 3, First, true, 3); }
             }
             if (Phase == 1) for (int i = 0; i < b.Count; i++) { ref var a = ref b.Agents[i]; if (a.Group == First && Battle.Hittable(a) && a.LureT <= 0) Battle.Send(ref a, Flat(a.Pos), .6f, false, 1.2f); }
-            var s = Stone(Hour); if (met || !Struck(b, s, .4f)) return; if (Blocked(b, Hour)) { Say(b, "guarded", Pigment.K, s.At); return; } if (!Fits(b, s.Tone)) { if (s.Tone.Holds(b.Hero.Base)) return; if (Row > 0) Say(b, "late", Pigment.K, s.At); Row = 0; Thud(b, Ink(b), s.At); return; }
+            var s = Stone(Hour); if (met || !Struck(b, s, .4f)) return; if (Blocked(b, Hour)) { Say(b, "guarded", Pigment.K, s.At); return; } if (!Fits(b, s.Tone)) { if (s.Tone.Holds(b.Hero.Base)) return; if (Row > 0) Say(b, "late", Pigment.K, s.At); Row = 0; Thud(b, Ink(b), s.At); Offend(b, s.At); return; }
             met = s.On = true; Row++; Say(b, "chime", Ink(b), s.At + Vector3.up, Row); if (Row < 3) { Crack(b, .09f, Ink(b), Home + Vector3.up * 2.5f); return; } Row = 0; Bow = 1; Say(b, "hour", Ink(b), Home + Vector3.up * 3); Halt(b, 110); Crack(b, .34f, Ink(b), Home + Vector3.up * 2.5f);
         }
 

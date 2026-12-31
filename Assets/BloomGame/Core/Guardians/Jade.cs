@@ -11,10 +11,10 @@ namespace BloomGame.Core
     /// </summary>
     public sealed class Jade : Boss
     {
-        public const int Drops = 9, Links = 20; const int Travel = 170, Behind = 13; public readonly Worm[] Dragon = new Worm[2]; public readonly Drop[] Stream = new Drop[Drops * 2]; public int Holder; public float Drive; public int Passing = -1; int hold; float orbit; readonly Vector3[] from = new Vector3[2], to = new Vector3[2]; readonly Hazard[] mine = new Hazard[2];
+        public const int Drops = 9, Links = 20; const int Travel = 230, Behind = 16; const float Far = 15; public readonly Worm[] Dragon = new Worm[2]; public readonly Drop[] Stream = new Drop[Drops * 2]; public int Holder; public float Drive; public int Passing = -1; int hold; float orbit; readonly Vector3[] from = new Vector3[2], to = new Vector3[2]; readonly Hazard[] mine = new Hazard[2];
 
-        public Jade(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; for (int k = 0; k < 2; k++) Dragon[k] = new Worm(Links, .82f, home + Vector3.right * (k == 0 ? -9 : 9), 180); }
-        protected override float Leash => 20;
+        public Jade(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; for (int k = 0; k < 2; k++) Dragon[k] = new Worm(Links, .82f, home + Vector3.right * (k == 0 ? -Far : Far), 180); }
+        protected override float Leash => 24;
         /// <summary>How black each of them is.</summary>
         public float Black(int k) => Bare > 0 ? 0 : Passing < 0 ? k == Holder ? 1 : .22f : Mathf.Lerp(k == Holder ? 1 : .22f, k == Holder ? .22f : 1, Passing / (float)Travel);
         Vector3 Chest(int k) { var s = Dragon[k].Spine[3]; return new Vector3(s.x, 1.5f, s.z); }
@@ -52,16 +52,16 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ how they move
         protected override void Stalk(Battle b)
         {
-            orbit += .75f; var me = Flat(b.Hero.Pos); for (int k = 0; k < 2; k++) { var w = Dragon[k]; w.Low = Mathf.MoveTowards(w.Low, 0, .03f); var goal = me + Hero.Dir(orbit + k * 180) * (9.5f + 1.5f * Mathf.Sin(Age * .013f + k)); var d = goal - Flat(w.Pos); w.Swim(Mathf.Clamp(d.magnitude * 2.2f, 5, 15), Hero.YawOf(d), 4.5f); }
+            orbit += .5f; var me = Flat(b.Hero.Pos); for (int k = 0; k < 2; k++) { var w = Dragon[k]; w.Low = Mathf.MoveTowards(w.Low, 0, .03f); var goal = me + Hero.Dir(orbit + k * 180) * (Far + 1.5f * Mathf.Sin(Age * .013f + k)); var d = goal - Flat(w.Pos); w.Swim(Mathf.Clamp(d.magnitude * 2.2f, 5, 15), Hero.YawOf(d), 4.5f); }
         }
 
         protected override void Open(Battle b, string move)
         {
             var me = Flat(b.Hero.Pos); mine[0] = mine[1] = null; switch (move)
             {
-                case "cross": for (int k = 0; k < 2; k++) { from[k] = Flat(Dragon[k].Pos); float y = Hero.YawOf(me - from[k]); mine[k] = Warn(b, Zone.Lane, from[k], y, 25, 2, Move.damage, delay: k * 34, active: 34); } main = mine[0]; break;
-                case "breath": for (int k = 0; k < 2; k++) mine[k] = Warn(b, Zone.Fan, Dragon[k].Pos, Hero.YawOf(me - Flat(Dragon[k].Pos)), 13, 46, Move.damage, delay: k * 30, active: 24); main = mine[0]; break;
-                case "ring": float gap = rng.Range(0f, 360f); for (int k = 0; k < 2 + Phase; k++) { var h = Warn(b, Zone.Ring, me, 0, 17, 1, Move.damage, delay: k * 48, active: 90); h.EndSize = 1; h.Gap = 74; h.GapYaw = gap + k * 100; if (k == 0) main = h; } break;
+                case "cross": for (int k = 0; k < 2; k++) { from[k] = Flat(Dragon[k].Pos); float y = Hero.YawOf(me - from[k]); mine[k] = Warn(b, Zone.Lane, from[k], y, 33, 2, Move.damage, delay: k * 34, active: 34); } main = mine[0]; break;
+                case "breath": for (int k = 0; k < 2; k++) mine[k] = Warn(b, Zone.Fan, Dragon[k].Pos, Hero.YawOf(me - Flat(Dragon[k].Pos)), 18, 40, Move.damage, delay: k * 30, active: 24); main = mine[0]; break;
+                case "ring": float gap = rng.Range(0f, 360f); for (int k = 0; k < 2 + Phase; k++) { var h = Warn(b, Zone.Ring, me, 0, 17, 1, Move.damage, low: true, delay: k * 48, active: 90); h.EndSize = 1; h.Gap = 74; h.GapYaw = gap + k * 100; if (k == 0) main = h; } break;
                 case "rain": for (int k = 0; k < 7 + Level; k++) Warn(b, Zone.Disc, k == 0 ? me : me + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(3f, 11f), 0, 2.8f, 0, Move.damage, delay: k * 9, active: 9); break;
             }
         }
@@ -70,8 +70,8 @@ namespace BloomGame.Core
         {
             for (int k = 0; k < 2; k++)
             {
-                var w = Dragon[k]; int t = T - k * (move == "cross" ? 34 : 30), late = Move.W - 18; var me = Flat(b.Hero.Pos); if (move is "ring" or "rain") { var d = me + Hero.Dir(orbit + k * 180) * 12 - Flat(w.Pos); orbit += .8f; w.Swim(12, Hero.YawOf(d), 5); continue; }
-                if (t < late) { w.Yaw = Mathf.MoveTowardsAngle(w.Yaw, Hero.YawOf(me - Flat(w.Pos)), 5); w.Low = Mathf.MoveTowards(w.Low, 0, .05f); if (mine[k] != null) { mine[k].Pos = Flat(w.Pos); mine[k].Yaw = w.Yaw; } from[k] = Flat(w.Pos); to[k] = from[k] + Hero.Dir(w.Yaw) * 23; }
+                var w = Dragon[k]; int t = T - k * (move == "cross" ? 34 : 30), late = Move.W - 18; var me = Flat(b.Hero.Pos); if (move is "ring" or "rain") { var d = me + Hero.Dir(orbit + k * 180) * (Far + 1) - Flat(w.Pos); orbit += .5f; w.Swim(12, Hero.YawOf(d), 5); continue; }
+                if (t < late) { w.Yaw = Mathf.MoveTowardsAngle(w.Yaw, Hero.YawOf(me - Flat(w.Pos)), 5); w.Low = Mathf.MoveTowards(w.Low, 0, .05f); if (mine[k] != null) { mine[k].Pos = Flat(w.Pos); mine[k].Yaw = w.Yaw; } from[k] = Flat(w.Pos); to[k] = from[k] + Hero.Dir(w.Yaw) * 31; }
                 else if (move == "cross" && t >= Move.W && t <= Move.W + 34) w.Pos = Vector3.Lerp(from[k], to[k], Mathf.SmoothStep(0, 1, (t - Move.W) / 34f)); else if (t > Move.W + 34) w.Low = Mathf.MoveTowards(w.Low, .8f, .05f);
             }
         }
@@ -79,7 +79,7 @@ namespace BloomGame.Core
         protected override void Rest(Battle b) { for (int k = 0; k < 2; k++) { var w = Dragon[k]; w.Low = Mathf.MoveTowards(w.Low, 1, .08f); if (Bare > 0 && Def.window * 60 - Bare < 40) { var d = Flat(Pos) + Hero.Dir(orbit + k * 180) * 4 - Flat(w.Pos); if (d.magnitude > 1) w.Swim(16, Hero.YawOf(d), 9); } } }
         protected override void Shape(Battle b)
         {
-            Body.Clear(); for (int k = 0; k < 2; k++) { var w = Dragon[k]; var o = Flat(w.Pos - Home); if (o.magnitude > 30) w.Pos = Home + o.normalized * 30; w.Shape(Body, Age + k * 40, Dead ? Fallen : 0); } if (Bare == 0 && Growing == 0 || Pos == Home) Pos = Vector3.Lerp(Pos, Flat(Dragon[0].Pos + Dragon[1].Pos) * .5f, .06f); Yaw = Hero.YawOf(ToHero(b));
+            Body.Clear(); for (int k = 0; k < 2; k++) { var w = Dragon[k]; var o = Flat(w.Pos - Home); if (o.magnitude > 34) w.Pos = Home + o.normalized * 34; w.Shape(Body, Age + k * 40, Dead ? Fallen : 0); } if (Bare == 0 && Growing == 0 || Pos == Home) Pos = Vector3.Lerp(Pos, Flat(Dragon[0].Pos + Dragon[1].Pos) * .5f, .06f); Yaw = Hero.YawOf(ToHero(b));
         }
     }
 }

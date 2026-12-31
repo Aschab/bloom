@@ -21,6 +21,7 @@ namespace BloomGame.Core
         }
 
         static bool Great(Hero h) => h.Finisher || h.IsDivine || h.Strike != null && (h.Strike.id[0] is 'H' or 'W' or 'K' || h.Strike.id.StartsWith("Rest"));
+        protected override int Patience => Phase == 0 ? 0 : base.Patience;      // it wakes up instead
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
         {
             if (pressed == Pigment.None) return 0; if (!Once(b)) return .0008f; if (Phase == 2) return 0; if (Phase == 1) { if (!tint.Holds(Pigment.B) && tint != Pigment.W) return 0; Tired += .035f + .02f * tint.Tier(); Say(b, "lulled", tint, Pos); return .008f; }

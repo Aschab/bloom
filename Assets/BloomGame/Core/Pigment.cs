@@ -23,6 +23,8 @@ namespace BloomGame.Core
         public static Pigment Opposite(this Pigment p) => p switch { Pigment.R => Pigment.G, Pigment.G => Pigment.R, Pigment.B => Pigment.O, Pigment.O => Pigment.B, Pigment.Y => Pigment.P, Pigment.P => Pigment.Y, Pigment.V => Pigment.T, Pigment.T => Pigment.V, Pigment.A => Pigment.I, Pigment.I => Pigment.A, Pigment.H => Pigment.M, Pigment.M => Pigment.H, _ => Pigment.None };
         /// <summary>Whether a stroke answers a wanted colour: by the colour it became, by the button that was pressed, or because white holds them all.</summary>
         public static bool Suits(this Pigment want, Pigment shown, Pigment pressed) => want != Pigment.None && (shown == want || pressed == want || shown == Pigment.W);
+        /// <summary>Everything in this colour is also in the other one: a mixture on its way.</summary>
+        public static bool Within(this Pigment part, Pigment whole) { if (part is Pigment.None or Pigment.K or Pigment.W || whole is Pigment.None or Pigment.K or Pigment.W) return false; string r = whole.Recipe(); foreach (char c in part.Recipe()) if (r.IndexOf(c) < 0) return false; return true; }
         public static bool Holds(this Pigment p, Pigment primary) => primary.Primary() && p != Pigment.None && p != Pigment.K && p.Recipe().Contains(primary.ToString());
 
         /// <summary>The colour of a phrase such as "RYY". Only the proportions matter, never the order.</summary>

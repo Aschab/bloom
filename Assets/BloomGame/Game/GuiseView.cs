@@ -25,6 +25,11 @@ namespace BloomGame
 
         void Rise(Wolf w, Camera cam, float time, float dt)
         {
+            if (w.Doing == "moon" && w.T < Wolf.Gulp)      // it still hangs in the sky, clean and small, and goes down its throat
+            {
+                float come = Mathf.SmoothStep(0, 1, w.T / 30f), gone = Mathf.InverseLerp(Wolf.Gulp, Wolf.Gulp - 7, w.T), wide = 1.9f * come * Mathf.Lerp(.25f, 1, gone); var sky = new Vector3(w.Sky.x, 11.2f, w.Sky.z) + Hero.Dir(w.Yaw) * 2.2f; moonBlock.SetVector("_Flash", new Vector4(1, .93f, .70f, .55f)); moonBlock.SetFloat("_Dissolve", 1 - come); moonBlock.SetColor("_Wash", new Color(1, .90f, .62f, .5f));
+                Graphics.RenderMesh(new RenderParams(glow), halo, 0, Matrix4x4.TRS(sky + cam.transform.forward * wide, cam.transform.rotation, Vector3.one * (wide * 7))); Graphics.RenderMesh(new RenderParams(bright) { matProps = moonBlock, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false }, moon, 0, Matrix4x4.TRS(sky, Quaternion.Euler(0, time * 5, 9), Vector3.one * wide)); return;
+            }
             bool on = w.Guise != "" && w.Melt > .45f; if (!on && up <= 0) { shown = 0; return; } int left = w.Move is { guise: true } ? w.Move.W + w.Move.A - w.T : 0;
             if (on) { at = Vector3.Lerp(at, w.Pos, shown <= 0 ? 1 : 1 - Mathf.Exp(-dt * 5)); fall = 0; shown = Mathf.MoveTowards(shown, 1, dt * 1.6f); up = left < 60 ? Mathf.Lerp(High, Large * .3f, Mathf.Pow(1 - left / 60f, 2.2f)) : Mathf.Lerp(up <= 0 ? 2.5f : up, High + Mathf.Sin(time * .9f) * .35f, 1 - Mathf.Exp(-dt * 2.4f)); }
             else { at = Vector3.Lerp(at, w.Pos, 1 - Mathf.Exp(-dt * 12)); fall += dt * 60; up -= fall * dt; shown = Mathf.MoveTowards(shown, 0, dt * (up < 1.5f ? 4 : 0)); if (up <= .3f && shown <= 0) { up = 0; return; } up = Mathf.Max(up, .3f); }
@@ -44,9 +49,14 @@ namespace BloomGame
 
         void Roll(Battle b, float time)
         {
-            int n = 0; foreach (var h in b.Hazards)
+            int n = 0; if (b.Boss is Warden sea) foreach (var t in sea.Things) if (t is { Is: Kind.Surge, Gone: false })      // one that was struck and rolls back
             {
-                if (h.Shape != Zone.Wave) continue; if (waves.Count <= n) waves.Add(new MaterialPropertyBlock()); var p = waves[n++]; float rise = h.Live ? 1 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(h.Windup - 46, h.Windup, h.T)), sink = h.Live ? Mathf.Clamp01((1 - h.Strike) * 7) : 1; if (rise <= 0) continue; var c = Look.Of(h.Tint == Pigment.None ? Pigment.B : h.Tint).linear;
+                if (waves.Count <= n) waves.Add(new MaterialPropertyBlock()); var p = waves[n++]; var c = Look.Of(t.Tone).linear; p.SetColor("_Wash", new Color(c.r, c.g, c.b, .9f)); p.SetVector("_Flash", new Vector4(c.r, c.g, c.b, .6f)); p.SetFloat("_Dissolve", 0); var m = Matrix4x4.TRS(new Vector3(t.At.x, 0, t.At.z), Quaternion.Euler(0, t.Yaw, 0), new Vector3(t.Size, 1.25f, 1.2f));
+                Graphics.RenderMesh(new RenderParams(sheet) { matProps = p, shadowCastingMode = ShadowCastingMode.On, receiveShadows = false }, wave, 0, m); foamBlock.SetFloat("_Dissolve", 0); Graphics.RenderMesh(new RenderParams(sheet) { matProps = foamBlock, receiveShadows = false }, foam, 0, m);
+            }
+            foreach (var h in b.Hazards)
+            {
+                if (h.Shape != Zone.Wave) continue; if (waves.Count <= n) waves.Add(new MaterialPropertyBlock()); var p = waves[n++]; float rise = h.Live ? 1 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(h.Windup - 46, h.Windup, h.T)), sink = h.Live ? Mathf.Clamp01((1 - h.Strike) * 7) : 1; if (rise <= 0) continue; var c = (h.Tint == Pigment.None ? Look.Ink : Look.Of(h.Tint)).linear;
                 p.SetColor("_Wash", new Color(c.r, c.g, c.b, .9f)); p.SetVector("_Flash", new Vector4(c.r, c.g, c.b, .42f)); p.SetFloat("_Dissolve", 1 - sink); var f = Hero.Dir(h.Yaw); var o = h.Pos + f * (h.Size * h.Strike - .4f); o.y = 0;
                 var where = Matrix4x4.TRS(o, Quaternion.Euler(0, h.Yaw, 0), new Vector3(h.Width, (rise * .92f + .08f * Mathf.Sin(time * 5 + n)) * Mathf.Lerp(.25f, 1, sink), 1)); Graphics.RenderMesh(new RenderParams(sheet) { matProps = p, shadowCastingMode = ShadowCastingMode.On, receiveShadows = false }, wave, 0, where); foamBlock.SetFloat("_Dissolve", 1 - sink); Graphics.RenderMesh(new RenderParams(sheet) { matProps = foamBlock, receiveShadows = false }, foam, 0, where);
             }

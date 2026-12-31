@@ -19,16 +19,16 @@ namespace BloomGame.Core
         bool Inhaling => Move?.id == "inhale" && T >= Move.W && T < Move.W + Move.A;
         public override int Spots(Spot[] into) { int n = 0; for (int pass = 0; pass < 2; pass++) for (int k = 0; k < Wants && n < 5; k++) { var p = all[From + k]; if (Fed[(int)p] >= 1 == (pass == 1)) into[n++] = new Spot { Name = "lack", Colour = p, Fill = .15f + .85f * Fed[(int)p], Gone = Fed[(int)p] >= 1, Wanted = pass == 0 && n == 0 }; } return n; }
 
-        public override Aid Help(Battle b) { for (int k = 0; k < Wants; k++) if (Fed[(int)all[From + k]] < 1) return new Aid { Any = true, At = Flat(Pos), Near = 5, Press = all[From + k] }; return default; }
+        public override Aid Help(Battle b) { if (Move?.id == "inhale" && T > Move.W - 50 && T < Move.W + Move.A) return new Aid { Any = true, Hold = true, At = Flat(Pos) + Flat(b.Hero.Pos - Pos).normalized * 9, Near = 1 }; for (int k = 0; k < Wants; k++) if (Fed[(int)all[From + k]] < 1) return new Aid { Any = true, At = Flat(Pos), Near = 5, Press = all[From + k] }; return default; }
 
         // ------------------------------------------------------------ feeding it
         void Feed(Battle b, Pigment tint, float by, Vector3 at, bool right)
         {
             if (!Sealed) return; Pigment want = Pigment.None; for (int k = 0; k < Wants; k++) { var p = all[From + k]; if (Fed[(int)p] >= 1) continue; if (p == tint || tint == Pigment.W) { want = p; break; } if (want == Pigment.None && p.Primary() && tint.Holds(p)) want = p; }
-            if (want == Pigment.None) { if (right) Thud(b, tint, at); return; } if (want != tint) by *= .6f; ref float full = ref Fed[(int)want]; full += by; Swell = 1; Stuck = Mathf.Min(Stuck, 420); if (full < 1) { Crack(b, by * .06f, tint, at, false); return; } full = 1; Tell(b, "filled", want); float left = 0; for (int k = 0; k < Wants; k++) if (Fed[(int)all[From + k]] < 1) left += 1f / Wants; Crack(b, Shell - left + .001f, want, Pos + Vector3.up * 2.5f);
+            if (want == Pigment.None) { if (right) Thud(b, tint, at); return; } if (want != tint) by *= .4f; if (right) by *= Def.yields; ref float full = ref Fed[(int)want]; full += by; Swell = 1; Stuck = Mathf.Min(Stuck, 420); if (full < 1) { Crack(b, by * .06f, tint, at, false); return; } full = 1; Tell(b, "filled", want); float left = 0; for (int k = 0; k < Wants; k++) if (Fed[(int)all[From + k]] < 1) left += 1f / Wants; Crack(b, Shell - left + .001f, want, Pos + Vector3.up * 2.5f);
         }
 
-        protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part) { float was = 0; foreach (float x in Fed) was += x; Feed(b, tint, pressed == Pigment.None ? .01f : .045f, Pos + Vector3.up * 2, false); foreach (float x in Fed) was -= x; return was < -.0001f ? .001f : 0; }
+        protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part) { float was = 0; foreach (float x in Fed) was += x; Feed(b, tint, pressed == Pigment.None ? .008f : .032f, Pos + Vector3.up * 2, false); foreach (float x in Fed) was -= x; if (was < -.0001f) return .001f; for (int k = 0; k < Wants; k++) if (Fed[(int)all[From + k]] < 1 && tint.Within(all[From + k])) return .0008f; return 0; }
         public override void Pelt(Battle b, ref Agent a) { if (a.Tint is Pigment.None or Pigment.K) return; var tint = a.Tint; var at = a.Pos; Battle.Vanish(ref a); b.Emit(EventKind.BossPart, tint, at, foe: "swallowed"); Feed(b, tint, .20f, at, true); }
         /// <summary>While it breathes in, the colour of everyone who falls nearby goes with it.</summary>
         public override void Felled(Battle b, in Agent a) { if (Inhaling && Flat(a.Pos - Pos).magnitude < Mouth && a.State != AgentState.Dead) { b.Emit(EventKind.BossPart, a.Tint, a.Pos, foe: "swallowed"); Feed(b, a.Tint, .20f, a.Pos, true); } }
@@ -40,7 +40,7 @@ namespace BloomGame.Core
                 ref var a = ref b.Agents[i]; if (a.State is AgentState.Dead or AgentState.Float || b.Data.Enemies[a.Type].Cost > 1) continue; var d = Flat(Pos - a.Pos); float m = d.magnitude; if (m > Mouth) continue; float pull = Mathf.Lerp(.26f, .09f, m / Mouth); a.Pos += d / Mathf.Max(.1f, m) * pull; if (m > 3) continue;
                 var tint = a.Stain != Pigment.None ? a.Stain : a.Tint; var at = a.Pos; Battle.Vanish(ref a); if (tint is Pigment.None or Pigment.K) { Supply(.004f); continue; } b.Emit(EventKind.BossPart, tint, at, foe: "swallowed"); Feed(b, tint, .22f, at, true); if (!Sealed) return;
             }
-            var o = Flat(Pos - b.Hero.Pos); float far = o.magnitude; if (far < Mouth && far > 2.5f && b.Hero.Mode is not (HeroMode.Dead or HeroMode.Dodge)) b.Hero.Pos += o / far * (Mathf.Lerp(.085f, .03f, far / Mouth)); if (far < 3.6f && b.Hero.Grounded && T % 30 == 0) b.Hero.TakeHit(Move.damage, Pos, b, Pos);
+            var o = Flat(Pos - b.Hero.Pos); float far = o.magnitude; if (far < Mouth && far > 2.5f && b.Hero.Mode is not (HeroMode.Dead or HeroMode.Dodge)) b.Hero.Pos += o / far * (Mathf.Lerp(.085f, .03f, far / Mouth)); if (far < 3.6f && b.Hero.Grounded && T % 30 == 0) b.Hero.TakeHit(Move.damage, Pos, b, Pos, Blow.Heavy);
         }
 
         protected override void Tend(Battle b) { if (Mixes && b.Hero.Tier < 2) Mixes = false; Swell = Mathf.Max(0, Swell - .03f); for (int k = 0; k < Fed.Length; k++) if (Fed[k] < 1) Fed[k] = Mathf.Max(0, Fed[k] - .00012f); }

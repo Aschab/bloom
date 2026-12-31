@@ -85,6 +85,8 @@ LADDER = ['F3', 'G3', 'Bb3', 'C4', 'Eb4', 'F4', 'G4', 'Bb4', 'C5', 'Eb5', 'F5', 
 
 # a colour stirs in the thing that holds it: an open chord, spread slowly
 play('wake', roll(0, ['F3', 'C4', 'G4', 'C5'], .5, .075), 3.2, .26, .62)
+# what the riddle of a guardian wants has been done: one chord, every string at once, and soon gone
+for k, notes in enumerate((['F3', 'C4', 'F4', 'C5'], ['Bb3', 'F4', 'Bb4', 'F5'], ['C4', 'G4', 'C5', 'G5'])): play(f'right_{k + 1}', roll(0, notes, .92, .009), 1.4, .14, .72)
 # three streams of ink run into the brush, each chord higher and fuller than the last
 play('stream_1', roll(0, ['F3', 'C4', 'F4', 'G4'], .62), 2.8)
 play('stream_2', roll(0, ['Bb3', 'F4', 'Bb4', 'C5'], .68), 2.8)

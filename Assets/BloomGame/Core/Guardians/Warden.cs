@@ -5,10 +5,10 @@ using UnityEngine;
 namespace BloomGame.Core
 {
     /// <summary>What a thing in the field is, which decides how it looks.</summary>
-    public enum Kind : byte { Shot, Ball, Boulder, Stone, Lamp, Lure, Mirror, Gate, Cannon, Card, Seed, Plant, Tree, Feather, Mask, Ice, Rock, Cord, Wagon }
+    public enum Kind : byte { Shot, Ball, Boulder, Stone, Lamp, Lure, Mirror, Gate, Cannon, Card, Seed, Plant, Tree, Feather, Mask, Ice, Rock, Cord, Wagon, Surge }
 
     /// <summary>Something a guardian has put into the field: it lies there, stands or flies, and most of it answers to the brush. Step, On, Hot and Fill mean what its guardian wants them to.</summary>
-    public sealed class Thing { public Kind Is; public Vector3 At, Way; public Pigment Tone; public float Size, Fill, Yaw; public int T, Step; public bool On, Hot, Gone; public bool Soft => Is is not (Kind.Shot or Kind.Lamp or Kind.Gate or Kind.Cord); }      // Soft: a stroke turns towards it by itself
+    public sealed class Thing { public Kind Is; public Vector3 At, Way, Was, Went; public Pigment Tone; public float Size, Fill, Yaw; public int T, Step; public bool On, Hot, Gone; public bool Soft => Is is not (Kind.Shot or Kind.Lamp or Kind.Gate or Kind.Cord); }      // Soft: a stroke turns towards it by itself
 
     /// <summary>
     /// A guardian whose attacks are written in data and whose riddle is played with things in the field. A move says in "acts" which patterns it is made of; a shape of paint plays one after the other until it is worn out.
@@ -56,18 +56,20 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ every tick
         protected sealed override void Tend(Battle b)
         {
-            stroke = Stroke(b); foreach (var t in Things) { t.T++; if (t.Is == Kind.Shot) Drift(b, t); } if (!Away) Play(b); Tidy();
+            stroke = Stroke(b); foreach (var t in Things) { t.T++; t.Went = t.At - t.Was; t.Was = t.At; if (t.Is == Kind.Shot) Drift(b, t); } if (!Away) Play(b); Tidy();
         }
         /// <summary>The riddle, while the shell is closed and it has its own body.</summary>
         protected abstract void Play(Battle b);
 
-        /// <summary>A small shot. Strokes wipe it off the paper, and ink of its own colour lets it pass.</summary>
+        public override void Loose(System.Collections.Generic.List<Missile> into) { foreach (var t in Things) if (!t.Gone && t.T > 1 && (t.Is == Kind.Shot || t is { Is: Kind.Ball or Kind.Boulder, On: false, Hot: false } && t.Went.sqrMagnitude > .001f)) into.Add(new Missile { At = t.At, Way = Flat(t.Went), Blow = t.Is == Kind.Ball ? Blow.Plain : Blow.Heavy }); }
+
+        /// <summary>A small shot. A stroke wipes it off the paper.</summary>
         void Drift(Battle b, Thing t)
         {
             var h = b.Hero; t.At += t.Way / 60; if (t.T > 300) { t.Gone = true; return; } if (stroke && Reached(b, t.At, t.Size)) { t.Gone = true; b.Emit(EventKind.Touch, h.Shown, t.At, t.Way.normalized, size: .5f, count: -1); return; } if (h.Pos.y > 1.6f || Flat(h.Shadow - t.At).sqrMagnitude > (t.Size + .35f) * (t.Size + .35f)) return;
-            if (h.Mode == HeroMode.Surf && t.Tone.Suits(h.LastPigment, h.LastPigment)) return; int was = h.Evaded; if (h.TakeHit(t.Fill, t.At, b, Pos) || h.Evaded != was) t.Gone = true;
+            int was = h.Evaded; if (h.TakeHit(t.Fill, t.At, b, Pos, Blow.Heavy) || h.Evaded != was) t.Gone = true;
         }
-        protected void Shoot(Vector3 at, float yaw, float speed, Pigment tone, float damage, float size = .5f) { if (Things.Count > 150) return; at.y = 1; var t = Put(Kind.Shot, at, size, tone, yaw); t.Way = Hero.Dir(yaw) * speed; t.Fill = damage; }
+        protected void Shoot(Vector3 at, float yaw, float speed, Pigment tone, float damage, float size = .5f) { if (Things.Count > 150) return; at.y = 1; var t = Put(Kind.Shot, at, size, tone, yaw); t.Way = Hero.Dir(yaw) * speed; t.Fill = damage * Def.might; }
 
         protected override void Opened(Battle b) { foreach (var t in Things) t.Gone = true; Hop = 0; }
 
@@ -81,7 +83,9 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ attacks out of the data
         protected override void Open(Battle b, string move) { aims = 0; leaps = rushes = false; if (Move.guise) return; foreach (var act in Move.Acts) if (!Flies(act)) Pattern(b, act, Move.W); }
         /// <summary>Shots leave when the attack lands, everything else is drawn on the ground first.</summary>
-        static bool Flies(string act) => act.StartsWith("bloom") || act.StartsWith("spray");
+        static bool Flies(string act) => act.Contains("bloom") || act.Contains("spray");
+        /// <summary>How a pattern can be met, unless the data says otherwise with a sign in front of it: "=" plain, "!" heavy, "~" no dodge gets through.</summary>
+        static Blow Nature(string act) => act switch { "disc" or "leap" or "slam" or "hull" or "star" or "jaws" => Blow.Sweep, "rush" or "hunt" or "doors" or "spin" or "rows" or "fly" => Blow.Heavy, _ => Blow.Plain };
 
         protected override void Act(Battle b, string move)
         {
@@ -96,13 +100,18 @@ namespace BloomGame.Core
         protected virtual Vector3 Muzzle => Flat(Pos); protected virtual int Flight => 28; protected virtual float Peak => 5; protected bool leaps, rushes;
 
         /// <summary>A shape of paint plays its patterns one after the other. Harder washes leave less time between them.</summary>
-        void Recite(Battle b) { int t = T - Move.W, every = Mathf.RoundToInt(Move.every * (Level > 1 ? .76f : Level > 0 ? .88f : 1)); if (t < 0 || t % every != 0 || t > Move.A - 150) return; Pattern(b, Move.Acts[verse++ % Move.Acts.Length], 56); if (Level > 1 && t % (every * 3) == every) Pattern(b, "rain3", 70); }
+        void Recite(Battle b)
+        {
+            int t = T - Move.W; if (t == 0) beat = next = 0; if (t < next || t > Move.A - 150) return; var act = Move.Acts[verse % Move.Acts.Length]; if (Area(act) && b.Hazards.Exists(h => h.Ask == Ask.Leave && !h.Done && h.T < h.Windup + h.Active)) return;      // two areas at once could leave no way out
+            verse++; next = t + Mathf.RoundToInt(Move.every * (Level > 1 ? .76f : Level > 0 ? .88f : 1)); Pattern(b, act, 74); if (Level > 1 && beat++ % 3 == 1) Pattern(b, "rain3", 88);
+        }
+        int next, beat; static bool Area(string act) => Nature(act.TrimStart('=', '!', '~').TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9')) == Blow.Sweep || act == "spot";
 
         /// <summary>One pattern of an attack, for example "rain7": a name and how many. Wait: ticks until it lands.</summary>
         protected void Pattern(Battle b, string act, int wait)
         {
-            int cut = act.Length; while (cut > 0 && char.IsDigit(act[cut - 1])) cut--; int n = cut < act.Length ? int.Parse(act[cut..]) : 0; var me = Flat(b.Hero.Shadow); var p = Muzzle; float dmg = Move.damage; int A = Mathf.Max(6, Move.A); bool shape = Move.guise; float toward = Hero.YawOf(me - p);
-            Hazard Do(Zone z, Vector3 at, float yaw, float size, float width, int late, int active, bool low = false) => Lay(b, z, at, yaw, size, width, dmg, wait + late, active, low); Hazard h;
+            char mark = act[0]; if (mark is '=' or '!' or '~') act = act[1..]; int cut = act.Length; while (cut > 0 && char.IsDigit(act[cut - 1])) cut--; int n = cut < act.Length ? int.Parse(act[cut..]) : 0; var me = Flat(b.Hero.Shadow); var p = Muzzle; float dmg = Move.damage; int A = Mathf.Max(6, Move.A); bool shape = Move.guise; float toward = Hero.YawOf(me - p); var blow = mark switch { '=' => Blow.Plain, '!' => Blow.Heavy, '~' => Blow.Sweep, _ => Nature(act[..cut]) };
+            Hazard Do(Zone z, Vector3 at, float yaw, float size, float width, int late, int active, bool low = false) => Lay(b, z, at, yaw, size, width, dmg, wait + late, active, low, blow); Hazard h;
             switch (act[..cut])
             {
                 // at her
@@ -126,6 +135,7 @@ namespace BloomGame.Core
                 case "rows": float yaw = rng.Range(0f, 360f); for (int k = -3; k < 4; k++) Do(Zone.Lane, me + Hero.Dir(yaw + 90) * (k * 4.3f) - Hero.Dir(yaw) * 20, yaw, 40, 1.9f, k % 2 == 0 ? 0 : 42, 16); break;
                 case "grid": float turn = rng.Range(0f, 90f); for (int k = 0; k < 8; k++) { float y = turn + (k < 4 ? 0 : 90); Do(Zone.Lane, me + Hero.Dir(y + 90) * ((k % 4 - 1.5f) * 6) - Hero.Dir(y) * 18, y, 36, 1.3f, k < 4 ? 0 : 34, 14); } break;
                 case "jaws": float bite = rng.Range(0f, 180f); for (int k = 0; k < 2; k++) { var s = Hero.Dir(bite + 90 + k * 180); Do(Zone.Lane, me + s * 5.6f - Hero.Dir(bite) * 20, bite, 40, 4.4f, 0, 14); Do(Zone.Lane, me + s * .1f - Hero.Dir(bite) * 20, bite, 40, 1.2f, 40, 12); } break;
+                case "fly": for (int k = 0; k < n; k++) { h = Do(Zone.Lane, p, toward + (k - (n - 1) * .5f) * 30, 22, 1.5f, (k * 2 + 1) % n * 14, 22); if (k == n / 2) main = h; } break;
                 case "wave": h = Do(Zone.Wave, me - Hero.Dir(toward) * 20, toward, 40, 18, 0, 108); Dye(h); main = h; break;
                 case "waves": for (int k = 0; k < 2; k++) { h = Do(Zone.Wave, me - Hero.Dir(toward + k * 90) * 20, toward + k * 90, 40, 18, k * 58, 108); Dye(h); } break;
                 case "spot": main = Do(Zone.Ring, me + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(5f, 8f), 0, 18.4f, 15.3f, 34, 12); break;

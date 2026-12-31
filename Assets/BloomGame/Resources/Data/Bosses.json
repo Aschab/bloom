@@ -1,196 +1,196 @@
-{ "washes": [{}, { "hp": 1.35, "damage": 1.3, "pace": 0.85, "ink": 1.5 }, { "hp": 1.75, "damage": 1.65, "pace": 0.7, "ink": 2.2 }],
+{ "washes": [{}, { "hp": 1.2, "damage": 1, "pace": 0.85, "ink": 1.5 }, { "hp": 1.4, "damage": 1.1, "pace": 0.7, "ink": 2.2 }],
   "bosses": [
   { "id": "deer", "colour": "W", "stand": 4.6, "hp": 1900, "poise": 1500, "reelMs": 1700, "reelPoise": 0.1, "phases": [1], "patterns": ["rush wave rush rush wave"], "moves": [
     { "id": "rush", "windup": 1250, "active": 520, "recovery": 2300, "damage": 60 },
     { "id": "wave", "windup": 1300, "active": 1000, "recovery": 1700, "damage": 55 } ] },
-  { "id": "general", "army": 30, "colour": "R", "stand": 5.6, "hp": 19000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 14.5, "tilt": 25, "high": 5.1, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["slash leap order 2:double slash leap 3:prison order", "double edict leap order slash 2:leap 3:prison order", "charge slash 2:sequence charge leap charge 3:edict order"], "mark": 0.09,
+  { "id": "general", "army": 30, "colour": "R", "stand": 5.6, "hp": 19000, "yields": 1, "patience": 3, "might": 1.6, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18, "tilt": 28, "high": 5.1, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["slash leap order 2:double slash leap 3:prison order", "double edict leap order slash 2:leap 3:prison order", "charge slash 2:sequence charge leap charge 3:edict order"], "mark": 0.09,
     "signs": [".1 .35 .9 .35 .5 .05 .12 .95 .5 .38 .9 .95", ".1 .3 .9 .3 .5 .02 .5 1 .48 .32 .1 .85 .52 .32 .9 .85", ".2 .1 .8 .1 .08 .42 .92 .42 .5 .12 .1 .95 .5 .44 .9 .95", ".15 .08 .85 .08 .2 .5 .8 .5 .5 .08 .5 .92 .06 .92 .94 .92", ".16 .3 .3 .52 .86 .26 .7 .5 .5 .05 .1 .95 .5 .42 .9 .95"], "moves": [
     { "id": "edict", "windup": 900, "active": 8600, "recovery": 2400, "damage": 70, "guise": true, "holds": 4 },
     { "id": "slash", "windup": 800, "active": 200, "recovery": 1000, "damage": 85 },
     { "id": "double", "windup": 800, "active": 800, "recovery": 1100, "damage": 80 },
-    { "id": "leap", "windup": 1000, "active": 160, "recovery": 1300, "damage": 100 },
+    { "id": "leap", "blow": "sweep", "windup": 1500, "active": 160, "recovery": 1300, "damage": 100 },
     { "id": "order", "windup": 900, "active": 300, "recovery": 900, "damage": 0 },
-    { "id": "charge", "windup": 1250, "active": 834, "recovery": 900, "damage": 70 },
-    { "id": "prison", "windup": 4600, "active": 200, "recovery": 2000, "damage": 120 },
-    { "id": "sequence", "windup": 5600, "active": 250, "recovery": 1700, "damage": 160 } ] },
-  { "id": "serpent", "army": 45, "colour": "T", "stand": 8.6, "hp": 24000, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 15.5, "tilt": 26, "high": 3.4, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["rush tail coil 2:spiral", "mirror flood tail coil rush 2:tail 3:spiral", "mirror coil flood rush tail 2:spiral 3:mirror"], "moves": [
+    { "id": "charge", "blow": "heavy", "windup": 1250, "active": 834, "recovery": 900, "damage": 70 },
+    { "id": "prison", "blow": "sweep", "windup": 4600, "active": 200, "recovery": 2000, "damage": 120 },
+    { "id": "sequence", "blow": "sweep", "windup": 5600, "active": 250, "recovery": 1700, "damage": 160 } ] },
+  { "id": "serpent", "patience": 4, "army": 45, "colour": "T", "stand": 8.6, "hp": 24000, "might": 1.39, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 18, "tilt": 28, "high": 3.4, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["rush tail coil 2:spiral", "mirror flood tail coil rush 2:tail 3:spiral", "mirror coil flood rush tail 2:spiral 3:mirror"], "moves": [
     { "id": "flood", "windup": 1200, "active": 10500, "recovery": 2600, "damage": 85, "guise": true, "holds": 3 },
-    { "id": "rush", "windup": 1350, "active": 600, "recovery": 2000, "damage": 110 },
-    { "id": "tail", "windup": 950, "active": 300, "recovery": 1400, "damage": 95 },
-    { "id": "mirror", "windup": 1350, "active": 1300, "recovery": 2100, "damage": 90 },
-    { "id": "coil", "windup": 1300, "active": 1100, "recovery": 2000, "damage": 115 },
-    { "id": "spiral", "windup": 1700, "active": 4500, "recovery": 1500, "damage": 90 } ] },
-  { "id": "wolf", "army": 30, "colour": "Y", "stand": 9.0, "hp": 25000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 17, "tilt": 17, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["paw sweep bite 2:lanes howl", "paw moon lanes shake bite 2:sweep howl", "moon reflection bite heart 2:lanes shake howl 3:sweep"], "mark": 0.16, "moves": [
-    { "id": "moon", "windup": 1300, "active": 13500, "recovery": 2600, "damage": 90, "guise": true, "holds": 5 },
-    { "id": "paw", "windup": 1100, "active": 250, "recovery": 1700, "damage": 130 },
+    { "id": "rush", "windup": 1350, "active": 600, "recovery": 2600, "damage": 110 },
+    { "id": "tail", "windup": 950, "active": 300, "recovery": 2000, "damage": 95 },
+    { "id": "mirror", "windup": 1350, "active": 1300, "recovery": 2600, "damage": 90 },
+    { "id": "coil", "windup": 1300, "active": 1100, "recovery": 2600, "damage": 115 },
+    { "id": "spiral", "windup": 1700, "active": 4500, "recovery": 2300, "damage": 90 } ] },
+  { "id": "wolf", "patience": 2, "army": 30, "colour": "Y", "stand": 9.0, "hp": 25000, "might": 0.6, "yields": 1.7, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 17, "tilt": 17, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["paw sweep bite 2:lanes howl", "paw moon lanes shake bite 2:sweep howl", "moon reflection bite heart 2:lanes shake howl 3:sweep"], "mark": 0.27, "moves": [
+    { "id": "moon", "windup": 3800, "active": 13500, "recovery": 2600, "damage": 90, "guise": true, "holds": 5 },
+    { "id": "paw", "blow": "heavy", "windup": 1100, "active": 250, "recovery": 1700, "damage": 130 },
     { "id": "sweep", "windup": 1050, "active": 350, "recovery": 1500, "damage": 115 },
     { "id": "howl", "windup": 1200, "active": 400, "recovery": 1400, "damage": 0 },
     { "id": "bite", "windup": 950, "active": 300, "recovery": 2400, "damage": 130 },
-    { "id": "lanes", "windup": 1300, "active": 1400, "recovery": 1700, "damage": 125 },
+    { "id": "lanes", "blow": "heavy", "windup": 1300, "active": 1400, "recovery": 1700, "damage": 125 },
     { "id": "reflection", "windup": 1100, "active": 1900, "recovery": 1100, "damage": 120 },
     { "id": "heart", "windup": 500, "active": 100, "recovery": 3600, "damage": 0 },
     { "id": "shake", "windup": 900, "active": 200, "recovery": 2600, "damage": 90 } ] },
-  { "id": "jade", "army": 45, "colour": "G", "stand": 8, "hp": 25000, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 18, "tilt": 31, "high": 3.4, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["cross breath 2:ring", "breath ring cross 2:rain 3:ring", "ring cross breath rain 2:cross 3:ring"], "moves": [
-    { "id": "cross", "windup": 1300, "active": 1150, "recovery": 1700, "damage": 100 },
+  { "id": "jade", "army": 45, "colour": "G", "stand": 8, "hp": 25000, "might": 1.51, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 22, "tilt": 30, "high": 3.4, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["cross breath 2:ring", "breath ring cross 2:rain 3:ring", "ring cross breath rain 2:cross 3:ring"], "moves": [
+    { "id": "cross", "blow": "heavy", "windup": 1300, "active": 1150, "recovery": 1700, "damage": 100 },
     { "id": "breath", "windup": 1150, "active": 900, "recovery": 1500, "damage": 85 },
     { "id": "ring", "windup": 1200, "active": 2400, "recovery": 1000, "damage": 85 },
     { "id": "rain", "windup": 1100, "active": 1000, "recovery": 1000, "damage": 70 } ] },
-  { "id": "moth", "army": 40, "colour": "P", "stand": 6.5, "hp": 22000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 17, "tilt": 15, "high": 5.4, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["feast dust feast 2:dive dust", "feast gale feast dive 2:dust 3:gale", "feast gale 2:dive feast dust 3:dive"], "moves": [
+  { "id": "moth", "army": 40, "colour": "P", "stand": 6.5, "hp": 22000, "might": 1.6, "yields": 0.65, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 17, "tilt": 15, "high": 5.4, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["feast dust feast 2:dive dust", "feast gale feast dive 2:dust 3:gale", "feast gale 2:dive feast dust 3:dive"], "moves": [
     { "id": "feast", "windup": 5200, "active": 2600, "recovery": 1300, "damage": 0 },
     { "id": "dust", "windup": 1000, "active": 900, "recovery": 900, "damage": 65 },
     { "id": "gale", "windup": 1200, "active": 1800, "recovery": 1000, "damage": 80 },
-    { "id": "dive", "windup": 1050, "active": 500, "recovery": 1500, "damage": 105 } ] },
-  { "id": "weaver", "army": 40, "colour": "M", "stand": 6.5, "hp": 23000, "window": 8, "map": "river", "song": "general", "calm": "0", "climax": "storm", "far": 16.5, "tilt": 31, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["needles spin net 2:drum", "drum needles spin 2:net needles 3:drum", "tie needles net tie leap 2:drum 3:net"], "moves": [
+    { "id": "dive", "blow": "heavy", "windup": 1050, "active": 500, "recovery": 1500, "damage": 105 } ] },
+  { "id": "weaver", "army": 40, "colour": "M", "stand": 6.5, "hp": 23000, "might": 1.6, "window": 8, "map": "river", "song": "general", "calm": "0", "climax": "storm", "far": 16.5, "tilt": 31, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["needles spin net 2:drum", "drum needles spin 2:net needles 3:drum", "tie needles net tie leap 2:drum 3:net"], "moves": [
     { "id": "needles", "windup": 1000, "active": 650, "recovery": 1100, "damage": 80 },
     { "id": "net", "windup": 950, "active": 900, "recovery": 1000, "damage": 75 },
     { "id": "spin", "windup": 700, "active": 200, "recovery": 900, "damage": 0 },
-    { "id": "leap", "windup": 950, "active": 160, "recovery": 1500, "damage": 105 },
+    { "id": "leap", "blow": "sweep", "windup": 1500, "active": 160, "recovery": 1500, "damage": 105 },
     { "id": "drum", "windup": 1000, "active": 1330, "recovery": 900, "damage": 80 },
     { "id": "tie", "windup": 750, "active": 220, "recovery": 500, "damage": 0 } ] },
-  { "id": "monk", "army": 45, "colour": "A", "stand": 5.6, "hp": 20000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 13.5, "tilt": 22, "high": 4.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["palm pilgrims 2:step", "bell pilgrims palm step 2:scatter 3:bell", "scatter bell step pilgrims 2:palm 3:scatter"], "moves": [
+  { "id": "monk", "patience": 0, "army": 45, "colour": "A", "stand": 5.6, "hp": 20000, "might": 1.41, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 13.5, "tilt": 22, "high": 4.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["palm pilgrims 2:step", "bell pilgrims palm step 2:scatter 3:bell", "scatter bell step pilgrims 2:palm 3:scatter"], "moves": [
     { "id": "palm", "windup": 950, "active": 200, "recovery": 1500, "damage": 90 },
     { "id": "bell", "windup": 1200, "active": 1800, "recovery": 1500, "damage": 85 },
-    { "id": "step", "windup": 900, "active": 160, "recovery": 1700, "damage": 100 },
+    { "id": "step", "blow": "sweep", "windup": 1500, "active": 160, "recovery": 1700, "damage": 100 },
     { "id": "pilgrims", "windup": 800, "active": 200, "recovery": 2200, "damage": 0 },
     { "id": "scatter", "windup": 1100, "active": 200, "recovery": 2400, "damage": 0 } ] },
-  { "id": "mountain", "army": 35, "colour": "O", "stand": 9, "hp": 23000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 21, "tilt": 16, "high": 9, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["stomp stones 2:shrug", "burrow stomp stones 2:shrug 3:burrow", "stomp shrug burrow stones 2:stomp 3:burrow"], "moves": [
-    { "id": "stomp", "windup": 1300, "active": 200, "recovery": 1800, "damage": 130 },
+  { "id": "mountain", "army": 35, "colour": "O", "stand": 9, "hp": 23000, "might": 1.08, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 21, "tilt": 16, "high": 9, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["stomp stones 2:shrug", "burrow stomp stones 2:shrug 3:burrow", "stomp shrug burrow stones 2:stomp 3:burrow"], "moves": [
+    { "id": "stomp", "blow": "sweep", "windup": 1500, "active": 200, "recovery": 1800, "damage": 130 },
     { "id": "stones", "windup": 1150, "active": 1100, "recovery": 1200, "damage": 85 },
     { "id": "shrug", "windup": 1050, "active": 2000, "recovery": 1100, "damage": 85 },
-    { "id": "burrow", "windup": 900, "active": 5400, "recovery": 2200, "damage": 130, "guise": true, "holds": 3 } ] },
-  { "id": "eraser", "army": 60, "colour": "I", "stand": 8, "hp": 23000, "window": 8, "map": "lake", "song": "wolf", "calm": "1", "climax": "2", "far": 17.5, "tilt": 29, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["inhale drops wipe 2:slam", "inhale wipe slam drops 2:blank inhale 3:tide", "inhale tide wipe blank inhale slam 2:drops 3:tide"], "moves": [
+    { "id": "burrow", "blow": "sweep", "windup": 900, "active": 5400, "recovery": 2200, "damage": 130, "guise": true, "holds": 3 } ] },
+  { "id": "eraser", "army": 60, "colour": "I", "stand": 8, "hp": 23000, "patience": 3, "might": 1.0, "yields": 1.4, "window": 8, "map": "lake", "song": "wolf", "calm": "1", "climax": "2", "far": 17.5, "tilt": 29, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["inhale drops wipe 2:slam", "inhale wipe slam drops 2:blank inhale 3:tide", "inhale tide wipe blank inhale slam 2:drops 3:tide"], "moves": [
     { "id": "inhale", "windup": 900, "active": 4200, "recovery": 900, "damage": 70 },
     { "id": "drops", "windup": 1050, "active": 1000, "recovery": 900, "damage": 75 },
-    { "id": "wipe", "windup": 1200, "active": 1600, "recovery": 1200, "damage": 105 },
+    { "id": "wipe", "blow": "heavy", "windup": 1200, "active": 1600, "recovery": 1200, "damage": 105 },
     { "id": "blank", "windup": 1800, "active": 200, "recovery": 1100, "damage": 110 },
     { "id": "tide", "windup": 1250, "active": 2900, "recovery": 900, "damage": 85 },
-    { "id": "slam", "windup": 1150, "active": 160, "recovery": 1700, "damage": 120 } ] },
-  { "id": "heron", "army": 40, "colour": "W", "stand": 6, "hp": 22000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 15.5, "tilt": 20, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["stab fan 2:lanes", "sweep stab leap 2:fan rush 3:lanes", "leap mirrors stab fan 2:rush sweep 3:mirrors"], "moves": [
+    { "id": "slam", "blow": "sweep", "windup": 1500, "active": 160, "recovery": 1700, "damage": 120 } ] },
+  { "id": "heron", "patience": 1, "army": 40, "colour": "W", "stand": 6, "hp": 22000, "might": 1.22, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 15.5, "tilt": 20, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["stab fan 2:lanes", "sweep stab leap 2:fan rush 3:lanes", "leap mirrors stab fan 2:rush sweep 3:mirrors"], "moves": [
     { "id": "stab", "windup": 950, "active": 220, "recovery": 1500, "damage": 80, "acts": "lane" },
     { "id": "fan", "windup": 1000, "active": 200, "recovery": 1600, "damage": 85, "acts": "fan110" },
-    { "id": "sweep", "windup": 1050, "active": 180, "recovery": 1500, "damage": 85, "acts": "slam6" },
-    { "id": "leap", "windup": 1050, "active": 160, "recovery": 1500, "damage": 95, "acts": "leap4" },
+    { "id": "sweep", "windup": 1500, "active": 180, "recovery": 1500, "damage": 85, "acts": "slam6" },
+    { "id": "leap", "windup": 1500, "active": 160, "recovery": 1500, "damage": 95, "acts": "leap4" },
     { "id": "lanes", "windup": 1050, "active": 500, "recovery": 1200, "damage": 70, "acts": "lanes3" },
     { "id": "rush", "windup": 1050, "active": 420, "recovery": 1300, "damage": 85, "acts": "rush16" },
     { "id": "mirrors", "windup": 1200, "active": 820, "recovery": 1200, "damage": 75, "acts": "grid" } ] },
-  { "id": "peony", "army": 45, "colour": "M", "stand": 7, "hp": 23000, "window": 8, "map": "pass", "song": "serpent", "calm": "0", "climax": "1", "far": 16.5, "tilt": 27, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["pollen thorns 2:ring", "pollen roots peony_shadow 2:thorns 3:ring", "roots pollen ring thorns 2:peony_shadow 3:roots"], "moves": [
-    { "id": "pollen", "windup": 950, "active": 300, "recovery": 1500, "damage": 45, "acts": "bloom16" },
+  { "id": "peony", "patience": 2, "army": 45, "colour": "M", "stand": 7, "hp": 23000, "might": 0.83, "window": 8, "map": "pass", "song": "serpent", "calm": "0", "climax": "1", "far": 18, "tilt": 27, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["petals thorns 2:ring", "petals roots peony_shadow 2:thorns 3:ring", "roots petals ring pollen 2:peony_shadow 3:roots"], "moves": [
+    { "id": "pollen", "windup": 1000, "active": 300, "recovery": 1500, "damage": 55, "acts": "bloom16" },
+    { "id": "petals", "windup": 1100, "active": 900, "recovery": 1500, "damage": 70, "acts": "fly5" },
     { "id": "thorns", "windup": 1050, "active": 1100, "recovery": 1200, "damage": 65, "acts": "rain7" },
     { "id": "ring", "windup": 1150, "active": 2100, "recovery": 1100, "damage": 75, "acts": "ring2" },
-    { "id": "roots", "windup": 1150, "active": 320, "recovery": 1500, "damage": 80, "acts": "star8" },
+    { "id": "roots", "windup": 1500, "active": 320, "recovery": 1500, "damage": 80, "acts": "star8" },
     { "id": "peony_shadow", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "jaws rain7 bloom14" } ] },
-  { "id": "carp", "army": 40, "colour": "O", "stand": 7, "hp": 23000, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 17, "tilt": 27, "high": 3.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["splash spray 2:rush", "rush splash rush carp_storm 2:spray 3:rush", "leap spray leap rush 2:splash 3:leap"], "moves": [
-    { "id": "splash", "windup": 1050, "active": 180, "recovery": 1500, "damage": 80, "acts": "slam7" },
-    { "id": "spray", "windup": 950, "active": 250, "recovery": 1400, "damage": 45, "acts": "spray7" },
+  { "id": "carp", "patience": 4, "army": 40, "colour": "O", "stand": 7, "hp": 23000, "might": 0.83, "yields": 1.2, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 17, "tilt": 27, "high": 3.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["splash spray 2:rush", "rush splash rush carp_storm 2:spray 3:rush", "leap spray leap rush 2:splash 3:leap"], "moves": [
+    { "id": "splash", "windup": 1500, "active": 180, "recovery": 1500, "damage": 80, "acts": "slam6" },
+    { "id": "spray", "windup": 950, "active": 250, "recovery": 1400, "damage": 45, "acts": "spray5" },
     { "id": "rush", "windup": 1150, "active": 520, "recovery": 1500, "damage": 90, "acts": "rush22" },
-    { "id": "leap", "windup": 1650, "active": 180, "recovery": 1500, "damage": 105, "acts": "leap6" },
+    { "id": "leap", "windup": 1800, "active": 180, "recovery": 1500, "damage": 105, "acts": "leap5" },
     { "id": "carp_storm", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "wave rain7 waves" } ] },
-  { "id": "lions", "army": 45, "colour": "Y", "stand": 7.5, "hp": 22000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 16.5, "tilt": 23, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["paw roar 2:leap", "leap paw statue 2:roar 3:pounce", "roar pounce leap 2:paw 3:pounce"], "moves": [
+  { "id": "lions", "patience": 3, "army": 45, "colour": "Y", "stand": 7.5, "hp": 22000, "might": 1.53, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 21, "tilt": 30, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["paw roar 2:leap", "leap paw statue 2:roar 3:pounce", "roar pounce leap 2:paw 3:pounce"], "moves": [
     { "id": "paw", "windup": 1000, "active": 220, "recovery": 1500, "damage": 85, "acts": "fan120" },
     { "id": "roar", "windup": 1150, "active": 1400, "recovery": 1300, "damage": 75, "acts": "ring1" },
-    { "id": "leap", "windup": 1100, "active": 170, "recovery": 1500, "damage": 100, "acts": "leap5" },
+    { "id": "leap", "windup": 1500, "active": 170, "recovery": 1500, "damage": 100, "acts": "leap5" },
     { "id": "pounce", "windup": 1050, "active": 1200, "recovery": 1300, "damage": 75, "acts": "hunt4" },
     { "id": "statue", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "star jaws star" } ] },
-  { "id": "wave", "army": 45, "colour": "B", "stand": 8.5, "hp": 23000, "window": 8, "map": "lake", "song": "serpent", "calm": "0", "climax": "1", "far": 19, "tilt": 27, "high": 6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["band spray 2:band", "band sunk band spray 2:band", "band spray band 2:rain band 3:doors"], "moves": [
-    { "id": "band", "windup": 1250, "active": 3400, "recovery": 1200, "damage": 70, "acts": "" },
-    { "id": "spray", "windup": 950, "active": 250, "recovery": 1300, "damage": 45, "acts": "spray9" },
+  { "id": "wave", "patience": 3, "army": 45, "colour": "B", "stand": 8.5, "hp": 23000, "might": 1.1, "yields": 1.95, "window": 8, "map": "lake", "song": "serpent", "calm": "0", "climax": "1", "far": 21, "tilt": 28, "high": 6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["band spray", "band sunk band spray 2:rain", "band spray band 2:rain 3:band"], "moves": [
+    { "id": "band", "windup": 1300, "active": 5600, "recovery": 700, "damage": 90, "acts": "" },
+    { "id": "spray", "windup": 950, "active": 250, "recovery": 1300, "damage": 45, "acts": "spray5" },
     { "id": "rain", "windup": 1050, "active": 1100, "recovery": 1000, "damage": 65, "acts": "rain7" },
-    { "id": "doors", "windup": 1200, "active": 2650, "recovery": 1000, "damage": 75, "acts": "doors2" },
     { "id": "sunk", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "hull waves spot" } ] },
-  { "id": "bell", "army": 45, "colour": "A", "stand": 7, "hp": 22000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 16, "tilt": 23, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["swing drop 2:swing", "swing drop shell 2:ring 3:drop", "ring swing drop 2:swing 3:ring"], "moves": [
+  { "id": "bell", "patience": 2, "army": 45, "colour": "A", "stand": 7, "hp": 22000, "might": 1.34, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18, "tilt": 26, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["swing drop 2:swing", "swing drop shell 2:ring 3:drop", "ring swing drop 2:swing 3:ring"], "moves": [
     { "id": "swing", "windup": 1100, "active": 240, "recovery": 1500, "damage": 85, "acts": "fan140" },
-    { "id": "drop", "windup": 1150, "active": 170, "recovery": 1600, "damage": 105, "acts": "leap5" },
+    { "id": "drop", "windup": 1500, "active": 170, "recovery": 1600, "damage": 105, "acts": "leap5" },
     { "id": "ring", "windup": 1150, "active": 1850, "recovery": 1100, "damage": 75, "acts": "doors1" },
     { "id": "shell", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "ring2 close rain5" } ] },
-  { "id": "lantern", "army": 40, "colour": "T", "stand": 7, "hp": 22000, "window": 8, "map": "lake", "song": "serpent", "calm": "0", "climax": "1", "far": 15, "tilt": 25, "high": 4.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["bite glow 2:snap", "bite glow dark 2:snap 3:bite", "snap bite glow 2:glow 3:snap"], "moves": [
+  { "id": "lantern", "patience": 3, "army": 40, "colour": "T", "stand": 7, "hp": 22000, "might": 1.41, "window": 8, "map": "lake", "song": "serpent", "calm": "0", "climax": "1", "far": 15, "tilt": 25, "high": 4.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["bite glow 2:snap", "bite glow dark 2:snap 3:bite", "snap bite glow 2:glow 3:snap"], "moves": [
     { "id": "bite", "windup": 1100, "active": 400, "recovery": 1600, "damage": 95, "acts": "rush14" },
     { "id": "glow", "windup": 1000, "active": 300, "recovery": 1300, "damage": 45, "acts": "bloom14" },
-    { "id": "snap", "windup": 1050, "active": 180, "recovery": 1500, "damage": 90, "acts": "disc5" },
+    { "id": "snap", "windup": 1500, "active": 180, "recovery": 1500, "damage": 90, "acts": "disc5" },
     { "id": "dark", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "close spot close" } ] },
-  { "id": "mother", "army": 45, "colour": "P", "stand": 9, "hp": 24000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 19, "tilt": 27, "high": 6.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["slap ink 2:sweep", "sweep slap ink 2:slap 3:sweep", "slap mother_storm sweep ink 2:slap 3:ink"], "moves": [
+  { "id": "mother", "patience": 3, "army": 45, "colour": "P", "stand": 9, "hp": 24000, "yields": 0.85, "might": 1.52, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 19, "tilt": 27, "high": 6.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["slap ink 2:sweep", "sweep slap ink 2:slap 3:sweep", "slap mother_storm sweep ink 2:slap 3:ink"], "moves": [
     { "id": "slap", "windup": 1100, "active": 550, "recovery": 1400, "damage": 85, "acts": "lanes3" },
-    { "id": "sweep", "windup": 1150, "active": 200, "recovery": 1500, "damage": 90, "acts": "slam8" },
+    { "id": "sweep", "windup": 1500, "active": 200, "recovery": 1500, "damage": 90, "acts": "slam8" },
     { "id": "ink", "windup": 1050, "active": 1100, "recovery": 1300, "damage": 65, "acts": "rain7" },
     { "id": "mother_storm", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "wave lanes5 hull" } ] },
-  { "id": "captain", "army": 50, "colour": "R", "stand": 8.5, "hp": 22000, "window": 8, "map": "lake", "song": "general", "calm": "0", "climax": "storm", "far": 19.5, "tilt": 29, "high": 6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["broadside kegs 2:broadside", "board broadside kegs 2:ram", "broadside mutiny kegs board 2:ram 3:broadside"], "moves": [
+  { "id": "captain", "army": 50, "colour": "R", "stand": 8.5, "hp": 22000, "might": 1.32, "yields": 1.25, "window": 8, "map": "lake", "song": "general", "calm": "0", "climax": "storm", "far": 19.5, "tilt": 29, "high": 6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["broadside kegs 2:broadside", "board broadside kegs 2:ram", "broadside mutiny kegs board 2:ram 3:broadside"], "moves": [
     { "id": "broadside", "windup": 1200, "active": 700, "recovery": 1300, "damage": 80, "acts": "lanes5" },
     { "id": "kegs", "windup": 1050, "active": 1100, "recovery": 1200, "damage": 65, "acts": "rain7" },
-    { "id": "board", "windup": 1050, "active": 180, "recovery": 1400, "damage": 85, "acts": "slam7" },
+    { "id": "board", "windup": 1500, "active": 180, "recovery": 1400, "damage": 85, "acts": "slam7" },
     { "id": "ram", "windup": 1100, "active": 1500, "recovery": 1200, "damage": 75, "acts": "hunt5" },
     { "id": "mutiny", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "hull grid hull" } ] },
-  { "id": "stag", "army": 45, "colour": "G", "stand": 7, "hp": 23000, "window": 8, "map": "pass", "song": "wolf", "calm": "0", "climax": "2", "far": 16.5, "tilt": 23, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["gore stamp 2:roots", "charge gore charge stamp 2:roots 3:charge", "stamp roots wood gore 2:charge 3:stamp"], "moves": [
+  { "id": "stag", "patience": 2, "army": 45, "colour": "G", "stand": 7, "hp": 23000, "might": 1.09, "yields": 1.25, "window": 8, "map": "pass", "song": "wolf", "calm": "0", "climax": "2", "far": 16.5, "tilt": 23, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["gore stamp 2:roots", "charge gore charge stamp 2:roots 3:charge", "stamp roots wood gore 2:charge 3:stamp"], "moves": [
     { "id": "gore", "windup": 1050, "active": 220, "recovery": 1500, "damage": 90, "acts": "fan110" },
-    { "id": "stamp", "windup": 1100, "active": 180, "recovery": 1500, "damage": 85, "acts": "slam7" },
-    { "id": "roots", "windup": 1150, "active": 320, "recovery": 1400, "damage": 80, "acts": "star8" },
+    { "id": "stamp", "windup": 1500, "active": 180, "recovery": 1500, "damage": 85, "acts": "slam7" },
+    { "id": "roots", "windup": 1500, "active": 320, "recovery": 1400, "damage": 80, "acts": "star8" },
     { "id": "charge", "windup": 1150, "active": 520, "recovery": 1500, "damage": 100, "acts": "rush20" },
     { "id": "wood", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "rows grid rows" } ] },
-  { "id": "fox", "army": 45, "colour": "O", "stand": 7, "hp": 22000, "window": 8, "map": "pass", "song": "serpent", "calm": "0", "climax": "1", "far": 17.5, "tilt": 30, "high": 4.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["flames 2:snare", "bite flames 2:snare 3:bite", "flames snare friend 2:bite 3:flames"], "moves": [
+  { "id": "fox", "army": 45, "colour": "O", "stand": 7, "hp": 22000, "patience": 3, "might": 1.6, "window": 8, "map": "pass", "song": "serpent", "calm": "0", "climax": "1", "far": 17.5, "tilt": 30, "high": 4.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["flames 2:snare", "bite flames 2:snare 3:bite", "flames snare friend 2:bite 3:flames"], "moves": [
     { "id": "flames", "windup": 1150, "active": 900, "recovery": 1700, "damage": 60, "acts": "rain5" },
     { "id": "snare", "windup": 1200, "active": 1300, "recovery": 1600, "damage": 70, "acts": "close" },
     { "id": "bite", "windup": 1000, "active": 220, "recovery": 1500, "damage": 85, "acts": "lane" },
     { "id": "friend", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "spot rain7 close" } ] },
-  { "id": "hill", "army": 45, "colour": "V", "stand": 9, "hp": 23000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 19, "tilt": 25, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["snore 2:roll", "rush stomp swipe rush 2:snore 3:stomp", "snore roll dream 2:snore 3:roll"], "moves": [
+  { "id": "hill", "patience": 3, "army": 45, "colour": "V", "stand": 9, "hp": 23000, "might": 1.44, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 19, "tilt": 25, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["snore 2:roll", "rush stomp swipe rush 2:snore 3:stomp", "snore roll dream 2:snore 3:roll"], "moves": [
     { "id": "snore", "windup": 1250, "active": 1400, "recovery": 2200, "damage": 70, "acts": "ring1" },
-    { "id": "roll", "windup": 1200, "active": 180, "recovery": 2000, "damage": 95, "acts": "slam8" },
+    { "id": "roll", "windup": 1500, "active": 180, "recovery": 2000, "damage": 95, "acts": "slam8" },
     { "id": "rush", "windup": 1150, "active": 560, "recovery": 1700, "damage": 105, "acts": "rush18" },
     { "id": "stomp", "windup": 1100, "active": 1200, "recovery": 1300, "damage": 80, "acts": "hunt4" },
     { "id": "swipe", "windup": 1050, "active": 220, "recovery": 1500, "damage": 95, "acts": "fan130" },
     { "id": "dream", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "rows rain7 spot" } ] },
-  { "id": "falcon", "army": 45, "colour": "Y", "stand": 8, "hp": 22000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18.5, "tilt": 31, "high": 6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["talons gust 2:talons", "gust talons 2:sun 3:gust", "sun gust noon talons 2:gust 3:sun"], "moves": [
+  { "id": "falcon", "army": 45, "colour": "Y", "stand": 8, "hp": 22000, "might": 1, "yields": 1.5, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18.5, "tilt": 31, "high": 6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["talons gust 2:talons", "gust talons 2:sun 3:gust", "sun gust noon talons 2:gust 3:sun"], "moves": [
     { "id": "talons", "windup": 1100, "active": 1000, "recovery": 1500, "damage": 80, "acts": "hunt3" },
     { "id": "gust", "windup": 1100, "active": 550, "recovery": 1400, "damage": 70, "acts": "lanes3" },
     { "id": "sun", "windup": 1200, "active": 1300, "recovery": 1300, "damage": 75, "acts": "close" },
     { "id": "noon", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "spot star spot" } ] },
-  { "id": "sundial", "army": 45, "colour": "Y", "stand": 7.5, "hp": 22000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18, "tilt": 32, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["needle gnomon 2:sand", "gnomon sand needle 2:needle 3:gnomon", "sand needle midnight gnomon 2:sand 3:gnomon"], "moves": [
+  { "id": "sundial", "army": 45, "colour": "Y", "stand": 7.5, "hp": 22000, "might": 1.6, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18, "tilt": 32, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["needle gnomon 2:sand", "gnomon sand needle 2:needle 3:gnomon", "sand needle midnight gnomon 2:sand 3:gnomon"], "moves": [
     { "id": "needle", "windup": 1050, "active": 240, "recovery": 1500, "damage": 85, "acts": "lane" },
-    { "id": "gnomon", "windup": 1200, "active": 320, "recovery": 1500, "damage": 80, "acts": "star6" },
+    { "id": "gnomon", "windup": 1500, "active": 320, "recovery": 1500, "damage": 80, "acts": "star6" },
     { "id": "sand", "windup": 1050, "active": 1100, "recovery": 1300, "damage": 65, "acts": "rain7" },
     { "id": "midnight", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "spin star spin" } ] },
-  { "id": "scarab", "army": 50, "colour": "O", "stand": 7, "hp": 22000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 17.5, "tilt": 28, "high": 4.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["horn dust 2:wing", "horn wing dust 2:horn 3:wing", "dust wing swarm horn 2:dust 3:wing"], "moves": [
+  { "id": "scarab", "army": 50, "colour": "O", "stand": 7, "hp": 22000, "patience": 3, "might": 0.75, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 17.5, "tilt": 28, "high": 4.6, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["horn dust 2:wing", "horn wing dust 2:horn 3:wing", "dust wing swarm horn 2:dust 3:wing"], "moves": [
     { "id": "horn", "windup": 1000, "active": 200, "recovery": 1600, "damage": 90, "acts": "fan90" },
-    { "id": "dust", "windup": 1050, "active": 180, "recovery": 1500, "damage": 80, "acts": "slam6" },
+    { "id": "dust", "windup": 1500, "active": 180, "recovery": 1500, "damage": 80, "acts": "slam6" },
     { "id": "wing", "windup": 1100, "active": 500, "recovery": 1500, "damage": 75, "acts": "lanes3" },
     { "id": "swarm", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "rain9 spot rows" } ] },
-  { "id": "prism", "army": 40, "colour": "I", "stand": 7.5, "hp": 22000, "window": 8, "map": "lake", "song": "serpent", "calm": "0", "climax": "1", "far": 18.5, "tilt": 31, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["ray shards 2:ray", "shards ray facets 2:ray 3:shards", "facets ray splinters shards 2:ray 3:facets"], "moves": [
+  { "id": "prism", "army": 40, "colour": "I", "stand": 7.5, "hp": 22000, "might": 0.65, "yields": 2.1, "window": 8, "map": "lake", "song": "serpent", "calm": "0", "climax": "1", "far": 18.5, "tilt": 31, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["ray shards 2:ray", "shards ray facets 2:ray 3:shards", "facets ray splinters shards 2:ray 3:facets"], "moves": [
     { "id": "ray", "windup": 1100, "active": 260, "recovery": 1700, "damage": 80, "acts": "lane" },
     { "id": "shards", "windup": 1050, "active": 300, "recovery": 1600, "damage": 45, "acts": "bloom16" },
-    { "id": "facets", "windup": 1200, "active": 320, "recovery": 1600, "damage": 75, "acts": "star6" },
+    { "id": "facets", "windup": 1500, "active": 320, "recovery": 1600, "damage": 75, "acts": "star6" },
     { "id": "splinters", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "star grid rows" } ] },
-  { "id": "caravan", "army": 50, "colour": "O", "stand": 8, "hp": 23000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 20, "tilt": 33, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["cargo 2:whips", "whips cargo 2:cargo 3:whips", "cargo whips caravan_storm 2:cargo 3:whips"], "moves": [
+  { "id": "caravan", "army": 50, "colour": "O", "stand": 8, "hp": 23000, "might": 1.25, "yields": 1.35, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 20, "tilt": 33, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["cargo 2:whips", "whips cargo 2:cargo 3:whips", "cargo whips caravan_storm 2:cargo 3:whips"], "moves": [
     { "id": "cargo", "windup": 1100, "active": 900, "recovery": 1700, "damage": 65, "acts": "rain5" },
     { "id": "whips", "windup": 1100, "active": 500, "recovery": 1600, "damage": 75, "acts": "lanes3" },
     { "id": "caravan_storm", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "wave wave waves" } ] },
-  { "id": "bride", "army": 45, "colour": "T", "stand": 6.5, "hp": 22000, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 16, "tilt": 23, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["breath icicles 2:veil", "veil icicles breath 2:breath 3:veil", "breath veil whiteout icicles 2:icicles 3:breath"], "moves": [
+  { "id": "bride", "patience": 3, "army": 45, "colour": "T", "stand": 6.5, "hp": 22000, "might": 0.65, "yields": 2.1, "window": 8, "map": "lake", "song": "wolf", "calm": "0", "climax": "2", "far": 16, "tilt": 23, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["breath icicles 2:veil", "veil icicles breath 2:breath 3:veil", "breath veil whiteout icicles 2:icicles 3:breath"], "moves": [
     { "id": "breath", "windup": 1100, "active": 700, "recovery": 1400, "damage": 70, "acts": "fan100" },
     { "id": "icicles", "windup": 1100, "active": 1100, "recovery": 1200, "damage": 65, "acts": "rain7" },
     { "id": "veil", "windup": 1150, "active": 2100, "recovery": 1100, "damage": 70, "acts": "ring2" },
     { "id": "whiteout", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "rain7 spot waves" } ] },
-  { "id": "brothers", "army": 45, "colour": "R", "stand": 8, "hp": 24000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18.5, "tilt": 28, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["clash drum 2:clash", "hurl clash drum hurl 2:clash 3:hurl", "drum clash thunder drum 2:hurl 3:clash"], "moves": [
-    { "id": "clash", "windup": 1200, "active": 1150, "recovery": 1700, "damage": 95, "acts": "" },
+  { "id": "brothers", "army": 45, "colour": "R", "stand": 8, "hp": 24000, "might": 0.8, "yields": 1.9, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 18.5, "tilt": 28, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["clash drum 2:clash", "hurl clash drum hurl 2:clash 3:hurl", "drum clash thunder drum 2:hurl 3:clash"], "moves": [
+    { "id": "clash", "blow": "heavy", "windup": 1200, "active": 1150, "recovery": 1700, "damage": 95, "acts": "" },
     { "id": "hurl", "windup": 1150, "active": 430, "recovery": 1500, "damage": 85, "acts": "" },
     { "id": "drum", "windup": 1100, "active": 1200, "recovery": 1300, "damage": 75, "acts": "hunt4" },
     { "id": "thunder", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "hunt5 rain7 lanes5" } ] },
-  { "id": "wind", "army": 45, "colour": "G", "stand": 7, "hp": 22000, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 17, "tilt": 27, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["cut gust 2:whirl", "gust whirl cut 2:cut 3:whirl", "cut gust whirling whirl 2:gust 3:cut"], "moves": [
+  { "id": "wind", "army": 45, "colour": "G", "stand": 7, "hp": 22000, "might": 1.5, "yields": 0.65, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 17, "tilt": 27, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["cut gust 2:whirl", "gust whirl cut 2:cut 3:whirl", "cut gust whirling whirl 2:gust 3:cut"], "moves": [
     { "id": "cut", "windup": 1050, "active": 500, "recovery": 1300, "damage": 70, "acts": "lanes3" },
     { "id": "gust", "windup": 1050, "active": 220, "recovery": 1400, "damage": 75, "acts": "fan100" },
     { "id": "whirl", "windup": 1200, "active": 2650, "recovery": 1000, "damage": 70, "acts": "doors2" },
     { "id": "whirling", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "doors close spin" } ] },
-  { "id": "empress", "army": 45, "colour": "M", "stand": 7, "hp": 24000, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 17, "tilt": 27, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["brush seal scroll 2:brush", "seal brush scroll 2:seal 3:scroll", "brush scroll lotus seal 2:brush 3:seal"], "moves": [
+  { "id": "empress", "patience": 2, "army": 45, "colour": "M", "stand": 7, "hp": 24000, "might": 1.1, "yields": 1.25, "window": 8, "map": "river", "song": "serpent", "calm": "0", "climax": "1", "far": 17, "tilt": 27, "high": 5.5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["brush seal scroll 2:brush", "seal brush scroll 2:seal 3:scroll", "brush scroll lotus seal 2:brush 3:seal"], "moves": [
     { "id": "brush", "windup": 1150, "active": 900, "recovery": 1500, "damage": 80, "acts": "fan120" },
-    { "id": "seal", "windup": 1100, "active": 900, "recovery": 1500, "damage": 85, "acts": "disc5" },
+    { "id": "seal", "windup": 1500, "active": 900, "recovery": 1500, "damage": 85, "acts": "disc5" },
     { "id": "scroll", "windup": 1150, "active": 900, "recovery": 1400, "damage": 75, "acts": "lanes3" },
     { "id": "lotus", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "close doors star rain9" } ] },
-  { "id": "dance", "army": 55, "colour": "R", "stand": 8.5, "hp": 24000, "window": 8, "map": "pass", "song": "wolf", "calm": "0", "climax": "2", "far": 20, "tilt": 32, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["snap fire 2:snap", "fire snap jump 2:fire 3:jump", "fire jump works 2:fire 3:jump"], "moves": [
+  { "id": "dance", "army": 55, "colour": "R", "stand": 8.5, "hp": 24000, "might": 1.6, "yields": 0.65, "window": 8, "map": "pass", "song": "wolf", "calm": "0", "climax": "2", "far": 20, "tilt": 32, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["snap fire 2:snap", "fire snap jump 2:fire 3:jump", "fire jump works 2:fire 3:jump"], "moves": [
     { "id": "snap", "windup": 1050, "active": 220, "recovery": 1500, "damage": 85, "acts": "fan100" },
     { "id": "fire", "windup": 1100, "active": 900, "recovery": 1500, "damage": 65, "acts": "rain5" },
-    { "id": "jump", "windup": 1150, "active": 170, "recovery": 1500, "damage": 95, "acts": "leap5" },
+    { "id": "jump", "windup": 1500, "active": 170, "recovery": 1500, "damage": 95, "acts": "leap5" },
     { "id": "works", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "rain9 star rain9" } ] },
-  { "id": "hand", "army": 45, "colour": "K", "stand": 8, "hp": 23000, "window": 8, "map": "pass", "song": "wolf", "calm": "0", "climax": "2", "far": 18, "tilt": 26, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["slap flick 2:slap", "flick slap press 2:flick 3:press", "flick press hand_shadow 2:slap 3:flick"], "moves": [
-    { "id": "slap", "windup": 1100, "active": 180, "recovery": 1600, "damage": 90, "acts": "disc5" },
+  { "id": "hand", "army": 45, "colour": "K", "stand": 8, "hp": 23000, "might": 1.02, "window": 8, "map": "pass", "song": "wolf", "calm": "0", "climax": "2", "far": 18, "tilt": 26, "high": 7, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["slap flick 2:slap", "flick slap press 2:flick 3:press", "flick press hand_shadow 2:slap 3:flick"], "moves": [
+    { "id": "slap", "windup": 1500, "active": 180, "recovery": 1600, "damage": 90, "acts": "disc5" },
     { "id": "flick", "windup": 1100, "active": 500, "recovery": 1500, "damage": 75, "acts": "lanes3" },
-    { "id": "press", "windup": 1200, "active": 880, "recovery": 1500, "damage": 85, "acts": "jaws" },
+    { "id": "press", "windup": 1500, "active": 880, "recovery": 1500, "damage": 85, "acts": "jaws" },
     { "id": "hand_shadow", "windup": 1100, "active": 11500, "recovery": 2400, "damage": 75, "guise": true, "acts": "hunt5 hull hunt5" } ] },
-  { "id": "gambler", "army": 45, "colour": "P", "stand": 7, "hp": 23000, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 17, "tilt": 26, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["coins dice 2:cane", "cane coins dice 2:dice 3:cane", "dice cane deck coins 2:coins 3:dice"], "moves": [
+  { "id": "gambler", "patience": 3, "army": 45, "colour": "P", "stand": 7, "hp": 23000, "might": 0.9, "yields": 1.6, "window": 8, "map": "pass", "song": "general", "calm": "0", "climax": "storm", "far": 17, "tilt": 26, "high": 5, "poise": 9999, "reelMs": 1200, "reelPoise": 0.2, "phases": [1], "patterns": ["coins dice 2:cane", "cane coins dice 2:dice 3:cane", "dice cane deck coins 2:coins 3:dice"], "moves": [
     { "id": "coins", "windup": 1000, "active": 250, "recovery": 1500, "damage": 45, "acts": "spray7" },
     { "id": "dice", "windup": 1100, "active": 900, "recovery": 1500, "damage": 70, "acts": "rain5" },
     { "id": "cane", "windup": 1050, "active": 220, "recovery": 1500, "damage": 85, "acts": "fan110" },

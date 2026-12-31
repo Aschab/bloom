@@ -40,15 +40,41 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ the shell
         void Knock(Battle b, Pigment tint, Pigment pressed, int part)
         {
-            var at = part >= 0 && part < Body.Count ? (Vector3)Body[part] : Pos + Vector3.up; float soft = Sealed && tint != Pigment.None ? Probe(b, tint, pressed, part) : 0; if (Bare > 0) return; if (soft > 0) Crack(b, soft, tint, at, false); else if (pressed != Pigment.None) Thud(b, tint, at);
+            var at = part >= 0 && part < Body.Count ? (Vector3)Body[part] : Pos + Vector3.up; float soft = Sealed && tint != Pigment.None ? Probe(b, tint, pressed, part) : 0; if (Bare > 0) return; if (soft > 0) Crack(b, soft, tint, at, false); else if (pressed != Pigment.None) { Thud(b, tint, at); if (tint != Pigment.None) Offend(b, at); }
         }
         protected void Thud(Battle b, Pigment tint, Vector3 at) => b.Emit(EventKind.Blight, tint, at, foe: Id, size: Shell);
 
         /// <summary>Some of the shell is gone. Right: this is how it is done, and only this opens it.</summary>
         protected void Crack(Battle b, float amount, Pigment tint, Vector3 at, bool right = true)
         {
-            if (!Sealed || amount <= 0) return; float was = Shell; Shell = right ? Mathf.Max(0, Shell - amount) : Mathf.Min(Shell, Mathf.Max(Rind, Shell - amount)); if (right) Stuck = 0; if (Shell < .004f) Shell = 0;
+            if (!Sealed || amount <= 0) return; if (right) amount *= Def.yields; float was = Shell; Shell = right ? Mathf.Max(0, Shell - amount) : Mathf.Min(Shell, Mathf.Max(Rind, Shell - amount)); if (right) { Stuck = 0; excused = b.Hero.StrikeId; } if (Shell < .004f) Shell = 0;
             b.Emit(EventKind.Blight, tint, at, size: Shell, count: right ? 2 : 1, foe: Id); if (Shell == 0) Burst(b, tint); else if (was > Thin && Shell <= Thin) b.Emit(EventKind.Blight, tint, Pos, size: Shell, count: 3, foe: Id);
+        }
+
+        // ------------------------------------------------------------ spite
+        int grudge, grudgeT, blamed = -1, excused = -1, sated, spited; bool accused; Vector3 scene; public int Wrath { get; private set; } public const int Wind = 13, Sulk = 100;      // Wrath: ticks until it strikes back. sated: ticks in which it lets everything pass. spited: how often it struck back since it was last open, each time harder
+        /// <summary>How many useless strokes it lets pass, 0 for all of them.</summary>
+        protected virtual int Patience => Def.patience;
+
+        /// <summary>A stroke in the wrong colour, at the wrong time or in the wrong place. It takes only so many of them.</summary>
+        protected void Offend(Battle b, Vector3 at)
+        {
+            if (Patience == 0 || Wrath > 0 || sated > 0 || !Sealed || b.Hero.IsDivine || b.Hero.Shown == Pigment.K || b.Hero.StrikeId == blamed) return; blamed = b.Hero.StrikeId; accused = true; scene = at;
+        }
+        /// <summary>A stroke that also did something right is forgiven, whatever else it touched.</summary>
+        public void Excuse(int stroke) => excused = stroke;
+        void Judge(Battle b)
+        {
+            if (!accused || b.Hero.StrikeId == blamed && b.Hero.Mode == HeroMode.Strike) return; accused = false; if (excused == blamed || !Sealed) return; var at = scene; grudge++; grudgeT = 210; int left = Patience - grudge; if (left > 0) { b.Emit(EventKind.Spite, Pigment.K, at, foe: Id, count: left); return; }
+            Resent(b, at);
+        }
+        /// <summary>It strikes back, and neither a dodge nor a leap nor distance helps.</summary>
+        protected void Resent(Battle b, Vector3 at) { if (Wrath > 0 || sated > 0 || !Sealed) return; grudge = 0; Wrath = Wind; b.Emit(EventKind.Spite, Pigment.K, at, foe: Id); }
+
+        void Brood(Battle b)
+        {
+            if (sated > 0) sated--; if (grudgeT > 0 && --grudgeT == 0) grudge = 0; if (Wrath == 0) return; if (!Sealed || Away) { Wrath = 0; return; } if (--Wrath > 0) return;
+            sated = Sulk; b.Hero.Suffer(Def.spite * (1 + .35f * Mathf.Min(4, spited++)), Pos, b); Supply(.04f); b.Emit(EventKind.Spite, Pigment.K, Body.Count > 0 ? (Vector3)Body[0] : Pos + Vector3.up * 2, foe: Id, count: -1);
         }
 
         /// <summary>It is fed: the shell grows thicker again.</summary>
@@ -57,7 +83,7 @@ namespace BloomGame.Core
         /// <summary>The shell bursts. Everyone around is thrown off their feet, and for a few seconds nobody gets in the way.</summary>
         void Burst(Battle b, Pigment tint)
         {
-            Bare = GameData.Ticks(Def.window * 1000); Reeling = Broken = Volley = flurry = Stuck = 0; hue = tint; Tint = tint; Move = null; main = null; T = 0; b.Hazards.Clear(); Hush(); Opened(b); b.Disband(); b.Storm(Pos, 24, tint); b.Hero.Refresh(); b.Hero.Kindled(.25f); b.Emit(EventKind.Blight, tint, Pos, count: 4, foe: Id);
+            Bare = GameData.Ticks(Def.window * 1000); Reeling = Broken = Volley = flurry = Stuck = spited = 0; hue = tint; Tint = tint; Move = null; main = null; T = 0; b.Hazards.Clear(); Hush(); Opened(b); b.Disband(); b.Storm(Pos, 24, tint); b.Hero.Refresh(); b.Hero.Mend(b.Hero.MaxHp * b.Data.Hero.relief, Pos + Vector3.up * 2, b, true); b.Hero.Kindled(.25f); b.Emit(EventKind.Blight, tint, Pos, count: 4, foe: Id);
         }
 
         /// <summary>Every stroke goes on hitting: the more colours it is made of and the more kinds of ink she carries, the longer.</summary>

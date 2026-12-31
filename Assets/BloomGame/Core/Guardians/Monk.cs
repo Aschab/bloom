@@ -41,7 +41,7 @@ namespace BloomGame.Core
                 {
                     var d = Flat(h.Shadow + Vector3.up - p.Pos); if (d.magnitude > 4.5f) p.Dir = Hero.Dir(Mathf.MoveTowardsAngle(Hero.YawOf(p.Dir), Hero.YawOf(d), 1.7f)); p.Pos += p.Dir * (p.Speed / 60); p.Pos.y = Mathf.Lerp(p.Pos.y, 1.2f, .08f);
                     if (stroke && Reached(b, p.Pos, Size)) { bool fits = p.Tone.Suits(h.Shown, h.Base) || h.Shown == Pigment.K || h.IsDivine; if (fits) { p.Way = 2; p.T = 0; p.Pierced = 0; p.Tone = h.Shown is Pigment.None or Pigment.K ? p.Tone : h.Shown; Stuck = Mathf.Min(Stuck, 300); b.Emit(EventKind.BossPart, p.Tone, p.Pos, h.Forward, foe: "struck"); continue; } p.Pos += h.Forward * 1.8f; p.Speed *= .8f; Crack(b, .006f, h.Shown, p.Pos, false); if (!Sealed) return; }
-                    if (d.magnitude < Size && h.Pos.y < 2.2f) { int was = h.Evaded; bool hit = h.TakeHit(62 * (Level > 0 ? 1.25f : 1), p.Pos, b, Pos); if (hit || h.Evaded != was) { p.Gone = true; if (hit) Supply(.03f); } } if (p.T > 330) p.Gone = true; continue;
+                    if (d.magnitude < Size && h.Pos.y < 2.2f) { int was = h.Evaded; bool hit = h.TakeHit(62 * (Level > 0 ? 1.25f : 1) * Def.might, p.Pos, b, Pos); if (hit || h.Evaded != was) { p.Gone = true; if (hit) Supply(.03f); } } if (p.T > 330) p.Gone = true; continue;
                 }
                 var back = Pos + Vector3.up * 1.6f - p.Pos; p.Dir = Flat(back).normalized; p.Pos += back.normalized * (27f / 60); for (int i = 0; i < b.Count && p.Pierced < 8; i++) { ref var a = ref b.Agents[i]; if (!Battle.Hittable(a) || a.State == AgentState.Air || Flat(a.Pos - p.Pos).sqrMagnitude > 3.2f) continue; p.Pierced++; b.Fell(ref a, p.Tone, (p.Dir + Hero.Dir(Hero.YawOf(p.Dir) + (i % 2 == 0 ? 70 : -70)) * .8f).normalized); }
                 if (back.magnitude > 1.9f) continue; if (p.Volley < Phase && p.Pierced < 5) { p.Volley++; p.Tone = Phase == 2 && b.Hero.Tier > 1 && p.Tone.Opposite() is var o && o != Pigment.None && o.Tier() < 3 ? o : Pigments.Primaries[(Array.IndexOf(Pigments.Primaries, p.Tone) + rng.Range(1, 3)) % 3]; Bowl = 1; Tell(b, "returned2", p.Tone); Throw(b, p, Hero.YawOf(ToHero(b))); continue; }      // with enough of his own men behind it, it is too much for him at once
@@ -49,6 +49,7 @@ namespace BloomGame.Core
             }
             Pearls.RemoveAll(gone);
         }
+        public override void Loose(List<Missile> into) { foreach (var p in Pearls) if (p.Way == 1 && !p.Gone) into.Add(new Missile { At = p.Pos, Way = p.Dir * (p.Speed / 60) }); }
         static readonly Predicate<Pearl> gone = p => p.Gone;
 
         /// <summary>Pilgrims bring him more.</summary>

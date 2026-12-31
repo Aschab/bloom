@@ -29,8 +29,17 @@ namespace BloomGame
 
         public void Draw(Battle battle, Camera c, float time, float dt)
         {
-            var b = battle.Boss; used = coated = 0; now = time; cam = c; if (b != last) { last = b; System.Array.Clear(shown, 0, shown.Length); } if (b == null || b.Dead) return;
+            var b = battle.Boss; used = coated = 0; now = time; cam = c; if (b != last) { last = b; System.Array.Clear(shown, 0, shown.Length); } if (b == null || b.Dead) return; Bind(battle);
             switch (b) { case General g: Feed(g); break; case Serpent s: River(s, dt); break; case Jade j: Stream(j); break; case Moth m: Table(m, battle); break; case Weaver w: Web(w, battle.Hero); break; case Monk m: Pearls(m, dt); break; case Warden w: Field(w, battle, dt); break; case Mountain m when m.Sunk > .45f: Piece(lump, Matrix4x4.TRS(m.Pos, Quaternion.Euler(0, time * 60, 0), new Vector3(3.6f, .8f + .2f * Mathf.Sin(time * 17), 3.6f)), new Color(.20f, .16f, .15f)); break; case Eraser e when e.Doing == "inhale" && e.Beat is >= 1 and < 2: if ((owed += dt * 70) > 1) { int n = Mathf.Min(6, (int)owed); owed = 0; for (int k = 0; k < n; k++) { var from = Hero.Dir(rng.Range(0f, 360f)) * rng.Range(7f, 16f); fx.Splash(e.Pos + from + Vector3.up * rng.Range(.3f, 3f), -from.normalized, Pigment.K, 1, 2.6f); } } break; }
+        }
+
+        readonly int[] many = new int[100]; readonly Vector3[] middle = new Vector3[100];
+        /// <summary>Every soldier who matters for the shell hangs on it by a thread of ink. Small groups have one each, a company has one in its middle.</summary>
+        void Bind(Battle b)
+        {
+            if (b.Boss is not { Sealed: true, Away: false } o) return; System.Array.Clear(many, 0, 100); System.Array.Clear(middle, 0, 100); bool Own(in Agent a) => a.Group is > Battle.Guards and < 200 && !a.Ally && Battle.Hittable(a); var heart = o.Body.Count > 0 ? (Vector3)o.Body[0] + Vector3.up * .6f : o.Pos + Vector3.up * 2;
+            for (int k = 0; k < b.Count; k++) { ref var a = ref b.Agents[k]; if (!Own(a)) continue; many[a.Group - 100]++; middle[a.Group - 100] += a.Pos; } for (int k = 0; k < b.Count; k++) { ref var a = ref b.Agents[k]; if (Own(a) && many[a.Group - 100] <= SignView.Few) Strand(a.Pos + Vector3.up * (1.5f * b.Data.Enemies[a.Type].Scale), heart, .5f, .045f, black, 0, 5, 1); }
+            if (o is not General) for (int g = 0; g < 100; g++) if (many[g] > SignView.Few) Strand(middle[g] / many[g] + Vector3.up * 1.7f, heart, -.8f, .10f, black, 0, 7, 3);
         }
 
         void Feed(General g) { if (!g.Sealed) return; for (int k = 0; k < General.Companies; k++) if (g.Men[k] > 0) Strand(g.Stand[k] + Vector3.up * 1.5f, g.Pos + Vector3.up * 2.3f, g.Phase == 1 ? -.6f : -1.6f, .07f + .07f * g.Men[k] / General.Strong, black, 0, 7, 3); }

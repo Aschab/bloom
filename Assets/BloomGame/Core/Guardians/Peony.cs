@@ -27,8 +27,8 @@ namespace BloomGame.Core
         void Unfold(Battle b, int k, Pigment tint) { Open_[k] = Phase == 0 ? 900 : 1300; Say(b, "petal", tint, Pos + Hero.Dir(Phase == 1 ? Turn + k * 60 : Yaw) * 2.6f, k); Crack(b, 1f / Shown + .001f, tint, Pos + Vector3.up * 2); }
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
         {
-            if (pressed == Pigment.None || Phase == 2) return 0; if (Phase == 0) { for (int k = 0; k < 3; k++) if (Open_[k] == 0 && Fits(b, Tone[k])) { if (Once(b)) Unfold(b, k, tint); return .0008f; } return .004f; }
-            int f = Facing(b.Hero.Pos); if (Open_[f] > 0) return .0008f; if (Fits(b, Tone[f])) { if (Once(b)) Unfold(b, f, tint); return .0008f; } if (puff == 0) { puff = 50; for (int k = 0; k < 5; k++) Shoot(Pos + Hero.Dir(Turn + f * 60) * 2.5f, Turn + f * 60 + (k - 2) * 16, 5, Tone[f], 34); } return 0;
+            if (pressed == Pigment.None || Phase == 2) return 0; if (Phase == 0) { for (int k = 0; k < 3; k++) if (Open_[k] == 0 && Fits(b, Tone[k])) { if (Once(b)) Unfold(b, k, tint); return .0008f; } for (int k = 0; k < 3; k++) if (Open_[k] == 0 && tint.Within(Tone[k])) return .0008f; return 0; }
+            int f = Facing(b.Hero.Pos); if (Open_[f] > 0) return .0008f; if (Fits(b, Tone[f])) { if (Once(b)) Unfold(b, f, tint); return .0008f; } if (tint.Within(Tone[f])) return .0008f; if (puff == 0) { puff = 50; for (int k = 0; k < 5; k++) Shoot(Pos + Hero.Dir(Turn + f * 60) * 2.5f, Turn + f * 60 + (k - 2) * 16, 5, Tone[f], 34); } return 0;
         }
 
         protected override void Play(Battle b)

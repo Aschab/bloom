@@ -30,7 +30,7 @@ namespace BloomGame.Core
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
         {
             if (Heart && pressed != Pigment.None && tint != Pigment.K) { for (int k = 0; k < Calls.Count; k++) if (Calls[k].Suits(tint, pressed) && !Met[k]) { Met[k] = true; Tell(b, "", Calls[k]); } if (Calls.Count > 0 && Met[0] && Met[1] && Met[2]) { Tell(b, "heart", Pigment.W); Halt(b, 150); Crack(b, .25f, Pigment.W, Pos + Vector3.up * 3); return .001f; } }
-            if (tint is Pigment.None or Pigment.K || Move?.id == "shake" || Known(tint)) return 0; int p = Part(part); if (p < 0 || Clean[p] || Out[p]) { p = -1; for (int k = 0; k < Parts; k++) if (!Clean[k] && !Out[k] && (p < 0 || Soak[k] > Soak[p])) p = k; } if (p < 0) return 0;      // paint that finds no room runs on to the part that is nearly full
+            if (Move?.id == "shake") return .0008f; if (tint is Pigment.None or Pigment.K || Known(tint)) return 0; int p = Part(part); if (p < 0 || Clean[p] || Out[p]) { p = -1; for (int k = 0; k < Parts; k++) if (!Clean[k] && !Out[k] && (p < 0 || Soak[k] > Soak[p])) p = k; } if (p < 0) return .0008f;      // paint that finds no room runs on to the part that is nearly full
             Soak[p] += (pressed == Pigment.None ? .25f : tint.Tier() > 1 ? 1.4f : 1) * Def.mark; Dye[p] = tint; if (Soak[p] < 1) return .004f; Soak[p] = 1; Drop(b, p, tint); return .004f;
         }
 
@@ -65,9 +65,9 @@ namespace BloomGame.Core
         void Shake(Battle b)
         {
             int r = 0, y = 0, u = 0; foreach (var d in Dye) { if (d == Pigment.W) continue; if (d.Holds(Pigment.R)) r++; if (d.Holds(Pigment.Y)) y++; if (d.Holds(Pigment.B)) u++; } var top = r >= y && r >= u ? Pigment.R : y >= u ? Pigment.Y : Pigment.B; float turn = rng.Range(0f, 45f);
-            void Throw(Zone z, Vector3 at, float yaw, float size, float width, int wait, int active, Pigment p, bool low = false, float end = 0) { var h = Warn(b, z, at, yaw, size, width, Move.damage, low, active: active); h.Windup = wait; h.EndSize = end; h.Tint = p; }
-            if (top == Pigment.R) for (int k = 0; k < 7; k++) Throw(Zone.Disc, k == 0 ? b.Hero.Shadow : b.Hero.Shadow + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(4f, 11f), 0, 3.1f, 0, 60 + k * 9, 10, Pigment.R);
-            else if (top == Pigment.Y) for (int k = 0; k < 8; k++) Throw(Zone.Lane, Pos, turn + k * 45, 24, 1.1f, 62, 22, Pigment.Y); else Throw(Zone.Ring, Pos, 0, 3, 1.1f, 60, 100, Pigment.B, true, 26);
+            void Throw(Zone z, Vector3 at, float yaw, float size, float width, int wait, int active, bool low = false, float end = 0) { var h = Warn(b, z, at, yaw, size, width, Move.damage, low, active: active); h.Windup = wait; h.EndSize = end; }
+            if (top == Pigment.R) for (int k = 0; k < 7; k++) Throw(Zone.Disc, k == 0 ? b.Hero.Shadow : b.Hero.Shadow + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(4f, 11f), 0, 3.1f, 0, 60 + k * 9, 10);
+            else if (top == Pigment.Y) for (int k = 0; k < 8; k++) Throw(Zone.Lane, Pos, turn + k * 45, 24, 1.1f, 62, 22); else Throw(Zone.Ring, Pos, 0, 3, 1.1f, 60, 100, true, 26);
             for (int k = 0; k < Parts; k++) if (!Clean[k] && !Out[k]) Soak[k] *= .4f; Tell(b, "shake", top);
         }
         protected override bool Ready(Battle b) => ToHero(b).magnitude < 19;
@@ -91,7 +91,7 @@ namespace BloomGame.Core
                 case "sweep": main = Warn(b, Zone.Fan, Pos, Yaw, 14, 165, Move.damage, low: true); break;
                 case "bite": main = Warn(b, Zone.Lane, Pos, Yaw, 17, 2.4f, Move.damage, active: 18); break;
                 case "lanes": float a = rng.Range(20f, 70f); for (int k = 0; k < 2; k++) { float y = Yaw + (k == 0 ? a : -a); var h = Warn(b, Zone.Lane, b.Hero.Pos - Hero.Dir(y) * 20, y, 40, 2.5f, Move.damage, delay: k * 60, active: 24); if (k == 0) main = h; else echoes.Add(h); } break;
-                case "reflection": main = Warn(b, Zone.Disc, Near(b, 11), 0, 5.5f, 0, Move.damage, active: 14); for (int k = 1; k < 3; k++) { var h = Warn(b, Zone.Disc, main.Pos, 0, 5.5f, 0, Move.damage, delay: k * 51, active: 14); h.Mirror = true; echoes.Add(h); } break;
+                case "reflection": main = Warn(b, Zone.Disc, Near(b, 11), 0, 5.5f, 0, Move.damage, active: 14); for (int k = 1; k < 3; k++) { var h = Warn(b, Zone.Disc, main.Pos, 0, 5.5f, 0, Move.damage, delay: k * 51, active: 14); echoes.Add(h); } break;
                 case "heart": foreach (var p in Pigments.Primaries) Call(p); break;
             }
         }
@@ -120,8 +120,8 @@ namespace BloomGame.Core
 
         protected override void Shape(Battle b)
         {
-            Body.Clear(); for (int k = 0; k < 4; k++) { var f = Foot(k); Body.Add(new Vector4(f.x, .6f, f.z, 1.45f)); }
-            Body.Add(new Vector4(Pos.x, Mathf.Lerp(3.6f, 2.2f, Crouch), Pos.z, 2.3f)); var back = Pos - Hero.Dir(Yaw) * 5; Body.Add(new Vector4(back.x, 1.7f, back.z, 1.2f)); if (HeadLow > .5f) { var m = Pos + Hero.Dir(Yaw) * 6.2f; Body.Add(new Vector4(m.x, 1, m.z, 2)); }
+            if (Move?.id != "moon") Leap = Mathf.MoveTowards(Leap, 0, .4f); Body.Clear(); for (int k = 0; k < 4; k++) { var f = Foot(k); Body.Add(new Vector4(f.x, .6f + Leap, f.z, 1.45f)); }
+            Body.Add(new Vector4(Pos.x, Mathf.Lerp(3.6f, 2.2f, Crouch) + Leap, Pos.z, 2.3f)); var back = Pos - Hero.Dir(Yaw) * 5; Body.Add(new Vector4(back.x, 1.7f, back.z, 1.2f)); if (HeadLow > .5f) { var m = Pos + Hero.Dir(Yaw) * 6.2f; Body.Add(new Vector4(m.x, 1, m.z, 2)); }
         }
     }
 }

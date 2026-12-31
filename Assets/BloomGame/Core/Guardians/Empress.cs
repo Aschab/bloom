@@ -26,9 +26,9 @@ namespace BloomGame.Core
 
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
         {
-            if (pressed == Pigment.None) return 0; if (!Once(b)) return .0008f; if (Phase == 1) { if (Stolen != Pigment.None && tint.Holds(Stolen)) { Supply(.03f); Say(b, "feeds", Stolen, Pos + Vector3.up * 2); } return 0; }
-            if (Phase == 0) { if (!Paints) return 0; if (tint == Copy) { Supply(.03f); Say(b, "known", tint, Pos + Vector3.up * 2); return 0; } if (answered == verse || !Fits(b, Copy.Opposite())) return 0; answered = verse; Say(b, "answered", tint, Pos + Vector3.up * 2); Halt(b, 80); Crack(b, .21f, tint, Pos + Vector3.up * 2); return .0008f; }
-            int k = Array.IndexOf(Petals, tint); if (tint == Pigment.W || b.Hero.IsDivine) k = Array.FindIndex(Seen, s => s == 0); if (k < 0) return 0; if (Seen[k] > 0) { Say(b, "known", tint, Pos + Vector3.up * 2); return 0; } Open(b, k); return .0008f;
+            if (pressed == Pigment.None) return 0; if (!Once(b)) return .0008f; if (Phase == 1) { if (Stolen != Pigment.None && tint.Holds(Stolen)) { Supply(.03f); Say(b, "feeds", Stolen, Pos + Vector3.up * 2); return 0; } return .0008f; }
+            if (Phase == 0) { if (!Paints) return .0008f; if (tint == Copy) { Supply(.03f); Say(b, "known", tint, Pos + Vector3.up * 2); return 0; } if (answered == verse || tint.Within(Copy.Opposite()) && tint != Copy.Opposite()) return .0008f; if (!Fits(b, Copy.Opposite())) return 0; answered = verse; Say(b, "answered", tint, Pos + Vector3.up * 2); Halt(b, 80); Crack(b, .21f, tint, Pos + Vector3.up * 2); return .0008f; }
+            int k = Array.IndexOf(Petals, tint); if (tint == Pigment.W || b.Hero.IsDivine) k = Array.FindIndex(Seen, s => s == 0); if (k < 0) return 0; if (Seen[k] > 0) { for (int n = 0; n < 6; n++) if (Seen[n] == 0 && n != k && tint.Within(Petals[n])) return .0008f; Say(b, "known", tint, Pos + Vector3.up * 2); return 0; } Open(b, k); return .0008f;
         }
         void Open(Battle b, int k) { Seen[k] = 1500 - 220 * Level; Say(b, "opens", Petals[k], Pos + Vector3.up * 2, k); Crack(b, .17f, Petals[k], Pos + Vector3.up * 2); }
         public override void Pelt(Battle b, ref Agent a) { int k = Array.IndexOf(Petals, a.Tint); if (Phase == 2 && k >= 0 && Seen[k] == 0) { Open(b, k); return; } Crack(b, .01f, a.Tint, a.Pos, false); }

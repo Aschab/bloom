@@ -25,7 +25,7 @@ namespace BloomGame.Core
 
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
         {
-            if (Phase == 2 || part < 0 || part >= Arms || Curl[part] > 0) return 0; bool right = Tone[part].Suits(tint, pressed) || b.Hero.IsDivine || tint == Pigment.K; if (pressed != Pigment.None && !Once(b)) return .0008f; Paint[part] += pressed == Pigment.None ? .02f : right ? .5f : .12f; if (Paint[part] < 1) return .006f; Roll(b, part, tint); return .0008f;
+            if (Phase == 2 || part < 0 || part >= Arms || Curl[part] > 0) return 0; bool right = Tone[part].Suits(tint, pressed) || b.Hero.IsDivine || tint == Pigment.K; if (pressed != Pigment.None && !Once(b)) return .0008f; if (pressed != Pigment.None && !right) return tint.Within(Tone[part]) ? .0008f : 0; Paint[part] += pressed == Pigment.None ? .02f : .5f; if (Paint[part] < 1) return .006f; Roll(b, part, tint); return .0008f;
         }
         void Roll(Battle b, int k, Pigment tint) { Paint[k] = 0; Curl[k] = 1000; Say(b, "curled", tint, Arm(k), k); Crack(b, .2501f, tint, Arm(k) + Vector3.up); }
         /// <summary>A soldier thrown against an arm hurts it as well.</summary>

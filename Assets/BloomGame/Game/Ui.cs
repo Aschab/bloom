@@ -27,7 +27,7 @@ namespace BloomGame
         }
 
         public void Show(bool on) => canvas.enabled = on;
-        public void CaptureWith(Camera c) { canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = c; canvas.planeDistance = .5f; }
+        public void CaptureWith(Camera c) { canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = c; canvas.planeDistance = .5f; canvas.sortingOrder += 100; }
 
         /// <summary>Everything made from now on goes into this group. Null: back to the canvas.</summary>
         public void Into(RectTransform group) => Here = group ? group : Root;

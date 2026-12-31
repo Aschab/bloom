@@ -18,7 +18,7 @@ namespace BloomGame.Core
         {
             if (Phase == 0) { bool rides = b.Hero.Mode == HeroMode.Surf && b.Hero.ModeT > 14 && Flat(Pos - b.Hero.Pos).magnitude < 5; return new Aid { Any = true, Ride = !rides, Now = rides, At = Flat(Pos) + Hero.Dir(Yaw) * 3, Near = 6 }; }
             if (Phase == 1) { var g = Nearest(Kind.Gate, Pos); return g == null ? default : new Aid { Any = true, Hold = true, At = g.At + Flat(g.At - Pos).normalized * 4, Near = .8f }; }
-            return Move?.id == "leap" && Attacking && T > Move.W - 46 ? new Aid { Any = true, Leap = true, At = Flat(Pos), Near = 3.5f } : new Aid { Any = true, Hold = true, At = Flat(Pos), Near = 7 };
+            return Move?.id == "leap" && Attacking && T > Move.W - 64 ? new Aid { Any = true, Leap = true, At = Flat(Pos), Near = 3.5f } : new Aid { Any = true, Hold = true, At = Flat(Pos), Near = 7 };
         }
 
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
@@ -37,6 +37,9 @@ namespace BloomGame.Core
         protected override void Stalk(Battle b) => Swim(b, Phase == 0 ? 8.4f + .8f * Level : 5.5f);
         protected override void Act(Battle b, string move) { base.Act(b, move); if (Move is { guise: false } && !rushes && !leaps) Swim(b, Phase == 0 ? 6.5f : 2); if (Move is { guise: false } && T >= Move.W) Plough(b, Pos, Hero.Dir(Yaw), 1.6f, Pigment.B, 2); }
 
+        /// <summary>It comes down as a ring of water that she can leap over, because leaping is what reaches it.</summary>
+        protected override void Open(Battle b, string move) { base.Open(b, move); if (leaps) main.Low = true; }
+        protected override int Aim => leaps ? 74 : base.Aim;
         protected override void Rushed(Battle b, Vector3 was, Vector3 way)
         {
             foreach (var g in Things) { if (g.Is != Kind.Gate || g.Hot || Flat(g.At - Pos).magnitude > 2.7f) continue; g.Hot = true; g.T = 0; var tint = b.Hero.LastPigment == Pigment.None ? Pigment.B : b.Hero.LastPigment; Say(b, "sluice", tint, g.At); Pos = g.At - way * 2; Halt(b, 130); Crack(b, .34f, tint, Pos + Vector3.up); return; }

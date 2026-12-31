@@ -12,14 +12,15 @@ namespace BloomGame.Core
     /// </summary>
     public sealed partial class Serpent : Boss
     {
-        public const int Links = 32, Most = 64; const float Apart = 2.7f, Wide = 2.1f; readonly Worm worm;
+        public const int Links = 32, Most = 64; const float Apart = 2.7f, Wide = 2.1f; const int Lap = 16;      // Lap: it swims this many stretches before it attacks for the first time, so that she sees what it leaves behind
+         readonly Worm worm;
         public readonly Stretch[] River = new Stretch[Most]; public int Laid; Vector3 mouth;
         Vector3 from, to, middle; float turn = 1; static readonly Pigment[] tones = { Pigment.R, Pigment.Y, Pigment.B, Pigment.O, Pigment.G, Pigment.P };
         public Vector4[] Spine => worm.Spine; public float[] Girth => worm.Girth; public float Low { get => worm.Low; private set => worm.Low = value; }
 
         public Serpent(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { worm = new Worm(Links, 1, home, 180); Yaw = 180; mouth = home; }
         protected override float Leash => 34;
-        protected override bool Ready(Battle b) => ToHero(b).magnitude < 22;
+        protected override bool Ready(Battle b) => ToHero(b).magnitude < 22 && Laid >= Lap;
         bool Charging => Move?.id is "rush" or "mirror" && Calls.Count > 0 && T >= Move.W - 28 && T <= Move.W + 36;
         public override int Spots(Spot[] into) { float black = 0; foreach (var c in River) black += c.Ink; into[0] = new Spot { Name = "river", Colour = Pigment.K, Fill = Mathf.Clamp01(black / 30) }; return 1; }
         public override Aid Help(Battle b) { int best = -1; float near = 1e9f; for (int k = 0; k < Most; k++) if (River[k].Ink > 0 && (River[k].At - b.Hero.Pos).magnitude is var m && m < near) { near = m; best = k; } return best < 0 ? default : new Aid { Any = true, At = River[best].At, Near = 2, Press = River[best].Tone }; }
@@ -73,7 +74,7 @@ namespace BloomGame.Core
             {
                 case "rush": case "mirror": main = Warn(b, Zone.Lane, Pos, Yaw, 26, 2.3f, Move.damage, active: 36); Call(tones[rng.Range(0, b.Hero.Tier > 1 ? 6 : 3)]); break;
                 case "spiral":
-                    middle = new Vector3(Pos.x, 0, Pos.z); float yaw = Hero.YawOf(ToHero(b)); for (int k = 0; k < 4; k++) { yaw += rng.Range(30f, 75f) * (rng.Range(0, 2) == 0 ? 1 : -1); var h = Warn(b, Zone.Ring, middle, 0, 2, .9f, Move.damage, low: true, delay: k * 50, active: 120); h.EndSize = 22; h.Gap = 64; h.GapYaw = yaw; h.Tint = tones[rng.Range(0, 3)]; if (k == 0) main = h; } break;
+                    middle = new Vector3(Pos.x, 0, Pos.z); float yaw = Hero.YawOf(ToHero(b)); for (int k = 0; k < 4; k++) { yaw += rng.Range(30f, 75f) * (rng.Range(0, 2) == 0 ? 1 : -1); var h = Warn(b, Zone.Ring, middle, 0, 2, .9f, Move.damage, low: true, delay: k * 50, active: 120); h.EndSize = 22; h.Gap = 64; h.GapYaw = yaw; if (k == 0) main = h; } break;
                 case "tail": main = Warn(b, Zone.Fan, Pos, Yaw, 11, 150, Move.damage, low: true); break;
                 case "coil": main = Warn(b, Zone.Ring, b.Hero.Pos, 0, 12, 1.1f, Move.damage, low: true, active: 66); main.EndSize = 1; break;
             }
@@ -85,7 +86,7 @@ namespace BloomGame.Core
             {
                 case "rush": case "mirror":
                     if (!Locked) { Yaw = Mathf.MoveTowardsAngle(Yaw, Hero.YawOf(ToHero(b)), 5); Pos -= Hero.Dir(Yaw) * .03f; main.Pos = new Vector3(Pos.x, 0, Pos.z); main.Yaw = Yaw; from = Pos; to = Pos + Hero.Dir(Yaw) * 24; }
-                    Waver(b); if (T == Move.W - 19 && move == "mirror") { float y = Yaw + 90; var h = Warn(b, Zone.Lane, b.Hero.Pos - Hero.Dir(y) * 13, y, 26, 2.3f, Move.damage, active: 30); h.T = Move.W - 62; h.Mirror = true; }
+                    Waver(b); if (T == Move.W - 19 && move == "mirror") { float y = Yaw + 90; var h = Warn(b, Zone.Lane, b.Hero.Pos - Hero.Dir(y) * 13, y, 26, 2.3f, Move.damage, active: 30); h.T = Move.W - 62; }
                     if (T >= Move.W && T <= Move.W + 36) Pos = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, (T - Move.W) / 36f));
                     if (T > Move.W + 36) Low = Mathf.MoveTowards(Low, 1, .08f); break;
                 case "flood": Flood(b); break;

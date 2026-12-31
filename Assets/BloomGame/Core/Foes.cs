@@ -87,7 +87,7 @@ namespace BloomGame.Core
                 case Style.Bow: shots.Add(new Shot { Target = a.Mark, From = a.Pos, Damage = pain, At = Tick + (int)Flight }); Events.Add(new SimEvent { Kind = EventKind.Arrow, Pos = a.Pos + Vector3.up * 1.4f, Dir = a.Mark, Count = (int)Flight }); break;
                 case Style.Drum: Drive(a.Pos, d.Size); Emit(EventKind.Drum, Pigment.None, a.Pos, size: d.Size); break;
                 case Style.Leap: a.Vel = Flat(a.Mark - a.Pos) / d.Active; a.Yaw = Hero.YawOf(a.Vel.sqrMagnitude > .001f ? a.Vel : f); break;
-                case Style.Burst: Emit(EventKind.EnemyStrike, Pigment.K, a.Pos, f, size: d.Size); if (Reach(a).Covers(Hero.Shadow)) Hero.TakeHit(pain, a.Pos, this); Scatter(a.Pos, d.Size, index, Shove); Boss?.Blasted(this, a.Pos, d.Size, Pigment.K); a.Hp = 0; a.Tint = Pigment.K; Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, Pigment.K, a.Pos + Vector3.up, count: a.Type, size: d.Scale); return;
+                case Style.Burst: Emit(EventKind.EnemyStrike, Pigment.K, a.Pos, f, size: d.Size); if (Reach(a).Covers(Hero.Shadow)) Hero.TakeHit(pain, a.Pos, this, null, d.Blow); Scatter(a.Pos, d.Size, index, Shove); Boss?.Blasted(this, a.Pos, d.Size, Pigment.K); a.Hp = 0; a.Tint = Pigment.K; Set(ref a, AgentState.Dead); Emit(EventKind.Bloom, Pigment.K, a.Pos + Vector3.up, count: a.Type, size: d.Scale); return;
                 default: Emit(EventKind.EnemyStrike, Pigment.None, a.Pos + f * (style == Style.Smash ? 2.2f : style is Style.Spear or Style.Guard ? d.Range * .6f : 1), f, size: style == Style.Smash ? d.Size : 1); break;
             }
             if (a.T >= d.Windup && a.T < end)
@@ -100,7 +100,7 @@ namespace BloomGame.Core
                     case Style.Pounce: case Style.Roll: a.Pos += f * (d.Range / d.Active); if (style == Style.Pounce) a.Pos.y = Mathf.Sin(u * Mathf.PI) * .9f; else Scatter(a.Pos, 1.1f, index, 0); hit = Flat(me - a.Pos).magnitude < d.Size + .5f && me.y < (style == Style.Roll ? .9f : 1.6f); break;
                     case Style.Leap: a.Pos += a.Vel; a.Pos.y = 4.4f * 4 * u * (1 - u); if (a.T == end - 1) { a.Pos = Flat(a.Mark); a.Vel = Vector3.zero; hit = Reach(a).Covers(me); Scatter(a.Pos, d.Size * .7f, index, 0); Emit(EventKind.EnemyStrike, Pigment.None, a.Pos, f, size: d.Size); } break;
                 }
-                if (hit && a.Bodies >= 0) { Hero.TakeHit(pain, a.Pos, this); a.Bodies = -1; }
+                if (hit && a.Bodies >= 0) { Hero.TakeHit(pain, a.Pos, this, null, d.Blow); a.Bodies = -1; }
             }
             if (a.T == end) { if (a.Pos.y > 0) a.Pos.y = 0; if (style == Style.Roll) { a.Bodies = 0; a.Cool = 90; a.Vel = Vector3.zero; a.Daze = d.Recovery; Set(ref a, AgentState.Stagger); return; } }
             if (a.T >= end + d.Recovery) { a.Bodies = 0; Set(ref a, AgentState.Wait); a.Cool = style == Style.Drum ? 45 : 60 + (int)(Rng.Value * 160); }

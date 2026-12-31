@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace BloomGame.Core
 {
-    [Serializable] public sealed class SiteDef { public string id, kind, pigment = "", guard = ""; public float x, z, radius = 8; public Vector3 Pos => new(x, 0, z); }
+    [Serializable] public sealed class SiteDef { public string id, kind, pigment = "", guard = ""; public float x, z, radius = 8, clear; public Vector3 Pos => new(x, 0, z); }
     [Serializable] public sealed class PropDef { public string id; public float x, z, yaw, s = 1, r; }      // r: blocks the way
     [Serializable] public sealed class CampDef { public float x, z, yaw; public string who; }
     [Serializable] public sealed class SpotDef { public float x, z; }
@@ -96,7 +96,8 @@ namespace BloomGame.Core
 
         bool Free(Vector2 p, float block)
         {
-            foreach (var s in Sites) if ((new Vector2(s.x, s.z) - p).magnitude < (block > 0 ? s.radius + block + 2 : 3)) return false; foreach (var m in Def.marks) if ((new Vector2(m.x, m.z) - p).magnitude < m.radius + block) return false; foreach (var c in Def.camps) if (block > 0 && (new Vector2(c.x, c.z) - p).magnitude < 9) return false; return block == 0 || (new Vector2(Def.startX, Def.startZ) - p).magnitude > 12;
+            foreach (var s in Sites) if ((new Vector2(s.x, s.z) - p).magnitude < (block > 0 ? Mathf.Max(s.radius, s.clear) + block + 2 : 3)) return false;      // clear: how wide the field of a guardian is
+            foreach (var m in Def.marks) if ((new Vector2(m.x, m.z) - p).magnitude < m.radius + block) return false; foreach (var c in Def.camps) if (block > 0 && (new Vector2(c.x, c.z) - p).magnitude < 9) return false; return block == 0 || (new Vector2(Def.startX, Def.startZ) - p).magnitude > 12;
         }
 
         /// <summary>Distance to the water, below zero inside it.</summary>

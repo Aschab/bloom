@@ -24,7 +24,7 @@ namespace BloomGame.Core
             bool now = Clock == Every - 6 && Sounds(Count_ + 1); return new Aid { Any = true, Hold = !now, Now = now, At = Flat(Pos), Near = 2.6f, Press = Pigment.Y };
         }
 
-        protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part) { if (pressed == Pigment.None || Phase == 2) return 0; if (!Once(b)) return .0008f; if (Off > 7 - (Level > 1 ? 1 : 0)) { Streak = 0; return 0; } Streak++; Swing = 1; Say(b, "rang", tint, Pos + Vector3.up * 2.4f, Streak); Crack(b, (.05f + .02f * Mathf.Min(4, Streak)) * (Drums > 0 ? .5f : 1), tint, Pos + Vector3.up * 2.4f); return .0008f; }
+        protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part) { if (Phase == 2) return .0008f; if (pressed == Pigment.None) return 0; if (!Once(b)) return .0008f; if (Off > 7 - (Level > 1 ? 1 : 0)) { Streak = 0; return 0; } Streak++; Swing = 1; Say(b, "rang", tint, Pos + Vector3.up * 2.4f, Streak); Crack(b, (.05f + .02f * Mathf.Min(4, Streak)) * (Drums > 0 ? .5f : 1), tint, Pos + Vector3.up * 2.4f); return .0008f; }
         public override void Pelt(Battle b, ref Agent a) { bool on = Off <= 10; Swing = 1; if (Phase < 2) { Crack(b, .012f, a.Tint, a.Pos, false); return; } Say(b, on ? "rang" : "knock", a.Tint, a.Pos, on ? 4 : 0); Crack(b, on ? .12f : .04f, a.Tint == Pigment.None ? Ink(b) : a.Tint, Pos + Vector3.up * 2.4f); }
         public override void Felled(Battle b, in Agent a) { if (a.Group != First) return; Say(b, "drummer", a.Tint, a.Pos); Crack(b, .08f, a.Tint, Pos + Vector3.up * 2.4f); }
 

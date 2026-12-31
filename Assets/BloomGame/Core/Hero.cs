@@ -53,7 +53,7 @@ namespace BloomGame.Core
         Pigment h1, h2; int harmonyExpire;      // the last two buttons that landed, for a white charge
         Want want; int wantT;
         bool ghost; int primaries, pure;
-        int immune, refill, coyote, holdT, aloft; bool crashed, airDodge, perfectUsed, counted;
+        int immune, refill, coyote, holdT, aloft, waste; bool crashed, airDodge, perfectUsed, counted, timely, repaid;      // waste: ticks in which the last wasted dodge still dulls the next. timely: this dodge gets away from something. repaid: it has given itself back
         Vector3 dodgeDir, dodgeFrom, carry;
 
         public Hero(GameData d) { data = d; r = d.Hero; Hp = r.hp; Dodges = r.dodges; Grip = d.Gift.Hold; }
@@ -83,9 +83,19 @@ namespace BloomGame.Core
         public float Progress => Strike == null ? 0 : Mathf.Clamp01((StrikeT - S + 1f) / Strike.A);
         /// <summary>Where attacks look for her. Early in a dodge that is the spot she just left, so a well-timed dodge always counts.</summary>
         public Vector3 Shadow => Mode == HeroMode.Dodge && ModeT <= PerfectTicks && !perfectUsed ? dodgeFrom : Pos;
-        public int PerfectTicks => GameData.Ticks(r.perfectMs + (Buffed(Pigment.I) ? data.Buff.windowMs : 0));
+        /// <summary>This dodge came right after a wasted one: it answers nothing and protects only for a moment.</summary>
+        public bool Dull { get; private set; }
+        /// <summary>Ticks in which she slides on after a wasted dodge and can neither dodge nor jump.</summary>
+        public int Skid { get; private set; }
+        /// <summary>The next dodge would answer a blow.</summary>
+        public bool Sharp => waste == 0 && Skid == 0 && Dodges > 0;
+        /// <summary>For her first lesson: a dodge too early costs nothing yet.</summary>
+        public void Forgive() { waste = Skid = 0; Dodges = Mathf.Max(Dodges, 1); }
+        /// <summary>How much of all healing reaches her.</summary>
+        public float Draught = 1;
+        public int PerfectTicks => Dull ? 0 : GameData.Ticks(r.perfectMs + (Buffed(Pigment.I) ? data.Buff.windowMs : 0));
         public Vector3 Left => dodgeFrom;      // where the last dodge began
-        public bool Dodging => Mode == HeroMode.Dodge && ModeT < GameData.Ticks(r.immuneMs);
+        public bool Dodging => Mode == HeroMode.Dodge && ModeT < GameData.Ticks(Dull ? r.dullMs : r.immuneMs);
         public bool Immune => immune > 0 || Mercy > 0 || Dodging || (Mode == HeroMode.Strike && Strike.immune);
         /// <summary>Ticks left in which nothing can hurt her after a hit.</summary>
         public int Mercy { get; private set; }
@@ -130,7 +140,8 @@ namespace BloomGame.Core
             if (immune > 0) immune--; if (Mercy > 0) Mercy--;
             if (Ink > 0) Ink--;
             Kindle(b); if (Divine > 0 && --Divine == 0) { b.Emit(EventKind.Descend, Pigment.W, Pos, size: 13, count: b.Kills - before); b.Farewell(Pos); }
-            if (Mode != HeroMode.Dodge && Dodges < r.dodges && ++refill >= GameData.Ticks(r.refillMs)) { Dodges = r.dodges; refill = 0; }
+            if (waste > 0) waste--; if (Skid > 0) Skid--;
+            if (Mode != HeroMode.Dodge && waste == 0 && Dodges < r.dodges && ++refill >= GameData.Ticks(r.refillMs)) { Dodges++; refill = 0; }
             if (wantT > 0 && --wantT == 0) want = Want.None;
             coyote = Grounded ? 5 : Mathf.Max(0, coyote - 1);
         }
@@ -164,10 +175,10 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ movement
         void Free(in InputFrame i, Battle b)
         {
-            if (want == Want.Jump && coyote > 0) { Jump(b, Vel); return; }
+            if (want == Want.Jump && coyote > 0 && Skid == 0) { Jump(b, Vel); return; }
             if (WantsStrike && StartStrike(Wanted, i, b, false)) return;
 
-            float m = Mathf.Min(1, i.Move.magnitude);
+            float m = Mathf.Min(1, i.Move.magnitude) * (Skid > 0 ? .25f : 1);
             Sprint = m > .8f && Grounded ? Sprint + 1 : 0;
             float speed = (Sprint > GameData.Ticks(r.sprintMs) ? r.sprint : r.run) * Haste;
             var flat = new Vector3(Vel.x, 0, Vel.z);
@@ -205,12 +216,12 @@ namespace BloomGame.Core
         /// <summary>Upward speed while a dodge or a stroke holds her in the air. A jump slows down as always; only then does she hang, at floor.</summary>
         float Hang(float floor) => Mathf.Max(floor, Vel.y - r.gravity / 60);
 
-        bool CanDodge(Battle b) => Mode != HeroMode.Hurt && Dodges > 0 && (Grounded || !airDodge) && !(Mode == HeroMode.Dodge && Grounded && b.Deep(Pos))
-            && !(Mode == HeroMode.Strike && Strike.immune && StrikeT < S + Strike.A) && !(Mode == HeroMode.Dodge && ModeT < 10);
+        bool CanDodge(Battle b) => Mode != HeroMode.Hurt && Dodges > 0 && Skid == 0 && (Grounded || !airDodge) && !(Mode == HeroMode.Dodge && Grounded && b.Deep(Pos))
+            && !(Mode == HeroMode.Strike && Strike.immune && StrikeT < S + Strike.A) && !(Mode == HeroMode.Dodge && (ModeT < 10 || !timely && !repaid));
 
         void StartDodge(in InputFrame i, Battle b)
         {
-            Used(); Dodges--; refill = 0; perfectUsed = false;
+            Used(); Dodges--; refill = 0; perfectUsed = repaid = false; Dull = waste > 0; timely = b.Pressed; waste = timely ? 0 : GameData.Ticks(r.wasteMs);
             if (!Grounded) airDodge = true;
             dodgeFrom = Pos; dodgeDir = i.Move.sqrMagnitude > .04f ? i.Move.normalized : Forward;
             Yaw = YawOf(dodgeDir); To(HeroMode.Dodge);
@@ -225,11 +236,14 @@ namespace BloomGame.Core
             Vel.y = Grounded ? 0 : Hang(0);
             Move(dodgeDir * (r.dodge * 60 / n * (1.6f - 1.2f * t)), b, false);
             if (ModeT < n) return;
-            if (Grounded && i.HoldDodge) Ride(b);
-            else To(HeroMode.Free);
+            if (Grounded && i.HoldDodge) { Ride(b); return; }
+            To(HeroMode.Free); if (timely || repaid || !Grounded || !b.Tense) return; Skid = GameData.Ticks(r.skidMs); b.Emit(EventKind.Stumble, LastPigment, Pos, dodgeDir);
         }
 
-        public void Ride(Battle b) { To(HeroMode.Surf); b.Emit(EventKind.SurfStart, LastPigment, Pos, Forward); }
+        /// <summary>A dodge that got her out of something costs nothing and leaves the next one sharp.</summary>
+        public void Refund() { waste = 0; if (repaid && Mode == HeroMode.Dodge) return; repaid = true; Dodges = Mathf.Min(r.dodges, Dodges + 1); }
+
+        public void Ride(Battle b) { if (Mode == HeroMode.Dodge) Refund(); To(HeroMode.Surf); b.Emit(EventKind.SurfStart, LastPigment, Pos, Forward); }
         /// <summary>Too far out over deep water: it pulls her down.</summary>
         public void Sink() { Vel = new Vector3(Vel.x * .9f, Mathf.Min(Vel.y, -14), Vel.z * .9f); if (Mode is HeroMode.Dodge or HeroMode.Strike) To(HeroMode.Free); }
 
@@ -292,6 +306,7 @@ namespace BloomGame.Core
                 StrikeT = S - 1; Vel.y = -34; Move(Forward * 3, b, false);
                 if (!Grounded) return;
             }
+            if (want == Want.Jump && Grounded && !(Strike.immune && StrikeT < S + d.A)) { Jump(b, Vector3.zero); return; }      // what rolls along the ground does not wait for the end of a stroke
             StrikeT++;
             if (StrikeT == S)
             {
@@ -338,23 +353,29 @@ namespace BloomGame.Core
 
         // ------------------------------------------------------------ being hit
         /// <summary>From is where the blow lands from, foe who struck it when that is somewhere else.</summary>
-        public bool TakeHit(float dmg, Vector3 from, Battle b, Vector3? foe = null)
+        public bool TakeHit(float dmg, Vector3 from, Battle b, Vector3? foe = null, Blow blow = Blow.Plain)
         {
             if (Mode == HeroMode.Dead) return false;
-            if (Mode == HeroMode.Dodge && ModeT <= PerfectTicks && !perfectUsed)
+            if (Mode == HeroMode.Dodge && blow != Blow.Sweep && ModeT <= PerfectTicks && !perfectUsed)
             {
-                perfectUsed = true; Evaded = b.Tick; Rival = foe ?? from; RivalIsBoss = foe != null; immune = 34; Ink = GameData.Ticks(r.inkMs); CounterYaw = YawOf(Rival - Pos);
-                b.Emit(EventKind.PerfectDodge, Pigment.K, dodgeFrom, (Rival - Pos).normalized);
+                perfectUsed = true; Refund(); Evaded = b.Tick; immune = blow == Blow.Plain ? 34 : 22; var back = ((foe ?? from) - Pos).normalized; if (blow == Blow.Plain) { Rival = foe ?? from; RivalIsBoss = foe != null; Ink = GameData.Ticks(r.inkMs); CounterYaw = YawOf(Rival - Pos); }
+                b.Emit(EventKind.PerfectDodge, Pigment.K, dodgeFrom, back, count: blow == Blow.Plain ? 0 : 1);
                 return false;
             }
-            if (Immune) return false;
-            if (IsDivine) dmg *= r.goddessGuard; bool heavy = dmg >= 90 && !IsDivine; if (!heavy && Buffed(Pigment.T)) { Buff[(int)Pigment.T] = 0; immune = 30; b.Emit(EventKind.Shield, Pigment.T, Pos, (from - Pos).normalized); return false; }
+            if (Dodging && blow != Blow.Sweep) { Refund(); return false; } if (immune > 0 || Mercy > 0 || Mode == HeroMode.Strike && Strike.immune) return false; Wound(dmg, from, b, blow == Blow.Plain ? 0 : blow == Blow.Heavy ? 2 : 3); return true;
+        }
+
+        /// <summary>A blow nothing protects from: a guardian strikes back.</summary>
+        public void Suffer(float dmg, Vector3 from, Battle b) { if (Mode == HeroMode.Dead) return; Ink = immune = 0; Wound(dmg, from, b, 1); }
+
+        void Wound(float dmg, Vector3 from, Battle b, int what)
+        {
+            if (IsDivine) dmg *= r.goddessGuard; bool heavy = (dmg >= 90 || what == 1) && !IsDivine; if (!heavy && Buffed(Pigment.T)) { Buff[(int)Pigment.T] = 0; immune = 30; b.Emit(EventKind.Shield, Pigment.T, Pos, (from - Pos).normalized); return; }
             Hp -= dmg; Mercy = GameData.Ticks(heavy ? r.mercyHeavyMs : r.mercyMs);
             var dir = Pos - from; dir.y = 0; dir = dir.sqrMagnitude > .01f ? dir.normalized : -Forward;
-            Grace = Mathf.Max(0, Grace - r.graceWound); b.Emit(EventKind.HeroHurt, Pigment.None, Pos, dir, size: dmg);
-            if (Hp <= 0) { Hp = 0; Vel = Vector3.zero; Divine = 0; To(HeroMode.Dead); b.Emit(EventKind.HeroDead, Pigment.None, Pos); return true; }
+            Grace = Mathf.Max(0, Grace - r.graceWound); b.Emit(EventKind.HeroHurt, Pigment.None, Pos, dir, size: dmg, count: what);
+            if (Hp <= 0) { Hp = 0; Vel = Vector3.zero; Divine = 0; To(HeroMode.Dead); b.Emit(EventKind.HeroDead, Pigment.None, Pos); return; }
             if (heavy || (Mode != HeroMode.Strike && Mode != HeroMode.Surf && !IsDivine)) { Vel = dir * (heavy ? 13 : 5); To(HeroMode.Hurt); }
-            return true;
         }
 
         void Revive(Battle b)
@@ -362,9 +383,10 @@ namespace BloomGame.Core
             Hp = MaxHp; immune = 120; To(HeroMode.Free); b.Emit(EventKind.HeroRevive, Pigment.W, Pos);
         }
 
-        public void Heal(float hp) { if (Mode != HeroMode.Dead) Hp = Mathf.Min(MaxHp, Hp + hp); }
+        /// <summary>Whole: a gift that nothing makes smaller.</summary>
+        public void Heal(float hp, bool whole = false) { if (Mode != HeroMode.Dead) Hp = Mathf.Min(MaxHp, Hp + hp * (whole ? 1 : Draught)); }
         /// <summary>A soldier painted white gives a little life back when it bursts.</summary>
-        public void Mend(float hp, Vector3 at, Battle b) { if (Mode == HeroMode.Dead || Hp >= MaxHp) return; Heal(hp); b.Emit(EventKind.Mend, Pigment.W, at, size: hp); }
+        public void Mend(float hp, Vector3 at, Battle b, bool whole = false) { if (Mode == HeroMode.Dead || Hp >= MaxHp || hp <= 0) return; if (!whole) hp *= Draught; Heal(hp, true); b.Emit(EventKind.Mend, Pigment.W, at, size: hp); }
         /// <summary>The ink of a beaten soldier reaches her: five more seconds of what its colour gives.</summary>
         public void Soak(Pigment p) { if (p is not (Pigment.None or Pigment.W)) Buff[(int)p] = GameData.Ticks(data.Buff.ms); }
         /// <summary>Stands still, whatever she was doing.</summary>

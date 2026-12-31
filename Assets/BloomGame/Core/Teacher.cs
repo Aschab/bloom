@@ -51,7 +51,7 @@ namespace BloomGame.Core
             {
                 new Lesson { Id = "move", When = (b, c) => true, Measure = (b, c) => Mathf.Min(1, walked / 7) * .5f + Mathf.Min(1, turned / 60) * .5f },
                 new Lesson { Id = "strokes", When = (b, c) => Foes(b, 7) > 0, Measure = (b, c) => ((Tried & 1) + (Tried >> 1 & 1) + (Tried >> 2 & 1)) / 3f },
-                new Lesson { Id = "dodge", When = (b, c) => Incoming(b), Moment = (b, c) => Threat(b), Press = i => i.Dodge, Count = (e, b) => e.Kind == EventKind.PerfectDodge },
+                new Lesson { Id = "dodge", When = (b, c) => Incoming(b), Moment = (b, c) => Threat(b), Press = i => i.Dodge, Count = (e, b) => e.Kind == EventKind.PerfectDodge && e.Count == 0 },
                 new Lesson { Id = "black", When = (b, c) => b.Hero.Ink > 60 && b.Tick - b.Hero.Evaded > 12 && b.Hero.Mode is HeroMode.Free or HeroMode.Dodge, Moment = (b, c) => b.Hero.Ink > 0 && b.Hero.Mode is HeroMode.Free or HeroMode.Dodge, Press = Any, Count = (e, b) => Brush(e, Pigment.K) },
                 Trace("smoke", "banner"), Trace("veins", "well"), Trace("petals", "tree"), Easel("banner"), Easel("well"), Easel("tree"),
                 new Lesson { Id = "find", Told = true, Here = true, When = (b, c) => Near(b, c, s => s.Find, 14) != null },
@@ -71,10 +71,10 @@ namespace BloomGame.Core
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
         static int Foes(Battle b, float far) { int n = 0; for (int k = 0; k < b.Count; k++) if (Battle.Hittable(b.Agents[k]) && Flat(b.Agents[k].Pos - b.Hero.Pos) < far) n++; return n; }
         /// <summary>A blow that lands in the next moment: pressing dodge now is a perfect dodge.</summary>
-        static bool Threat(Battle b) { if (b.Hero.Safe > 0 || b.Hero.Dodges == 0 || !b.Hero.Grounded || b.Hero.Mode is not (HeroMode.Free or HeroMode.Strike)) return false; foreach (var x in b.Threats) if (x.Sure && x.Left is > 0 and <= 3 && !x.Low) return true; return false; }
+        static bool Threat(Battle b) { if (b.Hero.Safe > 0 || !b.Hero.Sharp || !b.Hero.Grounded || b.Hero.Mode is not (HeroMode.Free or HeroMode.Strike)) return false; foreach (var x in b.Threats) if (x.Sure && x.Left is > 0 and <= 3 && x.Ask == Ask.Meet) return true; return false; }
 
         /// <summary>A blow is on its way: time enough to read about it and then meet it.</summary>
-        static bool Incoming(Battle b) { if (b.Hero.Safe > 0 || b.Hero.Dodges == 0 || !b.Hero.Grounded) return false; foreach (var x in b.Threats) if (x.Sure && x.Left is > 10 and < 80 && !x.Low) return true; return false; }
+        static bool Incoming(Battle b) { if (b.Hero.Safe > 0 || b.Hero.Dodges == 0 || !b.Hero.Grounded) return false; foreach (var x in b.Threats) if (x.Sure && x.Left is > 10 and < 80 && x.Ask == Ask.Meet) return true; return false; }
 
         /// <summary>The card was read. Now it is the player's turn.</summary>
         public void Read()

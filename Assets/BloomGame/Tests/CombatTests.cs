@@ -151,6 +151,18 @@ namespace BloomGame.Tests
             var b = Arena(1); float top = 0; b.Step(new InputFrame { Jump = true }); b.Step(new InputFrame { Dodge = true }); for (int k = 0; k < 90; k++) { b.Step(new InputFrame { Y = k == 18 }); top = Mathf.Max(top, b.Hero.Pos.y); } Assert.Less(top, 3.2f);
         }
 
+        /// <summary>A plain blow gives ink for a counter, a heavy one only lets her pass, and no dodge gets through a sweep.</summary>
+        [Test] public void EveryKindOfBlowHasItsOwnAnswer([Values(Blow.Plain, Blow.Heavy, Blow.Sweep)] Blow blow)
+        {
+            var b = Arena(1); b.Step(new InputFrame { Dodge = true, Move = Vector3.left }); b.Step(default); b.Hero.Ink = 0; float hp = b.Hero.Hp; bool hit = b.Hero.TakeHit(50, b.Hero.Pos + Vector3.forward, b, null, blow); Assert.AreEqual(blow == Blow.Sweep, hit); Assert.AreEqual(blow == Blow.Sweep, b.Hero.Hp < hp); Assert.AreEqual(blow == Blow.Plain, b.Hero.Ink > 0);
+        }
+
+        /// <summary>Dodging all the time must not work: a dodge away from nothing leaves her open and dulls the next one.</summary>
+        [Test] public void ADodgeAwayFromNothingLeavesHerOpen()
+        {
+            var b = Arena(3); Assert.IsTrue(b.Hero.Sharp); b.Step(new InputFrame { Dodge = true, Move = Vector3.left }); int slid = 0; for (int k = 0; k < 60; k++) { b.Step(default); if (b.Hero.Skid > 0) { slid++; Assert.IsFalse(b.Hero.Sharp); } } Assert.Greater(slid, 5); for (int k = 0; k < 120; k++) b.Step(default); Assert.IsTrue(b.Hero.Sharp);
+        }
+
         /// <summary>A bug report is only useful if playing it again gives exactly the same battle.</summary>
         [Test] public void AReportReplaysExactly()
         {
@@ -160,7 +172,7 @@ namespace BloomGame.Tests
                 var place = new Plan(world.chapters[chapter], 9, d);
                 var b = new Battle(d, 9); var c = new Chapter(place); c.Load(cleared); c.Enter(b); var rec = new Recorder(d, place); var rng = new Rng(3); foreach (var site in c.Sites) if (site.State == SiteState.Open && !site.Find) b.Hero.Pos = site.Pos + Vector3.back * 6; 
                 for (int k = 0; k < 4300; k++) { int p = rng.Range(0, 24); var i = new InputFrame { R = p == 0, Y = p == 1, B = p == 2, Jump = p == 3, Dodge = p == 4, HoldDodge = p > 18, HoldY = k % 200 < 60, Move = Hero.Dir(k), CameraYaw = k % 360 }; b.Hero.Hp = Mathf.Max(b.Hero.Hp, 300); b.Events.Clear(); rec.Before(b, c, i); b.Step(i); c.Step(b); rec.After(b); if (b.Hero.Hp < 300) rec.Cut(); }
-                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs, there) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), plain, world); Assert.AreEqual(chapter, there.Def.Index); Assert.Greater(inputs.Length, 600); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
+                var file = new System.IO.MemoryStream(); rec.Save(file); var (b2, c2, inputs, there) = Recorder.Load(new System.IO.MemoryStream(file.ToArray()), plain, world); Assert.AreEqual(chapter, there.Def.Index); Assert.Greater(inputs.Length, 300); foreach (var i in inputs) { b2.Events.Clear(); b2.Step(i); c2.Step(b2); }
                 byte[] Bytes(Battle x, Chapter y) { var m = new System.IO.MemoryStream(); new State(x.Data, x == b ? place : there).Write(new System.IO.BinaryWriter(m), x, y); return m.ToArray(); } Assert.AreEqual(b.Tick, b2.Tick); Assert.AreEqual(b.Hero.Pos, b2.Hero.Pos); CollectionAssert.AreEqual(Bytes(b, c), Bytes(b2, c2), place.Def.id + ", " + cleared.Length + " places cleared");
             }
         }

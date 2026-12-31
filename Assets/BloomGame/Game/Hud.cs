@@ -147,12 +147,12 @@ namespace BloomGame
         /// <summary>The button to press right now, beside the girl: dodge or jump as a blow arrives, any colour while the brush holds black ink.</summary>
         public void Prompt(Battle b, Controls c, Camera cam, Vector3 hero, bool on, float dt)
         {
-            Threat now = default; bool near = false; var h = b.Hero; on &= Store.Settings.hints && h.Mode is HeroMode.Free or HeroMode.Strike && on; if (on) foreach (var t in b.Threats) if (t.Sure && t.Left is > 1 and <= Battle.CueTicks + 5 && (!near || t.Left < now.Left)) { now = t; near = true; }
+            Threat now = default; bool near = false; var h = b.Hero; on &= Store.Settings.hints && h.Mode is HeroMode.Free or HeroMode.Strike && on; if (on) foreach (var t in b.Threats) if (t.Sure && t.Ask != Ask.Leave && t.Left > 1 && t.Left <= Battle.Cue(t.Ask) + 5 && (!near || t.Left < now.Left)) { now = t; near = true; }
             bool black = on && !near && h.Ink > 0 && h.Mode == HeroMode.Free; cueT = near || black ? Mathf.MoveTowards(cueT, 1, dt * 10) : 0; var v = cam.WorldToViewportPoint(hero + Vector3.up * 2.25f); var at = new Vector2(v.x, v.y) * ui.Size;
             for (int k = 0; k < 3; k++)
             {
-                bool show = cueT > 0 && v.z > 0 && (black || near && k == 1); cueBlot[k].enabled = show && near; if (!show) { cue[k].Hide(); continue; } bool hot = now.Left <= Battle.CueTicks; string s = near ? c.Label(now.Low ? "Jump" : "Dodge") : c.Label(c.Gamepad ? actions[2 - k] : actions[k]); float size = near ? 40 * Mathf.Lerp(1.5f, 1, cueT) * (hot ? 1.15f : .85f) : 34 * Mathf.Lerp(.5f, 1, cueT), wide = Key.Wide(s, c.Gamepad, size); var p = at + new Vector2(near ? 0 : (k - 1) * (c.Gamepad ? 48 : 66), near ? 28 : k == 1 ? 6 : 20);
-                if (near) { cueBlot[k].color = hot ? now.Low ? new Color(.86f, .45f, .05f) : new Color(.80f, .10f, .07f) : Look.Ink; Ui.Place(cueBlot[k].rectTransform, bl, p, new Vector2(wide + 40, size + 34) * (hot ? 1.1f : 1)); } cue[k].Show(s, c.Gamepad, bl, p, size, near && hot ? .5f : 0);
+                bool show = cueT > 0 && v.z > 0 && (black || near && k == 1); cueBlot[k].enabled = show && near; if (!show) { cue[k].Hide(); continue; } bool hot = now.Left <= Battle.Cue(now.Ask); string s = near ? c.Label(now.Ask == Ask.Leap ? "Jump" : "Dodge") : c.Label(c.Gamepad ? actions[2 - k] : actions[k]); float size = near ? 40 * Mathf.Lerp(1.5f, 1, cueT) * (hot ? 1.15f : .85f) : 34 * Mathf.Lerp(.5f, 1, cueT), wide = Key.Wide(s, c.Gamepad, size); var p = at + new Vector2(near ? 0 : (k - 1) * (c.Gamepad ? 48 : 66), near ? 28 : k == 1 ? 6 : 20);
+                if (near) { cueBlot[k].color = hot && now.Ask == Ask.Meet ? SignView.Gold : Look.Ink; Ui.Place(cueBlot[k].rectTransform, bl, p, new Vector2(wide + 40, size + 34) * (hot ? 1.1f : 1)); } cue[k].Show(s, c.Gamepad, bl, p, size, near && hot ? .5f : 0);
             }
         }
 

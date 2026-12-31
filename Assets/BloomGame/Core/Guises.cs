@@ -12,14 +12,16 @@ namespace BloomGame.Core
     {
         public float Melt, Strain; protected int verse;      // Melt: 0 its own body, 1 all paint
         /// <summary>It is paint, and nothing can touch it.</summary>
-        public bool Away => Move is { guise: true } && T >= Move.W / 2 && T < Move.W + Move.A;
+        public bool Away => Move is { guise: true } && T >= Prelude + (Move.W - Prelude) / 2 && T < Move.W + Move.A;
         /// <summary>The shape it has, or empty.</summary>
-        public string Guise => Move is { guise: true } && T < Move.W + Move.A ? Move.id : "";
+        public string Guise => Move is { guise: true } && T >= Prelude && T < Move.W + Move.A ? Move.id : "";
+        /// <summary>What it does in its own body before it dissolves, in ticks of the wind-up.</summary>
+        protected virtual int Prelude => 0;
         protected int Level => Def.Level;
 
         void Flow(Battle b)
         {
-            Melt = Mathf.MoveTowards(Melt, Guise != "" ? 1 : 0, 1 / 34f); if (Move is { guise: true } && T == Move.W + Move.A) { Land(b, false); b.Emit(EventKind.Shift, Tint, Pos); }
+            if (Move is { guise: true } && T == Prelude) b.Emit(EventKind.Shift, Tint, Pos, foe: Move.id); Melt = Mathf.MoveTowards(Melt, Guise != "" ? 1 : 0, 1 / 34f); if (Move is { guise: true } && T == Move.W + Move.A) { Land(b, false); b.Emit(EventKind.Shift, Tint, Pos); }
             if (Away) foreach (var e in b.Events) if (e.Kind == EventKind.Counter) { Slip(b, null); break; }
         }
 
@@ -88,12 +90,12 @@ namespace BloomGame.Core
         void Waver(Battle b) { if (Level < 2 || T != Move.W - 40 || Calls.Count == 0) return; int k = Array.IndexOf(tones, Calls[0]); Calls[0] = tones[(k + rng.Range(1, 3)) % 3]; Tell(b, "", Calls[0]); }
     }
 
-    /// <summary>Moon: it rises over the field as the moon it once swallowed. Light falls in spots and in lanes, the tide runs out from under it, and from the second wash on the night leaves only one bright place to stand in. When it is worn out it falls from the sky, and wherever it falls is no place to be.</summary>
+    /// <summary>Moon: it leaps at the moon, swallows it, and rises over the field as what it has eaten. Light falls in spots and in lanes, the tide runs out from under it, and from the second wash on the night leaves only one bright place to stand in. When it is worn out it falls from the sky, and wherever it falls is no place to be.</summary>
     public sealed partial class Wolf
     {
         void Moon(Battle b)
         {
-            Ease(T < Move.W ? -1 : 1, 1); if (T < Move.W) { Pos = Vector3.MoveTowards(Pos, new Vector3(Home.x, 0, Home.z), .12f); return; } int t = T - Move.W, left = Move.A - t; if (left <= 0) return; var me = b.Hero.Shadow; me.y = 0;
+            if (T < Rises) { Swallow(b); return; } Ease(T < Move.W ? -1 : 1, 1); if (T < Move.W) { Pos = Vector3.MoveTowards(Pos, new Vector3(Home.x, 0, Home.z), .12f); return; } int t = T - Move.W, left = Move.A - t; if (left <= 0) return; var me = b.Hero.Shadow; me.y = 0;
             if (left == 74) { to = me; Cast(b, Zone.Disc, to, 0, 6.5f, 0, 74, 12); } if (left < 74) { Pos = Vector3.Lerp(Pos, to, .08f); return; } var o = Hero.Dir(Age * .35f) * 5; Pos = Vector3.Lerp(Pos, new Vector3(Home.x + o.x, 0, Home.z + o.z), .03f);
             int every = Level > 1 ? 88 : Level > 0 ? 100 : 114; if (t % every != 0 || left < 74 + every) return;
             switch (verse++ % (Level > 0 ? 4 : 3))
@@ -103,6 +105,14 @@ namespace BloomGame.Core
                 case 2: float yaw = rng.Range(0f, 360f); var f = Hero.Dir(yaw); var s = Hero.Dir(yaw + 90); for (int k = -3; k < 4; k++) Cast(b, Zone.Lane, me + s * (k * 4.3f) - f * 20, yaw, 40, 1.9f, k % 2 == 0 ? 56 : 98, 16); break;
                 default: var spot = me + Hero.Dir(rng.Range(0f, 360f)) * rng.Range(5f, 8f); Cast(b, Zone.Ring, spot, 0, 18.4f, 15.4f, 96, 12); break;      // all but one small round place
             }
+        }
+
+        public const int Rises = 150, Gulp = 100; const int Jumps = 72; public Vector3 Sky;      // Sky: where the moon hangs that it goes for
+        protected override int Prelude => Move?.id == "moon" ? Rises : 0;
+        void Swallow(Battle b)
+        {
+            Face(b, 2.5f); if (T == 1) { from = Flat(Pos); Sky = from - ToHero(b).normalized * 2.5f; } if (T < 44) { Ease(-1, .1f); return; } if (T < Jumps) { Ease(-1, 1); return; }
+            if (T <= Gulp) { float u = (T - Jumps) / (float)(Gulp - Jumps); Pos = Vector3.Lerp(from, Sky, u); Leap = 5.6f * Mathf.Sin(u * Mathf.PI * .5f); Ease(-.7f, 0); if (T == Gulp) Tell(b, "gulp", Pigment.Y); return; } float d = (T - Gulp) / 24f; Leap = Mathf.Max(0, 5.6f * (1 - d * d)); Ease(d < 1 ? .1f : -.6f, d < 1 ? .2f : 1);
         }
 
         protected override void Land(Battle b, bool worn)

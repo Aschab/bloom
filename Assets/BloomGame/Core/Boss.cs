@@ -6,20 +6,26 @@ namespace BloomGame.Core
 {
     public enum Zone : byte { Disc, Lane, Fan, Ring, Wave }
 
+    /// <summary>How a blow can be met. Plain: dodge it and strike back. Heavy: a dodge gets through, but there is no counter. Sweep: no dodge gets through.</summary>
+    public enum Blow : byte { Plain, Heavy, Sweep }
+    /// <summary>What a blow asks of the player, which is what every warning shows: meet it, only dodge it, leap over it, or be somewhere else.</summary>
+    public enum Ask : byte { Meet, Dodge, Leap, Leave }
+
     /// <summary>A telegraphed attack on the ground. Size is the radius, or the length of a lane. Width is half a lane, the angle of a fan or half the band of a ring. A wave rolls Size far, Width to either side.</summary>
     public sealed class Hazard
     {
-        public Zone Shape; public Vector3 Pos; public float Yaw, Size, Width, Damage, EndSize; public int T, Windup, Active; public bool Low, Done, Mirror;      // Low: can be jumped
-        public const float Crest = 1.1f, High = 2.3f; public float Gap, GapYaw; public Pigment Tint;      // a ring may leave an opening this many degrees wide. Tint: riding ink of this colour passes through
+        public Zone Shape; public Vector3 Pos; public float Yaw, Size, Width, Damage, EndSize; public int T, Windup, Active; public bool Low, Done; public Blow Blow;      // Low: can be jumped
+        public Ask Ask => Blow == Blow.Plain ? Ask.Meet : Blow == Blow.Heavy ? Ask.Dodge : Low || Shape == Zone.Wave ? Ask.Leap : Ask.Leave;
+        public const float Crest = 1.1f, High = 1.2f; public float Gap, GapYaw; public Pigment Tint;      // a ring may leave an opening this many degrees wide. Tint: riding ink of this colour passes through
         public float Progress => Mathf.Clamp01((float)T / Windup);
         public float Strike => Mathf.Clamp01((T - Windup) / (float)Mathf.Max(1, Active));
         public float Reach => EndSize > 0 ? Mathf.Lerp(Size, EndSize, Strike) : Size;
         public bool Live => T >= Windup && T < Windup + Active;
 
-        /// <summary>The tick at which this reaches a spot. Lanes travel and rings close, so that is later than the first strike.</summary>
+        /// <summary>The tick at which this reaches a spot. Lanes travel and rings close, so that is later than the first strike. What counts is the front edge: whoever answers when the signal says so must not be late.</summary>
         public int Lands(Vector3 p)
         {
-            var d = p - Pos; d.y = 0; float u = Shape == Zone.Wave ? Vector3.Dot(d, Hero.Dir(Yaw)) / Size : Shape == Zone.Lane ? (Vector3.Dot(d, Hero.Dir(Yaw)) / Size - .1f) / 1.6f : Shape == Zone.Ring && EndSize > 0 ? (d.magnitude - Size) / (EndSize - Size) : 0; return Windup + (int)(Mathf.Clamp01(u) * Active);
+            var d = p - Pos; d.y = 0; float u = Shape == Zone.Wave ? (Vector3.Dot(d, Hero.Dir(Yaw)) - Crest) / Size : Shape == Zone.Lane ? (Vector3.Dot(d, Hero.Dir(Yaw)) / Size - .1f) / 1.6f : Shape == Zone.Ring && EndSize > 0 ? (d.magnitude - Mathf.Sign(EndSize - Size) * Width - Size) / (EndSize - Size) : 0; return Windup + (int)(Mathf.Clamp01(u) * Active);
         }
 
         /// <summary>Whether this spot is in danger once the attack lands, ignoring how far it has travelled.</summary>
@@ -41,13 +47,13 @@ namespace BloomGame.Core
         }
     }
 
-    [Serializable] public sealed class MoveDef { public string id; public float windup, active, recovery, damage; public bool guise; public int holds = 4, every = 110; public string acts = ""; [NonSerialized] public int W, A, R; public string[] Acts => acts.Split(' ', StringSplitOptions.RemoveEmptyEntries); public MoveDef Slower(float by) { var m = (MoveDef)MemberwiseClone(); m.W = Mathf.RoundToInt(W * by); return m; } public MoveDef At(WashDef w) { var m = (MoveDef)MemberwiseClone(); m.damage *= w.damage; m.W = Mathf.RoundToInt(W * (1 + w.pace) * .5f); m.R = Mathf.RoundToInt(R * w.pace); return m; } }
+    [Serializable] public sealed class MoveDef { public string id; public float windup, active, recovery, damage; public bool guise; public string blow = ""; public Blow Blow => blow switch { "heavy" => Blow.Heavy, "sweep" => Blow.Sweep, _ => Blow.Plain }; public int holds = 4, every = 110; public string acts = ""; [NonSerialized] public int W, A, R; public string[] Acts => acts.Split(' ', StringSplitOptions.RemoveEmptyEntries); public MoveDef Slower(float by) { var m = (MoveDef)MemberwiseClone(); m.W = Mathf.RoundToInt(W * by); return m; } public MoveDef At(WashDef w) { var m = (MoveDef)MemberwiseClone(); m.damage *= w.damage; m.W = Mathf.RoundToInt(W * (1 + w.pace) * .5f); m.R = Mathf.RoundToInt(R * w.pace); return m; } }
     /// <summary>How much harder a guardian is in the second and third wash. Pace: how long it rests.</summary>
     [Serializable] public sealed class WashDef { public float hp = 1, damage = 1, pace = 1, ink = 1; }
-    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise, mark = .1f, stand = 6, window,  far = 15, tilt = 21, high = 5; public int army; public string colour = "R", map = "", song = "", calm = "0", climax = "1";      // window: seconds it lies open once the Blight is off, none for whoever has no shell. army: how many soldiers are always around it. map, song: where it is fought and to what. far, tilt: the camera. high: where its head is
-         public Pigment Pigment => Pigments.Parse(colour); public float[] phases; public string[] patterns, signs; public MoveDef[] moves; [NonSerialized] public int Level; [NonSerialized] public float Pace = 1; [NonSerialized] public BossDef[] Washes; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); public BossDef In(int wash) => Washes == null ? this : Washes[Mathf.Clamp(wash, 0, Washes.Length - 1)];
+    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise, mark = .1f, stand = 6, window,  far = 15, tilt = 21, high = 5, spite = 85; public int army, patience = 4; public string colour = "R", map = "", song = "", calm = "0", climax = "1";      // window: seconds it lies open once the Blight is off, none for whoever has no shell. army: how many soldiers are always around it. map, song: where it is fought and to what. far, tilt: the camera. high: where its head is. patience: how many useless strokes it takes before it strikes back, 0 for never. might: how hard everything of it hits, yields: how much of the shell each right thing takes; both only serve to make the guardians equally hard. spite: how hard
+         public float might = 1, yields = 1; public Pigment Pigment => Pigments.Parse(colour); public float[] phases; public string[] patterns, signs; public MoveDef[] moves; [NonSerialized] public int Level; [NonSerialized] public float Pace = 1; [NonSerialized] public BossDef[] Washes; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); public BossDef In(int wash) => Washes == null ? this : Washes[Mathf.Clamp(wash, 0, Washes.Length - 1)];
         /// <summary>In a pattern, "2:moon" is a move that only comes from the second wash on.</summary>
-        public BossDef At(int wash, WashDef w) { var d = (BossDef)MemberwiseClone(); d.Level = wash; d.Pace = w.pace; d.hp *= w.hp; d.poise *= Mathf.Sqrt(w.hp); d.moves = Array.ConvertAll(moves, m => m.At(w)); d.patterns = Array.ConvertAll(patterns, p => string.Join(" ", Array.ConvertAll(Array.FindAll(p.Split(' '), m => m[0] > '9' || m[0] - '1' <= wash), m => m[0] > '9' ? m : m[2..]))); return d; } }
+        public BossDef At(int wash, WashDef w) { var d = (BossDef)MemberwiseClone(); d.Level = wash; d.Pace = w.pace; d.hp *= w.hp; d.spite *= w.damage * might; d.poise *= Mathf.Sqrt(w.hp); d.moves = Array.ConvertAll(moves, m => { m = m.At(w); m.damage *= might; return m; }); d.patterns = Array.ConvertAll(patterns, p => string.Join(" ", Array.ConvertAll(Array.FindAll(p.Split(' '), m => m[0] > '9' || m[0] - '1' <= wash), m => m[0] > '9' ? m : m[2..]))); return d; } }
 
     /// <summary>A part of a guardian that takes colour, for the display. Fill: how much is left, or how much is covered. Wanted: this colour would break something now.</summary>
     public struct Spot { public string Name; public Pigment Colour; public float Fill; public bool Gone, Wanted; }
@@ -94,7 +100,7 @@ namespace BloomGame.Core
         {
             Age++; if (Flash > 0) Flash--;
             if (Dead) { Fallen++; Shape(b); return; }
-            if (!Dying) { Flow(b); if (Sealed) Stuck++; if (!Shelled || Sealed) Tend(b); }
+            if (!Dying) { Flow(b); Brood(b); if (Sealed) Stuck++; if (!Shelled || Sealed) Tend(b); Judge(b); }
             if (Bare > 0) Revel(b);
             else if (Growing > 0) Regrow(b);
             else if (Broken > 0) { if (--Broken == 0) { Poise = Def.poise; Finish(20); } Rest(b); }
@@ -116,7 +122,7 @@ namespace BloomGame.Core
             var moves = Def.patterns[Mathf.Min(Phase, Def.patterns.Length - 1)].Split(' '); if (Def.Move(moves[at % moves.Length]).guise && at / moves.Length % 2 == 1) at++; Start(b, Choose(moves[at++ % moves.Length]));      // another shape is something special: only every second round
         }
 
-        protected void Start(Battle b, string id) { Move = Prepared(Def.Move(id)); T = 0; main = null; if (Move.guise) { Strain = 0; b.Emit(EventKind.Shift, Tint, Pos, foe: id); } Open(b, id); b.Emit(EventKind.BossMove, Pigment.None, Pos, foe: id); }
+        protected void Start(Battle b, string id) { Move = Prepared(Def.Move(id)); T = 0; main = null; if (Move.guise) Strain = 0; Open(b, id); b.Emit(EventKind.BossMove, Pigment.None, Pos, foe: id); }
         protected virtual string Choose(string move) => move;
         protected virtual MoveDef Prepared(MoveDef m) => m;
 
@@ -129,13 +135,13 @@ namespace BloomGame.Core
 
         protected Hazard Warn(Battle b, Zone shape, Vector3 at, float yaw, float size, float width, float damage, bool low = false, int delay = 0, int active = 0)
         {
-            return Lay(b, shape, at, yaw, size, width, damage, Move.W + delay, active > 0 ? active : Mathf.Max(6, Move.A), low);
+            return Lay(b, shape, at, yaw, size, width, damage, Move.W + delay, active > 0 ? active : Mathf.Max(6, Move.A), low, Move.Blow);
         }
 
-        /// <summary>The same outside of a move. Wait: ticks until it lands.</summary>
-        protected static Hazard Lay(Battle b, Zone shape, Vector3 at, float yaw, float size, float width, float damage, int wait, int active, bool low = false)
+        /// <summary>The same outside of a move. Wait: ticks until it lands. Whatever rolls along the ground and whatever covers all but one place is too much for a dodge.</summary>
+        protected static Hazard Lay(Battle b, Zone shape, Vector3 at, float yaw, float size, float width, float damage, int wait, int active, bool low = false, Blow blow = Blow.Plain)
         {
-            at.y = 0; var h = new Hazard { Shape = shape, Pos = at, Yaw = yaw, Size = size, Width = width, Damage = damage, Low = low, Windup = wait, Active = active }; b.Hazards.Add(h); b.Emit(EventKind.Warn, Pigment.None, at, size: size); return h;
+            at.y = 0; var h = new Hazard { Shape = shape, Pos = at, Yaw = yaw, Size = size, Width = width, Damage = damage, Low = low, Windup = wait, Active = active, Blow = low || shape == Zone.Wave || shape == Zone.Ring && width > 5 ? Blow.Sweep : blow }; b.Hazards.Add(h); b.Emit(EventKind.Warn, Pigment.None, at, size: size); return h;
         }
 
         /// <summary>Pressed: the button behind a stroke, or none for whatever a stroke left behind. Part: the index in Body.</summary>
@@ -169,7 +175,11 @@ namespace BloomGame.Core
 
         protected void Halt(Battle b, int ticks) { Reeling = ticks; Move = null; main = null; b.Hazards.Clear(); Hush(); Flash = 7; }
 
-        protected virtual int Aim => 20; protected bool Locked => T >= Move.W - Aim;       // after this the warning no longer follows the player
+        /// <summary>The part a stroke counts for first when it touches several.</summary>
+        public virtual int Foremost => 0;
+        /// <summary>Everything it has in the air, for the warnings.</summary>
+        public virtual void Loose(System.Collections.Generic.List<Missile> into) { }
+        protected virtual int Aim => main is { Ask: Ask.Leave } ? 74 : 20; protected bool Locked => T >= Move.W - Aim;       // after this the warning no longer follows the player
         protected virtual void Tend(Battle b) { }
         protected Vector3 ToHero(Battle b) { var d = b.Hero.Pos - Pos; d.y = 0; return d; }
         protected void Face(Battle b, float speed) => Yaw = Mathf.MoveTowardsAngle(Yaw, Hero.YawOf(ToHero(b)), speed);

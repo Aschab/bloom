@@ -72,7 +72,7 @@ Shader "BloomGame/Ink"
                 #endif
                 float rim = pow(1 - saturate(dot(n, view)), 3);
                 col += _Divine * rim * float3(1, .66, .20) * 1.3;
-                col = lerp(col, float3(.95, .09, .04), i.mood.x * (.16 + .75 * rim + .10 * sin(_BloomTime * 22) * step(.7, i.mood.x)));
+                col = lerp(col, float3(1, .97, .90), i.mood.x * (.10 + .80 * rim + .14 * sin(_BloomTime * 22) * step(.7, i.mood.x)));
                 float3 flash = i.fx.z > .5 ? _BloomPigments[(uint)i.fx.z].rgb : _Flash.rgb;
                 col = lerp(col, lerp(flash, 1, .35), saturate(i.fx.x));
                 if (i.fx.y > 0) col = lerp(col, flash, saturate(i.fx.y * 2.5));

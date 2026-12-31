@@ -42,7 +42,7 @@ namespace BloomGame.Core
 
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
         {
-            if (Phase != 2 || part is < 0 or > 1) return 0; bool right = tint.Holds(Wants(part)) || pressed == Wants(part) || tint == Pigment.W; if (!right) return 0; if (pressed != Pigment.None && !Once(b)) return .0008f; if (Wet[part] > 0) return 0; Paint[part] = Mathf.Min(1, Paint[part] + (pressed == Pigment.None ? .02f : .2f)); if (Paint[part] >= 1) { Wet[part] = 480 - 90 * Level; Say(b, "wears", Wants(part), Man[part] + Vector3.up * 2, part); } if (Wet[0] == 0 || Wet[1] == 0) return .006f;
+            if (Phase != 2 || part is < 0 or > 1) return 0; bool right = tint.Holds(Wants(part)) || pressed == Wants(part) || tint == Pigment.W; if (!right) return 0; if (pressed != Pigment.None && !Once(b)) return .0008f; if (Wet[part] > 0) return .0008f; Paint[part] = Mathf.Min(1, Paint[part] + (pressed == Pigment.None ? .02f : .2f)); if (Paint[part] >= 1) { Wet[part] = 480 - 90 * Level; Say(b, "wears", Wants(part), Man[part] + Vector3.up * 2, part); } if (Wet[0] == 0 || Wet[1] == 0) return .006f;
             Paint[0] = Paint[1] = 0; Wet[0] = Wet[1] = 0; Say(b, "bruised", Pigment.P, Pos + Vector3.up * 2); Halt(b, 130); Crack(b, .5f, Pigment.P, Pos + Vector3.up * 2); return .0008f;
         }
         public override void Pelt(Battle b, ref Agent a) { int k = Flat(a.Pos - Man[0]).sqrMagnitude < Flat(a.Pos - Man[1]).sqrMagnitude ? 0 : 1; if (Phase == 2 && a.Tint.Holds(Wants(k))) Paint[k] = Mathf.Min(.99f, Paint[k] + .05f); Crack(b, .008f, a.Tint, a.Pos, false); }

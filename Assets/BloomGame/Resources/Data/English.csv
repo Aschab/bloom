@@ -368,9 +368,9 @@ tip.river,Deep water. Hold {Dodge} to ride across.,shown when she stands at a ri
 learn.surf,Surf,lesson
 learn.surf.text,"It is a long way. Press {Dodge} and keep holding it to ride your own ink. You run through soldiers, too.",lesson
 learn.surf.try,Keep holding to surf,lesson: what to try now
-tip.general.slash,His blade covers all in front of him. Go right through him with {Dodge}!,said during the fight: one short line
+tip.general.slash,His blade covers all in front of him. {Dodge} at the last moment and strike back!,said during the fight: one short line
 tip.general.double,"He cuts twice: in front, then behind.",said during the fight: one short line
-tip.general.leap,"Watch the circle, not him!",said during the fight: one short line
+tip.general.leap,Run out of the black circle! No dodge helps there.,said during the fight: one short line
 tip.general.order,He is calling a charge. Out of the lane!,said during the fight: one short line
 tip.general.prison,Paint one wall in its own colour. Quick!,said during the fight: one short line
 tip.general.sequence,He is writing three strokes. Write them too!,said during the fight: one short line
@@ -530,6 +530,7 @@ after.wolf,After the Moon Devourer,wheel: what must be done before this is for s
 after.wolf.2,"Moon Devourer, second wash",wheel: what must be done before this is for sale (short)
 after.goddess,Beyond the valley,wheel: what must be done before this is for sale (short)
 note.unlocked,New on the colour wheel: {count},note
+note.spite,The wrong stroke: it strikes back,when a guardian retaliates; nothing stops that blow
 wash.title,How dark is the ink?,choosing a difficulty for a new scroll
 wash.text,In a darker wash the guardians are stronger and know more. They also leave more ink.,choosing a difficulty for a new scroll
 wash.1,First wash,difficulty
@@ -629,7 +630,7 @@ blight.weaver,She builds with the Blight.,said when the fight begins: what the B
 blight.monk,"He takes the Blight in, and returns it.",said when the fight begins: what the Blight is to this guardian
 blight.mountain,It buried itself beneath the Blight.,said when the fight begins: what the Blight is to this guardian
 blight.eraser,It is made of nothing but Blight.,said when the fight begins: what the Blight is to this guardian
-tip.general.how0,Look who feeds him! Beat a whole company and a third of it breaks.,said when nothing has worked for a while: how the shell comes off in this form
+tip.general.how0,They feed him! Beat a whole company and a third of his shell is gone.,said when nothing has worked for a while: how the shell comes off in this form
 tip.general.how1,"They hide him behind their parasols. Break the ring, one company at a time!",said when nothing has worked for a while: how the shell comes off in this form
 tip.general.how2,They charge for him now. {Dodge} at the last moment and they run into him instead!,said when nothing has worked for a while: how the shell comes off in this form
 tip.wolf.how0,Paint one part full and its Blight runs away. Do not let it come back!,said when nothing has worked for a while: how the shell comes off in this form
@@ -759,11 +760,11 @@ name.heron,The Heron Who Waits,name
 memory.heron,The Heron Who Waits,Caption in the timelapse
 final.ask.heron,How will you remember the Heron Who Waits?,last stroke
 blight.heron,The Blight listens through it.,said when the fight begins: what the Blight is to this guardian
-tip.heron.how0,It answers every stroke while its eye is open. Wait until it blinks!,said when nothing has worked for a while: how the shell comes off in this form
+tip.heron.how0,"While its eye is open it strikes back, and nothing helps. Wait until it blinks!",said when nothing has worked for a while: how the shell comes off in this form
 tip.heron.how1,"Now it blinks before it strikes. Watch the eye, not the beak!",said when nothing has worked for a while: how the shell comes off in this form
-tip.heron.how2,"One of them has no legs. Throw a soldier, and the real one stabs at him!",said when nothing has worked for a while: how the shell comes off in this form
+tip.heron.how2,"It watches you in the water. Break its reflection, and it is blind!",said when nothing has worked for a while: how the shell comes off in this form
 change.heron.1,It stands on the other leg now.,one line as the shell grows back: what is different now
-change.heron.2,The water shows two of them.,one line as the shell grows back: what is different now
+change.heron.2,It never blinks now. It watches you in the water.,one line as the shell grows back: what is different now
 guise.mirrors,The Reflection,the shape a guardian takes: its name while it cannot be touched
 tip.heron.mirrors,It is only water now. Come through its strokes and it has to come back!,said during the fight: one short line
 name.peony,The Peony Court,name
@@ -772,9 +773,9 @@ final.ask.peony,How will you remember the Peony Court?,last stroke
 blight.peony,She has closed herself around the Blight.,said when the fight begins: what the Blight is to this guardian
 tip.peony.how0,"Three petals, three mixed colours. Paint each one with its own!",said when nothing has worked for a while: how the shell comes off in this form
 tip.peony.how1,Only the petal in front of you counts. Walk around her!,said when nothing has worked for a while: how the shell comes off in this form
-tip.peony.how2,Beaten soldiers leave pollen in their colour. Strike it into her!,said when nothing has worked for a while: how the shell comes off in this form
+tip.peony.how2,"Three companies carry pollen. Paint one in the colour that floats above it, and it runs to her!",said when nothing has worked for a while: how the shell comes off in this form
 change.peony.1,"The court turns, and every petal counts.",one line as the shell grows back: what is different now
-change.peony.2,The petals hold on to their colours.,one line as the shell grows back: what is different now
+change.peony.2,She is shut for good. But her gardeners may go in.,one line as the shell grows back: what is different now
 guise.peony_shadow,Petal Storm,the shape a guardian takes: its name while it cannot be touched
 tip.peony.peony_shadow,Walk between the petals. Do not run!,said during the fight: one short line
 name.carp,The Carp That Would Be a Dragon,name
@@ -792,22 +793,22 @@ name.lions,The Lions at the Gate,name
 memory.lions,The Lions at the Gate,Caption in the timelapse
 final.ask.lions,How will you remember the Lions at the Gate?,last stroke
 blight.lions,They throw the Blight to each other like a ball.,said when the fight begins: what the Blight is to this guardian
-tip.lions.how0,They play ball with it. Strike the ball back while it flies!,said when nothing has worked for a while: how the shell comes off in this form
+tip.lions.how0,They play ball with it. Strike the ball back in its own colour!,said when nothing has worked for a while: how the shell comes off in this form
 tip.lions.how1,"Send the ball to one, and hit the other while it is stone!",said when nothing has worked for a while: how the shell comes off in this form
-tip.lions.how2,One opens its mouth. Send soldiers flying into it!,said when nothing has worked for a while: how the shell comes off in this form
+tip.lions.how2,"The ball glows in its open mouth. Strike it in that colour, or throw soldiers in!",said when nothing has worked for a while: how the shell comes off in this form
 change.lions.1,One of them turns to stone when it is hit.,one line as the shell grows back: what is different now
-change.lions.2,Nothing to play with. Now they are hungry.,one line as the shell grows back: what is different now
+change.lions.2,They have swallowed the ball. Now they are hungry.,one line as the shell grows back: what is different now
 guise.statue,The Gate,the shape a guardian takes: its name while it cannot be touched
 tip.lions.statue,Both close at once. Look for the open side!,said during the fight: one short line
 name.wave,The Great Wave,name
 memory.wave,The Great Wave,Caption in the timelapse
 final.ask.wave,How will you remember the Great Wave?,last stroke
 blight.wave,It piles up the Blight until it breaks.,said when the fight begins: what the Blight is to this guardian
-tip.wave.how0,"It wears one colour. Strike with the next one on the wheel, three in a row!",said when nothing has worked for a while: how the shell comes off in this form
-tip.wave.how1,The order runs backwards sometimes. Look at the second pot of ink!,said when nothing has worked for a while: how the shell comes off in this form
-tip.wave.how2,Knock the riders off its back!,said when nothing has worked for a while: how the shell comes off in this form
-change.wave.1,It has learned to change its mind.,one line as the shell grows back: what is different now
-change.wave.2,Somebody is standing on it.,one line as the shell grows back: what is different now
+tip.wave.how0,"Strike a wave in its own colour as it reaches you, and it rolls back!",said when nothing has worked for a while: how the shell comes off in this form
+tip.wave.how1,"Black waves cannot be struck. {Jump} over them, and strike the coloured ones!",said when nothing has worked for a while: how the shell comes off in this form
+tip.wave.how2,Its soldiers ride the waves. Strike the wave back and they go with it!,said when nothing has worked for a while: how the shell comes off in this form
+change.wave.1,"Black water now, between the colours.",one line as the shell grows back: what is different now
+change.wave.2,Somebody is standing on the waves.,one line as the shell grows back: what is different now
 guise.sunk,Open Sea,the shape a guardian takes: its name while it cannot be touched
 tip.wave.sunk,Ride straight through every wave!,said during the fight: one short line
 name.bell,The Drowned Bell,name
@@ -816,9 +817,9 @@ final.ask.bell,How will you remember the Drowned Bell?,last stroke
 blight.bell,The Blight makes it toll.,said when the fight begins: what the Blight is to this guardian
 tip.bell.how0,It only rings when you strike on the beat. Watch the ring close in!,said when nothing has worked for a while: how the shell comes off in this form
 tip.bell.how1,Some beats are missing. Listen before you strike!,said when nothing has worked for a while: how the shell comes off in this form
-tip.bell.how2,"Beat the drummers, and hold the beat!",said when nothing has worked for a while: how the shell comes off in this form
-change.bell.1,It counts differently now.,one line as the shell grows back: what is different now
-change.bell.2,They drum against the beat.,one line as the shell grows back: what is different now
+tip.bell.how2,"Its clapper is gone. Throw soldiers against it, on the beat!",said when nothing has worked for a while: how the shell comes off in this form
+change.bell.1,Two drummers beat against it now.,one line as the shell grows back: what is different now
+change.bell.2,Nothing is left inside to ring it.,one line as the shell grows back: what is different now
 guise.shell,Silence,the shape a guardian takes: its name while it cannot be touched
 tip.bell.shell,You cannot hear it any more. Keep counting!,said during the fight: one short line
 name.lantern,The Lantern in the Deep,name
@@ -1039,14 +1040,16 @@ tip.any.grid,"First one way, then the other!",said during the fight against any 
 tip.any.jaws,"First the sides, then the middle!",said during the fight against any guardian that attacks like this
 tip.any.wave,Ride over it on your brush!,said during the fight against any guardian that attacks like this
 tip.any.waves,Ride over them on your brush!,said during the fight against any guardian that attacks like this
+tip.any.fly,"Blades of petal. {Dodge} them, they cannot be countered!",said during the fight against any guardian that attacks like this
 tip.any.spot,Only the small round place is safe!,said during the fight against any guardian that attacks like this
 tip.any.bloom,"Strike the shots away, or walk between them!",said during the fight against any guardian that attacks like this
 tip.any.spray,Strike the shots away!,said during the fight against any guardian that attacks like this
-tip.wave.band,Each wave has a colour. Ride through on ink of the same one!,said during the fight: one short line
+tip.wave.band,"Strike it in its colour as it reaches you, or {Jump} over it!",said during the fight: one short line
 tip.brothers.clash,They meet where you stand. Leave at the last moment!,said during the fight: one short line
 tip.brothers.hurl,He throws somebody. Step aside!,said during the fight: one short line
 spot.eye,open,boss: under its life
 spot.blind,closed,boss: under its life
+spot.image,reflection,boss: under its life
 spot.ring,petal,boss: under its life
 spot.petal,petal,boss: under its life
 spot.pollen,pollen,boss: under its life
@@ -1143,6 +1146,8 @@ part.pulled,PULLED DOWN,a riddle answers: capitals are a banner and the others a
 part.hour,THE HOUR STRIKES,a riddle answers: capitals are a banner and the others a small note
 part.ownball,ITS OWN BALL,a riddle answers: capitals are a banner and the others a small note
 part.crash,THEY COLLIDE,a riddle answers: capitals are a banner and the others a small note
+part.ripples,It cannot see you,a riddle answers: capitals are a banner and the others a small note
+part.rolled,THE WAVE ROLLS BACK,a riddle answers: capitals are a banner and the others a small note
 part.wagon,A WAGON LESS,a riddle answers: capitals are a banner and the others a small note
 part.rammed,INTO THE TRAIN,a riddle answers: capitals are a banner and the others a small note
 part.thaw,SHE THAWS,a riddle answers: capitals are a banner and the others a small note
@@ -1164,7 +1169,6 @@ part.revealed,The hidden rule,a riddle answers: capitals are a banner and the ot
 part.drawn,That is what hurts him now,a riddle answers: capitals are a banner and the others a small note
 part.hollow,Only a reflection,a riddle answers: capitals are a banner and the others a small note
 part.missed,Between the two of them,a riddle answers: capitals are a banner and the others a small note
-part.broke,The wrong one. It starts again,a riddle answers: capitals are a banner and the others a small note
 part.ate,It ate the light,a riddle answers: capitals are a banner and the others a small note
 part.lured,The wrong light,a riddle answers: capitals are a banner and the others a small note
 part.drank,She has drunk,a riddle answers: capitals are a banner and the others a small note
@@ -1187,7 +1191,6 @@ part.rises,A part gets up again,a riddle answers: capitals are a banner and the 
 part.steals,She took a colour,a riddle answers: capitals are a banner and the others a small note
 part.baited,It cannot help stabbing,a riddle answers: capitals are a banner and the others a small note
 part.gape,It opens its mouth,a riddle answers: capitals are a banner and the others a small note
-part.crewed,Riders on the crest,a riddle answers: capitals are a banner and the others a small note
 part.drummer,A drummer comes,a riddle answers: capitals are a banner and the others a small note
 part.lures,Seven lights,a riddle answers: capitals are a banner and the others a small note
 part.turns,The season turns,a riddle answers: capitals are a banner and the others a small note

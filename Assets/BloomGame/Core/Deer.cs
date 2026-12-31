@@ -39,7 +39,7 @@ namespace BloomGame.Core
 
         protected override void Open(Battle b, string move)
         {
-            Speed = skid = 0; from = Pos; if (move == "rush") main = Warn(b, Zone.Lane, Pos, Yaw, 19, 1.9f, Move.damage); else { main = Warn(b, Zone.Ring, Pos, 0, 2, 1.1f, Move.damage, low: true); main.EndSize = 15; }
+            Speed = skid = 0; from = Pos; if (move == "rush") main = Warn(b, Zone.Lane, Pos, Yaw, 19, 1.9f, Move.damage); else { main = Warn(b, Zone.Ring, Pos, 0, 2, 1.1f, Move.damage, low: true); main.EndSize = 15; main.Blow = Blow.Plain; }      // leapt over or dodged: here everything is still allowed
         }
 
         protected override void Act(Battle b, string move)

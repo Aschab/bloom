@@ -5,7 +5,10 @@ namespace BloomGame.Core
     /// <summary>What a guardian can do with an army, and what the player can do with it to a guardian: soldiers who carry Blight, who are sent somewhere, who are thrown, who change sides.</summary>
     public sealed partial class Battle
     {
-        public const byte Guards = 100;      // groups from here to 199 belong to a guardian
+        public const byte Guards = 100; public const float Tough = 1.5f;      // groups from here to 199 belong to a guardian, and those soldiers stand more
+        /// <summary>A wave takes him along and drops him further on. It does not hurt him.</summary>
+        public void Carry(ref Agent a, Vector3 way) { Toss(ref a, way * 9 + Vector3.up * 4.5f); a.Bodies = 0; }
+
         /// <summary>The guardian lies open: her strokes come faster and reach further, and nobody interrupts.</summary>
         public bool Wild => Boss is { Bare: > 0 };
 
@@ -15,7 +18,7 @@ namespace BloomGame.Core
         /// <summary>Soldiers of a guardian's own, black with Blight or not.</summary>
         public void Muster(string who, Vector3 at, float yaw, int n, byte group, bool black = true, int files = 5)
         {
-            int from = Count; SpawnBlock(Keep(Flat(at), 0), yaw, who + " " + n, group, false, files); for (int k = from; k < Count; k++) { Agents[k].Black = black; Agents[k].Cool = 90 + (int)(Agents[k].Phase * 120); Emit(EventKind.Summon, Pigment.None, Agents[k].Pos, count: -1); }
+            int from = Count; SpawnBlock(Keep(Flat(at), 0), yaw, who + " " + n, group, false, files); for (int k = from; k < Count; k++) { Agents[k].Black = black; Agents[k].Hp *= Tough; Agents[k].Cool = 90 + (int)(Agents[k].Phase * 120); Emit(EventKind.Summon, Pigment.None, Agents[k].Pos, count: -1); }
         }
 
         /// <summary>The nearest soldiers of the roaming army answer a guardian. Returns how many.</summary>
@@ -24,7 +27,7 @@ namespace BloomGame.Core
             int got = 0; for (; got < n; got++)
             {
                 int best = -1; float near = within * within; for (int k = 0; k < Count; k++) { ref var a = ref Agents[k]; if (a.Group != 0 || a.Asleep || !Hittable(a) || Def(a).Cost > 1 || a.State is AgentState.Air or AgentState.Down) continue; float m = Flat(a.Pos - at).sqrMagnitude; if (m < near) { near = m; best = k; } }
-                if (best < 0) break; ref var x = ref Agents[best]; x.Group = group; x.Black = true; x.Hp = Mathf.Max(x.Hp, 170); Emit(EventKind.Summon, Pigment.None, x.Pos, count: -1);
+                if (best < 0) break; ref var x = ref Agents[best]; x.Group = group; x.Black = true; x.Hp = Mathf.Max(x.Hp, Def(x).Hp * Tough); Emit(EventKind.Summon, Pigment.None, x.Pos, count: -1);
             }
             return got;
         }

@@ -24,6 +24,7 @@ colour;0.85;1;-;A colour belongs to Sumi;Koto. One big chord from the lowest str
 restored;0.85;1;-;Colour runs out over the land, an inkwell or a tree is restored;Koto. A sweep over every string that ends in a chord. 5 to 6 s
 heal;0.45;1;NOTIFICATION_Pop_02;White ink from beaten soldiers reaches Sumi and heals her;Small drops sinking into paper. Plays several times in a row. 0.3 s
 great;0.6;3;MUSIC_EFFECT_Solo_Harp_Positive_07;A perfect answer: exactly the colour a guardian asked for;A short proud phrase of koto or harp. 1 s
+right;0.85;1;-;She does what the riddle of a guardian wants, and a good piece of its shell goes;Koto (Share/Tools/koto.py). One short chord, all strings at once. 3 variations. Under 1.5 s
 flow;0.5;3;MUSIC_EFFECT_Solo_Harp_Positive_14;Something learned or bought, and a covered part of the Wolf;A lighter version of great. 0.8 s
 taiko;0.85;2;IMPACT_Stone_Deep;A feat: a combo of 50, 100, 200... or twelve and more beaten with one stroke;One short deep blow on a taiko. Dry, so that it can come often. 0.4 to 0.7 s. The first ones are computed by Share/Tools/taiko.py
 taiko_double;0.95;2;IMPACT_Stone_Deep;The same feat, but better than ever before;don-DON: a light stroke that lifts the arm, then the whole weight. Under 1 s

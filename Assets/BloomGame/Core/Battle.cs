@@ -19,7 +19,9 @@ namespace BloomGame.Core
     }
 
     /// <summary>An attack on its way to the girl. Left: ticks until it lands. Sure: it hits if she stays where she is.</summary>
-    public struct Threat { public Vector3 From; public int Left, Windup, Agent; public bool Sure, Low, Mirror; public float Progress => Mathf.Clamp01(1 - Left / (float)Windup); }
+    /// <summary>Something in the air that hurts whoever it meets. Way: how far it goes in a tick.</summary>
+    public struct Missile { public Vector3 At, Way; public Blow Blow; }
+    public struct Threat { public Vector3 From; public int Left, Windup, Agent; public bool Sure; public Ask Ask; public float Progress => Mathf.Clamp01(1 - Left / (float)Windup); }
 
     /// <summary>Owns the hero, the crowd and every contact between them. Deterministic for a given seed and input.</summary>
     public sealed partial class Battle
@@ -38,7 +40,12 @@ namespace BloomGame.Core
         public Boss Boss;
         public readonly List<Hazard> Hazards = new(16);
         public readonly List<SimEvent> Events = new(512);
-        public readonly List<Threat> Threats = new(24); public const int CueTicks = 16;      // the moment to press dodge, a little before the perfect window so that a person can react
+        public readonly List<Threat> Threats = new(24); /// <summary>How many ticks before it lands a blow calls for its answer, a little early so that a person can react.</summary>
+        public static int Cue(Ask a) => a switch { Ask.Leap => 32, Ask.Leave => 52, _ => 16 };
+        /// <summary>Somebody is after her, so what she does badly costs something.</summary>
+        public bool Tense { get { if (Boss is { Dead: false, Dying: false }) return true; for (int k = 0; k < Count; k++) if (Hittable(Agents[k]) && !Agents[k].Asleep && Flat(Agents[k].Pos - Hero.Pos).sqrMagnitude < 144) return true; return false; } }
+        /// <summary>A dodge now gets away from something, whether that would have hit her in the next moment or a little later.</summary>
+        public bool Pressed { get { foreach (var t in Threats) if (t.Sure && t.Left <= (t.Ask == Ask.Leave ? 60 : 22)) return true; return false; } }
         public Rng Rng;
 
         /// <summary>How corrupted a soldier still is. Only big ones are; every stroke takes some of it away.</summary>
@@ -66,7 +73,7 @@ namespace BloomGame.Core
             Tick++; camYaw = pressed.CameraYaw;
             if (Boss is { Dying: true, Dead: false }) { Finale(pressed); return; } var i = curtain > 0 ? new InputFrame { CameraYaw = pressed.CameraYaw } : pressed; if (curtain > 0 && --curtain == 0) { Offers = null; Chosen = -1; }
             if (ComboT > 0 && --ComboT == 0) Combo = 0;
-            Hash();
+            Hash(); Hero.Draught = Boss is { Shelled: true, Dead: false, Dying: false } ? Data.Hero.thirst : 1;
             Hero.Step(i, this); Ford(i);
             for (int k = blasts.Count - 1; k >= 0; k--) if (blasts[k].At <= Tick) { var b = blasts[k]; blasts.RemoveAt(k); Explode(b); }
             for (int k = shots.Count - 1; k >= 0; k--) if (shots[k].At <= Tick)
@@ -83,7 +90,7 @@ namespace BloomGame.Core
             if (Combo == 0) flow = 0; else if (flow < Marks.Length && Combo >= Marks[flow]) Emit(EventKind.Flow, Hero.Shown, Hero.Pos, count: Marks[flow++]);
         }
 
-        static readonly int[] Marks = { 50, 100, 200, 300, 500, 750, 1000, 1500, 2000 }; int flow;
+        readonly System.Collections.Generic.List<Missile> missiles = new(); static readonly int[] Marks = { 50, 100, 200, 300, 500, 750, 1000, 1500, 2000 }; int flow;
 
         /// <summary>Lists every attack that is about to land, so that warnings, sounds and hints all agree.</summary>
         void Watch()
@@ -92,10 +99,11 @@ namespace BloomGame.Core
             for (int k = 0; k < Count; k++)
             {
                 ref var a = ref Agents[k]; if (a.State != AgentState.Attack || a.Bodies < 0) continue; var d = Def(a); if (d.Style == Style.Drum) continue; var r = Reach(a); int left = r.Lands - a.T; if (left < 0) continue; float m = Flat(me - a.Pos).magnitude; bool marked = d.Style is Style.Bow or Style.Leap;
-                bool sure = marked || d.Style == Style.Burst || a.T >= Settled(d) ? r.Covers(me, .25f) : m < d.Range + 1.4f; if (sure || m < d.Range + 4 || marked) Warn(new Threat { From = a.Pos, Left = left, Windup = r.Lands, Agent = k, Sure = sure, Low = r.Low });
+                bool sure = marked || d.Style == Style.Burst || a.T >= Settled(d) ? r.Covers(me, .25f) : m < d.Range + 1.4f; if (sure || m < d.Range + 4 || marked) Warn(new Threat { From = a.Pos, Left = left, Windup = r.Lands, Agent = k, Sure = sure, Ask = d.Blow == Blow.Plain ? Ask.Meet : d.Blow == Blow.Heavy ? Ask.Dodge : Ask.Leave });
             }
-            foreach (var h in Hazards) { int left = h.Lands(me) - h.T; if (h.T >= 0 && left >= 0 && !h.Done) Warn(new Threat { From = h.Shape == Zone.Wave ? me - Hero.Dir(h.Yaw) * 6 : h.Shape == Zone.Lane || Boss == null || Boss.Away ? h.Pos : Boss.Pos, Left = left, Windup = h.Windup, Agent = -1, Sure = h.Covers(me), Low = h.Low, Mirror = h.Mirror }); }
-            void Warn(Threat t) { t.Sure &= t.Left >= Hero.Safe; Threats.Add(t); if (t.Sure && t.Left == CueTicks) Emit(EventKind.Cue, Pigment.None, t.From, count: t.Low ? 1 : 0); }
+            foreach (var h in Hazards) { int left = h.Lands(me) - h.T; if (h.T >= 0 && left >= 0 && !h.Done) Warn(new Threat { From = h.Shape == Zone.Wave ? me - Hero.Dir(h.Yaw) * 6 : h.Shape == Zone.Lane || Boss == null || Boss.Away ? h.Pos : Boss.Pos, Left = left, Windup = h.Windup, Agent = -1, Sure = h.Covers(me), Ask = h.Ask }); }
+            missiles.Clear(); if (Boss is { Dead: false, Dying: false }) Boss.Loose(missiles); foreach (var t in missiles) { var d = me - Flat(t.At); float along = Vector3.Dot(d, t.Way.normalized), fast = Mathf.Max(.02f, t.Way.magnitude); if (along < -.6f) continue; int left = Mathf.Max(0, (int)((along - .9f) / fast)); if (left < 60) Warn(new Threat { From = t.At, Left = left, Windup = 60, Agent = -1, Sure = (d - t.Way.normalized * along).magnitude < 1.15f, Ask = t.Blow == Blow.Heavy ? Ask.Dodge : Ask.Meet }); }
+            void Warn(Threat t) { t.Sure &= t.Left >= Hero.Safe; Threats.Add(t); if (t.Sure && t.Left == Mathf.Min(Cue(t.Ask), t.Windup - 2)) Emit(EventKind.Cue, Pigment.None, t.From, count: (int)t.Ask); }
         }
 
         /// <summary>Where a counter goes: to the foe nearest to where the player points, or back at whoever attacked. Gap is how far away that is.</summary>
@@ -157,7 +165,7 @@ namespace BloomGame.Core
             for (int k = 0; k < Count; k++)
             {
                 ref var a = ref Agents[k]; if (!Hittable(a) || a.HitId == id || !Touches(h, a.Pos, Def(a).Radius, q, sweep)) continue;
-                a.HitId = id; hits++; at += a.Pos; if (Def(a).Cost > 1) foe = Def(a).Key; var to = Flat(a.Pos - h.Pos); float m = to.magnitude;
+                a.HitId = id; hits++; at += a.Pos; if (Def(a).Cost > 1) foe = Def(a).Key; if (a.Group is > Guards and < 200 && !a.Ally) Boss?.Excuse(h.StrikeId); var to = Flat(a.Pos - h.Pos); float m = to.magnitude;
                 var dir = d.Shape == Shape.Lane ? Vector3.Lerp(f, Flat(a.Pos - (h.Origin + f * Vector3.Dot(Flat(a.Pos - h.Origin), f))).normalized, .4f) : m > .1f ? to / m : f;
                 Hurt(ref a, h.Damage, h.Poise, h.Effect, dir, d.power, h.Shown, h.Pos, breaks); bool light = Def(a).Cost < 2; if (a.Hp <= 0) h.KillsThisStrike++;
                 if (h.Countering && a.Hp > 0) { a.Daze = GameData.Ticks(light ? Data.Crowd.dazeMs : Data.Crowd.dazeHeavyMs); if (!light) { Set(ref a, AgentState.Stagger); a.Vel = dir * 7; a.Drag = 12; } }
@@ -169,7 +177,7 @@ namespace BloomGame.Core
                 }
             }
             if (Boss is { Dying: false, Dead: false } && Boss.HitId != id)
-                for (int n = 0; n < Boss.Body.Count; n++) if (Boss.Body[n] is var p && Touches(h, p, p.w, q, sweep)) { Boss.HitId = id; hits++; at += (Vector3)p; foe = Boss.Id; Boss.Hurt(this, h.Damage, h.Poise * (breaks ? 1.5f : 1), h.Shown, h.Base, n); if (h.Countering || d.id == "Ascend") Boss.Reel(this, h.Shown); break; }
+                for (int i = 0; i < Boss.Body.Count; i++) if ((i + Boss.Foremost) % Boss.Body.Count is var n && Boss.Body[n] is var p && Touches(h, p, p.w, q, sweep)) { Boss.HitId = id; hits++; at += (Vector3)p; foe = Boss.Id; Boss.Hurt(this, h.Damage, h.Poise * (breaks ? 1.5f : 1), h.Shown, h.Base, n); if (h.Countering || d.id == "Ascend") Boss.Reel(this, h.Shown); break; }
             if (hits == 0) return; if (h.Countering && h.HitsThisStrike == 0) { Daze(at / hits); Emit(EventKind.CounterHit, h.Base, at / hits, f, count: hits, foe: foe); }
             h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Style is { heal: > 0 }) h.Heal(h.Style.heal * Mathf.Min(hits, 8)); if (h.Style is { dodge: true } || Data.Gift.Fresh[(int)h.Shown] > 0) h.Refresh(); h.Heal(Data.Gift.Heal[(int)h.Shown] * Mathf.Min(hits, 8)); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
             if (h.Primary && h.Shown != h.Base && Data.Gift.Echo > 0 && h.HitsThisStrike == hits) blasts.Add(new Blast { Pos = Flat(at / hits), Radius = 4, Damage = h.Damage * Data.Gift.Echo, At = Tick + 30, Pigment = h.Shown });
@@ -235,10 +243,11 @@ namespace BloomGame.Core
             for (int k = Hazards.Count - 1; k >= 0; k--)
             {
                 var h = Hazards[k]; h.T++; if (h.T == h.Windup) Emit(EventKind.HazardHit, h.Tint, h.Pos, Hero.Dir(h.Yaw), size: h.Size, count: (int)h.Shape);
-                if (h.Live && !h.Done && h.Hits(Hero.Shadow))
+                if (h is { Live: true, Done: false, Ask: Ask.Leap } && !Hero.Grounded && !h.Hits(Hero.Pos) && h.Hits(Flat(Hero.Pos)) && Hero.Mode != HeroMode.Dead) { h.Done = true; Hero.Refund(); Emit(EventKind.Cleared, Hero.LastPigment, Hero.Pos); Boss?.Slip(this, h); if (k >= Hazards.Count) { k = Hazards.Count; continue; } }
+                if (h.Live && !h.Done && h.Hits(h.Blow == Blow.Sweep ? Hero.Pos : Hero.Shadow))
                 {
                     bool wave = h.Shape == Zone.Wave, rides = Hero.Mode == HeroMode.Surf && (h.Tint.Suits(Hero.Shown, Hero.Shown) || wave && h.Tint == Pigment.None);
-                    if (!rides) { h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos) || Hero.Evaded == Tick; if (Hero.Evaded == Tick) Boss?.Slip(this, h); } else if (wave) { h.Done = true; Boss?.Slip(this, h); }
+                    if (!rides) { h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos, h.Blow) || Hero.Evaded == Tick; if (Hero.Evaded == Tick) Boss?.Slip(this, h); } else if (wave) { h.Done = true; Boss?.Slip(this, h); }
                 }
                 if (h.T >= h.Windup + h.Active) { int at = Hazards.IndexOf(h); if (at >= 0) Hazards.RemoveAt(at); } if (k > Hazards.Count) k = Hazards.Count;
             }

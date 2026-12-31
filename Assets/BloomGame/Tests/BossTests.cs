@@ -80,7 +80,31 @@ namespace BloomGame.Tests
 
         [Test] public void AWaveIsRiddenOrLeaptOver()
         {
-            var h = new Hazard { Shape = Zone.Wave, Pos = new Vector3(0, 0, -20), Size = 40, Width = 15, Windup = 10, Active = 80, T = 50 }; Assert.IsTrue(h.Hits(Vector3.zero)); Assert.IsFalse(h.Hits(Vector3.up * 2.5f)); Assert.IsFalse(h.Hits(Vector3.forward * 3)); Assert.IsTrue(h.Covers(Vector3.forward * 3)); Assert.IsFalse(h.Covers(Vector3.back * 3)); Assert.AreEqual(50, h.Lands(Vector3.zero));
+            var h = new Hazard { Shape = Zone.Wave, Pos = new Vector3(0, 0, -20), Size = 40, Width = 15, Windup = 10, Active = 80, T = 50 }; Assert.IsTrue(h.Hits(Vector3.zero)); Assert.IsFalse(h.Hits(Vector3.up * 2.5f)); Assert.IsFalse(h.Hits(Vector3.forward * 3)); Assert.IsTrue(h.Covers(Vector3.forward * 3)); Assert.IsFalse(h.Covers(Vector3.back * 3)); int first = 0; for (h.T = 0; h.T < 90; h.T++) if (h.Hits(Vector3.zero)) { first = h.T; break; } Assert.AreEqual(first, h.Lands(Vector3.zero), 1, "the signal must not come later than the water");
+        }
+
+        /// <summary>From where it stops following her there is time to run out of everything no dodge helps in, with a moment to notice it.</summary>
+        [Test] public void EveryAreaLeavesAWayOut([ValueSource(nameof(Each))] string id)
+        {
+            const int Notice = 14; var b = Meet(id, 5, 3); var o = b.Boss; var bot = new Bot(); var seen = new Dictionary<Hazard, (Vector4 at, int slack)>(); float yaw = 0; int tight = 0, all = 0; string names = "";
+            for (int t = 0; t < 60 * 150 && !o.Dead; t++)
+            {
+                b.Events.Clear(); b.Hero.Hp = b.Hero.MaxHp; yaw = Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f); b.Step(bot.Next(b, yaw)); var me = b.Hero.Pos; me.y = 0;
+                foreach (var h in b.Hazards)
+                {
+                    if (h.Ask != Ask.Leave || h.T < 1 || h.T >= h.Windup) continue; var now = new Vector4(h.Pos.x, h.Pos.z, h.Yaw, h.Size); if (!seen.TryGetValue(h, out var s) || (s.at - now).sqrMagnitude > .0004f)
+                    {
+                        bool Bad(Vector3 q) => b.Hazards.Exists(x => x.Ask == Ask.Leave && !x.Done && x.T >= 0 && x.T < x.Windup + x.Active && x.Covers(q)); float need = h.Covers(me) ? 99 : 0; for (float m = .5f; m < 24 && need > 90; m += .5f) for (int k = 0; k < 24; k++) if (!Bad(me + Hero.Dir(k * 15) * (m + .3f))) { need = m / b.Data.Hero.run * 60; break; } seen[h] = (now, (int)(h.Lands(me) - h.T - need) - Notice);
+                    }
+                    if (h.T == h.Windup - 1) { all++; if (seen[h].slack < 0) { tight++; names += $" {o.Phase} {o.Move?.id} {h.Shape} {seen[h].slack}"; } }
+                }
+            }
+            Assert.AreEqual(0, tight, $"{tight} of {all}: {names}");
+        }
+
+        [Test] public void AWrongStrokeIsAnsweredAndNothingHelps()
+        {
+            var b = Meet("heron", 4, 3); var o = b.Boss; int t = 0; Run(b, 30); while (o.Wrath == 0 && t++ < 60 * 20) { b.Hero.Pos = o.Pos + Vector3.back * 2; Run(b, 1, () => new InputFrame { R = b.Tick % 20 == 0 }); } Assert.Greater(o.Wrath, 0); float hp = b.Hero.Hp; Run(b, Boss.Wind + 2, () => new InputFrame { Dodge = true, Jump = b.Tick % 2 == 0, Move = Vector3.back }); Assert.Less(b.Hero.Hp, hp);
         }
 
         [Test] public void HarderWashesKnowMore()

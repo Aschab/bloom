@@ -174,7 +174,7 @@ namespace BloomGame.Core
 
         void Practise(Battle b)
         {
-            var h = b.Hero; var d = Deer; d.Calm = T < 150; if (T == 30) Say("drill.01"); foreach (var e in b.Events) if (e.Kind == EventKind.CounterHit) { d.Drill = Slows = Waits = false; Lines.Clear(); Say("drill.02", "drill.03"); Blots(b); T = 0; return; } else if (e.Kind == EventKind.Dodge) stepped = b.Tick;
+            var h = b.Hero; var d = Deer; h.Forgive(); d.Calm = T < 150; if (T == 30) Say("drill.01"); foreach (var e in b.Events) if (e.Kind == EventKind.CounterHit) { d.Drill = Slows = Waits = false; Lines.Clear(); Say("drill.02", "drill.03"); Blots(b); T = 0; return; } else if (e.Kind == EventKind.Dodge) stepped = b.Tick;
             foreach (var e in b.Events) if (e.Kind == EventKind.HeroHurt) Help(Missed == 0 ? "help.01" : Missed == 1 ? "help.02" : Missed == Kinder - 1 ? "help.04" : Missed % 2 == 0 ? "help.03" : "help.05");
             bool over = d.Move != null && d.T > d.Move.W + d.Move.A; if (over && !passed && h.Ink == 0 && h.Mercy == 0) Help(b.Tick - stepped < 100 ? "help.early" : "help.away"); passed = over; if (h.Ink is > 0 and < 60) h.Ink = 60;      // the brush stays loaded until she has used it
             Slows = Waits = false; if (Missed < Kind || h.Safe > 0 || h.Dodges == 0 || !h.Grounded || h.Mode is not (HeroMode.Free or HeroMode.Strike)) return; foreach (var x in b.Threats) if (x.Sure && x.Left > 0) { Slows |= x.Left < 26; Waits |= Missed >= Kinder && x.Left <= 3; }

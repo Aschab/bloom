@@ -70,7 +70,7 @@ namespace BloomGame.Core
         protected override void Act(Battle b, string move)
         {
             if (move == "stomp") { if (!Locked) { Face(b, 1.2f); main.Pos = Vector3.MoveTowards(main.Pos, Flat(Pos) + Vector3.ClampMagnitude(ToHero(b), 11), .14f); } Lean = Mathf.Lerp(Lean, T < Move.W ? 1 : -.6f, .08f); return; } if (move != "burrow") { Lean = Mathf.Lerp(Lean, T < Move.W ? .7f : 0, .06f); return; }
-            int end = Move.W + Move.A; Sunk = T < end ? Mathf.MoveTowards(Sunk, 1, .02f) : Mathf.MoveTowards(Sunk, 0, .07f); if (T < Move.W || T >= end) return; int left = end - T; if (left > 58) { var d = Flat(b.Hero.Shadow - Pos); Pos += Vector3.ClampMagnitude(d, 1) * (5.6f / 60); if (T % 5 == 0) Tell(b, "tremor", Pigment.K); rise = Flat(Pos); if (left == 59) main = Cast(b, Zone.Disc, rise, 0, 6.5f, 0, 58, 14); } else Pos = rise;
+            int end = Move.W + Move.A; Sunk = T < end ? Mathf.MoveTowards(Sunk, 1, .02f) : Mathf.MoveTowards(Sunk, 0, .07f); if (T < Move.W || T >= end) return; int left = end - T; if (left > 76) { var d = Flat(b.Hero.Shadow - Pos); Pos += Vector3.ClampMagnitude(d, 1) * (5.6f / 60); if (T % 5 == 0) Tell(b, "tremor", Pigment.K); rise = Flat(Pos); if (left == 77) main = Cast(b, Zone.Disc, rise, 0, 6.5f, 0, 76, 14); } else Pos = rise;
         }
 
         /// <summary>It comes up. Everyone who stood there is thrown, and what they carried blows the mud away.</summary>

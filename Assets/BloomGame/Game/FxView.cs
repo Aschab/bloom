@@ -63,13 +63,13 @@ namespace BloomGame
             for (int k = 0; k < b.Count; k++)
             {
                 ref var a = ref b.Agents[k]; if (a.State != AgentState.Attack) continue; var d = b.Data.Enemies[a.Type]; float t = a.T + ahead * 60; if (d.Style == Style.Drum) continue; var r = b.Reach(a); bool runs = d.Style is Style.Pounce or Style.Roll; if (t > (runs ? d.Windup + d.Active : r.Lands + 8)) continue;
-                float p = Mathf.Clamp01(t / (runs ? d.Windup : r.Lands)), vis = Mathf.Clamp01(t / 10), low = r.Low ? 1 : 0; var f = Hero.Dir(r.Yaw);
-                if (r.Shape == Zone.Disc) Quad(r.Pos, f, r.Size, r.Size, p, 0, vis, low); else Quad(r.Pos + f * (r.Size * .5f + .2f), f, runs ? r.Width : r.Width * .73f, r.Size * .5f, p, 1, vis * .8f, low);
+                float p = Mathf.Clamp01(t / (runs ? d.Windup : r.Lands)), vis = Mathf.Clamp01(t / 10), ask = (float)(d.Blow == Core.Blow.Plain ? Ask.Meet : d.Blow == Core.Blow.Heavy ? Ask.Dodge : Ask.Leave); var f = Hero.Dir(r.Yaw);
+                if (r.Shape == Zone.Disc) Quad(r.Pos, f, r.Size, r.Size, p, 0, vis, ask); else Quad(r.Pos + f * (r.Size * .5f + .2f), f, runs ? r.Width : r.Width * .73f, r.Size * .5f, p, 1, vis * .8f, ask);
             }
             bool spray = now > sprayed + .033f; if (spray || now < sprayed) sprayed = now;
             foreach (var h in b.Hazards)
             {
-                int first = col.Count; float t = h.T + ahead * 60; if (h.T < 0) continue; float p = Mathf.Clamp01(t / h.Windup), vis = Mathf.Clamp01(t / 12) * (!h.Live ? 1 : h.EndSize > 0 ? Mathf.Clamp01((1 - h.Strike) * 6) : 1 - .7f * h.Strike), flag = h.Mirror ? 2 : h.Low ? 1 : 0; var f = Hero.Dir(h.Yaw);
+                int first = col.Count; float t = h.T + ahead * 60; if (h.T < 0) continue; float p = Mathf.Clamp01(t / h.Windup), vis = Mathf.Clamp01(t / 12) * (!h.Live ? 1 : h.EndSize > 0 ? Mathf.Clamp01((1 - h.Strike) * 6) : 1 - .7f * h.Strike), flag = (float)h.Ask; var f = Hero.Dir(h.Yaw);
                 switch (h.Shape)
                 {
                     case Zone.Wave: if (h.Live) Quad(h.Pos + f * (h.Size * h.Strike + 1.2f), f, h.Width, 1.3f, 1, 1, vis * .7f, flag); else Quad(h.Pos + f * (h.Size * .25f), f, h.Width, h.Size * .25f, p, 1, vis * .55f, flag); break;      // where it rises, then its edge
@@ -78,8 +78,8 @@ namespace BloomGame
                     case Zone.Ring: float far = Mathf.Max(h.Size, h.EndSize) + h.Width; Quad(h.Pos, h.Gap > 0 ? Hero.Dir(h.GapYaw) : Vector3.forward, far, far, p, 3, vis, flag + h.Gap / 360 * .9f, h.Reach, h.Width); break;
                     default: Quad(h.Pos, Vector3.forward, h.Size, h.Size, p, 0, vis, flag); break;
                 }
-                if (spray && h.Live && h.Shape == Zone.Wave) for (int k = 0; k < 9; k++) Splash(h.Pos + f * (h.Size * h.Strike + .6f) + Hero.Dir(h.Yaw + 90) * (Random.Range(-1f, 1f) * h.Width) + Vector3.up * 1.3f, f, rng.Value < .5f ? Pigment.W : h.Tint == Pigment.None ? Pigment.B : h.Tint, 1, .8f);
-                if (spray && h.Live && h.Shape == Zone.Ring && h.EndSize > 0) for (int k = 0; k < 7; k++) { float turn = (h.Gap * .5f + Random.value * (360 - h.Gap)) + h.GapYaw; var way = Hero.Dir(turn); Splash(h.Pos + way * h.Reach + Vector3.up * .2f, way * (h.EndSize > h.Size ? .6f : -.6f), h.Tint == Pigment.None ? Pigment.B : h.Tint, 2, .9f); }      // the ring is a wave
+                if (spray && h.Live && h.Shape == Zone.Wave) for (int k = 0; k < 9; k++) Splash(h.Pos + f * (h.Size * h.Strike + .6f) + Hero.Dir(h.Yaw + 90) * (Random.Range(-1f, 1f) * h.Width) + Vector3.up * 1.3f, f, rng.Value < .5f ? Pigment.W : h.Tint == Pigment.None ? Pigment.K : h.Tint, 1, .8f);
+                if (spray && h.Live && h.Shape == Zone.Ring && h.EndSize > 0) for (int k = 0; k < 7; k++) { float turn = (h.Gap * .5f + Random.value * (360 - h.Gap)) + h.GapYaw; var way = Hero.Dir(turn); Splash(h.Pos + way * h.Reach + Vector3.up * .2f, way * (h.EndSize > h.Size ? .6f : -.6f), h.Tint == Pigment.None ? Pigment.K : h.Tint, 2, .9f); }      // the ring is a wave
                 if (h.Tint != Pigment.None) { var c = Look.Of(h.Tint).linear; for (int k = first; k < col.Count; k++) { c.a = col[k].a; col[k] = c; } }
             }
             if (chapter != null && b.Boss is not { Dead: false }) foreach (var s in chapter.Sites) Sign(s, cam, now);

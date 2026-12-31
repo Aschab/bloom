@@ -102719,6 +102719,12 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 03af0bd51936aa9439e6af562b9bddd0, type: 3}
     volume: 0.6
+  - name: right
+    clips:
+    - {fileID: 8300000, guid: 2cd121057408e47db9f4b840f514a315, type: 3}
+    - {fileID: 8300000, guid: ec53b1ebc1b6d41a294c7767b217fc2d, type: 3}
+    - {fileID: 8300000, guid: 99d8e05a188d54b308997655e37f03d7, type: 3}
+    volume: 0.85
   - name: flow
     clips:
     - {fileID: 8300000, guid: 4f978c90123c9484ebec974da172fddd, type: 3}

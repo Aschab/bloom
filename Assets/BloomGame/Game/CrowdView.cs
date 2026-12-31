@@ -44,7 +44,7 @@ namespace BloomGame
                 ref var a = ref b.Agents[n]; if (a.State == AgentState.Dead) continue; var k = kinds[a.Type]; var d = b.Data.Enemies[a.Type]; ref var g = ref k.Data[k.Count++];
                 bool moving = a.State is AgentState.March or AgentState.Wait or AgentState.Air or AgentState.Float || a.Drag > 0;
                 g.pos = moving && a.Root == 0 ? a.Pos + a.Vel * ahead : a.Pos; if (g.pos.y < 0) g.pos.y = 0;
-                g.yaw = a.Yaw * Mathf.Deg2Rad; g.scale = d.Scale * (.95f + .1f * a.Phase); g.flash = a.Flash / 8f * .9f; g.tint = (float)a.Tint; g.dissolve = 0; g.tumble = 0; g.blend = 0; g.threat = heat[n]; g.daze = Mathf.Clamp01(a.Daze / 26f); g.fill = 0;
+                g.yaw = a.Yaw * Mathf.Deg2Rad; g.scale = d.Scale * (.95f + .1f * a.Phase) * (a.Group is > Battle.Guards and < 200 ? 1.2f : 1); g.flash = a.Flash / 8f * .9f; g.tint = (float)a.Tint; g.dissolve = 0; g.tumble = 0; g.blend = 0; g.threat = heat[n]; g.daze = Mathf.Clamp01(a.Daze / 26f); g.fill = 0;
                 float t = a.T + ahead * 60, own = time + a.Phase * 7;
                 switch (a.State)
                 {
