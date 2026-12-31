@@ -45,11 +45,11 @@ namespace BloomGame
             if (key != "" && key != called) { called = key; t = 0; } callA = Mathf.MoveTowards(callA, key != "" ? 1 : 0, dt * 4); if (callA > 0) { Write(c.Fill(Loc.Get(called)), callA, false, 62, true, dt); return; } if (called != "") { called = ""; Letters = line.enabled = band.enabled = false; }
         }
 
-        /// <summary>The button that matters now, with a few words. Empty hides it.</summary>
-        public void Hint(string id, bool dark, Controls c, float dt)
+        /// <summary>The button that matters now, with a few words, and how much is done. Empty hides it.</summary>
+        public void Hint(string id, string count, bool dark, Controls c, float dt)
         {
             bool on = id != "" && Store.Settings.hints; if (on && id != shownHint) { shownHint = id; hintIn = 0; } hintIn = Mathf.MoveTowards(hintIn, on ? 1 : 0, dt * 3); if (hintIn <= 0 || shownHint == "") { hint.enabled = plate.enabled = false; keys.Hide(); return; }
-            hint.enabled = true; hint.text = c.Fill(Loc.Get("intro.hint." + shownHint)); Ui.Tone(hint, dark ? pale : Look.Ink); var k = hint.color; k.a = hintIn; hint.color = k; hint.rectTransform.anchoredPosition = new Vector2(0, 176); plate.enabled = !dark; plate.rectTransform.sizeDelta = new Vector2(hint.preferredWidth + 90, 42); plate.color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .82f * hintIn); float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5); if (buttons.TryGetValue(shownHint, out var b) && hintIn > .5f) keys.Show(b, new Vector2(0, -ui.Size.y * .5f + 222), c, _ => beat * .6f); else keys.Hide();
+            hint.enabled = true; hint.text = c.Fill(Loc.Get("intro.hint." + shownHint)) + (count == "" ? "" : "    " + count); Ui.Tone(hint, dark ? pale : Look.Ink); var k = hint.color; k.a = hintIn; hint.color = k; hint.rectTransform.anchoredPosition = new Vector2(0, 176); plate.enabled = !dark; plate.rectTransform.sizeDelta = new Vector2(hint.preferredWidth + 90, 42); plate.color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .82f * hintIn); float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5); if (buttons.TryGetValue(shownHint, out var b) && hintIn > .5f) keys.Show(b, new Vector2(0, -ui.Size.y * .5f + 222), c, _ => beat * .6f); else keys.Hide();
         }
 
         /// <summary>The name of the game over the first painting.</summary>

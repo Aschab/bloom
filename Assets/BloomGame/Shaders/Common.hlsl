@@ -28,9 +28,10 @@ TEXTURE2D(_BloomTrail); SAMPLER(sampler_BloomTrail);      // r: the brushed path
 /// 0 where the land is still forgotten. High things take longer to come out of the dark than stones.
 float Known(float3 ws, out float wash)
 {
-    wash = 1; if (_BloomVoid.x <= 0) return 1;
-    float2 t = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (ws.xz - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).rg; float n = Fbm(ws.xz * .8 + ws.y * .37);
+    wash = 1; if (_BloomVoid.x <= 0) return 1; float away = distance(ws, _WorldSpaceCameraPos);
+    float2 t = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (ws.xz - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).rg; if (_BloomVoid.x >= 1 && _BloomVoid.y <= -20 && (t.g <= 0 || away > 58)) { wash = 0; return 0; } float n = Fbm(ws.xz * .8 + ws.y * .37);
     float seen = smoothstep(.34, .72, t.g + (n - .5) * .70 + min(max(0, ws.y), 2.5) * .13 * saturate(t.g * 9 - .1) - max(0, ws.y - 7) * .025); wash = smoothstep(_BloomVoid.y, _BloomVoid.y - 5 - _BloomVoid.y * .12, distance(ws.xz, _BloomVoid.zw) + (Fbm(ws.xz * .13 + 4) - .5) * 16 + ws.y * .35);
+    seen *= smoothstep(58, 42, away);      // the dark closes behind her. Valley.Dim draws nothing beyond
     wash = max(wash, 1 - _BloomVoid.x); return max(seen, wash);
 }
 float Known(float3 ws) { float wash; return Known(ws, wash); }

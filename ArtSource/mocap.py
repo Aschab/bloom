@@ -22,7 +22,7 @@ TAKES = dict(
     Pommel=[SWORD + 'Block/A_Parry_F_PommelStrike_Sword.fbx'], Shove=[SWORD + 'Block/A_Parry_F_CounterShove_Sword.fbx'], ParryL=[SWORD + 'Block/A_Parry_L_Sword.fbx'], ParryR=[SWORD + 'Block/A_Parry_R_Sword.fbx'],
     Twirl=[SWORD + 'Idle/Fidgets/A_Idle_Flourish01_Sword.fbx'], Energy=[SWORD + 'Idle/Fidgets/A_Idle_EnergeticStance01_Sword.fbx'], IdleSword=[SWORD + 'Idle/Base/A_Idle_Base_Sword.fbx'],
     HitF=[SWORD + 'Hit/HitReact/A_Hit_F_React_Sword.fbx'], HitHeavy=[SWORD + 'Hit/HitStagger/A_Hit_F_Stagger_Sword.fbx'], DeathF=[SWORD + 'Death/A_Death_F_01_Sword.fbx'], DodgeF=[SWORD + 'Dodge/A_Dodge_F_Sword.fbx'], RollF=[SWORD + 'Dodge/A_DodgeRoll_F_Sword.fbx'],
-    Run=[MOVE + 'Locomotion/Run/A_Run_F_Femn.fbx'], Sprint=[MOVE + 'Locomotion/Sprint/A_Sprint_F_Femn.fbx'], JumpRun=[MOVE + 'InAir/A_Jump_Running_Femn.fbx'], Fall=[MOVE + 'InAir/A_InAir_FallShort_Femn.fbx'], Land=[MOVE + 'InAir/A_Land_IdleSoft_Femn.fbx'])
+    Walk=[MOVE + 'Locomotion/Walk/A_Walk_F_Femn.fbx'], Run=[MOVE + 'Locomotion/Run/A_Run_F_Femn.fbx'], Sprint=[MOVE + 'Locomotion/Sprint/A_Sprint_F_Femn.fbx'], JumpRun=[MOVE + 'InAir/A_Jump_Running_Femn.fbx'], Fall=[MOVE + 'InAir/A_InAir_FallShort_Femn.fbx'], Land=[MOVE + 'InAir/A_Land_IdleSoft_Femn.fbx'])
 
 
 def _open(path):

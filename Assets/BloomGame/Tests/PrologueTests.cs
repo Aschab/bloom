@@ -37,9 +37,27 @@ namespace BloomGame.Tests
             for (int t = 0; t < 60 * 90 && !p.Busy; t++) { if (t % 80 == 0) yaw = r.Range(0f, 360f); Tick(p, b, new InputFrame { Move = Hero.Dir(yaw), Dodge = t % 50 == 0, HoldDodge = t % 400 < 200, Jump = t % 130 == 0 }, ref reading, said); far = Mathf.Max(far, plan.Room(new Vector2(b.Hero.Pos.x, b.Hero.Pos.z), shut)); } Assert.Less(far, .3f);
         }
 
+        [Test] public void APlaceStaysClosedUntilItsPigmentIsUsed([Values(Pigment.R, Pigment.Y, Pigment.B)] Pigment c)
+        {
+            var (p, b) = Wake(); int bit = c == Pigment.R ? 1 : c == Pigment.Y ? 2 : 4; p.Load(bit, 0, b); Assert.AreEqual(c, p.Task, "nothing to do"); Assert.IsTrue(p.Target(0, out _)); var glade = plan.Def.glades[c == Pigment.B ? 2 : c == Pigment.Y ? 3 : 4]; var at = new Vector2(glade.x, glade.z); int r = Prologue.Road(c), reading = 0; var said = new List<string>();
+            Assert.IsFalse(p.Open(plan.Def.roads[r].when)); Assert.IsFalse(p.Open(plan.Def.roads[r + 1].when)); var rng = new Rng(9); float yaw = 0; for (int t = 0; t < 60 * 40; t++) { if (t % 70 == 0) yaw = rng.Range(0f, 360f); Tick(p, b, new InputFrame { Move = Hero.Dir(yaw), Dodge = c != Pigment.B && t % 60 == 0 }, ref reading, said); if (p.Knows(c)) break; Assert.Less((new Vector2(b.Hero.Pos.x, b.Hero.Pos.z) - at).magnitude, glade.r + .4f, "she walked off"); }
+        }
+
+        [Test] public void HoldingTheButtonIsEnoughToRideTheStream([Values(true, false)] bool steers, [Values(0, 40)] int waits)
+        {
+            var (p, b) = Wake(); p.Load(4, 0, b); int reading = 0, began = -1; var said = new List<string>(); bool held = false;
+            for (int t = 0; t < 60 * 15 && !p.Knows(Pigment.B); t++) { if (p.Current && began < 0) began = t; bool hold = began >= 0 && t >= began + waits, press = hold && !held; held = hold; Tick(p, b, new InputFrame { B = t == 30, Dodge = press, HoldDodge = hold, Move = hold && steers ? Vector3.left : Vector3.zero }, ref reading, said); }
+            Assert.IsTrue(p.Current, "no stream"); Assert.IsTrue(p.Knows(Pigment.B), $"stands at {b.Hero.Pos}, {b.Hero.Mode}");
+        }
+
+        [Test] public void ASaveWithSeveralUnusedPigmentsGoesOnToTheDeer()
+        {
+            var (p, b) = Wake(); p.Load(7, 0, b); Assert.AreEqual(Pigment.None, p.Task); int reading = 0; var said = new List<string>(); for (int t = 0; t < 120 && p.Beat == Beat.Paths; t++) Tick(p, b, new InputFrame { Move = Vector3.forward }, ref reading, said); Assert.AreEqual(Beat.Deer, p.Beat);
+        }
+
         [Test] public void EveryWayHomeIsBarredAtBothEndsAndLeadsBack()
         {
-            var (p, _) = Wake(); foreach (var c in Pigments.Primaries) { int r = Prologue.Road(c); Assert.Greater(p.Length(r), 130, "the path is short"); Assert.AreEqual("", plan.Def.roads[r].when); Assert.AreEqual(2, p.Gates.Count(g => g.When == c.ToString()), "gates of " + c); var end = plan.Roads[r + 1][^1]; Assert.Less(plan.Room(end, 1 << r + 1), 0, "leads nowhere"); }
+            var (p, _) = Wake(); foreach (var c in Pigments.Primaries) { int r = Prologue.Road(c); Assert.Greater(p.Length(r), 130, "the path is short"); Assert.AreEqual("!" + c, plan.Def.roads[r].when); Assert.AreEqual(2, p.Gates.Count(g => g.When == c.ToString()), "gates of " + c); var end = plan.Roads[r + 1][^1]; Assert.Less(plan.Room(end, 1 << r + 1), 0, "leads nowhere"); }
             foreach (var o in plan.Props) if (o.r > 1) Assert.Greater(plan.Room(new Vector2(o.x, o.z)), -o.r, $"{o.id} at {o.x},{o.z} stands in the way");
         }
 

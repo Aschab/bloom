@@ -19,6 +19,9 @@ namespace BloomGame
         public Transform Brush { get; }
         /// <summary>Whether she carries her brush, and whether water below her shows her.</summary>
         public bool Armed = true, Mirror;
+        /// <summary>Feet put down so far. Even: the left one.</summary>
+        public int Steps => Mathf.FloorToInt(ground * 2);
+        const float Pace = 1.4f;      // metres she covers in one turn of the walk
         public Material Skin => mat; public Material Glass => glass;
         public Vector3 Tip => Armed ? Brush.TransformPoint(tip) : root.position + Vector3.up * 1.1f;
         /// <summary>From the bristles up the handle.</summary>
@@ -102,10 +105,10 @@ namespace BloomGame
                 default:
                     if (oneShot != null) Play(oneShot, oneShotT, 25);
                     else if (!h.Grounded) Play("Fall", loop, 8);
-                    else if (!Armed) { if (v > 3.4f) { ground += v * dt / 4.4f; Play("Jog", Mathf.Repeat(ground, 1) * .6667f, 8); } else if (v > .3f) { ground += v * dt / 1.5f; Play("Walk", Mathf.Repeat(ground, 1), 7); } else Play("Calm", loop, 5); }
                     else if (v > 8.6f) { ground += v * dt / 5.4f; Play("Sprint", Mathf.Repeat(ground, 1) * .5f, 9); }
-                    else if (v > .6f) { ground += v * dt / 4.2f; Play("Run", Mathf.Repeat(ground, 1) * .6f, 14); }
-                    else Play("Idle", loop, 11);
+                    else if (v > (Armed ? .6f : 3.4f)) { ground += v * dt / 4.2f; Play("Run", Mathf.Repeat(ground, 1) * .6f, 14); }
+                    else if (v > .3f) { ground += v * dt / Pace; Play("Walk", Mathf.Repeat(ground, 1), 7); }
+                    else if (Armed) Play("Idle", loop, 11); else Play("Calm", loop, 5);
                     break;
             }
             float sum = 0;

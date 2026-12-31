@@ -15,6 +15,7 @@ Shader "BloomGame/Sky"
             V Vert(float3 p : POSITION) { V o; o.cs = TransformObjectToHClip(p); o.d = p; return o; }
             float4 Frag(V i) : SV_Target
             {
+                if (_BloomVoid.x >= 1 && _BloomVoid.y <= -20) return float4(Drain(float3(.0015, .0015, .002), 0), 1);      // no light on its way yet
                 float3 d = normalize(i.d); float h = saturate(d.y); float2 q = float2(atan2(d.x, d.z) * 2.2, d.y * 5);
                 float cloud = Fbm(q * float2(.9, 2.2) + 5 + Fbm(q * 1.7) * .8);
                 float3 c = _BloomPaper.rgb * lerp(1, .88, h);

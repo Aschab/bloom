@@ -10,7 +10,7 @@ namespace BloomGame
         const int Small = 9, Tall = 10; const float Washed = 46;      // layers for things that need not be drawn far away: small ones, and trees where the forest is closed
         readonly ArtCatalog art; readonly FloraView flora; readonly Land land = new(); readonly Transform root = new GameObject("Scenery").transform; readonly Vector4[] wash = new Vector4[4], veins = new Vector4[4]; readonly MaterialPropertyBlock[] ink; readonly Mesh disc; readonly Material sky; readonly Light sun; readonly Camera view; readonly Color daylight; readonly float bright; Plan plan; readonly List<Site> wells = new(); float eclipse, calm; Rng rng = new(77);
 
-        readonly Dictionary<Vector2Int, List<CombineInstance>> bunches = new(); readonly List<Mesh> tufts = new(); readonly Material grass;
+        bool dim; readonly Dictionary<Vector2Int, List<CombineInstance>> bunches = new(); readonly List<Mesh> tufts = new(); readonly Material grass;
 
         public Valley(ArtCatalog a, FloraView f, Camera cam)
         {
@@ -19,10 +19,14 @@ namespace BloomGame
             var g = GameObject.CreatePrimitive(PrimitiveType.Plane); Object.Destroy(g.GetComponent<Collider>()); g.name = "Paper"; g.transform.localScale = Vector3.one * 84; g.GetComponent<Renderer>().sharedMaterial = a.ground; view = cam;
         }
 
+        /// <summary>In the forgotten land nothing far away is seen, so nothing far away is drawn.</summary>
+        public void Dim(bool on) { if (on == dim) return; dim = on; Sight(); }
+        void Sight() { bool closed = plan.Def.Closed; var far = new float[32]; far[Small] = dim ? 48 : closed ? 80 : 125; far[Tall] = dim ? 60 : closed ? 112 : 0; view.layerCullDistances = far; }
+
         /// <summary>Builds the place unless it stands already.</summary>
         public void Build(Plan p)
         {
-            if (p == plan) return; plan = p; var d = p.Def; var far = new float[32]; far[Small] = d.Closed ? 80 : 125; far[Tall] = d.Closed ? 112 : 0; view.layerCullDistances = far; for (int k = root.childCount - 1; k >= 0; k--) Object.Destroy(root.GetChild(k).gameObject); flora.Bare(); land.Draw(p); Look.Mood(d); sky.SetColor("_Sun", Look.Hex(d.sun)); sky.SetFloat("_Night", d.night); sun.color = Color.Lerp(daylight, new Color(.62f, .70f, 1), d.night); sun.intensity = bright; var r = new Rng(p.Seed * 7919 + 41);
+            if (p == plan) return; plan = p; var d = p.Def; Sight(); for (int k = root.childCount - 1; k >= 0; k--) Object.Destroy(root.GetChild(k).gameObject); flora.Bare(); land.Draw(p); Look.Mood(d); sky.SetColor("_Sun", Look.Hex(d.sun)); sky.SetFloat("_Night", d.night); sun.color = Color.Lerp(daylight, new Color(.62f, .70f, 1), d.night); sun.intensity = bright; var r = new Rng(p.Seed * 7919 + 41);
             foreach (var m in tufts) Object.Destroy(m); tufts.Clear(); foreach (var o in p.Props) if (Leafy(o.id)) Bunch(o); else Put(o.id, new Vector3(o.x, 0, o.z), o.yaw, Vector3.one * o.s); foreach (var s in p.Sites) if (s.kind == "well") Put("Well", s.Pos, s.x < 0 ? 180 : 0, Vector3.one * 1.15f); Plant();
             Vector3 Edge(float u, float outside)      // walks around the border of the map
             {

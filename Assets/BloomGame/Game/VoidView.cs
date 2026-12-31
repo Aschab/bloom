@@ -13,6 +13,8 @@ namespace BloomGame
         readonly List<Vector3> v = new(64); readonly List<Vector4> seg = new(64), ex = new(64); readonly List<int> tri = new(96); readonly Vector4[] rings = new Vector4[12], waves = new Vector4[3]; readonly Vector3[] pen = new Vector3[2]; readonly bool[] down = new bool[2]; readonly float[] far = new float[2];
         Vector4 dark, hues; Color paper; int held, ring; bool clear, washing, own; static readonly Color grey = new(.900f, .885f, .850f), mist = new(.90f, .90f, .89f);
         public bool Dark => dark.x > 0;
+        /// <summary>Dark, and no light on its way yet.</summary>
+        public bool Blind => Dark && !washing;
         /// <summary>Whether water shows what stands above it.</summary>
         public bool Glass => own;
 

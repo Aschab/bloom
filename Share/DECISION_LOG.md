@@ -28,3 +28,7 @@ Difficulty rises mainly through world events. Rank changes never alter recovery 
 ## After playing the prologue, 2026-12-31
 - Owner: a way to play the prologue again. Sumi's feet stood crooked. The prologue should be only the clearing and three paths, longer than before, so that nobody gets lost. Scenes first show her and the thing the ink comes from, then start; gathering the ink takes longer.
 - Working calls: each path ends in its place and a shorter way home opens there once the pigment is practised, so long paths are never walked back. The trail she came on closes behind her.
+
+## After playing the prologue again, 2026-12-31 (evening)
+- Owner: took all three colours, came back to the middle and nothing happened. Steps in the dark should sound like steps on water. Running without the brush looked wrong, running with it is right. Try the music a tenth slower; if that does not sound good there will be new music.
+- The cause: each colour also had a task, the game never made that clear, and it let her leave. Working calls: a place closes until its task is done, the task is shown and counted, and a save with several unused colours goes straight on to the deer.

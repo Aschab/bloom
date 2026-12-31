@@ -56,3 +56,4 @@ tabi_warn;0.5;2;NOTIFICATION_Glass_05;Tabi the crane sees an attack coming;A sma
 drum;0.7;3;IMPACT_Stone_Deep;A drummer beats the war drum and the soldiers around go faster (from the General's pass on);A war drum, one dry deep stroke with skin on it. It repeats, so it must stay short. 0.4 s
 jar;0.7;4;IMPACT_Wood;Sumi breaks a hidden jar full of ink;A clay jar cracking and ink running out. 0.6 s
 find;0.6;4;MUSIC_EFFECT_Solo_Harp_Positive_14;Sumi finds a shrine or a hidden scroll;Three soft plucked notes going up, curious and warm. 1 s
+step_water;0.5;2;FOOTSTEP_Water_Walk_01;Sumi walks on the black water at the start, through the pool or a shallow;Bare steps on shallow still water: a soft slap and a few drops, no splashing about. 5 variations. 0.3 to 0.5 s

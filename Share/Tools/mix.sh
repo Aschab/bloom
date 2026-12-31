@@ -1,6 +1,6 @@
 #!/bin/bash
 # Makes game sounds out of the user's recordings: ink sounds, Sumi's voice, and the layers of every song that play in step.
-# Usage: Share/Tools/mix.sh [effects|music]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg.
+# Usage: Share/Tools/mix.sh [effects|music|dawn]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg, and Blender for dawn.
 cd "$(dirname "$0")/../Audio" || exit 1; N=New/Effects; Q="ffmpeg -y -loglevel error"
 SPLAT="$N/Ink_Splat.wav"; SWISH="$N/Ink_Swish.wav"
 pitch() { echo "aresample=48000,asetrate=48000*$1,aresample=48000"; }      # higher is also shorter, as with a tape
@@ -35,6 +35,13 @@ song() {
   local d; d=$(ls -d New/"$1"*Stems*); local n=(); for x in "Drums|Percussion" "Bass" "Strings|Synth" "Guitar|Keyboard" "Woodwinds" "Brass|Other" "Lead Vocals|Backing Vocals"; do n+=("$x"); done; local names=(drums bass strings pluck winds brass voice)
   for k in 0 1 2 3 4 5 6; do local f=(); while IFS= read -r g; do f+=("$g"); done < <(ls "$d"/*.mp3 | grep -E "/[0-9]+ (${n[$k]})\.mp3$"); layer "$2" "${names[$k]}" "${f[@]}" & done; wait
 }
-music() { mkdir -p Music; song "Awakening of the Goddess" goddess; song "Origami Fox" fox; song "Flower Dance" flower; song "Empty Wind" wind; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; }
+# slow <from> <to> <speed>: the layers of a song again at another speed, at the same pitch. In Music.json divide "first" and "bar" by the speed.
+slow() {
+  local t; t=$(mktemp -d); for f in Music/$1.*.mp3; do local l=${f#Music/$1.}; l=${l%.mp3}; [ "$l" = voice ] && continue
+    ( $Q -i "$f" -ar 48000 -ac 2 "$t/$l.wav" && "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}" -b --factory-startup -P ../Tools/slow.py -- "$t/$l.wav" "$t/$l.slow.wav" "$3" >/dev/null 2>&1 && $Q -i "$t/$l.slow.wav" -ar 48000 -ac 2 -c:a libmp3lame -q:a 1 "Music/$2.$l.mp3" ) & done; wait; rm -r "$t"
+}
+dawn() { slow goddess dawn .9; }      # the prologue: the same song, calmer
 
-case "$1" in effects) effects;; music) music;; *) effects; music;; esac
+music() { mkdir -p Music; song "Awakening of the Goddess" goddess; song "Origami Fox" fox; song "Flower Dance" flower; song "Empty Wind" wind; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; dawn; }
+
+case "$1" in effects) effects;; music) music;; dawn) dawn;; *) effects; music;; esac

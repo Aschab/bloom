@@ -460,10 +460,10 @@ intro.hint.move,Walk,Quiet hint in the prologue
 intro.hint.take,Take the brush,Quiet hint in the prologue
 intro.hint.swing,Swing it,Quiet hint in the prologue
 intro.hint.still,Stand still,Quiet hint in the prologue
-intro.hint.blue,Paint a stream over the gap,Quiet hint in the prologue
-intro.hint.surf,Hold to ride the stream,Quiet hint in the prologue
-intro.hint.yellow,Light all three lanterns,Quiet hint in the prologue
-intro.hint.hold,Hold for a heavy stroke,Quiet hint in the prologue
+intro.hint.blue,Strike the water to paint a stream,Quiet hint in the prologue
+intro.hint.surf,Hold to ride the stream across,Quiet hint in the prologue
+intro.hint.yellow,Strike the three lanterns to light them,Quiet hint in the prologue
+intro.hint.hold,Hold to cut the black roots,Quiet hint in the prologue
 intro.hint.mix,Two colours in a row mix,Quiet hint in the prologue
 intro.hint.dodge,Dodge at the last moment,Quiet hint in the prologue
 intro.hint.black,Your brush drank its shadow. Strike!,Quiet hint in the prologue

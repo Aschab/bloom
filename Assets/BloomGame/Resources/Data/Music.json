@@ -1,5 +1,5 @@
 { "volume": 0.75, "songs": [
-  { "id": "goddess", "first": 0.290, "bar": 2.35294, "grid": 2, "parts": [
+  { "id": "dawn", "first": 0.32222, "bar": 2.614378, "grid": 2, "parts": [
     { "id": "koto", "from": 6, "to": 14, "back": 6, "play": "pluck" },
     { "id": "run", "from": 6, "to": 14, "back": 6, "play": "pluck strings:.55 drums" },
     { "id": "brush", "from": 14, "to": 25, "back": 15, "play": "pluck strings bass:.6 drums" },
@@ -14,8 +14,8 @@
     { "id": "shadows", "from": 44, "to": 56, "back": 49, "play": "pluck strings bass drums brass" },
     { "id": "white", "from": 56, "to": 60, "back": 56, "play": "strings bass drums winds brass" },
     { "id": "hand", "from": 60, "to": 63, "back": 61, "play": "pluck" },
-    { "id": "title", "from": 63, "to": 68, "play": "pluck strings bass drums winds brass" },
-
+    { "id": "title", "from": 63, "to": 68, "play": "pluck strings bass drums winds brass" } ] },
+  { "id": "goddess", "first": 0.290, "bar": 2.35294, "grid": 2, "parts": [
     { "id": "wolf0", "from": 14, "to": 25, "back": 15, "play": "pluck strings winds bass:.4", "heat": "bass drums:.9@49" },
     { "id": "wolf1", "from": 25, "to": 33, "back": 25, "play": "pluck strings bass winds", "heat": "drums@50" },
     { "id": "wolf2", "from": 32, "to": 48, "back": 40, "play": "pluck strings winds brass voice drums:.5@49", "heat": "drums@49" },

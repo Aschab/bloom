@@ -44,11 +44,21 @@ Shader "BloomGame/Ground"
                 float s = 0; for (int k = 0; k < 12; k++) { float4 r = _BloomRings[k]; float age = _BloomTime - r.z; if (r.w <= 0 || age < 0 || age > 3) continue; float d = distance(w, r.xy), at = .25 + age * .95, thin = .016 + age * .020; s += r.w * (exp(-pow((d - at) / thin, 2)) + .40 * exp(-pow((d - at * .62) / thin, 2))) * pow(1 - age / 3, 2) * smoothstep(.18, .62, Noise(w * 2.3 + k * 7)); } return s;
             }
 
+            /// Forgotten ground is still black water with a skin of light around her. Where somebody walked the brush has left paper.
+            float4 Forgotten(float2 w, float3 col, float known, float path, float through)
+            {
+                float ripple = Rings(w) * (1 - known) * (1 - path), streak = smoothstep(.30, .70, Noise(float2(w.x * 1.1, w.y * 7 + _BloomTime * .25)));
+                float2 her = w - _BloomHero.xz; float hd = length(her), turn = atan2(her.x, her.y); ripple += _BloomLamp.w * (1 - known) * (1 - path) * smoothstep(1.15, .25, hd + (Noise(float2(turn * 2.2, hd * 3)) - .5) * .8) * smoothstep(.36, .60, Noise(float2(turn * 1.4 + 5, hd * 10 - _BloomTime * .5)) + .22 * smoothstep(.9, .1, hd));
+                if (_BloomLamp.z > 0) { float2 to = _WorldSpaceCameraPos.xz - _BloomLamp.xy; to /= max(length(to), .01); float2 r = w - _BloomLamp.xy; float along = dot(r, to), lat = dot(r, float2(-to.y, to.x)), eye = distance(w, _WorldSpaceCameraPos.xz), band = Noise(float2(lat * .5 + 3, along * 1.5 + _BloomTime * .3)), edge = Noise(float2(lat * 1.3, along * 4 + 9)); ripple += _BloomLamp.z * exp(-pow(lat / (.06 + eye * (.014 + .040 * band * band)), 2)) * smoothstep(-.1, .6, along) * smoothstep(3, 9, eye) * exp(-max(0, along) * .11) * smoothstep(.34, .62, band * .7 + edge * .4) * (1 - known) * (1 - path); }
+                col = lerp(float3(.0015, .0015, .002), col, max(known * .96, path)); col = lerp(col, col * .35 + _BloomPaper.rgb * .68, path * (1 - known * .45)); col += ripple * float3(.72, .685, .62); through = max(through, (1 - max(known, path)) * (.45 + .45 * streak) * saturate(1 - _BloomVoid.y * .1)); return float4(Drain(col, 0), through);
+            }
+
             struct V { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; };
             V Vert(float3 p : POSITION) { V o; o.ws = TransformObjectToWorld(p); o.cs = TransformWorldToHClip(o.ws); return o; }
             float4 Frag(V i) : SV_Target
             {
-                float2 w = i.ws.xz;
+                float2 w = i.ws.xz; float known = 1, path = 0;
+                if (_BloomVoid.x > 0) { known = Known(i.ws); path = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (w - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).r * _BloomVoid.x; if (max(known, path) <= 0) return Forgotten(w, 0, 0, 0, 0); }      // most of the dark never needs the paper below
                 float fibre = Noise(float2(w.x * 9 + w.y * 2, w.y * 1.6)) * .5 + Noise(float2(w.x * 1.8, w.y * 11 - w.x)) * .5;
                 float wash = Fbm(w * .055 + 11), blot = Fbm(w * .32);
                 float3 paper = _BloomPaper.rgb * (.90 + .10 * fibre) * lerp(1, .84, smoothstep(.5, .78, wash));
@@ -84,9 +94,9 @@ Shader "BloomGame/Ground"
                 if (shore < 1.2) paper = Water(w, paper, shore);
                 float2 uv = w / (_BloomPaintArea.x * 2) + .5; float t = _BloomPaintArea.y;
                 float2 bleed = (float2(Noise(w * 2.6), Noise(w * 2.6 + 40)) - .5) * t * 5;
-                float4 p = SAMPLE_TEXTURE2D(_BloomPaint, sampler_BloomPaint, uv + bleed);
-                float around = (SAMPLE_TEXTURE2D(_BloomPaint, sampler_BloomPaint, uv + bleed + float2(t * 3, 0)).a + SAMPLE_TEXTURE2D(_BloomPaint, sampler_BloomPaint, uv + bleed - float2(t * 3, 0)).a
-                    + SAMPLE_TEXTURE2D(_BloomPaint, sampler_BloomPaint, uv + bleed + float2(0, t * 3)).a + SAMPLE_TEXTURE2D(_BloomPaint, sampler_BloomPaint, uv + bleed - float2(0, t * 3)).a) * .25;
+                float4 p = SAMPLE_TEXTURE2D_LOD(_BloomPaint, sampler_BloomPaint, uv + bleed, 0);
+                float around = (SAMPLE_TEXTURE2D_LOD(_BloomPaint, sampler_BloomPaint, uv + bleed + float2(t * 3, 0), 0).a + SAMPLE_TEXTURE2D_LOD(_BloomPaint, sampler_BloomPaint, uv + bleed - float2(t * 3, 0), 0).a
+                    + SAMPLE_TEXTURE2D_LOD(_BloomPaint, sampler_BloomPaint, uv + bleed + float2(0, t * 3), 0).a + SAMPLE_TEXTURE2D_LOD(_BloomPaint, sampler_BloomPaint, uv + bleed - float2(0, t * 3), 0).a) * .25;
                 float rim = saturate((p.a - around) * 2.6);                                  // pigment gathers where a wet edge dries
                 float grain = lerp(.80, 1.12, Fbm(w * 3.1));
                 float inside = all(abs(uv - .5) < .5);
@@ -95,13 +105,7 @@ Shader "BloomGame/Ground"
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 float sh = smoothstep(.35, .65, sun.shadowAttenuation + (fibre - .5) * .35);
                 col = Recolour(col * lerp(float3(.56, .53, .62), 1, sh), i.ws); float through = 0, calm = smoothstep(.1, -1.2, shore) * (.55 + .45 * smoothstep(.35, .65, Noise(float2(w.x * .7, w.y * 5 + _BloomTime * .35)))); col *= 1 - calm * .18; through = calm * .42;
-                if (_BloomVoid.x > 0)      // forgotten ground is still black water with a skin of light around her. Where somebody walked the brush has left paper
-                {
-                    float2 t = SAMPLE_TEXTURE2D_LOD(_BloomTrail, sampler_BloomTrail, (w - _BloomTrailArea.xy) * _BloomTrailArea.z + .5, 0).rg; float known = Known(i.ws), path = t.r * _BloomVoid.x, ripple = Rings(w) * (1 - known) * (1 - path), streak = smoothstep(.30, .70, Noise(float2(w.x * 1.1, w.y * 7 + _BloomTime * .25)));
-                    float2 her = w - _BloomHero.xz; float hd = length(her), turn = atan2(her.x, her.y); ripple += _BloomLamp.w * (1 - known) * (1 - path) * smoothstep(1.15, .25, hd + (Noise(float2(turn * 2.2, hd * 3)) - .5) * .8) * smoothstep(.36, .60, Noise(float2(turn * 1.4 + 5, hd * 10 - _BloomTime * .5)) + .22 * smoothstep(.9, .1, hd));
-                    if (_BloomLamp.z > 0) { float2 to = _WorldSpaceCameraPos.xz - _BloomLamp.xy; to /= max(length(to), .01); float2 r = w - _BloomLamp.xy; float along = dot(r, to), lat = dot(r, float2(-to.y, to.x)), eye = distance(w, _WorldSpaceCameraPos.xz), band = Noise(float2(lat * .5 + 3, along * 1.5 + _BloomTime * .3)), edge = Noise(float2(lat * 1.3, along * 4 + 9)); ripple += _BloomLamp.z * exp(-pow(lat / (.06 + eye * (.014 + .040 * band * band)), 2)) * smoothstep(-.1, .6, along) * smoothstep(3, 9, eye) * exp(-max(0, along) * .11) * smoothstep(.34, .62, band * .7 + edge * .4) * (1 - known) * (1 - path); }
-                    col = lerp(float3(.0015, .0015, .002), col, max(known * .96, path)); col = lerp(col, col * .35 + _BloomPaper.rgb * .68, path * (1 - known * .45)); col += ripple * float3(.72, .685, .62); through = max(through, (1 - max(known, path)) * (.45 + .45 * streak)); return float4(Drain(col, 0), through);
-                }
+                if (_BloomVoid.x > 0) return Forgotten(w, col, known, path, through);
                 return float4(Aerial(col, i.ws), through);
             }
             ENDHLSL

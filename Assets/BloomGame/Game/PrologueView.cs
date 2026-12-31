@@ -38,7 +38,7 @@ namespace BloomGame
 
             for (int k = 0; k < grown.Length; k++)      // trees stand across a road that is shut, and melt away when it opens
             {
-                var g = s.Gates[k]; grown[k] = Mathf.MoveTowards(grown[k], s.Open(g.When) ? 0 : 1, dt * .55f); if (grown[k] <= 0) continue; float melt = 1 - grown[k]; var side = Hero.Dir(g.Way + 90); var into = g.When == "trail" ? Look.Ink : Look.Of(Pigments.Parse(g.When)); var on = Hero.Dir(g.Way);
+                var g = s.Gates[k]; bool opens = s.Open(g.When); if (opens || !s.Busy || s.SceneT > Prologue.Turns || g.When == "trail") grown[k] = Mathf.MoveTowards(grown[k], opens ? 0 : 1, dt * .55f); if (grown[k] <= 0) continue; float melt = 1 - grown[k]; var side = Hero.Dir(g.Way + 90); var into = !opens ? Look.Ink : Look.Of(Prologue.Leads(g.When)); var on = Hero.Dir(g.Way);
                 for (int n = 0; n < 4; n++) Put("GreatCedar", art.inkTwoSided, g.Pos + side * (-4.7f + 3.1f * n) + on * (1 + n * 7 % 4 * .7f), k * 50 + n * 97, .74f + .1f * (n * 3 % 4), melt, into); for (int n = 0; n < 3; n++) Put("Cedar", art.ink, g.Pos + side * (-3.2f + 3.1f * n) + on * (3.6f + n % 2), n * 130, 1.5f + .2f * n, melt, into); for (int n = 0; n < 6; n++) Put(n % 3 == 0 ? "RockB" : "Fern", n % 3 == 0 ? art.ink : art.inkTwoSided, g.Pos + side * (-4.4f + 1.75f * n) + on * (.2f * (n % 2)), n * 71, 1.3f, melt, into);
             }
 
@@ -52,13 +52,22 @@ namespace BloomGame
                 }
                 if (!s.Has(Pigment.R)) Leafs(s, now, dt);
                 Fireflies(s, hero, now, dt);
+                if (s.Task != Pigment.None && !(s.Busy && s.SceneT < Prologue.Turns)) for (int k = 0; k < 3; k++) if (s.Target(k, out var goal)) Mark(goal, s.Task, k, now);
             }
             glow.Clear(); if (v.Count == 0) return; glow.SetVertices(v); glow.SetUVs(0, uv); glow.SetUVs(1, ex); glow.SetColors(col); glow.SetTriangles(tri, 0); Graphics.RenderMesh(new RenderParams(art.light) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, glow, 0, Matrix4x4.identity);
 
             void Light(Vector3 at, float size, Color c) { int i = v.Count; for (int k = 0; k < 4; k++) { float x = k is 0 or 3 ? -1 : 1, y = k < 2 ? -1 : 1; v.Add(at + (right * x + up * y) * size); uv.Add(new Vector4(x, y, 0, 0)); ex.Add(default); col.Add(c.linear); } tri.Add(i); tri.Add(i + 2); tri.Add(i + 1); tri.Add(i); tri.Add(i + 3); tri.Add(i + 2); }
 
+            // what waits to be painted breathes in the colour she holds, and lets sparks go up
+            void Mark(Vector3 at, Pigment hue, int k, float t)
+            {
+                var c = Tone(hue); float beat = .5f + .5f * Mathf.Sin(t * 3.4f + k * 1.3f), high = hue == Pigment.Y ? 1.42f : .7f; at += (cam.transform.position - at).normalized * .8f; Light(at + Vector3.up * high, 1.7f + .6f * beat, new Color(c.r, c.g, c.b, .55f + .4f * beat));
+                for (int n = 0; n < 7; n++) { float u = Mathf.Repeat(t * .45f + n / 7f + k * .3f, 1), a = n * 2.4f + t * .6f; Light(at + new Vector3(Mathf.Cos(a) * .7f, high + u * 3.2f, Mathf.Sin(a) * .7f), .5f * (1 - u * .6f), new Color(c.r, c.g, c.b, .95f * Mathf.Sin(u * Mathf.PI))); }
+            }
+            static Color Tone(Pigment hue) => hue == Pigment.B ? new Color(.18f, .44f, .95f, .75f) : hue == Pigment.Y ? new Color(1, .80f, .28f, .9f) : new Color(.95f, .26f, .18f, .8f);
+
             // lights that wander along a road ahead of her and invite her to follow
-            void Invite(int road, float start, Pigment hue, float t) { var c = hue == Pigment.B ? new Color(.18f, .44f, .95f, .75f) : hue == Pigment.Y ? new Color(1, .80f, .28f, .9f) : new Color(.95f, .26f, .18f, .8f); for (int k = 0; k < 7; k++) { float u = Mathf.Repeat(t * .12f + k / 7f, 1); var p = s.On(road, start + u * 24) + Vector3.up + new Vector3(Mathf.Sin(t * 1.3f + k * 2.2f) * .9f, .35f * Mathf.Sin(t * 2.1f + k), Mathf.Cos(t * 1.1f + k * 1.7f) * .9f); var q = c; q.a *= Mathf.Sin(u * Mathf.PI) * (.55f + .45f * Mathf.Sin(t * 6 + k * 3)); Light(p, .34f, q); } }
+            void Invite(int road, float start, Pigment hue, float t) { var c = Tone(hue); for (int k = 0; k < 7; k++) { float u = Mathf.Repeat(t * .12f + k / 7f, 1); var p = s.On(road, start + u * 24) + Vector3.up + new Vector3(Mathf.Sin(t * 1.3f + k * 2.2f) * .9f, .35f * Mathf.Sin(t * 2.1f + k), Mathf.Cos(t * 1.1f + k * 1.7f) * .9f); var q = c; q.a *= Mathf.Sin(u * Mathf.PI) * (.55f + .45f * Mathf.Sin(t * 6 + k * 3)); Light(p, .34f, q); } }
 
             void Fireflies(Prologue p, Vector3 her, float t, float d)
             {

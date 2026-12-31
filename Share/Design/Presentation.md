@@ -32,9 +32,9 @@ Original instrumental layers only. Workshop dry brush and sparse plucked notes. 
 Every song is the user's, delivered as stems: plucked strings, strings, winds, brass, bass, drums and voice. `Score.cs` plays them out of `Resources/Data/Music.json`, where a song is cut into parts counted in bars.
 - A part repeats until the game wants another, and changes at the end of a bar. Parts are entries, loops and endings.
 - **Each chapter grows.** It begins with a few instruments. Every cleared place adds more, and a fight nearby brings in the drums and bass that belong to its heat. The guardian has a song of its own, and an ending when it falls.
-- **The prologue** plays *Awakening of the Goddess* without its voice, because the brief asks for no singing there. Each pigment brings its own instruments; all three together play the full theme. The voice comes back at the lake.
+- **The prologue** plays *Awakening of the Goddess* a tenth slower (the song `dawn`, same pitch) and without its voice, because the brief asks for no singing there. Each pigment brings its own instruments; all three together play the full theme. The voice comes back at the lake.
 - **The title and the wheel** play *Origami Fox's Journey*.
-- `Share/Tools/mix.sh` prepares new stems. A new song is its files in `Share/Audio/Music` and an entry in `Music.json`.
+- `Share/Tools/mix.sh` prepares new stems; `mix.sh dawn` makes the slower ones of the prologue from `goddess`, and its last number is the speed. After changing it, `first` and `bar` of `dawn` in `Music.json` are those of `goddess` divided by that speed. A new song is its files in `Share/Audio/Music` and an entry in `Music.json`.
 
 ## In the game now
 - No arrows or distances to a goal. The aim is one line, what to look for a smaller one below it, shown for nine seconds when it changes.
