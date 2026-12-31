@@ -33,6 +33,17 @@ namespace BloomGame
         public static void SaveRun(RunSave r) => Write("run.json", JsonUtility.ToJson(r));
         public static void DropRun() { if (!Off) File.Delete(Path.Combine(Dir, "run.json")); }
 
+        /// <summary>Back to the very first start. What was there is moved aside and not deleted. False when that did not work.</summary>
+        public static bool Reset()
+        {
+            if (!Off) try
+            {
+                string to = Path.Combine(Dir, "Before reset", DateTime.Now.ToString("yyyyMMdd_HHmmss")); Directory.CreateDirectory(to); foreach (var f in new[] { "run.json", "profile.json", "settings.json" }) if (File.Exists(Path.Combine(Dir, f))) File.Move(Path.Combine(Dir, f), Path.Combine(to, f)); if (Directory.Exists(Shelf)) Directory.Move(Shelf, Path.Combine(to, "Gallery"));
+            }
+            catch (Exception e) { Debug.LogWarning("Could not reset: " + e.Message); return false; }
+            Settings = new Settings(); Profile = new Profile { lessons = Lessons }; return true;
+        }
+
         static T Read<T>(string name) where T : class
         {
             var p = Path.Combine(Dir, name); if (!File.Exists(p)) return null;

@@ -588,3 +588,11 @@ stop.last.text,"Where the paper ends, everyone you have painted comes back. Two 
 stop.done,Painted,chapter scroll
 stop.next,Waiting for you,chapter scroll
 stop.closed,Still white paper,chapter scroll
+debug.unlock,Debug: unlock all,debug
+debug.reset,Debug: reset all,debug
+debug.where,Where to begin?,debug
+debug.where.text,A new start replaces your unfinished scroll.,debug
+debug.reset.title,Reset everything?,debug
+debug.reset.text,"The journey, your ink and upgrades, the unfinished scroll, the gallery and these settings start over. The old files are moved to the folder Before reset.",debug
+debug.reset.no,Keep everything,debug
+debug.reset.yes,Reset everything,debug

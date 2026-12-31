@@ -34,6 +34,10 @@ namespace BloomGame.Core
         public float ink; public int tier = 1, chapters, lessons, intro, introGot, introDid; public List<string> owned = new(), off = new(), known = new(), falls = new();
         public List<string> past = new(), memories = new();      // past: what the latest last strokes offered (Battle.Past). memories: guardian:colour:way, how each guardian was painted the last time
 
+        public bool free;      // debug: ink never runs out, every colour is known and every chapter open. What was really earned stays as it is
+        public int Learned => free ? 3 : tier;
+        public bool Affords(int price) => free || price <= ink;
+
         public bool Remembered(string who, out Pigment colour, out string way) { foreach (var m in memories) if (m.StartsWith(who + ":", StringComparison.Ordinal)) { var w = m.Split(':'); colour = Pigments.Parse(w[1]); way = w[2]; return true; } colour = Pigment.None; way = ""; return false; }
         public void Remember(string who, Pigment colour, string way) { memories.RemoveAll(m => m.StartsWith(who + ":", StringComparison.Ordinal)); memories.Add($"{who}:{colour}:{way}"); }
 
@@ -45,7 +49,7 @@ namespace BloomGame.Core
         /// <summary>Buys a rank, or takes a choice that is already owned into use and out of it again. False when there is not enough ink or nothing left to do.</summary>
         public bool Take(NodeDef n, NodeDef[] all)
         {
-            int price = Price(n); if (price > ink || price == 0 && !n.Choice) return false; if (price > 0) { ink -= price; owned.Add(n.id); } else if (Uses(n.id)) { off.Add(n.id); return true; }
+            int price = Price(n); if (!Affords(price) || price == 0 && !n.Choice) return false; if (price > 0) { if (!free) ink -= price; owned.Add(n.id); } else if (Uses(n.id)) { off.Add(n.id); return true; }
             if (n.Choice) { off.Remove(n.id); foreach (var o in all) if (n.Rivals(o) && Uses(o.id)) off.Add(o.id); } return true;
         }
 

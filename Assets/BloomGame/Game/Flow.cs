@@ -37,22 +37,32 @@ namespace BloomGame
         }
 
         /// <summary>The scroll with all chapters. Fresh: the last of them was finished just now.</summary>
-        public void Journey(bool fresh) => journey.Show(Store.Profile, Store.Profile.intro < Done ? 0 : Store.Profile.chapters > 0 ? 2 : 1, Store.Run != null, fresh, Travel);
+        public void Journey(bool fresh) { var p = Store.Profile; int done = p.intro < Done ? 0 : p.chapters > 0 ? 2 : 1; if (p.free) done = Mathf.Max(done, Array.FindLastIndex(world.stops, s => s.built)); journey.Show(p, done, Store.Run != null, fresh, Travel); }
         void Onto(bool fresh) => veil.Through(() => { Title(); Journey(fresh); });
         void Travel(string id, bool anew)
         {
-            if (id == "prologue") { veil.Tone(Color.black); veil.Through(() => Dream(Store.Profile.intro >= Done)); } else if (Store.Run is not { } r) Begin(); else if (anew) { journey.Close(); Again(); } else veil.Through(() => Chapter_(r));
+            if (id == "prologue") { veil.Tone(Color.black); veil.Through(() => Dream(Store.Profile.intro >= Done)); } else if (Store.Profile.free) { journey.Close(); Choose(); } else if (Store.Run is not { } r) Begin(); else if (anew) { journey.Close(); Again(); } else veil.Through(() => Chapter_(r));
         }
 
         void Again() => screens.Push(new Page { Title = Loc.Get("new.title"), Text = Loc.Get("new.text"), Back = screens.Pop, Rows = { Do("new.no", screens.Pop), Do("new.yes", Begin) } });
-        void Begin() => veil.Through(() => { Store.DropRun(); Chapter_(new RunSave { seed = NextSeed() }); });
+        void Begin() => Begin(0);
+        void Begin(int map) => veil.Through(() => { Store.DropRun(); Chapter_(new RunSave { seed = NextSeed(), chapter = map }); });
         uint NextSeed() => seed = seed * 1664525 + 1013904223;
+
+        /// <summary>Debug: with everything unlocked a run can begin on any map.</summary>
+        void Choose()
+        {
+            var saved = Store.Run; var p = new Page { Title = Loc.Get("debug.where"), Text = saved != null ? Loc.Get("debug.where.text") : "", Back = screens.Pop }; if (saved != null) p.Rows.Add(Do("title.continue", () => veil.Through(() => Chapter_(saved)))); foreach (var c in world.chapters) p.Rows.Add(Do("chapter." + c.id, () => Begin(c.Index))); p.Rows.Add(Do("common.back", screens.Pop)); screens.Push(p);
+        }
+
+        /// <summary>Debug: asks first, then the game starts like on its first day.</summary>
+        void Reset() => screens.Push(new Page { Title = Loc.Get("debug.reset.title"), Text = Loc.Get("debug.reset.text"), Back = screens.Pop, Rows = { Do("debug.reset.no", screens.Pop), Do("debug.reset.yes", () => { veil.Tone(Color.black); veil.Through(() => { if (!Store.Reset()) { Title(); return; } chapter = null; Dream(false); }); }) } });
 
         void Options()
         {
             var s = Store.Settings; screens.Push(new Page
             {
-                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.text", () => s.text, v => s.text = Mathf.Max(.5f, v), 2), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.hints", () => s.hints, v => s.hints = v), Toggle("settings.teach", () => s.teach, v => { s.teach = v; if (v) { Store.Profile.known.Clear(); Store.SaveProfile(); } }), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Do("common.back", screens.Pop) }
+                Title = Loc.Get("title.settings"), Back = screens.Pop, Rows = { Slide("settings.sound", () => s.sound, v => s.sound = v), Slide("settings.music", () => s.music, v => s.music = v), Slide("settings.text", () => s.text, v => s.text = Mathf.Max(.5f, v), 2), Slide("settings.look", () => s.look, v => s.look = Mathf.Max(.1f, v), 2), Toggle("settings.invert", () => s.invert, v => s.invert = v), Slide("settings.shake", () => s.shake, v => s.shake = v), Toggle("settings.flashes", () => s.flashes, v => s.flashes = v), Toggle("settings.hints", () => s.hints, v => s.hints = v), Toggle("settings.teach", () => s.teach, v => { s.teach = v; if (v) { Store.Profile.known.Clear(); Store.SaveProfile(); } }), Toggle("settings.rumble", () => s.rumble, v => s.rumble = v), Toggle("debug.unlock", () => Store.Profile.free, v => { Store.Profile.free = v; Store.SaveProfile(); }), Do("debug.reset", Reset), Do("common.back", screens.Pop) }
             });
         }
 
@@ -80,7 +90,7 @@ namespace BloomGame
         public void Chapter_(RunSave r)
         {
             Fresh(Mode.Chapter, r.seed + (uint)(r.cleared.Count * 97 + r.chapter * 1013), Place(r.chapter, r.seed)); run = r; chapter = new Chapter(plan); chapter.Load(r.cleared); if (Store.Settings.teach && bot is not { Alone: true }) teacher = new Teacher(Store.Profile.known, Store.Profile.falls); battle.Kills = r.kills; if (r.chronicle != "") log = Chronicle.FromJson(r.chronicle); else log.Count("chapter");
-            battle.Hero.Hp = Mathf.Min(r.hp, battle.Hero.MaxHp); battle.Hero.White = r.white; chapter.Enter(battle, Store.Profile.tier); if (chapter.Finished) endT = 1; from = wake = battle.Hero.Pos; valley.Reset(chapter); rig.Cut(from + Vector3.up * 1.25f, 0, 18, 7.5f); if (r.cleared.Count == 0) { hud.Banner("chapter." + plan.Def.id, Look.Ink); hud.Line("story." + plan.Def.id); Save(); }
+            battle.Hero.Hp = Mathf.Min(r.hp, battle.Hero.MaxHp); battle.Hero.White = r.white; chapter.Enter(battle, Store.Profile.Learned); if (chapter.Finished) endT = 1; from = wake = battle.Hero.Pos; valley.Reset(chapter); rig.Cut(from + Vector3.up * 1.25f, 0, 18, 7.5f); if (r.cleared.Count == 0) { hud.Banner("chapter." + plan.Def.id, Look.Ink); hud.Line("story." + plan.Def.id); Save(); }
         }
 
         void Save()

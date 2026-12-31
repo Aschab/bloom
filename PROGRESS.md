@@ -36,6 +36,7 @@
 4. The Goddess model, then a better Wolf. Button rebinding. Time it on Windows and Steam Deck.
 
 ## Open risks
+- The settings menu has two debug rows, "unlock all" and "reset all" (`Flow.cs`, `Options`). They must go before the release.
 - Without cards one run is much like the next, apart from the map. If that is felt, runs need another source of surprise.
 - Long fights leave dense plants and colour; the girl can still be hard to find.
 - White pigment is weak on cream paper.

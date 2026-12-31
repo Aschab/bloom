@@ -57,6 +57,7 @@ namespace BloomGame.Tests
         {
             var d = Data(); var p = new Profile { ink = 1e5f }; NodeDef N(string id) => d.Nodes.First(n => n.id == id); foreach (var id in new[] { "R.a", "R.sun", "Y.lotus", "R.dash", "R.tremor", "O.a", "O.splash", "wings" }) Assert.IsTrue(p.Take(N(id), d.Nodes), id); CollectionAssert.AreEquivalent(new[] { "R.a", "Y.lotus", "R.dash", "R.tremor", "O.splash", "wings" }, p.InUse);
             var use = d.With(p.InUse); Assert.AreEqual("R.tremor", use.Gift.Style[(int)Pigment.R].id); Assert.AreEqual(1, use.Gift.Wings); Assert.AreEqual(0, d.Gift.Wings); p.ink = 0; Assert.IsFalse(p.Take(N("wings"), d.Nodes), "bought without ink"); Assert.IsFalse(p.Take(N("R.dash"), d.Nodes), "a move is not put away");
+            p.free = true; Assert.IsTrue(p.Take(N("wings"), d.Nodes), "unlocked, but not free"); Assert.AreEqual(0, p.ink); Assert.AreEqual(3, p.Learned); Assert.AreEqual(1, p.tier); p.free = false; Assert.IsFalse(p.Take(N("life"), d.Nodes)); Assert.AreEqual(1, p.Learned);
         }
 
         [Test] public void AnOldProfileKeepsItsWorth() { var d = Data(); var p = new Profile { ink = 10, chapters = 1, owned = new List<string> { "memory", "R.a", "gone" }, off = new List<string> { "gone" } }; p.Tidy(d.Nodes); Assert.AreEqual(910, p.ink); CollectionAssert.AreEquivalent(new[] { "R.a", "wings" }, p.owned); CollectionAssert.IsEmpty(p.off); }

@@ -117,10 +117,10 @@ namespace BloomGame
         }
 
         /// <summary>The ink that belongs to the player. It appears when some arrives and leaves again. Below zero hides it.</summary>
-        public void Purse(float ink, float dt)
+        public void Purse(float ink, bool free, float dt)
         {
             if (ink < 0) { purseShown = -1; purseT = 0; } else { if (purseShown < 0) { purseShown = ink; purseT = 3; } if (ink > purseShown + .5f) { pursePop = 1; purseT = 3; } purseShown = Mathf.MoveTowards(purseShown, ink, dt * Mathf.Max(20, Mathf.Abs(ink - purseShown) * 4)); }
-            purseT -= dt; pursePop = Mathf.MoveTowards(pursePop, 0, dt * 5); float a = Mathf.Clamp01(purseT * 2); purse.enabled = a > 0; if (a <= 0) { purseDrop.Hide(); return; } purse.text = $"{purseShown:0}"; purse.color = Ui.Fade(Look.Ink, a); purseDrop.Show(new Vector2(-46, -112), 32 * (1 + .3f * pursePop), new Color(.30f, .27f, .34f), 1, a, time * 30);
+            purseT -= dt; pursePop = Mathf.MoveTowards(pursePop, 0, dt * 5); float a = Mathf.Clamp01(purseT * 2); purse.enabled = a > 0; if (a <= 0) { purseDrop.Hide(); return; } purse.text = free ? "∞" : $"{purseShown:0}"; purse.color = Ui.Fade(Look.Ink, a); purseDrop.Show(new Vector2(-46, -112), 32 * (1 + .3f * pursePop), new Color(.30f, .27f, .34f), 1, a, time * 30);
         }
 
         /// <summary>The parts of a guardian that take colour, under its life, and the colours it shows above its head.</summary>

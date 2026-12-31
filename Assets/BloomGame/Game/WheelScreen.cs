@@ -54,7 +54,7 @@ namespace BloomGame
         /// <summary>For captures: selects a colour and one of its lines.</summary>
         public void Point(int spot, int line) { at = spot; inside = line >= 0; row = Mathf.Max(0, line); }
 
-        bool Known(int k) => order[k].Tier() <= p.tier;
+        bool Known(int k) => order[k].Tier() <= p.Learned;
 
         public void Update(Controls c, float dt)
         {
@@ -85,7 +85,7 @@ namespace BloomGame
 
         void Layout(Controls c)
         {
-            float rise = 1 - Mathf.Clamp01(shown * 3); rise *= rise; title.text = Loc.Get("wheel.title"); purse.text = $"{p.ink:0}"; purse.color = Color.Lerp(Look.Ink, Look.Of(Pigment.R), poor); drop.color = purse.color; purse.rectTransform.localScale = Vector3.one * (1 + .15f * poor);
+            float rise = 1 - Mathf.Clamp01(shown * 3); rise *= rise; title.text = Loc.Get("wheel.title"); purse.text = p.free ? "∞" : $"{p.ink:0}"; purse.color = Color.Lerp(Look.Ink, Look.Of(Pigment.R), poor); drop.color = purse.color; purse.rectTransform.localScale = Vector3.one * (1 + .15f * poor);
             for (int k = 0; k < order.Length; k++)
             {
                 var col = Tint(k); bool known = Known(k); int have = 0, most = 0; foreach (var n in all[k]) { have += p.Rank(n.id); most += n.cost.Length; } float full = known ? have / (float)most : 0; var dry = Color.Lerp(Look.Paper, col, order[k] == Pigment.K ? .55f : .34f); blob[k].color = known ? Color.Lerp(dry, col, Mathf.Pow(full, .5f)) : Color.Lerp(Look.Paper, Look.Ink, .10f); ring[k].color = Faint(known ? .35f + .65f * full : .18f);
@@ -99,7 +99,7 @@ namespace BloomGame
                 var l = lines[k]; bool on = k < nodes.Length; l.Rim.enabled = l.Mark.enabled = l.Name.enabled = l.Cost.enabled = on; l.Bar.Shown = l.Drop.enabled = false; foreach (var d in l.Rank) d.enabled = false; if (!on) { l.Bar.Rect.anchoredPosition = new Vector2(0, 2000); continue; }
                 var n = nodes[k]; int rank = p.Rank(n.id), price = p.Price(n), now = Part(n); bool sel = inside && row == k, use = p.Uses(n.id), sale = price > 0; if (now != part) { part = now; var h = head[heads++]; h.enabled = true; h.text = Loc.Get("wheel.group." + (now == 1 ? "move" : n.group)); Ui.Place(h.rectTransform, mid, new Vector2(206, y - 3), new Vector2(260, 30)); y -= High - 5; }
                 var ink = sel && !pale ? Look.Paper : Look.Ink; l.Bar.Shown = sel; l.Bar.Color = tint; l.Bar.Fill = Ui.Out(read / .2f); Ui.Place(l.Bar.Rect, mid, new Vector2(362, y), new Vector2(604, High + 9)); Ui.Place(l.Rim.rectTransform, mid, new Vector2(88, y), Vector2.one * 21); Ui.Place(l.Mark.rectTransform, mid, new Vector2(88, y), Vector2.one * 15); l.Rim.color = rank > 0 ? Look.Ink : Faint(.35f); l.Mark.color = use ? tint : Look.Paper;
-                l.Name.text = Loc.Get("node." + n.id); l.Name.color = rank > 0 || sel ? ink : Faint(.78f); Ui.Place(l.Name.rectTransform, mid, new Vector2(238, y), new Vector2(260, 40)); l.Cost.text = sale ? price.ToString() : Loc.Get(!n.Choice ? "wheel.full" : use ? "wheel.used" : "wheel.plain"); l.Cost.fontSize = sale ? 22 : 18; l.Cost.color = sale && price > p.ink ? Faint(.5f) : Look.Ink; Ui.Place(l.Cost.rectTransform, mid, new Vector2(sale ? 460 : 486, y), new Vector2(260, 40)); l.Drop.enabled = sale; l.Drop.color = l.Cost.color; Ui.Place(l.Drop.rectTransform, mid, new Vector2(606, y), Vector2.one * 20);
+                l.Name.text = Loc.Get("node." + n.id); l.Name.color = rank > 0 || sel ? ink : Faint(.78f); Ui.Place(l.Name.rectTransform, mid, new Vector2(238, y), new Vector2(260, 40)); l.Cost.text = sale ? price.ToString() : Loc.Get(!n.Choice ? "wheel.full" : use ? "wheel.used" : "wheel.plain"); l.Cost.fontSize = sale ? 22 : 18; l.Cost.color = sale && !p.Affords(price) ? Faint(.5f) : Look.Ink; Ui.Place(l.Cost.rectTransform, mid, new Vector2(sale ? 460 : 486, y), new Vector2(260, 40)); l.Drop.enabled = sale; l.Drop.color = l.Cost.color; Ui.Place(l.Drop.rectTransform, mid, new Vector2(606, y), Vector2.one * 20);
                 if (n.cost.Length > 1) for (int d = 0; d < n.cost.Length; d++) { l.Rank[d].enabled = true; l.Rank[d].color = d < rank ? sel || pale ? Look.Ink : tint : new Color(0, 0, 0, .16f); Ui.Place(l.Rank[d].rectTransform, mid, new Vector2(400 + d * 22, y), Vector2.one * 17); }
                 y -= High;
             }
