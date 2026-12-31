@@ -19,7 +19,7 @@ namespace BloomGame.Core
         public StrikeDef Strike;
         public Pigment Base, Shown;
         public int StrikeT, StrikeId, HitsThisStrike;
-        public bool Primary, Surfed;
+        public bool Primary, Surfed, Leapt;      // Leapt: this stroke began in the air
         public Vector3 Origin;
         public float StrikeYaw, Reach, Damage, Width, Poise;
         public int Pulses, Evaded = -1;          // Evaded: the tick of the last perfect dodge
@@ -266,7 +266,7 @@ namespace BloomGame.Core
 
         void Begin(StrikeDef d, Pigment c, Pigment shown, bool primary, in InputFrame i, Battle b, bool surfed = false)
         {
-            Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; StrikeT = 0; HitsThisStrike = KillsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
+            Used(); Strike = d; Base = c; Shown = shown; Primary = primary; Surfed = surfed; Leapt = !Grounded; StrikeT = 0; HitsThisStrike = KillsThisStrike = 0; counted = false; holdT = 0; Sprint = 0;
             StrikeId = b.NextId(); var buff = data.Buff; S = Mathf.Max(3, Mathf.RoundToInt(d.S * (Buffed(Pigment.Y) ? buff.speed : 1))); R = Mathf.RoundToInt(d.R * (Buffed(Pigment.Y) ? buff.speed : 1) * (Buffed(Pigment.B) ? buff.recovery : 1)); if (b.Wild) { S = Mathf.Max(3, Mathf.RoundToInt(S * .7f)); R = Mathf.RoundToInt(R * .55f); }
             int stroke = Pigments.Strokes(next); bool written = primary && d == Technique(next); Finisher = primary && (written ? stroke == 3 : d.id.StartsWith("Fall") || d.id.StartsWith("Rest")); Style = written ? data.Gift.For(c, stroke) : null; float grow = (IsDivine ? r.goddessReach : 1) * (Buffed(Pigment.O) ? buff.reach : 1) * (b.Wild ? 1.15f : 1);
             Reach = d.reach * grow * (Style?.reach ?? 1) * data.Gift.Reach[(int)shown];

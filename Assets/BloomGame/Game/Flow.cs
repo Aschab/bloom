@@ -180,7 +180,7 @@ namespace BloomGame
         public void Aim(Vector3 at, float yaw, float tilt, bool shown) { from = wake = at; rig.Cut(at + Vector3.up * 1.25f, yaw, 18, 7.5f, tilt); hud.Show(shown); }
 
         public void ShowTitle() => Title();
-        public void Menu(string which) { if (which == "settings") Options(); else if (which == "lost") Lost(); else if (which == "guardians") Guardians(); else if (which == "wash") { Store.Profile.wash = 2; Begin(); } else Pause(); }
+        public void Menu(string which) { if (which == "settings") Options(); else if (which == "lost") Lost(); else if (which == "guardians") Guardians(); else if (which.StartsWith("world")) Guardians(which[^1] - '0'); else if (which == "wash") { Store.Profile.wash = 2; Begin(); } else Pause(); }
         public bool Over => bot != null && chapter is { Finished: true } && painting.Open; public int At => plan.Def.Index;
     }
 }

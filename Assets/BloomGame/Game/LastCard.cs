@@ -54,7 +54,7 @@ namespace BloomGame
 
         public void Offer(Offer[] o, GameData data, string guardian, uint seed)
         {
-            offers = o; Open = true; t = chosen = 0; pick = -1; title.text = Loc.Get("final.ask." + guardian); for (int k = 0; k < 3; k++) { cards[k].Picture.Load(Vignette.Make(data.Finale(o[k].Way), guardian, o[k].Colour, art.PaintingList(), seed + (uint)k * 7919)); cards[k].Name.text = Name(o[k].Colour, o[k].Way); cards[k].Why.text = Loc.Get("final.why." + o[k].Why); cards[k].Pick = 0; } ui.Show(true);
+            offers = o; Open = true; t = chosen = 0; pick = -1; title.text = Loc.Get("final.ask." + guardian); Ui.Fit(title, 42, 760); for (int k = 0; k < 3; k++) { cards[k].Picture.Load(Vignette.Make(data.Finale(o[k].Way), guardian, o[k].Colour, art.PaintingList(), seed + (uint)k * 7919)); cards[k].Name.text = Name(o[k].Colour, o[k].Way); cards[k].Why.text = Loc.Get("final.why." + o[k].Why); cards[k].Pick = 0; } ui.Show(true);
         }
         public void Pick(int k) => pick = k;
 

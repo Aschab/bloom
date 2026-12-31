@@ -45,13 +45,13 @@ namespace BloomGame
         /// <summary>Claws, legs, eyes, tail, back: the order of Wolf.Soak.</summary>
         static int Region(string key) => key is "head" or "jaw" ? 2 : key[0] == 't' ? 3 : key is "chest" or "hips" ? 4 : key[1] is '0' or '1' ? 0 : 1;
 
-        public void Draw(Boss b, Vector3 hero, float time, float delta)
+        public void Draw(Battle battle, float time, float delta)
         {
-            cage.Draw(b as General, time, delta); if (b != last) { last = b; foul = b?.Foul ?? 0; parts.Clear(); stride = walked = glow = calling = 0; volley = 0; } if (b == null || b is General or Deer) return;
+            var b = battle.Boss; var hero = battle.Hero.Pos; cage.Draw(b as General, time, delta); if (b != last) { last = b; seen = 1; foul = b?.Foul ?? 0; parts.Clear(); stride = walked = glow = calling = 0; volley = 0; } if (b == null || b is General or Deer) return;
             dt = delta; now = time; foul = Mathf.MoveTowards(foul, b.Foul, dt * (b.Bare > 0 || b.Dying ? 9 : 1.4f)); fury = Mathf.MoveTowards(fury, Mathf.Max(Roar, b.Attacking || b.Growing > 0 ? 1 : b.Stunned ? .15f : .25f), dt * 3); bool melts = b is not Mountain; dissolve = b.Dead ? Mathf.Clamp01((b.Fallen - 40) / 130f) : melts ? b.Melt : 0; flash = b.Dead ? Mathf.Clamp01(b.Fallen / 30f) * .75f : b.Flash / 7f * .22f; flashTint = dissolve > 0 && !b.Dead ? Look.Ink : b.Dead || b.Tint != Pigment.K ? Look.Of(b.Tint) : Color.white; if (dissolve >= 1) return;
             if (b.Volley != volley) { volley = b.Volley; if (b.Bare > 0) { var p = b.Body.Count > 0 ? (Vector3)b.Body[rng.Range(0, b.Body.Count)] : b.Pos; Paint(p + new Vector3(rng.Range(-2f, 2f), rng.Range(0, 3f), rng.Range(-2f, 2f)), b.Tint, 1); } } if (b.Growing > 0) foreach (var p in parts.Values) p.Painted = -100;
             if (b is Serpent && b.Calls.Count > 0) call = Look.Of(b.Calls[0]); calling = Mathf.MoveTowards(calling, b is Serpent && b.Calls.Count > 0 ? .62f + .22f * Mathf.Sin(time * 14) : 0, dt * 6); goo.Cracks = b.Cracks; black = 1; rest = grey;
-            switch (b) { case Serpent s: rest = river; Long(s.Spine, s.Girth, s.Low, s.Melt, chain, s, s.Doing is "rush" or "mirror", time); break; case Wolf w: Draw(w, hero, time); break; case Jade j: Draw(j, time); break; case Moth m: Draw(m, time); break; case Weaver v: Draw(v, time); break; case Monk k: Draw(k, time); break; case Mountain x: Draw(x, time); break; case Eraser e: Draw(e, hero, time); break; } goo.Cracks = 0;
+            switch (b) { case Serpent s: rest = river; Long(s.Spine, s.Girth, s.Low, s.Melt, chain, s, s.Doing is "rush" or "mirror", time); break; case Wolf w: Draw(w, hero, time); break; case Jade j: Draw(j, time); break; case Moth m: Draw(m, time); break; case Weaver v: Draw(v, time); break; case Monk k: Draw(k, time); break; case Mountain x: Draw(x, time); break; case Eraser e: Draw(e, hero, time); break; case Warden q: Perform(q, battle, time); break; } goo.Cracks = 0;
         }
 
         // ------------------------------------------------------------ long bodies

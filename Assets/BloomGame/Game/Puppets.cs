@@ -6,12 +6,13 @@ namespace BloomGame
     /// <summary>Bodies for the guardians that have no model yet, put together from simple shapes. They only have to be read: where it is, what it does, how black it is.</summary>
     public sealed partial class BossView
     {
-        Mesh ball, lump, limb, wing, robe, hat, bowl, tube; readonly Chain warm = new("w"), cool = new("c"); readonly string[] names = new string[96];
+        Mesh ball, lump, limb, wing, robe, hat, bowl, tube, box, leaf, blade, gem, disc, bell, horn; readonly Chain warm = new("w"), cool = new("c"); readonly string[] names = new string[220];
 
         void Carve()
         {
             Vector2 P(float x, float y) => new(x, y); ball = Shapes.Ball(12, d => (.96f + .08f * Mathf.PerlinNoise(d.x * 2 + 5, d.y * 2 + d.z + 5), new Color(.72f, .72f, .72f) * (.75f + .4f * Mathf.PerlinNoise(d.x * 4 + 9, d.z * 4 + d.y * 3 + 9))), "Ball"); lump = Shapes.Ball(14, d => { float r = .84f + .32f * Mathf.PerlinNoise(d.x * 1.7f + 7, d.y * 1.7f + d.z * 1.3f + 7), l = .5f + .3f * r; return (r, new Color(l, l, l)); }, "Pale lump"); limb = Shapes.Limb("Limb", .45f); tube = Shapes.Limb("Tube", 1); wing = Shapes.Wing();
             robe = Shapes.Turned("Robe", new[] { P(0, 0), P(1.25f, .02f), P(1.18f, .25f), P(.98f, .9f), P(.82f, 1.5f), P(.90f, 1.95f), P(.62f, 2.35f), P(0, 2.5f) }, 22, (h, a) => .45f + .35f * Mathf.Abs(Mathf.Sin(a * 34)) * (1 - h) + .25f * h); hat = Shapes.Turned("Hat", new[] { P(0, .12f), P(1.05f, 0), P(1.1f, .06f), P(.6f, .42f), P(.12f, .72f), P(0, .74f) }, 24, (h, a) => .5f + .3f * Mathf.Abs(Mathf.Sin(a * 60))); bowl = Shapes.Turned("Bowl", new[] { P(0, 0), P(.45f, .06f), P(.86f, .42f), P(1, .85f), P(.92f, .85f), P(.78f, .45f), P(0, .16f) }, 20, (h, a) => .75f);
+            box = Shapes.Box(); leaf = Shapes.Petal("Leaf", .42f, .30f); blade = Shapes.Petal("Blade", .16f, .12f); horn = Shapes.Limb("Horn", .06f); gem = Shapes.Turned("Gem", new[] { P(0, -1), P(.52f, -.35f), P(.60f, .15f), P(.34f, .62f), P(0, 1) }, 6, (h, a) => .55f + .4f * Mathf.Abs(Mathf.Sin(a * 9.42f)) + .1f * h); disc = Shapes.Turned("Drum", new[] { P(0, -.5f), P(1, -.5f), P(1, .5f), P(0, .5f) }, 24, (h, a) => .5f + .3f * h + .1f * Mathf.Sin(a * 50)); bell = Shapes.Turned("Bell", new[] { P(.86f, .10f), P(1.04f, 0), P(1.06f, .16f), P(.94f, .5f), P(.88f, 1.2f), P(.80f, 1.6f), P(.52f, 1.9f), P(.16f, 2.0f), P(0, 2.02f) }, 28, (h, a) => h is > .3f and < .42f ? .35f : .62f + .12f * Mathf.Sin(a * 75) * (1 - h));
             for (int k = 0; k < names.Length; k++) names[k] = "x" + k;
         }
 

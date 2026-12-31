@@ -13,8 +13,8 @@ namespace BloomGame.Tests
         static Battle Meet(string id, uint seed, int tier, int wash = 0) { var b = new Battle(data, seed) { Population = 0 }; b.Hero.Tier = tier; b.Boss = Boss.Make(System.Array.Find(data.Bosses, x => x.id == id), new Vector3(0, 0, 9), seed * 7 + 1, wash); return b; }
         static void Run(Battle b, int ticks, System.Func<InputFrame> play = null) { for (int k = 0; k < ticks; k++) { b.Events.Clear(); b.Step(play?.Invoke() ?? default); b.Hero.Hp = b.Hero.MaxHp; } }
 
-        const string All = "general wolf serpent jade moth weaver monk mountain eraser";
-        static IEnumerable<string> Nine => All.Split(' ');
+        const string All = "general wolf serpent jade moth weaver monk mountain eraser heron peony carp lions wave bell lantern mother captain stag fox hill falcon sundial scarab prism caravan bride brothers wind empress dance hand gambler";
+        static IEnumerable<string> Each => All.Split(' ');
 
         /// <summary>What the automated player lived through in one fight.</summary>
         sealed class Tale { public readonly Dictionary<string, int> Seen = new(); public readonly List<float> Opened = new(), Damage = new(); public int Hurt, Most, Kills, Partial, Right, Nothing; public float Time, Stuck; public bool Won; }
@@ -32,7 +32,7 @@ namespace BloomGame.Tests
         }
 
         /// <summary>Twice in the first wash and once in the darkest.</summary>
-        [Test] public void EveryGuardianFallsOnceItsRiddleIsSolved([ValueSource(nameof(Nine))] string id)
+        [Test] public void EveryGuardianFallsOnceItsRiddleIsSolved([ValueSource(nameof(Each))] string id)
         {
             var tales = new List<Tale>(); for (uint seed = 1; seed < 4; seed++) tales.Add(Fight(id, seed, id == "general" ? 1 : id == "serpent" ? 2 : 3, seed == 3 ? 2 : 0, 10)); var seen = new Dictionary<string, int>(); foreach (var t in tales) foreach (var x in t.Seen) seen[x.Key] = seen.GetValueOrDefault(x.Key) + x.Value;
             string text = ""; foreach (var t in tales) text += $"\n   {(t.Won ? "fell" : "STANDS")} after {t.Time:0} s, opened at {string.Join(" ", t.Opened.Select(x => x.ToString("0")))}, lost {string.Join(" ", t.Damage.Select(x => (x * 100).ToString("0") + "%"))}, longest wait {t.Stuck:0} s, {t.Most} small hits at most, hurt {t.Hurt}, soldiers {t.Kills}, strokes on the shell: {t.Nothing} nothing {t.Partial} little {t.Right} right"; Debug.Log($"TALE {id}{text}\n   {string.Join(", ", seen.Select(x => x.Key + " " + x.Value))}");
@@ -40,7 +40,7 @@ namespace BloomGame.Tests
         }
 
         /// <summary>A bug report has to bring back every guardian in any of its forms.</summary>
-        [Test] public void AReportBringsEveryGuardianBack([ValueSource(nameof(Nine))] string id)
+        [Test] public void AReportBringsEveryGuardianBack([ValueSource(nameof(Each))] string id)
         {
             string Load(string n) => System.IO.File.ReadAllText("Assets/BloomGame/Resources/Data/" + n); var world = WorldDef.Parse(Load("World.json"));
             for (int form = 0; form < 3; form++)
@@ -52,13 +52,13 @@ namespace BloomGame.Tests
         }
 
         /// <summary>Whoever only strikes at the guardian must never get through, or there is nothing to discover.</summary>
-        [Test] public void StrokesAloneNeverOpenAShell([ValueSource(nameof(Nine))] string id)
+        [Test] public void StrokesAloneNeverOpenAShell([ValueSource(nameof(Each))] string id)
         {
             var b = Meet(id, 5, 3); var o = b.Boss; Run(b, 200); for (int k = 0; k < 400 && o.Sealed; k++) { var p = Pigments.Primaries[k % 3]; for (int part = 0; part < 7; part++) if (id != "wolf" && id != "eraser" || k % 40 == 0) o.Hurt(b, 200, 50, p, p, Mathf.Min(part, Mathf.Max(0, o.Body.Count - 1))); if (id is "general" or "monk" or "moth" or "mountain") Run(b, 1); if (id == "mountain") break; }
             Assert.AreEqual(o.Def.hp, o.Hp); Assert.AreEqual(0, o.Round); Assert.IsFalse(o.Bare > 0, id);
         }
 
-        [Test] public void AnOpenGuardianClosesAgainAndHasChanged([ValueSource(nameof(Nine))] string id)
+        [Test] public void AnOpenGuardianClosesAgainAndHasChanged([ValueSource(nameof(Each))] string id)
         {
             var b = Meet(id, 9, 3); var o = b.Boss; Run(b, 60); typeof(Boss).GetMethod("Crack", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(o, new object[] { b, 2f, Pigment.R, o.Pos, true }); Assert.Greater(o.Bare, 400); Assert.AreEqual(0, b.Hazards.Count); int t = 0; while (o.Bare > 0) { Run(b, 1); t++; Assert.AreEqual(0, b.Hero.Hp - b.Hero.MaxHp, "nobody strikes her now"); } Assert.AreEqual(o.Def.window * 60, t, 2); Assert.AreEqual(1, o.Round); Assert.AreEqual(1, o.Phase); Run(b, Boss.Growth + 2); Assert.AreEqual(1, o.Shell, .02f); Assert.IsTrue(o.Sealed);
         }

@@ -22,6 +22,30 @@ Where this section and the rest differ, this section is right. Health, timing, d
 | Monk | returns it | he throws strokes back: hit them again in the same colour | twice, and the colour changes | send it back through his own army, it grows with everyone it hits |
 | Walking Mountain | buries itself beneath it | knock lanterns against its legs | let it come up beneath a crowd | the mud is dry: blue first, then a lantern |
 | Eraser | is made of it | let it swallow painted soldiers: red, yellow, blue | orange, green, violet | all six |
+| Heron | it listens through it | its eye is open and it answers every stroke: hit it while it blinks | it blinks before it strikes | two herons, one a reflection: throw a soldier and the real one stabs |
+| Peony Court | she has closed herself around it | three petals, three mixed colours | only the petal in front counts, and she turns | beaten soldiers leave pollen: strike it into her |
+| Carp | carries it up the river | ride beside it and strike its flank | stand behind a gate and let it run into it | strike it out of the air |
+| Lions | throw it to each other as a ball | strike the ball back while it flies | send it to one, hit the other while it is stone | send soldiers into the open mouth |
+| Great Wave | piles it up until it breaks | three strokes in a row, each the next colour on the wheel | the order can run backwards | knock the riders off its back |
+| Drowned Bell | tolls with it | strike on the beat | some beats are missing | drummers play against it: beat them, hold the beat |
+| Lantern | hides in it | yellow ink makes light: hit what stands in it | seven lights, one throws a shadow | leave a light as bait, hit it while it eats |
+| Mother of Whirlpools | drinks it with eight arms | paint an arm in the colour at its tip until it curls | colours swapped, arms uncurl | paint the soldiers she drinks, and she chokes |
+| Salt Captain | trades in it | strike cannons towards his ship | his men hold them; return his shots | no powder: beat a soldier beside a cannon |
+| Crowned Stag | roots of the wood feed its winter | paint each branch with the next season | seeds of beaten soldiers become traps | paint the trees that hold it up |
+| Fox | wears it as nine masks | follow the one mask that glowed | nine soldiers in masks: the fox is the one that runs away | strike its fire through a gate of the same colour |
+| Hill | sleeps under it | one great stroke while it breathes in | tire it: let it run, paint it blue | it walks towards noise: lead it into the rocks |
+| Solar Falcon | only its shadow touches the ground | paint the whole shadow | put out burning feathers with the opposite colour | two shadows: throw soldiers up out of the real shade |
+| Sundial | is time that it stopped | strike the stone under the shadow, three in a row | the hand turns back, stones have guards | beat soldiers beside a stone in its colour |
+| Scarab | rolls it into a ball | strike the ball back over it | it burns: the opposite colour first | two balls: drive one into the other |
+| Prism | is filled with it | turn mirrors, the light has the colour of the stroke | soldiers stand in the light | a mixed heart: two mirrors at the same time |
+| Caravan | carries it as freight | break the wheels of the last wagon | beat its guards first | strike burning wagons back into the train |
+| Snow Bride | it froze onto her | every colour freezes: use another each time | collect warmth from beaten soldiers and touch her | strike frozen soldiers into her |
+| Brothers | each carries the other's | stand between them and leave late | one throws soldiers: let him hit his brother | paint red blue and blue red, both at once |
+| Wind | has no body, only wears it | make it visible with paint, then hit it | too high: jump | strike the soldiers it carries into the middle |
+| Empress | paints with it | she copies the last colour: use the opposite while she paints | she stole a colour: beat the court that carries it | six colours she has not seen |
+| Dragon Dance | dancers carry it, it carries them | beat the dancers from the ends to the middle | in the colour of their cloth | run a circle until it bites its own tail |
+| Hand | hangs from its fingers | jump and cut the puppet's strings, each in its colour | throw its puppets up and the strings tear | tied to it: run until the string is tight, then strike |
+| Gambler | bets it on every hand | strike a card, it says what hurts him | a bet: do not get hurt until the hand is over | two rules, one hidden |
 
 **Four stages.** *Discovery:* strokes on the shell do nothing or little, and it shows. After 13 seconds without progress Tabi says what to look at. *Execution:* the riddle, among attacks and soldiers. *Exploitation:* the shell bursts and it lies open for eight seconds. Nobody attacks, strokes are faster and wider, and every stroke becomes a rain of small hits (about 300 in one opening). *Transformation:* the shell grows back in a second or so, and the riddle has changed.
 - The first opening cannot take more than three quarters of its life, so everybody sees at least one change.
@@ -48,9 +72,11 @@ Where this section and the rest differ, this section is right. Health, timing, d
 - A counter makes any guardian drop its move and takes a twentieth of the shell. It helps everywhere and solves nothing alone.
 - What is left of the old fights: the General's prison of ink and his sequence, the Serpent's rush that its own colour stops dead, the spiral, the Wolf's heart and shaking fur. The General's armour, his forbidden colour and the Serpent's hardened scales are gone: the shell does their work.
 
-**Guardians on their own.** Title, *Guardians*: all nine in any order, in any wash, with everything Sumi can learn. After each fight there is a page with time, first opening, number of openings, best combo, and a verdict (keep, needs work, drop). The fights are kept in `trials.json` and as a table in `trials.csv` beside the save files. Six of the bodies are stand-ins built from simple shapes (`Game/Puppets.cs`), and the six new guardians borrow maps, music and roars from the first three.
+**Guardians on their own.** Title, *Guardians*: all thirty-three, by world (the Valley's three and the thirty of `Bosses.md`), in any order and wash, with everything Sumi can learn. After each fight there is a page with time, first opening, number of openings, best combo, and a verdict (keep, needs work, drop). The fights are kept in `trials.json` and as a table in `trials.csv` beside the save files. Thirty of the bodies are stand-ins built from simple shapes (`Game/Puppets.cs`, `Game/Troupe.cs`), and those thirty borrow maps, music and roars from the first three.
 
-**Shapes of paint.** Like Tabi, a guardian can dissolve and come back as something else. The General, the Serpent, the Wolf and the Walking Mountain do (`Core/Guises.cs`, `Game/GuiseView.cs`; in `Bosses.json` a move with `guise`).
+**Wardens.** The 24 guardians that came last are one kind (`Core/Guardians/Warden.cs`): a class holds only the riddle, and every attack is a list of `acts` in `Bosses.json` (`lane`, `lanes5`, `fan`, `disc`, `leap`, `rush`, `hunt5`, `hull`, `slam`, `ring2`, `doors`, `star`, `spin`, `close`, `rain7`, `rows`, `grid`, `jaws`, `wave`, `waves`, `spot`, `bloom14`, `spray`; the number says how many). What lies or flies in the field is a `Thing`, drawn by its kind in `FieldView.cs`. What a riddle says (`Say`) gets its sound and look from one row in `Answers.cs`: grand, good, small, bad or an omen.
+
+**Shapes of paint.** Like Tabi, a guardian can dissolve and come back as something else. All but the Heron do; the General, the Serpent, the Wolf and the Walking Mountain have pictures of their own, the others are a whirl of paint with the pieces they are made of (`Core/Guises.cs`, `Game/GuiseView.cs`; in `Bosses.json` a move with `guise`).
 - Nothing can hurt it then: its bar turns grey, and it only attacks. The bar below shows how much longer the shape holds.
 - It ends by itself after 9 to 14 seconds. Perfect dodges, counters and ridden waves tear it apart sooner, and then a third of the shell goes with it. Dodging well roughly halves the time.
 - *The Edict:* the General becomes a brush and writes a sign on the field, stroke by stroke. Then every stroke burns at once. Stand where the paper is white. A stroke dodged at the last moment is smudged and does not burn.

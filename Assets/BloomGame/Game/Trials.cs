@@ -17,20 +17,33 @@ namespace BloomGame
             {
                 if (b.Boss is not { } o || o.Dead) return; if (!o.Dying && b.Hero.Mode != HeroMode.Dead) Now.seconds += Dt; if (o.Sealed) Now.lost = Mathf.Max(Now.lost, o.Stuck / 60f); Now.combo = combo = Mathf.Max(combo, b.Combo); Now.left = o.Share; if (open >= 0 && (o.Bare == 0 || o.Dying)) { Now.damage.Add(open - o.Share); open = -1; }
                 if ((tipT -= Dt) <= 0) Tip = null; if (o.Stuck == 0) told = ""; string id = "tip." + o.Id + "."; if (o.Advice is { } now && now != told && Tip == null) { told = now; Say(id + now); }      // nothing has worked for a while, or it has become something else
-                foreach (var e in b.Events) switch (e.Kind) { case EventKind.Blight when e.Count == 4: Now.opened++; open = o.Share; if (Now.found <= 0) Now.found = Now.seconds; break; case EventKind.HeroHurt: Now.hurt++; if (o.Move is { damage: > 0 }) { string k = id + o.Doing; int n = pain[k] = (pain.TryGetValue(k, out int was) ? was : 0) + 1; if (n == 2 && Tip == null) Say(k); } break; }
+                foreach (var e in b.Events) switch (e.Kind) { case EventKind.Blight when e.Count == 4: Now.opened++; open = o.Share; if (Now.found <= 0) Now.found = Now.seconds; break; case EventKind.HeroHurt: Now.hurt++; if (o.Move is { damage: > 0 }) { string k = id + o.Doing; int n = pain[k] = (pain.TryGetValue(k, out int was) ? was : 0) + 1; if (n == 2 && Tip == null) Say(k, o.Move); } break; }
             }
-            void Say(string key) { Tip = key; tipT = 5.5f; }
+            /// <summary>Attacks that many guardians share have a hint of their own.</summary>
+            void Say(string key, MoveDef m = null) { Tip = Loc.Knows(key) || m == null || m.acts == "" ? key : "tip.any." + m.Acts[0].TrimEnd(digits); tipT = 5.5f; }
         }
 
-        static readonly string[] nine = { "general", "wolf", "serpent", "jade", "moth", "weaver", "monk", "mountain", "eraser" }, verdicts = { "trial.none", "trial.keep", "trial.work", "trial.drop" }; Trial trial; int trialWash;
+        /// <summary>All guardians in the order of their worlds, beginning with the valley.</summary>
+        static readonly string[][] worlds = { new[] { "general", "wolf", "serpent" }, new[] { "jade", "heron", "peony", "carp", "lions" }, new[] { "wave", "bell", "lantern", "mother", "captain" }, new[] { "stag", "moth", "fox", "weaver", "hill" }, new[] { "falcon", "sundial", "scarab", "prism", "caravan" }, new[] { "mountain", "bride", "monk", "brothers", "wind" }, new[] { "empress", "dance", "hand", "gambler", "eraser" } };
+        static readonly char[] digits = "0123456789".ToCharArray(); static readonly string[] verdicts = { "trial.none", "trial.keep", "trial.work", "trial.drop" }; Trial trial; int trialWash;
 
         static string Clock(float s) => $"{(int)s / 60}:{(int)s % 60:00}";
         /// <summary>The best time and the latest verdict.</summary>
         static string Mark(string who) { float best = 0; int say = 0, tries = 0; foreach (var f in Store.Fights) { if (f.who != who) continue; tries++; if (f.verdict > 0) say = f.verdict; if (f.won && (best == 0 || f.seconds < best)) best = f.seconds; } return tries == 0 ? Loc.Get("trial.new") : (best > 0 ? Clock(best) : Loc.Get("trial.open")) + (say > 0 ? "   " + Loc.Get(verdicts[say]) : ""); }
 
+        static int World(string who) => Mathf.Max(0, Array.FindIndex(worlds, w => Array.IndexOf(w, who) >= 0));
+        static bool Beaten(string who) { foreach (var f in Store.Fights) if (f.won && f.who == who) return true; return false; }
+        Row Wash() => new() { Label = () => Loc.Get("trial.wash"), Value = () => Loc.Get("wash." + (trialWash + 1)), Adjust = d => trialWash = (trialWash + d + 3) % 3 };
+
+        /// <summary>First the worlds, then the guardians of one of them.</summary>
         void Guardians()
         {
-            var p = new Page { Title = Loc.Get("trial.title"), Text = Loc.Get("trial.text"), Back = screens.Pop, At = 1 }; p.Rows.Add(new Row { Label = () => Loc.Get("trial.wash"), Value = () => Loc.Get("wash." + (trialWash + 1)), Adjust = d => trialWash = (trialWash + d + 3) % 3 }); foreach (var id in nine) { string who = id; p.Rows.Add(new Row { Label = () => Loc.Get("name." + who), Value = () => Mark(who), Go = () => Meet(who) }); } p.Rows.Add(Do("common.back", screens.Pop)); if (trial != null) p.At = 1 + Array.IndexOf(nine, trial.Foe); screens.Push(p);
+            var p = new Page { Title = Loc.Get("trial.title"), Text = Loc.Get("trial.text"), Back = screens.Pop, At = 1 + (trial != null ? World(trial.Foe) : 0) }; p.Rows.Add(Wash()); for (int k = 0; k < worlds.Length; k++) { int w = k; p.Rows.Add(new Row { Label = () => Loc.Get("trial.world." + w), Value = () => Loc.Get("trial.beaten").Replace("{count}", Array.FindAll(worlds[w], Beaten).Length.ToString()).Replace("{all}", worlds[w].Length.ToString()), Go = () => Guardians(w) }); } p.Rows.Add(Do("common.back", screens.Pop)); screens.Push(p);
+        }
+
+        void Guardians(int world)
+        {
+            var p = new Page { Title = Loc.Get("trial.world." + world), Back = screens.Pop, At = 1 }; p.Rows.Add(Wash()); foreach (var id in worlds[world]) { string who = id; p.Rows.Add(new Row { Label = () => Loc.Get("name." + who), Value = () => Mark(who), Go = () => Meet(who) }); } p.Rows.Add(Do("common.back", screens.Pop)); if (trial != null && World(trial.Foe) == world) p.At = 1 + Array.IndexOf(worlds[world], trial.Foe); screens.Push(p);
         }
 
         void Meet(string who) => veil.Through(() => { Challenge(who, NextSeed(), trialWash); });
@@ -46,7 +59,7 @@ namespace BloomGame
 
         void Verdict(Fight f)
         {
-            string next = nine[(Array.IndexOf(nine, f.who) + 1) % nine.Length]; string text = $"{Loc.Get("done.time")}  <b>{Clock(f.seconds)}</b>      {Loc.Get("trial.found")}  <b>{(f.opened > 0 ? Clock(f.found) : "–")}</b>\n{Loc.Get("trial.opened")}  <b>{f.opened}</b>      {Loc.Get("done.best")}  <b>{f.combo}</b>";
+            int w = World(f.who), n = Array.IndexOf(worlds[w], f.who) + 1; string next = n < worlds[w].Length ? worlds[w][n] : worlds[(w + 1) % worlds.Length][0]; string text = $"{Loc.Get("done.time")}  <b>{Clock(f.seconds)}</b>      {Loc.Get("trial.found")}  <b>{(f.opened > 0 ? Clock(f.found) : "–")}</b>\n{Loc.Get("trial.opened")}  <b>{f.opened}</b>      {Loc.Get("done.best")}  <b>{f.combo}</b>";
             screens.Push(new Page { Title = Loc.Get(f.won ? "trial.won" : "trial.lost").Replace("{name}", Loc.Get("name." + f.who)), Text = text, At = 1, Rows = { new Row { Label = () => Loc.Get("trial.verdict"), Value = () => Loc.Get(verdicts[f.verdict]), Adjust = d => { f.verdict = (f.verdict + d + 4) % 4; Store.SaveFights(); } }, Do("trial.again", () => Meet(f.who)), new Row { Label = () => Loc.Get("trial.next").Replace("{name}", Loc.Get("name." + next)), Go = () => Meet(next) }, Do("trial.choose", Guardians), Do("trial.painting", () => Show(() => Verdict(f))), Do("common.title", () => veil.Through(Title)) } });
         }
     }

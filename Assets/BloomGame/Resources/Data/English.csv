@@ -755,3 +755,454 @@ part.legs,The Blight runs out of its legs,boss: catch it before it comes back
 part.eyes,The Blight runs out of its eyes,boss: catch it before it comes back
 part.tail,The Blight runs out of its tail,boss: catch it before it comes back
 part.back,The Blight runs off its back,boss: catch it before it comes back
+name.heron,The Heron Who Waits,name
+memory.heron,The Heron Who Waits,Caption in the timelapse
+final.ask.heron,How will you remember the Heron Who Waits?,last stroke
+blight.heron,The Blight listens through it.,said when the fight begins: what the Blight is to this guardian
+tip.heron.how0,It answers every stroke while its eye is open. Wait until it blinks!,said when nothing has worked for a while: how the shell comes off in this form
+tip.heron.how1,"Now it blinks before it strikes. Watch the eye, not the beak!",said when nothing has worked for a while: how the shell comes off in this form
+tip.heron.how2,"One of them has no legs. Throw a soldier, and the real one stabs at him!",said when nothing has worked for a while: how the shell comes off in this form
+change.heron.1,It stands on the other leg now.,one line as the shell grows back: what is different now
+change.heron.2,The water shows two of them.,one line as the shell grows back: what is different now
+guise.mirrors,The Reflection,the shape a guardian takes: its name while it cannot be touched
+tip.heron.mirrors,It is only water now. Come through its strokes and it has to come back!,said during the fight: one short line
+name.peony,The Peony Court,name
+memory.peony,The Peony Court,Caption in the timelapse
+final.ask.peony,How will you remember the Peony Court?,last stroke
+blight.peony,She has closed herself around the Blight.,said when the fight begins: what the Blight is to this guardian
+tip.peony.how0,"Three petals, three mixed colours. Paint each one with its own!",said when nothing has worked for a while: how the shell comes off in this form
+tip.peony.how1,Only the petal in front of you counts. Walk around her!,said when nothing has worked for a while: how the shell comes off in this form
+tip.peony.how2,Beaten soldiers leave pollen in their colour. Strike it into her!,said when nothing has worked for a while: how the shell comes off in this form
+change.peony.1,"The court turns, and every petal counts.",one line as the shell grows back: what is different now
+change.peony.2,The petals hold on to their colours.,one line as the shell grows back: what is different now
+guise.peony_shadow,Petal Storm,the shape a guardian takes: its name while it cannot be touched
+tip.peony.peony_shadow,Walk between the petals. Do not run!,said during the fight: one short line
+name.carp,The Carp That Would Be a Dragon,name
+memory.carp,The Carp That Would Be a Dragon,Caption in the timelapse
+final.ask.carp,How will you remember the Carp That Would Be a Dragon?,last stroke
+blight.carp,It carries the Blight up the river.,said when the fight begins: what the Blight is to this guardian
+tip.carp.how0,Too fast for anyone on foot. Ride beside it and strike!,said when nothing has worked for a while: how the shell comes off in this form
+tip.carp.how1,It cannot stop. Stand behind a gate and let it come!,said when nothing has worked for a while: how the shell comes off in this form
+tip.carp.how2,"{Jump} as it leaps, and strike it out of the air!",said when nothing has worked for a while: how the shell comes off in this form
+change.carp.1,It has seen the gates.,one line as the shell grows back: what is different now
+change.carp.2,It wants to fly.,one line as the shell grows back: what is different now
+guise.carp_storm,The Shoal,the shape a guardian takes: its name while it cannot be touched
+tip.carp.carp_storm,The whole river comes. Ride over the waves!,said during the fight: one short line
+name.lions,The Lions at the Gate,name
+memory.lions,The Lions at the Gate,Caption in the timelapse
+final.ask.lions,How will you remember the Lions at the Gate?,last stroke
+blight.lions,They throw the Blight to each other like a ball.,said when the fight begins: what the Blight is to this guardian
+tip.lions.how0,They play ball with it. Strike the ball back while it flies!,said when nothing has worked for a while: how the shell comes off in this form
+tip.lions.how1,"Send the ball to one, and hit the other while it is stone!",said when nothing has worked for a while: how the shell comes off in this form
+tip.lions.how2,One opens its mouth. Send soldiers flying into it!,said when nothing has worked for a while: how the shell comes off in this form
+change.lions.1,One of them turns to stone when it is hit.,one line as the shell grows back: what is different now
+change.lions.2,Nothing to play with. Now they are hungry.,one line as the shell grows back: what is different now
+guise.statue,The Gate,the shape a guardian takes: its name while it cannot be touched
+tip.lions.statue,Both close at once. Look for the open side!,said during the fight: one short line
+name.wave,The Great Wave,name
+memory.wave,The Great Wave,Caption in the timelapse
+final.ask.wave,How will you remember the Great Wave?,last stroke
+blight.wave,It piles up the Blight until it breaks.,said when the fight begins: what the Blight is to this guardian
+tip.wave.how0,"It wears one colour. Strike with the next one on the wheel, three in a row!",said when nothing has worked for a while: how the shell comes off in this form
+tip.wave.how1,The order runs backwards sometimes. Look at the second pot of ink!,said when nothing has worked for a while: how the shell comes off in this form
+tip.wave.how2,Knock the riders off its back!,said when nothing has worked for a while: how the shell comes off in this form
+change.wave.1,It has learned to change its mind.,one line as the shell grows back: what is different now
+change.wave.2,Somebody is standing on it.,one line as the shell grows back: what is different now
+guise.sunk,Open Sea,the shape a guardian takes: its name while it cannot be touched
+tip.wave.sunk,Ride straight through every wave!,said during the fight: one short line
+name.bell,The Drowned Bell,name
+memory.bell,The Drowned Bell,Caption in the timelapse
+final.ask.bell,How will you remember the Drowned Bell?,last stroke
+blight.bell,The Blight makes it toll.,said when the fight begins: what the Blight is to this guardian
+tip.bell.how0,It only rings when you strike on the beat. Watch the ring close in!,said when nothing has worked for a while: how the shell comes off in this form
+tip.bell.how1,Some beats are missing. Listen before you strike!,said when nothing has worked for a while: how the shell comes off in this form
+tip.bell.how2,"Beat the drummers, and hold the beat!",said when nothing has worked for a while: how the shell comes off in this form
+change.bell.1,It counts differently now.,one line as the shell grows back: what is different now
+change.bell.2,They drum against the beat.,one line as the shell grows back: what is different now
+guise.shell,Silence,the shape a guardian takes: its name while it cannot be touched
+tip.bell.shell,You cannot hear it any more. Keep counting!,said during the fight: one short line
+name.lantern,The Lantern in the Deep,name
+memory.lantern,The Lantern in the Deep,Caption in the timelapse
+final.ask.lantern,How will you remember the Lantern in the Deep?,last stroke
+blight.lantern,"It hides in the Blight, and only its light can be seen.",said when the fight begins: what the Blight is to this guardian
+tip.lantern.how0,Yellow ink makes light. Whatever stands in it can be hit!,said when nothing has worked for a while: how the shell comes off in this form
+tip.lantern.how1,Seven lights. Only one of them throws a shadow!,said when nothing has worked for a while: how the shell comes off in this form
+tip.lantern.how2,Leave a light and wait. It opens its mouth when it comes to eat!,said when nothing has worked for a while: how the shell comes off in this form
+change.lantern.1,There are many lights now.,one line as the shell grows back: what is different now
+change.lantern.2,It is hungry for light.,one line as the shell grows back: what is different now
+guise.dark,The Dark,the shape a guardian takes: its name while it cannot be touched
+tip.lantern.dark,Only a small round place stays bright. Be there!,said during the fight: one short line
+name.mother,The Mother of Whirlpools,name
+memory.mother,The Mother of Whirlpools,Caption in the timelapse
+final.ask.mother,How will you remember the Mother of Whirlpools?,last stroke
+blight.mother,She drinks the Blight with eight arms.,said when the fight begins: what the Blight is to this guardian
+tip.mother.how0,Paint an arm in the colour at its tip until it curls up!,said when nothing has worked for a while: how the shell comes off in this form
+tip.mother.how1,"They uncurl again. Be quick, one beside the other!",said when nothing has worked for a while: how the shell comes off in this form
+tip.mother.how2,She drinks soldiers. Paint them first and she chokes!,said when nothing has worked for a while: how the shell comes off in this form
+change.mother.1,Her arms have swapped their colours.,one line as the shell grows back: what is different now
+change.mother.2,She drinks everything now.,one line as the shell grows back: what is different now
+guise.mother_storm,The Eye,the shape a guardian takes: its name while it cannot be touched
+tip.mother.mother_storm,The arms sweep everything. Ride over the waves!,said during the fight: one short line
+name.captain,The Salt Captain,name
+memory.captain,The Salt Captain,Caption in the timelapse
+final.ask.captain,How will you remember the Salt Captain?,last stroke
+blight.captain,He trades in Blight and pays with it.,said when the fight begins: what the Blight is to this guardian
+tip.captain.how0,He is out at sea. Stand behind a cannon and strike it towards the ship!,said when nothing has worked for a while: how the shell comes off in this form
+tip.captain.how1,His men hold the cannons. And strike his cannonballs back at him!,said when nothing has worked for a while: how the shell comes off in this form
+tip.captain.how2,A cannon without powder needs a soldier. Beat one beside it!,said when nothing has worked for a while: how the shell comes off in this form
+change.captain.1,He has seen what cannons can do.,one line as the shell grows back: what is different now
+change.captain.2,No more powder.,one line as the shell grows back: what is different now
+guise.mutiny,Ghost Ship,the shape a guardian takes: its name while it cannot be touched
+tip.captain.mutiny,"It sails right through you. Go to the side, not back!",said during the fight: one short line
+name.stag,The Crowned Stag,name
+memory.stag,The Crowned Stag,Caption in the timelapse
+final.ask.stag,How will you remember the Crowned Stag?,last stroke
+blight.stag,Its winter lives from the roots of the wood.,said when the fight begins: what the Blight is to this guardian
+tip.stag.how0,Every branch has its season. Paint it with the next one!,said when nothing has worked for a while: how the shell comes off in this form
+tip.stag.how1,Beaten soldiers leave seeds. Paint one and lead the stag over it!,said when nothing has worked for a while: how the shell comes off in this form
+tip.stag.how2,The trees around it hold it up. Paint each with the season that comes next!,said when nothing has worked for a while: how the shell comes off in this form
+change.stag.1,"It walks, and seeds fall where they stood.",one line as the shell grows back: what is different now
+change.stag.2,The wood stands with it.,one line as the shell grows back: what is different now
+guise.wood,The Wood,the shape a guardian takes: its name while it cannot be touched
+tip.stag.wood,The trees walk in rows. There is always a gap!,said during the fight: one short line
+name.fox,The Fox with Nine Doors,name
+memory.fox,The Fox with Nine Doors,Caption in the timelapse
+final.ask.fox,How will you remember the Fox with Nine Doors?,last stroke
+blight.fox,It wears the Blight as nine masks.,said when the fight begins: what the Blight is to this guardian
+tip.fox.how0,One mask is the fox. Do not take your eyes off it!,said when nothing has worked for a while: how the shell comes off in this form
+tip.fox.how1,Nine soldiers with masks. The fox is the one that runs away!,said when nothing has worked for a while: how the shell comes off in this form
+tip.fox.how2,Strike its fire through a gate of the same colour!,said when nothing has worked for a while: how the shell comes off in this form
+change.fox.1,The masks have found other faces.,one line as the shell grows back: what is different now
+change.fox.2,It hides behind its own doors.,one line as the shell grows back: what is different now
+guise.friend,Your Friend,the shape a guardian takes: its name while it cannot be touched
+tip.fox.friend,That is not me! Do not listen!,said during the fight: one short line
+name.hill,The Hill That Sleeps,name
+memory.hill,The Hill That Sleeps,Caption in the timelapse
+final.ask.hill,How will you remember the Hill That Sleeps?,last stroke
+blight.hill,It sleeps under the Blight like under a blanket.,said when the fight begins: what the Blight is to this guardian
+tip.hill.how0,Quick strokes only wake it. One great stroke while it breathes in!,said when nothing has worked for a while: how the shell comes off in this form
+tip.hill.how1,"Make it tired. Let it run, and paint it blue!",said when nothing has worked for a while: how the shell comes off in this form
+tip.hill.how2,It walks towards the last noise. Lead it into the rocks!,said when nothing has worked for a while: how the shell comes off in this form
+change.hill.1,"Now it is awake, and in a bad mood.",one line as the shell grows back: what is different now
+change.hill.2,It walks in its sleep.,one line as the shell grows back: what is different now
+guise.dream,The Dream,the shape a guardian takes: its name while it cannot be touched
+tip.hill.dream,"Everything is soft here, and everything hurts. Keep moving!",said during the fight: one short line
+name.falcon,The Solar Falcon,name
+memory.falcon,The Solar Falcon,Caption in the timelapse
+final.ask.falcon,How will you remember the Solar Falcon?,last stroke
+blight.falcon,Only its shadow touches the ground.,said when the fight begins: what the Blight is to this guardian
+tip.falcon.how0,"You cannot reach it. Paint its shadow, all of it!",said when nothing has worked for a while: how the shell comes off in this form
+tip.falcon.how1,Put out the feathers with the colour across the wheel!,said when nothing has worked for a while: how the shell comes off in this form
+tip.falcon.how2,Soldiers seek the real shade. Throw them up from there!,said when nothing has worked for a while: how the shell comes off in this form
+change.falcon.1,"It loses feathers, and they burn.",one line as the shell grows back: what is different now
+change.falcon.2,The sun throws two shadows.,one line as the shell grows back: what is different now
+guise.noon,Noon,the shape a guardian takes: its name while it cannot be touched
+tip.falcon.noon,Everything is white. Look for the shade!,said during the fight: one short line
+name.sundial,The Sundial,name
+memory.sundial,The Sundial,Caption in the timelapse
+final.ask.sundial,How will you remember the Sundial?,last stroke
+blight.sundial,The Blight is time that it has stopped.,said when the fight begins: what the Blight is to this guardian
+tip.sundial.how0,"The shadow points at a stone. Strike it in its colour, three in a row!",said when nothing has worked for a while: how the shell comes off in this form
+tip.sundial.how1,"The hand turns back now. Watch which stone lights up, and beat its guards!",said when nothing has worked for a while: how the shell comes off in this form
+tip.sundial.how2,Beat a soldier beside a stone in the colour of the stone!,said when nothing has worked for a while: how the shell comes off in this form
+change.sundial.1,The hand does not know where to go.,one line as the shell grows back: what is different now
+change.sundial.2,There is no sun any more.,one line as the shell grows back: what is different now
+guise.midnight,Midnight,the shape a guardian takes: its name while it cannot be touched
+tip.sundial.midnight,All hours at once. Stand where nothing points!,said during the fight: one short line
+name.scarab,The Scarab That Rolls the Sun,name
+memory.scarab,The Scarab That Rolls the Sun,Caption in the timelapse
+final.ask.scarab,How will you remember the Scarab That Rolls the Sun?,last stroke
+blight.scarab,It rolls the Blight into a ball and lives behind it.,said when the fight begins: what the Blight is to this guardian
+tip.scarab.how0,Strike the ball so that it rolls back over the scarab!,said when nothing has worked for a while: how the shell comes off in this form
+tip.scarab.how1,A burning ball only fears the colour across the wheel!,said when nothing has worked for a while: how the shell comes off in this form
+tip.scarab.how2,Two balls. Drive one into the other!,said when nothing has worked for a while: how the shell comes off in this form
+change.scarab.1,The ball has caught fire.,one line as the shell grows back: what is different now
+change.scarab.2,It has rolled a second one.,one line as the shell grows back: what is different now
+guise.swarm,The Swarm,the shape a guardian takes: its name while it cannot be touched
+tip.scarab.swarm,They come from everywhere. Keep moving!,said during the fight: one short line
+name.prism,The Prism,name
+memory.prism,The Prism,Caption in the timelapse
+final.ask.prism,How will you remember the Prism?,last stroke
+blight.prism,"The Blight fills it, and only light gets in.",said when the fight begins: what the Blight is to this guardian
+tip.prism.how0,Strike a mirror towards it. The light has the colour of your stroke!,said when nothing has worked for a while: how the shell comes off in this form
+tip.prism.how1,Somebody is standing in the light. Clear the way!,said when nothing has worked for a while: how the shell comes off in this form
+tip.prism.how2,"Its heart is mixed. Two mirrors, two colours, at the same time!",said when nothing has worked for a while: how the shell comes off in this form
+change.prism.1,They have brought parasols.,one line as the shell grows back: what is different now
+change.prism.2,One light is not enough any more.,one line as the shell grows back: what is different now
+guise.splinters,Shards,the shape a guardian takes: its name while it cannot be touched
+tip.prism.splinters,Lines light up before they burn. Step between them!,said during the fight: one short line
+name.caravan,The Caravan of Masks,name
+memory.caravan,The Caravan of Masks,Caption in the timelapse
+final.ask.caravan,How will you remember the Caravan of Masks?,last stroke
+blight.caravan,It carries the Blight as freight and never stops.,said when the fight begins: what the Blight is to this guardian
+tip.caravan.how0,Always the last wagon! Break its wheels.,said when nothing has worked for a while: how the shell comes off in this form
+tip.caravan.how1,"Beat the men beside a wagon first, then its wheels!",said when nothing has worked for a while: how the shell comes off in this form
+tip.caravan.how2,Strike a burning wagon back into the train!,said when nothing has worked for a while: how the shell comes off in this form
+change.caravan.1,The wagons are guarded now.,one line as the shell grows back: what is different now
+change.caravan.2,They leave the burning ones behind.,one line as the shell grows back: what is different now
+guise.caravan_storm,Sandstorm,the shape a guardian takes: its name while it cannot be touched
+tip.caravan.caravan_storm,Sand comes in walls. Ride through them!,said during the fight: one short line
+name.bride,The Snow Bride,name
+memory.bride,The Snow Bride,Caption in the timelapse
+final.ask.bride,How will you remember the Snow Bride?,last stroke
+blight.bride,The Blight has frozen onto her.,said when the fight begins: what the Blight is to this guardian
+tip.bride.how0,Every colour freezes on her. Use another one each time!,said when nothing has worked for a while: how the shell comes off in this form
+tip.bride.how1,"Warmth comes from beaten soldiers. Collect it, then touch her!",said when nothing has worked for a while: how the shell comes off in this form
+tip.bride.how2,She freezes your enemies. Strike the ice towards her!,said when nothing has worked for a while: how the shell comes off in this form
+change.bride.1,No colour is warm enough any more.,one line as the shell grows back: what is different now
+change.bride.2,She keeps her guests forever.,one line as the shell grows back: what is different now
+guise.whiteout,White-out,the shape a guardian takes: its name while it cannot be touched
+tip.bride.whiteout,Only a small place is warm. Be there in time!,said during the fight: one short line
+name.brothers,The Brothers Red and Blue,name
+memory.brothers,The Brothers Red and Blue,Caption in the timelapse
+final.ask.brothers,How will you remember the Brothers Red and Blue?,last stroke
+blight.brothers,Each carries the Blight of the other.,said when the fight begins: what the Blight is to this guardian
+tip.brothers.how0,"They are too strong for you, not for each other. Stand between them!",said when nothing has worked for a while: how the shell comes off in this form
+tip.brothers.how1,One throws soldiers. Stand so that he hits his brother!,said when nothing has worked for a while: how the shell comes off in this form
+tip.brothers.how2,"Paint the red one blue and the blue one red, both at once!",said when nothing has worked for a while: how the shell comes off in this form
+change.brothers.1,They take turns now.,one line as the shell grows back: what is different now
+change.brothers.2,They no longer know who is who.,one line as the shell grows back: what is different now
+guise.thunder,Thunderhead,the shape a guardian takes: its name while it cannot be touched
+tip.brothers.thunder,Lightning strikes where you were. Never stand still!,said during the fight: one short line
+name.wind,The Wind with No Face,name
+memory.wind,The Wind with No Face,Caption in the timelapse
+final.ask.wind,How will you remember the Wind with No Face?,last stroke
+blight.wind,It has no body. It only wears the Blight.,said when the fight begins: what the Blight is to this guardian
+tip.wind.how0,"You cannot see it, but paint sticks to it. Three strokes!",said when nothing has worked for a while: how the shell comes off in this form
+tip.wind.how1,Too high for anyone who stands. {Jump}!,said when nothing has worked for a while: how the shell comes off in this form
+tip.wind.how2,Soldiers fly around it. Strike them into the middle!,said when nothing has worked for a while: how the shell comes off in this form
+change.wind.1,It has learned to fly higher.,one line as the shell grows back: what is different now
+change.wind.2,It holds on to whatever it finds.,one line as the shell grows back: what is different now
+guise.whirling,The Whirl,the shape a guardian takes: its name while it cannot be touched
+tip.wind.whirling,It turns around you. Go through the open side!,said during the fight: one short line
+name.empress,The Petalled Empress,name
+memory.empress,The Petalled Empress,Caption in the timelapse
+final.ask.empress,How will you remember the Petalled Empress?,last stroke
+blight.empress,She paints with the Blight.,said when the fight begins: what the Blight is to this guardian
+tip.empress.how0,"She copies your last colour. While she paints, use the one across the wheel!",said when nothing has worked for a while: how the shell comes off in this form
+tip.empress.how1,She stole a colour. Her court carries it. Beat them all!,said when nothing has worked for a while: how the shell comes off in this form
+tip.empress.how2,Every petal wants a colour she has not seen yet. Six of them!,said when nothing has worked for a while: how the shell comes off in this form
+change.empress.1,She takes what she likes.,one line as the shell grows back: what is different now
+change.empress.2,She wants to see everything.,one line as the shell grows back: what is different now
+guise.lotus,The Lotus,the shape a guardian takes: its name while it cannot be touched
+tip.empress.lotus,The petals close. Go where one is still open!,said during the fight: one short line
+name.dance,The Dragon Dance,name
+memory.dance,The Dragon Dance,Caption in the timelapse
+final.ask.dance,How will you remember the Dragon Dance?,last stroke
+blight.dance,"Dancers carry it, and the Blight carries them.",said when the fight begins: what the Blight is to this guardian
+tip.dance.how0,Beat the dancers under one end first. The middle only falls beside a fallen part!,said when nothing has worked for a while: how the shell comes off in this form
+tip.dance.how1,Beat them in the colour of the cloth above them!,said when nothing has worked for a while: how the shell comes off in this form
+tip.dance.how2,"It bites whatever is in front of it. Run in a small circle, it has a long tail!",said when nothing has worked for a while: how the shell comes off in this form
+change.dance.1,Every cloth has its own colour now.,one line as the shell grows back: what is different now
+change.dance.2,It is hungry and follows you.,one line as the shell grows back: what is different now
+guise.works,Fireworks,the shape a guardian takes: its name while it cannot be touched
+tip.dance.works,Every light in the sky comes down. Watch the circles!,said during the fight: one short line
+name.hand,The Hand Behind the Screen,name
+memory.hand,The Hand Behind the Screen,Caption in the timelapse
+final.ask.hand,How will you remember the Hand Behind the Screen?,last stroke
+blight.hand,The Blight hangs from its fingers in strings.,said when the fight begins: what the Blight is to this guardian
+tip.hand.how0,"The puppet feels nothing. {Jump} and cut its strings, each in its colour!",said when nothing has worked for a while: how the shell comes off in this form
+tip.hand.how1,They dance on strings. Throw them up and the strings tear!,said when nothing has worked for a while: how the shell comes off in this form
+tip.hand.how2,"Run away from it until the string is tight, then strike!",said when nothing has worked for a while: how the shell comes off in this form
+change.hand.1,It has found more puppets.,one line as the shell grows back: what is different now
+change.hand.2,"One string is left, and you hang on it.",one line as the shell grows back: what is different now
+guise.hand_shadow,The Shadow,the shape a guardian takes: its name while it cannot be touched
+tip.hand.hand_shadow,Your own shadow hunts you. Never stop!,said during the fight: one short line
+name.gambler,The Gambler,name
+memory.gambler,The Gambler,Caption in the timelapse
+final.ask.gambler,How will you remember the Gambler?,last stroke
+blight.gambler,He bets the Blight on every hand.,said when the fight begins: what the Blight is to this guardian
+tip.gambler.how0,Strike a card. It says what hurts him!,said when nothing has worked for a while: how the shell comes off in this form
+tip.gambler.how1,A bet: do not get hurt until the hand is over!,said when nothing has worked for a while: how the shell comes off in this form
+tip.gambler.how2,"Two rules at once, one of them hidden. Try things!",said when nothing has worked for a while: how the shell comes off in this form
+change.gambler.1,Now he wants to see your stake.,one line as the shell grows back: what is different now
+change.gambler.2,He has one card up his sleeve.,one line as the shell grows back: what is different now
+guise.deck,The Deck,the shape a guardian takes: its name while it cannot be touched
+tip.gambler.deck,He is one of the cards. Watch where they fall!,said during the fight: one short line
+tip.any.lane,It strikes in a line. Step aside!,said during the fight against any guardian that attacks like this
+tip.any.lanes,There is room between the lines!,said during the fight against any guardian that attacks like this
+tip.any.fan,Get behind it!,said during the fight against any guardian that attacks like this
+tip.any.disc,Leave the circle!,said during the fight against any guardian that attacks like this
+tip.any.leap,It lands where the circle is!,said during the fight against any guardian that attacks like this
+tip.any.rush,It runs in a line. Step aside!,said during the fight against any guardian that attacks like this
+tip.any.hunt,It follows you. Keep moving!,said during the fight against any guardian that attacks like this
+tip.any.hull,"Go to the side, not back!",said during the fight against any guardian that attacks like this
+tip.any.slam,Too close! Step back.,said during the fight against any guardian that attacks like this
+tip.any.ring,{Jump} over the ring!,said during the fight against any guardian that attacks like this
+tip.any.doors,Every ring has a gap. Go through it!,said during the fight against any guardian that attacks like this
+tip.any.star,Stand between the lines!,said during the fight against any guardian that attacks like this
+tip.any.spin,It turns. Walk with it!,said during the fight against any guardian that attacks like this
+tip.any.close,It closes in. {Jump}!,said during the fight against any guardian that attacks like this
+tip.any.rain,Keep moving!,said during the fight against any guardian that attacks like this
+tip.any.rows,"First these, then the ones between!",said during the fight against any guardian that attacks like this
+tip.any.grid,"First one way, then the other!",said during the fight against any guardian that attacks like this
+tip.any.jaws,"First the sides, then the middle!",said during the fight against any guardian that attacks like this
+tip.any.wave,Ride over it on your brush!,said during the fight against any guardian that attacks like this
+tip.any.waves,Ride over them on your brush!,said during the fight against any guardian that attacks like this
+tip.any.spot,Only the small round place is safe!,said during the fight against any guardian that attacks like this
+tip.any.bloom,"Strike the shots away, or walk between them!",said during the fight against any guardian that attacks like this
+tip.any.spray,Strike the shots away!,said during the fight against any guardian that attacks like this
+tip.wave.band,Each wave has a colour. Ride through on ink of the same one!,said during the fight: one short line
+tip.brothers.clash,They meet where you stand. Leave at the last moment!,said during the fight: one short line
+tip.brothers.hurl,He throws somebody. Step aside!,said during the fight: one short line
+spot.eye,open,boss: under its life
+spot.blind,closed,boss: under its life
+spot.ring,petal,boss: under its life
+spot.petal,petal,boss: under its life
+spot.pollen,pollen,boss: under its life
+spot.speed,speed,boss: under its life
+spot.sluice,gate,boss: under its life
+spot.leap,leap,boss: under its life
+spot.rally,the ball,boss: under its life
+spot.mouth,mouth,boss: under its life
+spot.crest,now,boss: under its life
+spot.next,next,boss: under its life
+spot.band,wave,boss: under its life
+spot.riders,riders,boss: under its life
+spot.beat,beat,boss: under its life
+spot.clapper,clapper,boss: under its life
+spot.drums,drummers,boss: under its life
+spot.light,light,boss: under its life
+spot.lure,lights,boss: under its life
+spot.bait,bait,boss: under its life
+spot.arm,arm,boss: under its life
+spot.curled,curled up,boss: under its life
+spot.sail,sail,boss: under its life
+spot.cannon,cannon,boss: under its life
+spot.season0,winter,boss: under its life
+spot.season1,spring,boss: under its life
+spot.season2,summer,boss: under its life
+spot.season3,autumn,boss: under its life
+spot.plant,traps,boss: under its life
+spot.masks,masks,boss: under its life
+spot.choose,choose,boss: under its life
+spot.watch,watch,boss: under its life
+spot.fire,fire,boss: under its life
+spot.in,breathes in,boss: under its life
+spot.out,breathes out,boss: under its life
+spot.stir,awake,boss: under its life
+spot.tired,tired,boss: under its life
+spot.noise,noise,boss: under its life
+spot.feather,burns,boss: under its life
+spot.cools,puts it out,boss: under its life
+spot.shadow,shadow,boss: under its life
+spot.shade,shade,boss: under its life
+spot.now,now,boss: under its life
+spot.next2,next,boss: under its life
+spot.row,in a row,boss: under its life
+spot.hours,hours,boss: under its life
+spot.ball,ball,boss: under its life
+spot.burning,burns,boss: under its life
+spot.chest,heart,boss: under its life
+spot.mirror,mirror,boss: under its life
+spot.wagons,wagons,boss: under its life
+spot.wheels,wheels,boss: under its life
+spot.burning2,burning,boss: under its life
+spot.frozen,frozen,boss: under its life
+spot.thawed,warm,boss: under its life
+spot.warmth,warmth,boss: under its life
+spot.ice,ice,boss: under its life
+spot.red,red,boss: under its life
+spot.blue,blue,boss: under its life
+spot.seen,visible,boss: under its life
+spot.unseen,unseen,boss: under its life
+spot.circle,circle,boss: under its life
+spot.copies,she paints,boss: under its life
+spot.across,answer,boss: under its life
+spot.stolen,stolen,boss: under its life
+spot.stretch,cloth,boss: under its life
+spot.string,string,boss: under its life
+spot.puppets,puppets,boss: under its life
+spot.taut,tight,boss: under its life
+spot.slack,loose,boss: under its life
+spot.pick,pick one,boss: under its life
+spot.hidden,hidden,boss: under its life
+spot.stake,the bet,boss: under its life
+spot.stone,stone,boss: under its life
+spot.rule.air,from the air,boss: under its life
+spot.rule.red,red,boss: under its life
+spot.rule.yellow,yellow,boss: under its life
+spot.rule.blue,blue,boss: under its life
+spot.rule.ride,out of a ride,boss: under its life
+spot.rule.thrown,thrown soldiers,boss: under its life
+spot.rule.edge,after a late dodge,boss: under its life
+spot.rule.finish,third strokes,boss: under its life
+spot.rule.mixed,mixed colours,boss: under its life
+part.sluice,INTO THE GATE,a riddle answers: capitals are a banner and the others a small note
+part.caught2,OUT OF THE AIR,a riddle answers: capitals are a banner and the others a small note
+part.stone,STONE,a riddle answers: capitals are a banner and the others a small note
+part.found,FOUND,a riddle answers: capitals are a banner and the others a small note
+part.hull,A HIT,a riddle answers: capitals are a banner and the others a small note
+part.trap,IT WALKED INTO IT,a riddle answers: capitals are a banner and the others a small note
+part.unmasked,UNMASKED,a riddle answers: capitals are a banner and the others a small note
+part.behind,FROM BEHIND,a riddle answers: capitals are a banner and the others a small note
+part.deep,RIGHT THROUGH,a riddle answers: capitals are a banner and the others a small note
+part.yawns,IT FALLS ASLEEP,a riddle answers: capitals are a banner and the others a small note
+part.bumps,INTO THE ROCK,a riddle answers: capitals are a banner and the others a small note
+part.pulled,PULLED DOWN,a riddle answers: capitals are a banner and the others a small note
+part.hour,THE HOUR STRIKES,a riddle answers: capitals are a banner and the others a small note
+part.ownball,ITS OWN BALL,a riddle answers: capitals are a banner and the others a small note
+part.crash,THEY COLLIDE,a riddle answers: capitals are a banner and the others a small note
+part.wagon,A WAGON LESS,a riddle answers: capitals are a banner and the others a small note
+part.rammed,INTO THE TRAIN,a riddle answers: capitals are a banner and the others a small note
+part.thaw,SHE THAWS,a riddle answers: capitals are a banner and the others a small note
+part.melts,SHE MELTS,a riddle answers: capitals are a banner and the others a small note
+part.collide,INTO EACH OTHER,a riddle answers: capitals are a banner and the others a small note
+part.hithim,HIS OWN BROTHER,a riddle answers: capitals are a banner and the others a small note
+part.bruised,PURPLE,a riddle answers: capitals are a banner and the others a small note
+part.visible,NOW YOU SEE IT,a riddle answers: capitals are a banner and the others a small note
+part.answered,SHE HAS NO ANSWER,a riddle answers: capitals are a banner and the others a small note
+part.regained,YOUR COLOUR IS BACK,a riddle answers: capitals are a banner and the others a small note
+part.bites,ITS OWN TAIL,a riddle answers: capitals are a banner and the others a small note
+part.cut,CUT,a riddle answers: capitals are a banner and the others a small note
+part.snaps,THE STRING SNAPS,a riddle answers: capitals are a banner and the others a small note
+part.wins,YOU WIN THE HAND,a riddle answers: capitals are a banner and the others a small note
+part.branch,Its winter passes,a riddle answers: capitals are a banner and the others a small note
+part.freed,The cannon is free,a riddle answers: capitals are a banner and the others a small note
+part.wears,He wears the wrong colour,a riddle answers: capitals are a banner and the others a small note
+part.revealed,The hidden rule,a riddle answers: capitals are a banner and the others a small note
+part.drawn,That is what hurts him now,a riddle answers: capitals are a banner and the others a small note
+part.hollow,Only a reflection,a riddle answers: capitals are a banner and the others a small note
+part.missed,Between the two of them,a riddle answers: capitals are a banner and the others a small note
+part.broke,The wrong one. It starts again,a riddle answers: capitals are a banner and the others a small note
+part.ate,It ate the light,a riddle answers: capitals are a banner and the others a small note
+part.lured,The wrong light,a riddle answers: capitals are a banner and the others a small note
+part.drank,She has drunk,a riddle answers: capitals are a banner and the others a small note
+part.taken,They have taken a cannon,a riddle answers: capitals are a banner and the others a small note
+part.planted,A new tree,a riddle answers: capitals are a banner and the others a small note
+part.thrives,Its own season feeds it,a riddle answers: capitals are a banner and the others a small note
+part.wrongway,The wrong gate,a riddle answers: capitals are a banner and the others a small note
+part.woken,You woke it,a riddle answers: capitals are a banner and the others a small note
+part.late,Too late. The row is broken,a riddle answers: capitals are a banner and the others a small note
+part.twisted,It turned a mirror,a riddle answers: capitals are a banner and the others a small note
+part.cold,That colour is frozen,a riddle answers: capitals are a banner and the others a small note
+part.passed,Not quite between them,a riddle answers: capitals are a banner and the others a small note
+part.washed,The paint is gone,a riddle answers: capitals are a banner and the others a small note
+part.known,She knows that one,a riddle answers: capitals are a banner and the others a small note
+part.feeds,That colour is hers now,a riddle answers: capitals are a banner and the others a small note
+part.pulledup,Its neighbours pull it up again,a riddle answers: capitals are a banner and the others a small note
+part.toohigh,Too high from the ground,a riddle answers: capitals are a banner and the others a small note
+part.loses,You lost the bet,a riddle answers: capitals are a banner and the others a small note
+part.rises,A part gets up again,a riddle answers: capitals are a banner and the others a small note
+part.steals,She took a colour,a riddle answers: capitals are a banner and the others a small note
+part.baited,It cannot help stabbing,a riddle answers: capitals are a banner and the others a small note
+part.gape,It opens its mouth,a riddle answers: capitals are a banner and the others a small note
+part.crewed,Riders on the crest,a riddle answers: capitals are a banner and the others a small note
+part.drummer,A drummer comes,a riddle answers: capitals are a banner and the others a small note
+part.lures,Seven lights,a riddle answers: capitals are a banner and the others a small note
+part.turns,The season turns,a riddle answers: capitals are a banner and the others a small note
+part.choose,Which one is it?,a riddle answers: capitals are a banner and the others a small note
+part.freezes,She freezes them,a riddle answers: capitals are a banner and the others a small note
+part.strung,They hang on its strings,a riddle answers: capitals are a banner and the others a small note
+part.leashed,It has tied one to you,a riddle answers: capitals are a banner and the others a small note
+part.dealt,Pick a card,a riddle answers: capitals are a banner and the others a small note
+part.staked,A bet: do not get hurt,a riddle answers: capitals are a banner and the others a small note
+part.over,The hand is over,a riddle answers: capitals are a banner and the others a small note
+trial.world.0,The Valley,the guardians to choose from: their world
+trial.world.1,Thousand Springs,the guardians to choose from: their world
+trial.world.2,Ocean's End,the guardians to choose from: their world
+trial.world.3,Dreaming Forest,the guardians to choose from: their world
+trial.world.4,The Setting Sun,the guardians to choose from: their world
+trial.world.5,The Silent Mountain,the guardians to choose from: their world
+trial.world.6,Ten Thousand Lanterns,the guardians to choose from: their world
+trial.beaten,{count} of {all},how many guardians of a world have fallen

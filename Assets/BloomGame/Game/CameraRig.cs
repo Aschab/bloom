@@ -37,7 +37,7 @@ namespace BloomGame
             float wantDist = Mathf.Lerp(7.2f, 11.2f, e) + (h.Mode == HeroMode.Surf ? 1.2f : 0), wantPitch = Mathf.Lerp(18, 31, e);
             if (b.Boss is { Dead: false } boss)
             {
-                wantDist = boss.Def.far; wantPitch = boss.Def.tilt; bool away = boss.Guise != "", open = boss.Bare > 0; if (away && boss is not Mountain) { wantDist = boss is General ? 15.5f : boss is Serpent ? 15 : 18; wantPitch = boss is General ? 42 : boss is Serpent ? 27 : 6; } float off = Mathf.DeltaAngle(yaw, Hero.YawOf(new Vector3(boss.Pos.x - hero.x, 0, boss.Pos.z - hero.z)));      // keep the boss in view unless the player looks elsewhere. What the General writes must be read from above
+                wantDist = boss.Def.far; wantPitch = boss.Def.tilt; bool away = boss.Guise != "", open = boss.Bare > 0; if (away && boss is not Mountain) { (wantDist, wantPitch) = boss switch { General => (15.5f, 42f), Serpent => (15, 27), Wolf => (18, 6), _ => (19, 37) }; } float off = Mathf.DeltaAngle(yaw, Hero.YawOf(new Vector3(boss.Pos.x - hero.x, 0, boss.Pos.z - hero.z)));      // keep the boss in view unless the player looks elsewhere. What is written on the ground must be read from above, only the Wolf's moon hangs in the sky
                 if (open) { wantDist *= 1.12f; wantPitch -= 4; if (manual <= 0) yaw += dt * 11 * Mathf.Clamp01(1.6f - Mathf.Abs(off) / 30) * (off > 0 ? -1 : 1); }      // while it lies open the view swings around the two of them
                 if (manual <= 0 && Mathf.Abs(off) > 12 && !(away && boss is not Wolf)) yaw += (off - Mathf.Sign(off) * 12) * (1 - Mathf.Exp(-dt * 1.5f));
             }

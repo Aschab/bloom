@@ -61,6 +61,7 @@ namespace BloomGame
     public static class Loc
     {
         static System.Collections.Generic.Dictionary<string, string> map;
+        public static bool Knows(string key) => Get(key) != key;
         public static string Get(string key)
         {
             if (map == null)

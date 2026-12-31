@@ -132,6 +132,7 @@ namespace BloomGame.Core
                 float w = 1 / (1 + m); best += off * w; sum += w; any = true;
             }
             if (Boss is { Dead: false }) foreach (var p in Boss.Body) { var d = Flat((Vector3)p - from); float m = Mathf.Max(.1f, d.magnitude - p.w); if (m > reach) continue; float off = Mathf.DeltaAngle(yaw, Hero.YawOf(d)); if (Mathf.Abs(off) > cone) continue; float w = 2.5f / (1 + m); best += off * w; sum += w; any = true; }
+            if (Boss is Warden { Sealed: true } g) foreach (var t in g.Things) { if (!t.Soft) continue; var d = Flat(t.At - from); float m = Mathf.Max(.1f, d.magnitude - t.Size); if (m > reach) continue; float off = Mathf.DeltaAngle(yaw, Hero.YawOf(d)); if (Mathf.Abs(off) > cone) continue; float w = 3f / (1 + m); best += off * w; sum += w; any = true; }
             return any ? yaw + best / sum : yaw;
         }
 

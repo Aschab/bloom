@@ -72,6 +72,8 @@ namespace BloomGame
         // ------------------------------------------------------------ places
         public Vector2 Size => ((RectTransform)canvas.transform).rect.size;
         public bool Over(RectTransform r, Vector2 screen) => RectTransformUtility.RectangleContainsScreenPoint(r, screen, canvas.renderMode == RenderMode.ScreenSpaceCamera ? canvas.worldCamera : null);
+        /// <summary>Makes a line smaller when it would not fit.</summary>
+        public static void Fit(Text t, int size, float room) { t.fontSize = size; float w = t.preferredWidth; if (w > room) t.fontSize = Mathf.Max(8, (int)(size * room / w)); }
         public static void Place(RectTransform r, Vector2 anchor, Vector2 pos, Vector2 size) { r.anchorMin = r.anchorMax = anchor; r.anchoredPosition = pos; r.sizeDelta = size; }
         public static Color Fade(Color c, float a) { c.a = a; return c; }
 

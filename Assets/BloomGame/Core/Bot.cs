@@ -44,7 +44,8 @@ namespace BloomGame.Core
             var h = b.Hero; var way = aid.At - h.Pos; way.y = 0; float far = way.magnitude; if (h.Ripe && tick % 40 == 0) f.Goddess = true; if (far > aid.Near) f.Move = way.normalized;
             if (threat && h.Mode is HeroMode.Free or HeroMode.Strike && h.Dodges > 0) { f.Dodge = true; if (f.Move == Vector3.zero) f.Move = Quaternion.Euler(0, 80, 0) * h.Forward; return f; }
             foreach (var t in b.Threats) if (t.Sure && t.Low && t.Left is > 2 and < 9 && h.Grounded && h.Mode == HeroMode.Free) f.Jump = true;
-            if (aid.Ride || far > 15) { f.HoldDodge = true; if (h.Mode == HeroMode.Free) f.Dodge = true; if (aid.Ride) return f; } if (far > aid.Near + 1.2f || tick % 9 != 0) return f; string say = aid.Press == Pigment.None ? "RRYBBRYYBR" : aid.Press.Recipe(); if (far <= aid.Near) f.Move = way.normalized * .15f;
+            if (aid.Ride || far > 15) { f.HoldDodge = true; if (h.Mode == HeroMode.Free) f.Dodge = true; if (aid.Ride) return f; } if (aid.Hold) return f; if (far <= aid.Near) f.Move = aid.Face != Vector3.zero ? aid.Face * .3f : way.normalized * .15f;
+            if (aid.Leap) { if (far > aid.Near + 2) return f; if (h.Grounded) { f.Jump = h.Mode == HeroMode.Free && tick % 6 == 0; return f; } if (h.Vel.y > 3.5f || tick % 7 != 0) return f; } else if (far > aid.Near + 1.2f || !aid.Now && tick % 9 != 0) return f; string say = aid.Press == Pigment.None ? "RRYBBRYYBR" : aid.Press.Recipe();
             if (aid.Press != want || h.Phrase == 0) { want = aid.Press; said = aid.Press == Pigment.None ? said : 0; } char c = say[said++ % say.Length]; f.R = c == 'R'; f.Y = c == 'Y'; f.B = c == 'B'; return f;
         }
         int said; Pigment want;

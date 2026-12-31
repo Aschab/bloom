@@ -23,10 +23,12 @@ namespace BloomGame
         public void Dim(bool on) { if (on == dim) return; dim = on; Sight(); }
         void Sight() { bool closed = plan.Def.Closed; var far = new float[32]; far[Small] = dim ? 48 : closed ? 80 : 125; far[Tall] = dim ? 60 : closed ? 112 : 0; view.layerCullDistances = far; }
 
+        readonly List<GameObject> flags = new(); bool flying = true; float dusk; Vector4 paper;      // his flags only stand in the way when it is not the General who fights there
+
         /// <summary>Builds the place unless it stands already.</summary>
         public void Build(Plan p)
         {
-            if (p == plan) return; plan = p; var d = p.Def; Sight(); for (int k = root.childCount - 1; k >= 0; k--) Object.Destroy(root.GetChild(k).gameObject); flora.Bare(); land.Draw(p); Look.Mood(d); sky.SetColor("_Sun", Look.Hex(d.sun)); sky.SetFloat("_Night", d.night); sun.color = Color.Lerp(daylight, new Color(.62f, .70f, 1), d.night); sun.intensity = bright; var r = new Rng(p.Seed * 7919 + 41);
+            if (p == plan) return; plan = p; var d = p.Def; Sight(); for (int k = root.childCount - 1; k >= 0; k--) Object.Destroy(root.GetChild(k).gameObject); flora.Bare(); land.Draw(p); Look.Mood(d); paper = Shader.GetGlobalVector("_BloomPaper"); dusk = 0; flags.Clear(); flying = true; sky.SetColor("_Sun", Look.Hex(d.sun)); sky.SetFloat("_Night", d.night); sun.color = Color.Lerp(daylight, new Color(.62f, .70f, 1), d.night); sun.intensity = bright; var r = new Rng(p.Seed * 7919 + 41);
             foreach (var m in tufts) Object.Destroy(m); tufts.Clear(); foreach (var o in p.Props) if (Leafy(o.id)) Bunch(o); else Put(o.id, new Vector3(o.x, 0, o.z), o.yaw, Vector3.one * o.s); foreach (var s in p.Sites) if (s.kind == "well") Put("Well", s.Pos, s.x < 0 ? 180 : 0, Vector3.one * 1.15f); Plant();
             Vector3 Edge(float u, float outside)      // walks around the border of the map
             {
@@ -40,7 +42,7 @@ namespace BloomGame
 
         void Put(string n, Vector3 p, float yaw, Vector3 s)
         {
-            var o = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); o.transform.SetParent(root); o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.transform.localScale = s; o.GetComponent<MeshFilter>().sharedMesh = art.Prop(n); var m = o.GetComponent<MeshRenderer>(); if (n is "Bamboo" or "Lantern" or "RockB" or "WarPole") o.layer = Small; else if (n is "Cedar" or "GreatCedar" or "Maple" or "RockA") o.layer = Tall;
+            var o = new GameObject(n, typeof(MeshFilter), typeof(MeshRenderer)); o.transform.SetParent(root); o.transform.SetPositionAndRotation(p, Quaternion.Euler(0, yaw, 0)); o.transform.localScale = s; if (n is "WarFlag" or "WarPole") flags.Add(o); o.GetComponent<MeshFilter>().sharedMesh = art.Prop(n); var m = o.GetComponent<MeshRenderer>(); if (n is "Bamboo" or "Lantern" or "RockB" or "WarPole") o.layer = Small; else if (n is "Cedar" or "GreatCedar" or "Maple" or "RockA") o.layer = Tall;
             m.sharedMaterial = n.StartsWith("Mountain") || n is "Tent" or "WarFlag" or "Bamboo" or "Maple" or "GreatCedar" ? art.inkTwoSided : art.ink;
         }
 
@@ -77,7 +79,8 @@ namespace BloomGame
                 Graphics.RenderMesh(new RenderParams(art.ink) { matProps = ink[n], receiveShadows = true }, disc, 0, Matrix4x4.TRS(s.Pos + Vector3.up * (.86f + level * .1f), Quaternion.identity, Vector3.one * 1.5f));
             }
             Shader.SetGlobalVectorArray("_BloomWash", wash); Shader.SetGlobalVectorArray("_BloomVeins", veins);
-            eclipse = Mathf.MoveTowards(eclipse, boss is Wolf { Dead: false, Guise: "" } ? 1 : 0, dt * .5f); sky.SetFloat("_Eclipse", Mathf.SmoothStep(0, 1, eclipse)); calm = eclipse; bool up = boss is Wolf { Guise: "moon" }; if (moonlit > 0 || up) { moonlit = Mathf.MoveTowards(moonlit, up ? 1 : 0, dt * .8f); sky.SetFloat("_Night", Mathf.Max(plan.Def.night, moonlit)); } sun.intensity = bright * (1 - .12f * calm) * (1 - .42f * moonlit);      // the moon he swallowed is out: it turns to night
+            eclipse = Mathf.MoveTowards(eclipse, boss is Wolf { Dead: false, Guise: "" } ? 1 : 0, dt * .5f); sky.SetFloat("_Eclipse", Mathf.SmoothStep(0, 1, eclipse)); calm = eclipse; bool up = boss is Wolf { Guise: "moon" }; if (moonlit > 0 || up) { moonlit = Mathf.MoveTowards(moonlit, up ? 1 : 0, dt * .8f); sky.SetFloat("_Night", Mathf.Max(plan.Def.night, moonlit)); } bool deep = boss is Lantern { Sealed: true, Dying: false, Dead: false }; if (deep || dusk > 0) { dusk = Mathf.MoveTowards(dusk, deep ? 1 : 0, dt * (deep ? .6f : 2.4f)); sky.SetFloat("_Night", Mathf.Max(plan.Def.night, dusk)); Shader.SetGlobalVector("_BloomPaper", Vector4.Lerp(paper, new Vector4(.022f, .030f, .070f, paper.w), .93f * dusk)); } bool war = boss is null or General; if (war != flying) { flying = war; foreach (var f in flags) f.SetActive(war); }
+            sun.intensity = bright * (1 - .12f * calm) * (1 - .42f * moonlit) * (1 - .80f * dusk);      // the moon he swallowed is out: it turns to night
         }
     }
 }

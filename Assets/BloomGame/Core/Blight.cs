@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace BloomGame.Core
 {
-    /// <summary>What would help against a guardian right now, for whoever plays by itself. Near: how close to go. Press: with which colour, or any. Ride: on the brush.</summary>
-    public struct Aid { public bool Any, Ride; public Vector3 At; public float Near; public Pigment Press; }
+    /// <summary>What would help against a guardian right now, for whoever plays by itself. Near: how close to go. Press: with which colour, or any. Ride: on the brush. Hold: be there and do not strike. Now: strike in this very moment. Leap: from the air. Face: the way the stroke has to go.</summary>
+    public struct Aid { public bool Any, Ride, Hold, Now, Leap; public Vector3 At, Face; public float Near; public Pigment Press; }
 
     /// <summary>
     /// The Blight: a black shell nothing gets through. Every guardian lives with it in its own way, and that way is how it comes off.

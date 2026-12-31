@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace BloomGame
 {
     /// <summary>What a guardian does with the Blight out in the field: the strands that feed the General, the Serpent's river, the drops between the dragons, the Moth's table, the Weaver's threads, the Monk's pearls.</summary>
-    public sealed class BlightView
+    public sealed partial class BlightView
     {
         readonly ArtCatalog art; readonly GooView goo; readonly FxView fx; readonly Material flat, glow; readonly Mesh rope = Shapes.Limb("Rope", 1, 7), ball = Shapes.Ball(10, d => (1, new Color(.8f, .8f, .8f)), "Pearl"), lump = Shapes.Lump(), puddle = Shapes.Disc("Puddle", 0, .22f), ring = Shapes.Disc("Ring", .93f, 0, 60), halo = Shapes.Halo(); readonly List<MaterialPropertyBlock> blocks = new(), coats = new(); readonly float[] shown = new float[Serpent.Most]; int used, coated; float now, owed; Boss last; Rng rng = new(41); Camera cam;
 
@@ -30,7 +30,7 @@ namespace BloomGame
         public void Draw(Battle battle, Camera c, float time, float dt)
         {
             var b = battle.Boss; used = coated = 0; now = time; cam = c; if (b != last) { last = b; System.Array.Clear(shown, 0, shown.Length); } if (b == null || b.Dead) return;
-            switch (b) { case General g: Feed(g); break; case Serpent s: River(s, dt); break; case Jade j: Stream(j); break; case Moth m: Table(m, battle); break; case Weaver w: Web(w, battle.Hero); break; case Monk m: Pearls(m, dt); break; case Mountain m when m.Sunk > .45f: Piece(lump, Matrix4x4.TRS(m.Pos, Quaternion.Euler(0, time * 60, 0), new Vector3(3.6f, .8f + .2f * Mathf.Sin(time * 17), 3.6f)), new Color(.20f, .16f, .15f)); break; case Eraser e when e.Doing == "inhale" && e.Beat is >= 1 and < 2: if ((owed += dt * 70) > 1) { int n = Mathf.Min(6, (int)owed); owed = 0; for (int k = 0; k < n; k++) { var from = Hero.Dir(rng.Range(0f, 360f)) * rng.Range(7f, 16f); fx.Splash(e.Pos + from + Vector3.up * rng.Range(.3f, 3f), -from.normalized, Pigment.K, 1, 2.6f); } } break; }
+            switch (b) { case General g: Feed(g); break; case Serpent s: River(s, dt); break; case Jade j: Stream(j); break; case Moth m: Table(m, battle); break; case Weaver w: Web(w, battle.Hero); break; case Monk m: Pearls(m, dt); break; case Warden w: Field(w, battle, dt); break; case Mountain m when m.Sunk > .45f: Piece(lump, Matrix4x4.TRS(m.Pos, Quaternion.Euler(0, time * 60, 0), new Vector3(3.6f, .8f + .2f * Mathf.Sin(time * 17), 3.6f)), new Color(.20f, .16f, .15f)); break; case Eraser e when e.Doing == "inhale" && e.Beat is >= 1 and < 2: if ((owed += dt * 70) > 1) { int n = Mathf.Min(6, (int)owed); owed = 0; for (int k = 0; k < n; k++) { var from = Hero.Dir(rng.Range(0f, 360f)) * rng.Range(7f, 16f); fx.Splash(e.Pos + from + Vector3.up * rng.Range(.3f, 3f), -from.normalized, Pigment.K, 1, 2.6f); } } break; }
         }
 
         void Feed(General g) { if (!g.Sealed) return; for (int k = 0; k < General.Companies; k++) if (g.Men[k] > 0) Strand(g.Stand[k] + Vector3.up * 1.5f, g.Pos + Vector3.up * 2.3f, g.Phase == 1 ? -.6f : -1.6f, .07f + .07f * g.Men[k] / General.Strong, black, 0, 7, 3); }

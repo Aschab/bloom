@@ -45,6 +45,18 @@ namespace BloomGame
             return Make("Wing", v, c, t);
         }
 
+        /// <summary>A block of size 1 around its middle.</summary>
+        public static Mesh Box()
+        {
+            var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>(); foreach (var n in new[] { Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward, Vector3.back }) { var a = Mathf.Abs(n.y) > .5f ? Vector3.right : Vector3.up; var b = Vector3.Cross(n, a); int i = v.Count; for (int k = 0; k < 4; k++) { v.Add(n * .5f + a * (k is 0 or 3 ? -.5f : .5f) + b * (k < 2 ? -.5f : .5f)); float l = .62f + .16f * (k % 2) + .1f * n.y; c.Add(new Color(l, l, l)); } t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3); } return Make("Box", v, c, t);
+        }
+
+        /// <summary>A leaf along z from 0 to 1 that bends upwards, seen from both sides.</summary>
+        public static Mesh Petal(string name, float wide, float bend)
+        {
+            const int N = 10, M = 6; var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>(); for (int y = 0; y <= N; y++) for (int x = 0; x <= M; x++) { float u = y / (float)N, s = x / (float)M * 2 - 1, r = wide * Mathf.Pow(Mathf.Sin(Mathf.Clamp01(u * .93f + .035f) * Mathf.PI), .75f); v.Add(new Vector3(s * r, bend * u * u + .22f * r * s * s, u)); float l = .55f + .35f * u - .16f * Mathf.Abs(Mathf.Sin(s * 7)); c.Add(new Color(l, l, l)); if (y == N || x == M) continue; int i = y * (M + 1) + x; t.Add(i); t.Add(i + M + 1); t.Add(i + 1); t.Add(i + 1); t.Add(i + M + 1); t.Add(i + M + 2); } return Make(name, v, c, t);
+        }
+
         public static Mesh Halo()
         {
             var m = new Mesh { name = "Halo", vertices = new[] { new Vector3(-.5f, -.5f), new Vector3(.5f, -.5f), new Vector3(.5f, .5f), new Vector3(-.5f, .5f) }, uv = new[] { Vector2.zero, Vector2.right, Vector2.one, Vector2.up }, triangles = new[] { 0, 2, 1, 0, 3, 2 } }; var c = new Color(1, .84f, .50f, .85f); m.colors = new[] { c, c, c, c }; return m;
