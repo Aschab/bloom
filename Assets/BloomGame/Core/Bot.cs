@@ -28,7 +28,7 @@ namespace BloomGame.Core
             foreach (var t in b.Threats) if (t.Sure && t.Left is > 0 and < 6) threat = true;
             var goal = Goal(b, c, best); if (goal != Vector3.zero) near = goal;
             if (goal != Vector3.zero || best > 9) f.Move = near.normalized; if (tick < 60) return f;
-            if (h.White >= 3 && h.Divine == 0 && tick % 200 < 20) f.Goddess = true;
+            if (h.Ripe && tick % 40 == 0) f.Goddess = true;
             if (threat && h.Mode is HeroMode.Free or HeroMode.Strike && h.Dodges > 0) { f.Dodge = true; f.Move = Quaternion.Euler(0, 80, 0) * near.normalized; return f; }
             if (goal != Vector3.zero) { if (goal.magnitude > 14) { surf = 30; if (h.Mode == HeroMode.Free) f.Dodge = true; } if (surf-- > 0) f.HoldDodge = true; if (best > 30) return f; }
             foreach (var s in c?.Sites ?? System.Array.Empty<Site>()) if (s.Thirsty && (s.Pos - h.Pos).magnitude < 5.5f) { var way = s.Pos - h.Pos; way.y = 0; if (way.magnitude > .4f) f.Move = way.normalized * (way.magnitude > 3.2f ? 1 : .3f); string recipe = s.Pigment.Recipe(); if (tick % 18 == 0) switch (recipe[tick / 18 % recipe.Length]) { case 'R': f.R = true; break; case 'Y': f.Y = true; break; default: f.B = true; break; } return f; }
@@ -50,7 +50,7 @@ namespace BloomGame.Core
                 case "mix": i.R = On(60); i.Y = On(60, 20); break;
                 case "third": i.R = On(80); i.B = On(80, 20) || On(80, 40); break;
                 case "harmony": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
-                case "white": i.White = true; i.R = On(60); break;
+                case "white": i.R = On(60); i.Y = On(60, 20) || On(60, 40); break;
                 case "jump": i.Jump = On(90); i.R = On(90, 10); break;
                 case "air": i.Jump = On(90); i.Y = On(90, 8); i.B = On(90, 30); break;
                 case "dodge": if (!t.Holding) { i = Next(b, yaw, c); if (!i.HoldDodge) i.Dodge = false; } else i.Dodge = true; break;
@@ -75,7 +75,7 @@ namespace BloomGame.Core
                 case Beat.Follow: Along(0); return f;
                 case Beat.Brush: Go(p["brush"]); f.Jump = tick % 30 == 0; return f;
                 case Beat.Fight:
-                    if (!(p.Deer.Covered && !p.Deer.Dying)) return Next(b, yaw); var to = To(p.Deer.Pos); if (to.magnitude > 4) { Go(p.Deer.Pos); return f; } f.Move = to.normalized * .2f; if (tick % 24 != 0) return f; if (h.White > 0) f.White = f.R = true; else switch (stroke++ % 3) { case 0: f.R = true; break; case 1: f.Y = true; break; default: f.B = true; break; } return f;
+                    if (!(p.Deer.Covered && !p.Deer.Dying)) return Next(b, yaw); var to = To(p.Deer.Pos); if (to.magnitude > 4) { Go(p.Deer.Pos); return f; } f.Move = to.normalized * .2f; if (tick % 24 != 0) return f; switch (stroke++ % 3) { case 0: f.R = true; break; case 1: f.Y = true; break; default: f.B = true; break; } return f;
             }
             if (p.Beat == Beat.Paths) { if (p.Hint == "swing") { f.R = f.Y = f.B = tick % 20 == 0; return f; } if (p.Lines.Count > 0) return f; }      // listens before it walks on
             if (road is 2 or 4 or 6 && p.Knows(road == 2 ? Pigment.B : road == 4 ? Pigment.Y : Pigment.R)) { road++; bend = 0; } if (road is 3 or 5 or 7) { var e = p.Plan.Roads[road][^1]; if (To(new Vector3(e.x, 0, e.y)).magnitude < 3) road = -1; else { Along(road); return f; } }

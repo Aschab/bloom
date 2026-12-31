@@ -8,9 +8,9 @@ namespace BloomGame.Core
     [Serializable] public sealed class HeroRules
     {
         public float hp, run, sprint, sprintMs, accel, brake, turn, jump, gravity, dodge, dodgeMs, immuneMs, perfectMs, refillMs;
-        public int dodges, whiteMax;
-        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, wetMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, goddessHeal, goddessMend, goddessGuard, goddessWave, cancel, dawn, climb, pauseMs, pauseEndMs;
-        public float mercyMs, mercyHeavyMs, whiteHeal, whiteHealGiant; public HeroRules Copy() => (HeroRules)MemberwiseClone();      // dawn: life for spending a white charge. climb: how much each stroke in the air adds to the crash. pause: how long to wait before a finisher of its own, and until when. mercy: how long nothing can hurt her after a hit. whiteHeal: life for each soldier beaten with white
+        public int dodges, whiteMax, graceColours;
+        public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, wetMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, goddessHeal, goddessMend, goddessGuard, goddessWave, graceMs, graceLossMs, graceWound, cancel, dawn, climb, pauseMs, pauseEndMs;
+        public float mercyMs, mercyHeavyMs, whiteHeal, whiteHealGiant; public HeroRules Copy() => (HeroRules)MemberwiseClone();      // grace: how many colours of ink have to work together for the Goddess, how long until she comes and how long until all of it is lost. dawn: life for spending a white charge. climb: how much each stroke in the air adds to the crash. pause: how long to wait before a finisher of its own, and until when. mercy: how long nothing can hurt her after a hit. whiteHeal: life for each soldier beaten with white
     }
 
     [Serializable] public sealed class CrowdRules { public int[] attackers, archerMs, stageKills; public float bodyHit, rankHp, rankDamage, dazeMs, dazeHeavyMs, dazeNearMs, dazeReach, dazeDamage; }      // daze: what a counter does to everyone it hits, to giants, and to those standing near
@@ -65,14 +65,14 @@ namespace BloomGame.Core
     {
         [Serializable] sealed class File { public HeroRules hero; public CrowdRules crowd; public StainRules stain; public BuffRules buff; public StyleDef[] styles; public StrikeDef[] strikes; }
 
-        [Serializable] sealed class BossFile { public BossDef[] bosses; public FinaleDef[] finales; }
+        [Serializable] sealed class BossFile { public BossDef[] bosses; public WashDef[] washes; public FinaleDef[] finales; }
 
         public HeroRules Hero;
         public CrowdRules Crowd; public StainRules Stain; public BuffRules Buff;
         public readonly StrikeDef[] Phrases = new StrikeDef[64];      // by Pigments.Phrase
         public EnemyDef[] Enemies;
         public readonly Dictionary<string, StrikeDef> Strikes = new();
-        public StyleDef[] Styles; public BossDef[] Bosses = Array.Empty<BossDef>(); public FinaleDef[] Finales = Array.Empty<FinaleDef>(); public FinaleDef Finale(string id) => Array.Find(Finales, f => f.id == id);
+        public StyleDef[] Styles; public BossDef[] Bosses = Array.Empty<BossDef>(); public WashDef[] Washes = Array.Empty<WashDef>(); public FinaleDef[] Finales = Array.Empty<FinaleDef>(); public FinaleDef Finale(string id) => Array.Find(Finales, f => f.id == id);
 
         public static int Ticks(float ms) => Mathf.CeilToInt(ms * .06f - .001f);
 
@@ -88,9 +88,9 @@ namespace BloomGame.Core
                 s.S = Ticks(s.startup); s.A = Ticks(s.active); s.R = Ticks(s.recovery);
                 d.Strikes.Add(s.id, s);
             }
-            var guardians = JsonUtility.FromJson<BossFile>(bossesJson); d.Bosses = guardians.bosses; d.Finales = guardians.finales; foreach (var x in d.Bosses) foreach (var m in x.moves) { m.W = Ticks(m.windup); m.A = Ticks(m.active); m.R = Ticks(m.recovery); }
+            var guardians = JsonUtility.FromJson<BossFile>(bossesJson); d.Bosses = guardians.bosses; d.Finales = guardians.finales; foreach (var x in d.Bosses) foreach (var m in x.moves) { m.W = Ticks(m.windup); m.A = Ticks(m.active); m.R = Ticks(m.recovery); } d.Washes = guardians.washes; foreach (var x in d.Bosses) x.Washes = Array.ConvertAll(new[] { 0, 1, 2 }, k => x.At(k, d.Washes[k]));
 
-            d.Nodes = JsonUtility.FromJson<WheelRules>(wheelJson).nodes; foreach (var n in d.Nodes) n.Pigment = n.colour == "" ? Pigment.None : Pigments.Parse(n.colour);
+            var shop = JsonUtility.FromJson<WheelRules>(wheelJson); d.Nodes = shop.nodes; foreach (var n in d.Nodes) n.Grow = shop.grow; foreach (var n in d.Nodes) n.Pigment = n.colour == "" ? Pigment.None : Pigments.Parse(n.colour);
 
             var rows = enemiesCsv.Trim().Split('\n');
             d.Enemies = new EnemyDef[rows.Length - 1];

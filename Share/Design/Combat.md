@@ -6,8 +6,7 @@
 | Red, yellow, blue | East B, North Y, West X | LMB, RMB, Q |
 | Jump | South A | Space |
 | Dodge, then hold to surf | RB | Shift |
-| White modifier | LB + colour | E + colour |
-| Goddess | LT + RT, three white charges | F |
+| Goddess, once she has been met and the gold ring is full | LB | F |
 | Lock / change | RS click / flick | MMB / wheel |
 | Map, pause | View, Menu | Tab, Esc |
 
@@ -35,7 +34,7 @@ She starts with the phrases, the jump, the dodge, white and black. The rest is b
 | **Held stroke**, yellow and blue | keep the button down | Sun Lance, a beam through everyone; Great Wave, as wide as a street |
 
 - A move adds its colour to the phrase like any other stroke; one out of a dodge starts a new phrase.
-- Holding a button no longer spends a white charge. White is always its own button with a colour.
+- White has no button (below).
 - Finishers for every upgrade that names them: the third stroke of a phrase, the third stroke in the air, and the one after a held breath.
 
 ## Being attacked, dodging and countering (in the game now)
@@ -49,7 +48,7 @@ Every threat answers three questions before it lands: **who** (the attacker glow
 Numbers are in `Combat.json` (`perfectMs`, `counterDash`, `daze...`) and `Bosses.json` (`reel...`).
 
 ## Fixed-step resolution
-Resolve pause, death, transformation chord, dodge, special, jump, primary in that order. Chord triggers on second shoulder down while first held and eligible, including during perfect dodge. Otherwise RB remains immediate. A primed black overrides a plain attack. Explicit white modifier can preserve black. No resources means a normal attack. A colour whose held stroke is owned starts its normal stroke at once and goes over into the held one after 300 ms.
+Resolve pause, death, Goddess, dodge, jump, primary in that order. A primed black overrides a plain attack. A colour whose held stroke is owned starts its normal stroke at once and goes over into the held one after 300 ms.
  
 A colour adds one stroke to the phrase; the strike is the one named after the phrase in `Combat.json`. Timings are startup, active, recovery in ms, rounded up to 60 Hz ticks per segment. Deduplicate targets across the active sweep. The phrase advances at the first active tick even on a miss. Dodge cancels any grounded stroke and keeps the phrase. The next swing can cancel the final 35% of recovery. No damage or resources on cancelled startup. A phrase ends after three strokes or 2.5 s.
 
@@ -58,14 +57,18 @@ A colour adds one stroke to the phrase; the strike is the one named after the ph
 **Harmony** uses its own queue. A stroke that lands adds its button's colour, expires after 0.7 s, only the last three count. Three different ones give one white charge, up to three. Misses cannot farm. White, black, echoes and collisions never count. RYBRYB gives two, RYBR one, RRYB one.
 
 ## Special actions
-White costs one. R Falling Heaven deals 540 within 8 m, Y Sacred Garden pulls 12 m inward for 3 pulses of 115, B White Dragon travels 20 m hitting once for 400 in 3 m radius. Start 0.15 s, resolve over 0.6 s, recover 0.25 s. Immune during active only. Black consumes token. R Sever deals 280 in 8 m cone and breaks guards, Y Bind deals 140 within 9 m and roots for 2 s, B Vanish pierces 12 m for 215 after 0.25 s. Start 0.08 s, active 0.3 s, recovery 0.2 s. Air black plunges to ground then applies same effect. Ink and white do not overwrite primary memory. Every soldier a white stroke beats returns 4 health, a giant 35: drops of light fly back to her.
+**White** needs no button. With a charge in hand the *third* stroke of a phrase turns white by itself: the button of that stroke says which of the three it is, and the charge is spent. The three pots in the corner turn white before it happens, so a player can end a phrase early to keep the charge, or save it for the moment a guardian lies open. Numbers: R Falling Heaven deals 540 within 8 m, Y Sacred Garden pulls 12 m inward for 3 pulses of 115, B White Dragon travels 20 m hitting once for 400 in 3 m radius. Start 0.15 s, resolve over 0.6 s, recover 0.25 s. Immune during active only. Black consumes token. R Sever deals 280 in 8 m cone and breaks guards, Y Bind deals 140 within 9 m and roots for 2 s, B Vanish pierces 12 m for 215 after 0.25 s. Start 0.08 s, active 0.3 s, recovery 0.2 s. Air black plunges to ground then applies same effect. Ink and white do not overwrite primary memory. Every soldier a white stroke beats returns 4 health, a giant 35: drops of light fly back to her.
  
-**The Goddess** is the answer to a guardian or a crowd that is too much. She costs all three white charges and lasts 15 seconds:
+**The Goddess** is the answer to a guardian or a crowd that is too much. She belongs to the chapter after the valley (`World.md`); until then only free painting has her. She is earned apart from white:
+- **The gold ring** around the blossom closes only while five or more *different* buffs are at work, in 20 seconds with five and faster with more. With fewer it opens again, in 7 seconds. Every wound takes a quarter of it. So it asks for a spread of colours, kept up, without being hit. In tests an automated player that presses at random got her never in four minutes against 60 soldiers and one to four times against 300 (`graceColours`, `graceMs`, `graceLossMs`, `graceWound` in `Combat.json`).
+- Full, the ring stays usable until it has lost a quarter.
+
+She lasts 15 seconds:
 - Rising heals 35% and strikes everything within 15 m.
 - **Every stroke holds every colour**: armour, scales, cages and forbidden colours give way.
 - **Strokes fly on** for 12 m with 45% of their damage. Reach +40%, damage +35%.
 - **Everyone she beats heals her** by 14, she takes only 35% of any damage, and nothing throws her over.
-- No white is earned until she is done. The bar in the middle shows what she gives and the seconds left. When three charges are ready, they pulse with the button beside them.
+- No white is earned until she is done. The bar in the middle shows what she gives and the seconds left. When the ring is full it pulses with the button beside it.
  
 ## Reactions
 Sumi 1000 HP. Hit grants 0.45 s immunity. No repeated stun within 0.8 s. Fodder launch 1 s, drag 0.35 s, knockback 6 m. First two bodies struck by a launched target take 30 damage, no recursion. Poise breaks for 1.2 s then refills, bosses expose a weak point instead. Hit-stop once per swing, 25/55/80 ms light/heavy/finisher, 100 ms counter. Use presentation clock, cap total at 120 ms per 500 ms. Simulation timers and enemy strikes freeze together. Reduced impact mode disables camera impulse.

@@ -140,11 +140,13 @@ Use the project's normal musou controls, damage reactions and generous combat ca
 | Moment | Playable lesson | Feedback and recovery |
 |---|---|---|
 | Shadows separate | Sweep the group with two different primaries. Blue + Yellow makes Green, Yellow + Red makes Orange, Red + Blue makes Purple. Either order works. | Show the mixed stroke in the world. Offer one example based on the last attack. Ordinary attacks still work. |
-| Deer paws the ground | Dodge a clearly telegraphed straight rush. | A brush trail marks the lane. Allow a wide escape and a long recovery. |
+| Deer paws the ground | **The lesson of black ink:** it runs at her again and again, and does nothing else, until one dodge at the last moment and one counter have worked. |  A brush trail marks the lane. Allow a wide escape and a long recovery. |
 | Deer sends an ink wave | Use the existing Black defensive action. | A successful defence absorbs the wave and exposes the flank. A miss gives another opening. |
 | Flank exposed | Paint the deer with broad attacks. | Visible colour spreads over its cracks. Every landed stroke adds coverage. Allow a single favourite colour to finish coverage. |
 | Coverage full | Guide the player through the existing White technique using all three distinct primaries. | Show the current input sequence with live glyphs. Let the deer kneel safely while the player tries. White cracks the shell and exposes the final blank shape. |
 | Last stroke | Three scrolls, one for each attack button: the colour used most, its opposite, and a third (`../Guardians.md`). Only the gentle stagings. | The world waits for the choice. The chosen pigment defines the deer's dominant markings. Preserve earlier strokes as smaller patterns. |
+
+**In the game now:** the deer waits until Tabi has explained what is coming. Every wound in this lesson closes a second and a half later, and Tabi says that he will help until it works, in other words each time, with a hint for whoever dodges too early or runs away. Painting it before the first counter does it no harm that counts. After the counter the fight goes on as described.
 
 Prevent death during this encounter. Clamp health above zero and let Tabi draw danger away on repeated misses. Keep dodge, defence and mixing lessons optional for progression. Normalize the deer's visible health and coverage together so depletion always enters the White lesson. Suppress normal death, drops and despawn. If the White input is still unresolved after two guided attempts, Tabi demonstrates the missing strokes and the next attack completes White. Clear the combo buffer before offering the final free colour choice. Never auto-select that colour.
 

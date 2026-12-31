@@ -9,9 +9,9 @@ namespace BloomGame
     {
         static readonly Vector2 tl = new(0, 1), tr = Vector2.one, bl = Vector2.zero, ct = new(.5f, 1), cc = new(.5f, .5f), cb = new(.5f, 0); static readonly Color cream = new(.97f, .84f, .62f); static readonly string[] actions = { "Red", "Yellow", "Blue" };
         readonly Ui ui; readonly RectTransform life, tally, enemy, her; readonly Image frame, hurt, wound, shade;
-        readonly Image blossom, seal; readonly Inked hp, hpLag, bossBack, bossHp, bossLag, bossPoise, divine, divineBack; readonly Image[] charge = new Image[3]; readonly Pot[] orbs = new Pot[3], pips = new Pot[3], buffs = new Pot[Pigments.Count], recipe = new Pot[3], spotPot = new Pot[5], calls = new Pot[3]; readonly Image[] mix = new Image[3], cueBlot = new Image[3]; readonly Key[] orbKey = new Key[3], cue = new Key[3]; readonly Key goddessKey;
+        readonly Image blossom, seal, grace; readonly Inked hp, hpLag, bossBack, bossHp, bossLag, bossPoise, divine, divineBack; readonly Image[] charge = new Image[3]; readonly Pot[] orbs = new Pot[3], pips = new Pot[3], buffs = new Pot[Pigments.Count], recipe = new Pot[3], spotPot = new Pot[5], calls = new Pot[3]; readonly Image[] mix = new Image[3], cueBlot = new Image[3]; readonly Key[] orbKey = new Key[3], cue = new Key[3]; readonly Key goddessKey;
         readonly Text hits, hitsLabel, kills, stats, purse, ready, bossName, aim, aimSub, note, line, banner, title, divineName, divineText; readonly Text[] spotName = new Text[5]; readonly Inked notePlate, plate, aimLine, bannerWet, titleWet, thread, ban; readonly Pot purseDrop; readonly Card card; readonly LessonCard lesson;
-        readonly Spot[] spots = new Spot[5]; readonly float[] spotPop = new float[5], spotWas = new float[5], orbPop = new float[3]; float purseShown = -1, pursePop, purseT, woundT, focus, cueT, mendT, hitPop, hitsT, hurtT, bannerT, bannerLong, titleT, noteT, lineT, shadeT, aimT, bossIn, time; string aimed = ""; int lastCombo, given = 7; bool whole = true, turned;
+        readonly Spot[] spots = new Spot[5]; readonly float[] spotPop = new float[5], spotWas = new float[5], orbPop = new float[3]; float purseShown = -1, pursePop, purseT, woundT, focus, cueT, mendT, hitPop, hitsT, hurtT, bannerT, bannerLong, titleT, noteT, lineT, shadeT, aimT, bossIn, time; string aimed = "", later = ""; int lastCombo, given = 7; bool whole = true, turned;
 
         public Hud(ArtCatalog a)
         {
@@ -19,7 +19,7 @@ namespace BloomGame
             for (int k = 0; k < 3; k++) { cueBlot[k] = ui.Img("Blob", bl, default, Vector2.one, Look.Ink); cue[k] = new Key(ui); }
 
             life = ui.Group("Life"); ui.Into(life); var bar = ui.Paint("Stroke", tl, new Vector2(236, -50), new Vector2(322, 46), Look.Ink, 40); hpLag = ui.Paint("Stroke", tl, new Vector2(224, -50), new Vector2(284, 28), cream, 30); hp = ui.Paint("Stroke", tl, new Vector2(224, -50), new Vector2(284, 28), Look.Of(Pigment.R), 30); foreach (var w in new[] { bar, hpLag, hp }) w.Rect.localRotation = Quaternion.Euler(0, 0, 1.2f);
-            ui.Img("Orb", tl, new Vector2(64, -54), Vector2.one * 98, Look.Ink); blossom = ui.Img("Blossom", tl, new Vector2(64, -54), Vector2.one * 50, Color.white);
+            ui.Img("Orb", tl, new Vector2(64, -54), Vector2.one * 98, Look.Ink); grace = ui.Img("Ring", tl, new Vector2(64, -54), Vector2.one * 124, Ui.Gold); grace.type = Image.Type.Filled; grace.fillMethod = Image.FillMethod.Radial360; grace.fillOrigin = 2; blossom = ui.Img("Blossom", tl, new Vector2(64, -54), Vector2.one * 50, Color.white);
             for (int k = 0; k < 3; k++) { ui.Img("Diamond", tl, new Vector2(108 + k * 30, -92), Vector2.one * 28, Look.Ink); charge[k] = ui.Img("Diamond", tl, new Vector2(108 + k * 30, -92), Vector2.one * 17, Color.white); }
             goddessKey = new Key(ui); ready = ui.Txt(tl, new Vector2(0, -93), 24, TextAnchor.MiddleLeft, Ui.Gold, Face.Name); for (int k = 0; k < buffs.Length; k++) buffs[k] = new Pot(ui, tl); ui.Into(null);
 
@@ -55,6 +55,8 @@ namespace BloomGame
         public void Banner(string key, Color c, bool low = false) { if (!low) { Shout(Loc.Get(key), c); return; } title.text = Loc.Get(key); Ui.Tone(title, c); titleT = 2.7f; }
         public void Shout(string text, Color c) { banner.text = text; Ui.Tone(banner, c); bannerT = bannerLong = 1.25f; }
         public void Note(string text) { note.text = text; noteT = 2.4f; }
+        /// <summary>A note that must not be lost: it waits until the others have gone.</summary>
+        public void Later(string text) => later = text;
         public void Line(string key) { if (line.text != Loc.Get(key) || lineT <= 0) { line.text = Loc.Get(key); lineT = 4.5f; } else lineT = Mathf.Max(lineT, 4); }
         /// <summary>Red bristles at the edge and a crescent on the side the blow came from, in degrees clockwise from ahead.</summary>
         public void Hurt(float from) { hurtT = Store.Settings.flashes ? 1 : .35f; woundT = 1; wound.rectTransform.localRotation = Quaternion.Euler(0, 0, -from); }
@@ -72,14 +74,14 @@ namespace BloomGame
             Words(dt); shade.color = Ui.Fade(Ui.Dim, shadeT * .34f);
 
             var boss = b.Boss is { Dead: false, Dying: false } o ? o : null; bossIn = boss != null ? Mathf.MoveTowards(bossIn, 1, dt * 1.1f) : 0; enemy.gameObject.SetActive(boss != null); if (boss == null) { bossLag.Fill = 1; return; }
-            bossName.text = Loc.Get("name." + boss.Id); bossName.color = Ui.Fade(Ui.Night, Mathf.Clamp01(bossIn * 3)); bossBack.Fill = Ui.Out(bossIn * 2); bossHp.Fill = Mathf.Min(boss.Share, Ui.Out(bossIn * 1.6f - .3f)); bossLag.Fill = Mathf.MoveTowards(Mathf.Max(bossLag.Fill, boss.Share), boss.Share, dt * .25f); if (bossIn < 1) bossLag.Fill = bossHp.Fill;
-            bossPoise.Fill = boss.Broken > 0 ? 0 : Mathf.Min(boss.Poise / boss.Def.poise, Ui.Out(bossIn * 1.6f - .6f)); bossHp.Color = boss.Broken > 0 ? Color.Lerp(Look.Of(Pigment.Y), Color.white, glow * .3f) : Color.Lerp(Look.Of(Pigment.R), Color.white, boss.Flash / 7f * .5f);
+            bool away = boss.Away; bossName.text = Loc.Get(away ? "guise." + boss.Guise : "name." + boss.Id); bossName.color = Ui.Fade(Ui.Night, Mathf.Clamp01(bossIn * 3)); bossBack.Fill = Ui.Out(bossIn * 2); bossHp.Fill = Mathf.Min(boss.Share, Ui.Out(bossIn * 1.6f - .3f)); bossLag.Fill = Mathf.MoveTowards(Mathf.Max(bossLag.Fill, boss.Share), boss.Share, dt * .25f); if (bossIn < 1) bossLag.Fill = bossHp.Fill;
+            bossPoise.Fill = boss.Broken > 0 ? 0 : away ? 1 - boss.Strain : Mathf.Min(boss.Poise / boss.Def.poise, Ui.Out(bossIn * 1.6f - .6f)); bossHp.Color = away ? new Color(.50f, .47f, .55f) : boss.Broken > 0 ? Color.Lerp(Look.Of(Pigment.Y), Color.white, glow * .3f) : Color.Lerp(Look.Of(Pigment.R), Color.white, boss.Flash / 7f * .5f);
         }
 
         void Life(Hero h, GameData data, Controls c, float glow, float dt)
         {
             float f = h.Hp / h.MaxHp; hp.Fill = f; mendT = Mathf.MoveTowards(mendT, 0, dt * 2.6f); float low = f < .28f && h.Mode != HeroMode.Dead ? glow : 0; hp.Color = Color.Lerp(Color.Lerp(Look.Of(Pigment.R), Ui.Shine, mendT), new Color(1, .45f, .38f), low * .7f); hp.Rect.localScale = new Vector3(1, 1 + .22f * mendT, 1); hpLag.Fill = Mathf.MoveTowards(Mathf.Max(hpLag.Fill, f), f, dt * .4f);
-            bool full = h.White >= data.Hero.whiteMax && h.Divine == 0; for (int k = 0; k < 3; k++) { charge[k].enabled = h.White > k; charge[k].color = full ? Color.Lerp(Color.white, Ui.Shine, glow) : Color.white; charge[k].rectTransform.localScale = Vector3.one * (full ? 1.05f + .2f * glow : 1); }
+            bool full = h.Ripe, next = h.Whitens; for (int k = 0; k < 3; k++) { charge[k].enabled = h.White > k; charge[k].rectTransform.localScale = Vector3.one * (next && k == h.White - 1 ? 1.15f + .25f * glow : 1); } bool many = h.Colours >= data.Hero.graceColours; grace.enabled = h.Grace > .01f && h.Divine == 0; grace.fillAmount = h.Grace; grace.color = Ui.Fade(Color.Lerp(Ui.Gold, Ui.Shine, full || many ? glow : 0), many || full ? 1 : .55f); grace.rectTransform.localScale = Vector3.one * (many ? 1 + .04f * glow : 1);      // it pales while too few colours are at work
             bool golden = full || h.Divine > 0; if (golden != turned) { turned = golden; blossom.sprite = Ui.Piece(golden ? "BlossomGold" : "Blossom"); } blossom.rectTransform.localScale = Vector3.one * (1 + (golden ? .10f * glow : 0) + .25f * mendT - .12f * hurtT); blossom.rectTransform.localRotation = Quaternion.Euler(0, 0, golden ? time * 24 : 0);
             ready.enabled = full && whole; if (ready.enabled) { string s = c.Label("Goddess"); float w = Key.Wide(s, false, 30); goddessKey.Show(s, c.Gamepad && s.Length < 3, tl, new Vector2(208 + w * .5f, -93), 30, glow * .5f); ready.text = Loc.Get("name.goddess"); ready.rectTransform.anchoredPosition = new Vector2(208 + w + 12 + 130, -93); } else goddessKey.Hide();
             int shown = 0; float most = GameData.Ticks(data.Buff.ms); for (int k = 1; k < buffs.Length; k++) { float left = h.Buff[k] / most; if (left <= 0) { buffs[k].Hide(); continue; } buffs[k].Show(new Vector2(48 + shown++ * 40, -134), 38 * (left > .97f ? 1.2f : 1), Look.Of((Pigment)k), left, left < .15f ? .5f + .5f * glow : 1); }
@@ -101,10 +103,10 @@ namespace BloomGame
                 var p = Pigments.Primaries[k]; bool have = (given >> k & 1) != 0; int place = pad ? 2 - k : k; var at = new Vector2(78 + place * 96, 90); orbPop[k] = Mathf.MoveTowards(orbPop[k], 0, dt * 5); if (!have) { orbs[k].Hide(); orbKey[k].Hide(); mix[k].enabled = false; }
                 else
                 {
-                    bool white = h.White > 0 && WhiteHeld; var col = white ? new Color(.98f, .96f, .90f) : h.Ink > 0 ? new Color(.26f, .23f, .29f) : h.Divine > 0 ? Color.Lerp(Look.Of(p), new Color(1, .88f, .56f), .35f + .35f * glow) : Look.Of(p); orbs[k].Show(at, 92 * (1 + orbPop[k] * .16f), col, 1, 1, time * 14 + orbPop[k] * 140 + k * 70);
+                    bool white = h.Whitens; var col = white ? new Color(.98f, .96f, .90f) : h.Ink > 0 ? new Color(.26f, .23f, .29f) : h.Divine > 0 ? Color.Lerp(Look.Of(p), new Color(1, .88f, .56f), .35f + .35f * glow) : Look.Of(p); orbs[k].Show(at, 92 * (1 + orbPop[k] * .16f), col, 1, 1, time * 14 + orbPop[k] * 140 + k * 70);
                     var next = h.Preview(p); bool mixes = next != p && h.Ink == 0; mix[k].enabled = mixes || h.Ink > 0; mix[k].fillAmount = h.Ink > 0 ? black : 1; mix[k].color = h.Ink > 0 ? Color.white : Look.Of(next); mix[k].rectTransform.anchoredPosition = at; mix[k].rectTransform.localScale = Vector3.one * (1 + (h.Ink > 0 ? .05f * glow : 0)); orbKey[k].Show(c.Label(actions[k]), pad, bl, at + new Vector2(0, -52), 29, orbPop[k]);
                 }
-                int digit = k < done ? h.Phrase >> 2 * (done - 1 - k) & 3 : 0; if (digit > 0) pips[k].Show(new Vector2(372 + k * 38, 90), 24 + 14 * h.Memory, Look.Of(Pigments.Primaries[digit - 1]), 1, .4f + .6f * h.Memory, time * 20);      // they shrink while the brush forgets else pips[k].Hide();
+                int digit = k < done ? h.Phrase >> 2 * (done - 1 - k) & 3 : 0; if (digit > 0) pips[k].Show(new Vector2(372 + k * 38, 90), 24 + 14 * h.Memory, Look.Of(Pigments.Primaries[digit - 1]), 1, .4f + .6f * h.Memory, time * 20); else pips[k].Hide();      // they shrink while the brush forgets
             }
         }
 
@@ -112,7 +114,7 @@ namespace BloomGame
         {
             bannerT -= dt; banner.enabled = bannerT > 0; if (banner.enabled) { float age = bannerLong - bannerT; bannerWet.Fill = Ui.Out(age / .16f); banner.color = Ui.Fade(banner.color, Mathf.Clamp01(bannerT * 4)); banner.rectTransform.localScale = Vector3.one * (1.22f - .22f * Ui.Out(age / .2f)); }
             titleT -= dt; title.enabled = titleT > 0; if (title.enabled) { titleWet.Fill = Mathf.Clamp01((2.7f - titleT) / .8f); title.color = Ui.Fade(title.color, Mathf.Clamp01(titleT * 2)); }
-            noteT -= dt; note.enabled = notePlate.Shown = noteT > 0; if (note.enabled) { float a = Mathf.Clamp01(noteT * 3); note.color = Ui.Fade(Look.Ink, a); notePlate.Color = Ui.Fade(Look.Paper, a * .94f); notePlate.Rect.sizeDelta = new Vector2(note.preferredWidth * 1.1f + 90, 50); notePlate.Fill = Ui.Out((2.4f - noteT) / .28f); }
+            noteT -= dt; if (noteT <= 0 && later != "") { Note(later); later = ""; noteT = 3.6f; } note.enabled = notePlate.Shown = noteT > 0; if (note.enabled) { float a = Mathf.Clamp01(noteT * 3); note.color = Ui.Fade(Look.Ink, a); notePlate.Color = Ui.Fade(Look.Paper, a * .94f); notePlate.Rect.sizeDelta = new Vector2(note.preferredWidth * 1.1f + 90, 50); notePlate.Fill = Ui.Out(noteT > 2.4f ? 1 : (2.4f - noteT) / .28f); }
             lineT -= dt; line.enabled = plate.Shown = lineT > 0 && !card.On; if (!line.enabled) return; float seen = Mathf.Clamp01(lineT * 2); line.color = Ui.Fade(Look.Ink, seen * Mathf.Clamp01((4.5f - lineT) * 5 - .6f)); plate.Color = Ui.Fade(Look.Paper, seen * .94f); plate.Rect.sizeDelta = new Vector2(line.preferredWidth * 1.12f + 130, 66); plate.Fill = Ui.Out((4.5f - lineT) / .4f);
         }
 
@@ -126,7 +128,7 @@ namespace BloomGame
         /// <summary>The parts of a guardian that take colour, under its life, and the colours it shows above its head.</summary>
         public void Guardian(Boss b, Camera cam, float now, float dt)
         {
-            bool on = b is { Dead: false, Dying: false }; int n = on ? b.Spots(spots) : 0; bool told = false;
+            bool on = b is { Dead: false, Dying: false }; int n = on && !b.Away ? b.Spots(spots) : 0; bool told = false;
             for (int k = 0; k < 5; k++)
             {
                 spotName[k].enabled = k < n; if (k >= n) { spotPot[k].Hide(); spotWas[k] = -1; continue; } var s = spots[k]; if (spotWas[k] >= 0 && Mathf.Abs(s.Fill - spotWas[k]) > .01f) spotPop[k] = 1; spotWas[k] = s.Fill; spotPop[k] = Mathf.MoveTowards(spotPop[k], 0, dt * 4);
@@ -199,8 +201,8 @@ namespace BloomGame
 
         static readonly System.Collections.Generic.Dictionary<string, string> keys = new()
         {
-            ["move"] = "Move Look", ["strokes"] = "Red Yellow Blue", ["mix"] = "Red Yellow", ["third"] = "Red Blue Blue", ["harmony"] = "Red Yellow Blue", ["white"] = "White+ Red", ["jump"] = "Jump Red", ["air"] = "Jump Yellow Blue", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess",
-            ["tip.general.slash"] = "Dodge", ["tip.general.double"] = "Dodge", ["tip.general.leap"] = "Dodge", ["tip.general.answer"] = "Dodge", ["tip.serpent.tail"] = "Jump", ["tip.serpent.coil"] = "Jump", ["tip.serpent.mirror"] = "Dodge", ["tip.wolf.paw"] = "Dodge", ["tip.wolf.sweep"] = "Jump", ["tip.wolf.bite"] = "Dodge", ["tip.wolf.lanes"] = "Dodge", ["tip.wolf.reflection"] = "Dodge", ["tip.wolf.heart"] = "Red Yellow Blue"
+            ["move"] = "Move Look", ["strokes"] = "Red Yellow Blue", ["mix"] = "Red Yellow", ["third"] = "Red Blue Blue", ["harmony"] = "Red Yellow Blue", ["white"] = "Red Yellow Blue", ["jump"] = "Jump Red", ["air"] = "Jump Yellow Blue", ["dodge"] = "Dodge", ["black"] = "Move Red", ["surf"] = "Dodge+ Move", ["goddess"] = "Goddess",
+            ["tip.general.slash"] = "Dodge", ["tip.general.double"] = "Dodge", ["tip.general.leap"] = "Dodge", ["tip.general.answer"] = "Dodge", ["tip.serpent.tail"] = "Jump", ["tip.serpent.coil"] = "Jump", ["tip.serpent.mirror"] = "Dodge", ["tip.wolf.paw"] = "Dodge", ["tip.wolf.sweep"] = "Jump", ["tip.wolf.bite"] = "Dodge", ["tip.wolf.lanes"] = "Dodge", ["tip.wolf.reflection"] = "Dodge", ["tip.wolf.heart"] = "Red Yellow Blue", ["tip.general.edict"] = "Dodge", ["tip.serpent.flood"] = "Dodge+", ["tip.wolf.moon"] = "Dodge"
         };
 
         static string Keys(string id) => keys.TryGetValue(id, out var k) ? k : "";
@@ -244,6 +246,5 @@ namespace BloomGame
             }
         }
 
-        public bool WhiteHeld;
     }
 }

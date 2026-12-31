@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace BloomGame.Core
 {
-    public enum Zone : byte { Disc, Lane, Fan, Ring }
+    public enum Zone : byte { Disc, Lane, Fan, Ring, Wave }
 
-    /// <summary>A telegraphed attack on the ground. Size is the radius, or the length of a lane. Width is half a lane, the angle of a fan or half the band of a ring.</summary>
+    /// <summary>A telegraphed attack on the ground. Size is the radius, or the length of a lane. Width is half a lane, the angle of a fan or half the band of a ring. A wave rolls Size far, Width to either side.</summary>
     public sealed class Hazard
     {
         public Zone Shape; public Vector3 Pos; public float Yaw, Size, Width, Damage, EndSize; public int T, Windup, Active; public bool Low, Done, Mirror;      // Low: can be jumped
-        public float Gap, GapYaw; public Pigment Tint;      // a ring may leave an opening this many degrees wide. Tint: riding ink of this colour passes through
+        public const float Crest = 1.1f, High = 2.3f; public float Gap, GapYaw; public Pigment Tint;      // a ring may leave an opening this many degrees wide. Tint: riding ink of this colour passes through
         public float Progress => Mathf.Clamp01((float)T / Windup);
         public float Strike => Mathf.Clamp01((T - Windup) / (float)Mathf.Max(1, Active));
         public float Reach => EndSize > 0 ? Mathf.Lerp(Size, EndSize, Strike) : Size;
@@ -19,20 +19,21 @@ namespace BloomGame.Core
         /// <summary>The tick at which this reaches a spot. Lanes travel and rings close, so that is later than the first strike.</summary>
         public int Lands(Vector3 p)
         {
-            var d = p - Pos; d.y = 0; float u = Shape == Zone.Lane ? (Vector3.Dot(d, Hero.Dir(Yaw)) / Size - .1f) / 1.6f : Shape == Zone.Ring && EndSize > 0 ? (d.magnitude - Size) / (EndSize - Size) : 0; return Windup + (int)(Mathf.Clamp01(u) * Active);
+            var d = p - Pos; d.y = 0; float u = Shape == Zone.Wave ? Vector3.Dot(d, Hero.Dir(Yaw)) / Size : Shape == Zone.Lane ? (Vector3.Dot(d, Hero.Dir(Yaw)) / Size - .1f) / 1.6f : Shape == Zone.Ring && EndSize > 0 ? (d.magnitude - Size) / (EndSize - Size) : 0; return Windup + (int)(Mathf.Clamp01(u) * Active);
         }
 
         /// <summary>Whether this spot is in danger once the attack lands, ignoring how far it has travelled.</summary>
-        public bool Covers(Vector3 p) { if (Shape == Zone.Ring && EndSize > 0) { var d = p - Pos; d.y = 0; float m = d.magnitude; return m > Mathf.Min(Size, EndSize) - Width && m < Mathf.Max(Size, EndSize) + Width && !Open(d); } int t = T; T = Windup + Active / 2; bool on = Hits(p); T = t; return on; }
+        public bool Covers(Vector3 p) { if (Shape == Zone.Wave) { var o = p - Pos; var way = Hero.Dir(Yaw); return Mathf.Abs(o.x * way.z - o.z * way.x) < Width && Vector3.Dot(o, way) > Size * Strike - Crest; } if (Shape == Zone.Ring && EndSize > 0) { var d = p - Pos; d.y = 0; float m = d.magnitude; return m > Mathf.Min(Size, EndSize) - Width && m < Mathf.Max(Size, EndSize) + Width && !Open(d); } int t = T; T = Windup + Active / 2; bool on = Hits(p); T = t; return on; }
 
         bool Open(Vector3 d) => Gap > 0 && Mathf.Abs(Mathf.DeltaAngle(GapYaw, Hero.YawOf(d))) < Gap * .5f;
 
         public bool Hits(Vector3 p)
         {
-            if (Low && p.y > .9f || p.y > 5) return false; var d = p - Pos; d.y = 0; float m = d.magnitude;
+            if (Low && p.y > .9f || p.y > (Shape == Zone.Wave ? High : 5)) return false; var d = p - Pos; d.y = 0; float m = d.magnitude;
             switch (Shape)
             {
                 case Zone.Lane: var f = Hero.Dir(Yaw); float along = Vector3.Dot(d, f); return along > -.5f && along < Size * Mathf.Min(1, Strike * 1.6f + .1f) && Mathf.Abs(d.x * f.z - d.z * f.x) < Width;
+                case Zone.Wave: var g = Hero.Dir(Yaw); return Mathf.Abs(Vector3.Dot(d, g) - Size * Strike) < Crest && Mathf.Abs(d.x * g.z - d.z * g.x) < Width;
                 case Zone.Fan: return m < Size && (m < 1.5f || Mathf.Abs(Mathf.DeltaAngle(Yaw, Hero.YawOf(d))) < Width * .5f);
                 case Zone.Ring: return Mathf.Abs(m - Reach) < Width && !Open(d);
                 default: return m < Size;
@@ -40,8 +41,12 @@ namespace BloomGame.Core
         }
     }
 
-    [Serializable] public sealed class MoveDef { public string id; public float windup, active, recovery, damage; [NonSerialized] public int W, A, R; public MoveDef Slower(float by) { var m = (MoveDef)MemberwiseClone(); m.W = Mathf.RoundToInt(W * by); return m; } }
-    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise, match = 1.5f, perfect = 2.5f, shock = .25f, mark = .1f, stand = 6; public string colour = "R"; public Pigment Pigment => Pigments.Parse(colour); public float[] phases; public string[] patterns; public MoveDef[] moves; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); }
+    [Serializable] public sealed class MoveDef { public string id; public float windup, active, recovery, damage; public bool guise; public int holds = 4; [NonSerialized] public int W, A, R; public MoveDef Slower(float by) { var m = (MoveDef)MemberwiseClone(); m.W = Mathf.RoundToInt(W * by); return m; } public MoveDef At(WashDef w) { var m = (MoveDef)MemberwiseClone(); m.damage *= w.damage; m.W = Mathf.RoundToInt(W * (1 + w.pace) * .5f); m.R = Mathf.RoundToInt(R * w.pace); return m; } }
+    /// <summary>How much harder a guardian is in the second and third wash. Pace: how long it rests.</summary>
+    [Serializable] public sealed class WashDef { public float hp = 1, damage = 1, pace = 1, ink = 1; }
+    [Serializable] public sealed class BossDef { public string id; public float hp, poise, reelMs, reelPoise, match = 1.5f, perfect = 2.5f, shock = .25f, mark = .1f, stand = 6; public string colour = "R"; public Pigment Pigment => Pigments.Parse(colour); public float[] phases; public string[] patterns, signs; public MoveDef[] moves; [NonSerialized] public int Level; [NonSerialized] public float Pace = 1; [NonSerialized] public BossDef[] Washes; public MoveDef Move(string m) => Array.Find(moves, x => x.id == m); public BossDef In(int wash) => Washes == null ? this : Washes[Mathf.Clamp(wash, 0, Washes.Length - 1)];
+        /// <summary>In a pattern, "2:moon" is a move that only comes from the second wash on.</summary>
+        public BossDef At(int wash, WashDef w) { var d = (BossDef)MemberwiseClone(); d.Level = wash; d.Pace = w.pace; d.hp *= w.hp; d.poise *= Mathf.Sqrt(w.hp); d.moves = Array.ConvertAll(moves, m => m.At(w)); d.patterns = Array.ConvertAll(patterns, p => string.Join(" ", Array.ConvertAll(Array.FindAll(p.Split(' '), m => m[0] > '9' || m[0] - '1' <= wash), m => m[0] > '9' ? m : m[2..]))); return d; } }
 
     /// <summary>A part of a guardian that takes colour, for the display. Fill: how much is left, or how much is covered. Wanted: this colour would break something now.</summary>
     public struct Spot { public string Name; public Pigment Colour; public float Fill; public bool Gone, Wanted; }
@@ -50,7 +55,7 @@ namespace BloomGame.Core
     /// One boss: walks through its pattern, telegraphs, strikes, rests. Subclasses decide where it stands, what each move does and what colour does to it.
     /// Any colour always hurts. One that fits hurts more (match), and a perfect answer much more (perfect), and it staggers (shock).
     /// </summary>
-    public abstract class Boss
+    public abstract partial class Boss
     {
         public readonly BossDef Def; public float Hp, Poise, Yaw; public Vector3 Pos, Home; public int Phase, T, Age, Flash, HitId, Broken, Reeling, Fallen; public MoveDef Move; public bool Dying, Dead; public Pigment Tint = Pigment.K;
         public readonly List<Vector4> Body = new(10);      // everything a brush can touch: x, y, z, radius
@@ -82,22 +87,23 @@ namespace BloomGame.Core
 
         protected Boss(BossDef d, Vector3 home, uint seed) { Def = d; Hp = d.hp; Poise = d.poise; Pos = Home = home; rng = new Rng(seed); }
 
-        public static Boss Make(BossDef d, Vector3 home, uint seed) => d.id switch { "general" => new General(d, home, seed), "serpent" => new Serpent(d, home, seed), "wolf" => new Wolf(d, home, seed), "deer" => new Deer(d, home, seed), _ => throw new ArgumentException(d.id) };
+        /// <summary>Wash: 0 to 2, how strong it is and how much it can do.</summary>
+        public static Boss Make(BossDef d, Vector3 home, uint seed, int wash = 0) { d = d.In(wash); return d.id switch { "general" => new General(d, home, seed), "serpent" => new Serpent(d, home, seed), "wolf" => new Wolf(d, home, seed), "deer" => new Deer(d, home, seed), _ => throw new ArgumentException(d.id) }; }
 
         public void Step(Battle b)
         {
             Age++; if (Flash > 0) Flash--;
             if (Dead) { Fallen++; Shape(b); return; }
-            if (!Dying) Tend(b);
+            if (!Dying) { Flow(b); Tend(b); }
             if (Broken > 0) { if (--Broken == 0) { Poise = Def.poise; Finish(20); } Rest(b); }
             else if (Reeling > 0) { if (--Reeling == 0) Finish(24); Rest(b); }
             else if (Move == null) { Stalk(b); if (--rest <= 0 && b.Hero.Mode != HeroMode.Dead && Ready(b)) Begin(b); }
             else
             {
-                T++; Act(b, Move.id); if (Move != null && T >= Move.W + Move.A + Move.R) Finish(Mathf.RoundToInt(rng.Range(18f, 44f) * (1 - .25f * Phase)));
+                T++; Act(b, Move.id); if (Move != null && T >= Move.W + Move.A + Move.R) Finish(Mathf.RoundToInt(rng.Range(18f, 44f) * (1 - .25f * Phase) * Def.Pace));
             }
             var p = Pos - Home; p.y = 0; if (p.magnitude > Leash) { p = p.normalized * Leash; Pos.x = Home.x + p.x; Pos.z = Home.z + p.z; }
-            Shape(b);
+            Shape(b); if (Away) Body.Clear();
         }
 
         /// <summary>Keeps the body moving while the world waits during its entrance.</summary>
@@ -105,10 +111,10 @@ namespace BloomGame.Core
 
         void Begin(Battle b)
         {
-            var moves = Def.patterns[Mathf.Min(Phase, Def.patterns.Length - 1)].Split(' '); Start(b, Choose(moves[at++ % moves.Length]));
+            var moves = Def.patterns[Mathf.Min(Phase, Def.patterns.Length - 1)].Split(' '); if (Def.Move(moves[at % moves.Length]).guise && at / moves.Length % 2 == 1) at++; Start(b, Choose(moves[at++ % moves.Length]));      // another shape is something special: only every second round
         }
 
-        protected void Start(Battle b, string id) { Move = Prepared(Def.Move(id)); T = 0; main = null; Open(b, id); b.Emit(EventKind.BossMove, Pigment.None, Pos, foe: id); }
+        protected void Start(Battle b, string id) { Move = Prepared(Def.Move(id)); T = 0; main = null; if (Move.guise) { Strain = 0; b.Emit(EventKind.Shift, Tint, Pos, foe: id); } Open(b, id); b.Emit(EventKind.BossMove, Pigment.None, Pos, foe: id); }
         protected virtual string Choose(string move) => move;
         protected virtual MoveDef Prepared(MoveDef m) => m;
 
@@ -127,7 +133,7 @@ namespace BloomGame.Core
         /// <summary>Pressed: the button behind a stroke, or none for whatever a stroke left behind. Part: the index in Body.</summary>
         public void Hurt(Battle b, float dmg, float poise, Pigment tint, Pigment pressed = Pigment.None, int part = -1)
         {
-            if (Dying || Dead) return; bool all = b.Hero.IsDivine && pressed != Pigment.None; float k = Broken > 0 ? 1.35f : Reeling > 0 ? 1.2f : Weak; int how = Judge(b, all ? Pigment.W : tint, pressed, part); if (all && how <= 0) how = 1;      // whatever the Goddess paints with holds every colour
+            if (Dying || Dead || Away) return; bool all = b.Hero.IsDivine && pressed != Pigment.None; if (b.Hero.Blessed && pressed != Pigment.None) b.Hero.Soak(tint); float k = Broken > 0 ? 1.35f : Reeling > 0 ? 1.2f : Weak; int how = Judge(b, all ? Pigment.W : tint, pressed, part); if (all && how <= 0) how = 1;      // whatever the Goddess paints with holds every colour
             if (how == 1) k *= Def.match; else if (how == 2) { k *= Def.perfect; poise += Def.poise * Def.shock; } else if (how < 0) k *= .6f; if (Lose(b, dmg * k, tint, how)) Wear(b, poise, tint);
         }
 
@@ -150,7 +156,7 @@ namespace BloomGame.Core
         /// <summary>A counter throws the boss out of whatever it was doing.</summary>
         public void Reel(Battle b, Pigment tint)
         {
-            if (Dying || Dead || Broken > 0) return; float share = Def.reelPoise * Provoked; Halt(b, GameData.Ticks(Def.reelMs)); b.Emit(EventKind.Reel, tint, Pos, foe: Id); Wear(b, Def.poise * share, tint);
+            if (Dying || Dead || Broken > 0 || Away) return; float share = Def.reelPoise * Provoked; Halt(b, GameData.Ticks(Def.reelMs)); b.Emit(EventKind.Reel, tint, Pos, foe: Id); Wear(b, Def.poise * share, tint);
         }
 
         protected void Halt(Battle b, int ticks) { Reeling = ticks; Move = null; main = null; b.Hazards.Clear(); Hush(); Flash = 7; }
@@ -175,7 +181,7 @@ namespace BloomGame.Core
     /// Master of order. His armour is three painted pieces over a fourth: strokes in the colour of a piece crack it, and each lost piece costs him something.
     /// He forbids a colour, paints a cage around the player, and later writes three strokes in the air that can be written back at him.
     /// </summary>
-    public sealed class General : Boss
+    public sealed partial class General : Boss
     {
         public const int Pieces = 4, Walls = 6; public const float Cage = 7; const int Banned = 540; static readonly string[] names = { "helmet", "shoulders", "gauntlets", "chest" };
         public readonly Pigment[] Plate = new Pigment[Pieces], Wall = new Pigment[Walls]; public readonly float[] Crack = new float[Pieces], Hole = new float[Walls];      // 1: gone
@@ -188,7 +194,7 @@ namespace BloomGame.Core
         protected override float Provoked => Move?.id == "answer" ? 2 : 1;
         public bool Off(int piece) => Crack[piece] >= 1;
         public bool Bare => Off(0) && Off(1) && Off(2);
-        public override string Advice => Caged ? "prison" : Move?.id == "sequence" ? "sequence" : Forbids ? "fan" : Age < 300 ? null : !Bare ? "armour" : !Off(3) ? "chest" : null;
+        public override string Advice => Guise != "" ? Guise : Caged ? "prison" : Move?.id == "sequence" ? "sequence" : Forbids ? "fan" : Age < 300 ? null : !Bare ? "armour" : !Off(3) ? "chest" : null;
         public override void Favour(Battle b) => Crack[0] = 1;
         public override int Spots(Spot[] into) { for (int k = 0; k < Pieces; k++) into[k] = new Spot { Name = names[k], Colour = k < 3 || Bare ? Plate[k] : Pigment.K, Fill = 1 - Crack[k], Gone = Off(k), Wanted = k == 3 && Bare && !Off(3) }; return Pieces; }
 
@@ -228,7 +234,7 @@ namespace BloomGame.Core
 
         protected override void Act(Battle b, string move)
         {
-            if (move == "prison") { Jail(b); return; } if (move == "sequence") { Face(b, 2); return; }
+            if (move == "prison") { Jail(b); return; } if (move == "sequence") { Face(b, 2); return; } if (move == "edict") { Edict(b); return; }
             if (move == "fan") { Face(b, 4); if (T == Move.W) { Hush(); var used = b.Hero.Base; Call(used.Primary() ? used : Pigments.Primaries[rng.Range(0, 3)]); Forbids = true; ban = Banned; calm = 30; Tell(b, "forbidden", Calls[0]); } return; }
             if (!Locked) { Face(b, 4); if (main != null) { if (move == "leap") main.Pos = to = new Vector3(b.Hero.Pos.x, 0, b.Hero.Pos.z); else { main.Pos = Pos; main.Yaw = Yaw; } } }
             if (move == "leap") Fly(1.6f); if (move is "slash" or "double" or "answer" && T > Move.W && T <= Move.W + 10) Pos += Hero.Dir(Yaw) * .28f;
@@ -272,7 +278,7 @@ namespace BloomGame.Core
     /// Master of flow, a long river dragon whose body follows the path of its head. Its head shows a colour before it rushes, and a stroke of that colour stops it dead.
     /// Its scales harden for a while against a colour that is used too often, until the opposite colour shatters them.
     /// </summary>
-    public sealed class Serpent : Boss
+    public sealed partial class Serpent : Boss
     {
         public const int Links = 32; const float Step = .4f, Gap = 1.36f; const int Trail = 108; public static readonly float[] Girth = new float[Links], Along = new float[Links];      // how thick each link is, and how far behind the head it follows
         static Serpent() { for (int k = 0; k < Links; k++) { Girth[k] = k < 9 ? Mathf.Lerp(1.06f, 1.28f, k / 8f) : Mathf.Lerp(1.28f, .56f, Mathf.Pow((k - 9f) / (Links - 10), 1.35f)); if (k > 0) Along[k] = Along[k - 1] + Gap * Mathf.Min(1.1f, (Girth[k] + Girth[k - 1]) * .5f); } }
@@ -286,7 +292,7 @@ namespace BloomGame.Core
         protected override bool Ready(Battle b) => ToHero(b).magnitude < 22;
         protected override float Weak => Move?.id == "spiral" && T > Move.W ? 1.3f : base.Weak;
         bool Charging => Move?.id is "rush" or "mirror" && Calls.Count > 0 && T >= Move.W - 28 && T <= Move.W + 36;
-        public override string Advice => Move?.id is "rush" or "mirror" ? "rush" : Move?.id == "spiral" ? "spiral" : Scale != Pigment.None ? "scales" : null;
+        public override string Advice => Guise != "" ? Guise : Move?.id is "rush" or "mirror" ? "rush" : Move?.id == "spiral" ? "spiral" : Scale != Pigment.None ? "scales" : null;
         public override int Spots(Spot[] into) { if (Scale == Pigment.None) return 0; into[0] = new Spot { Name = "scales", Colour = Scale, Fill = 1 }; into[1] = new Spot { Name = "answer", Colour = Scale.Opposite(), Fill = 1, Wanted = true }; return 2; }
 
         protected override int Judge(Battle b, Pigment tint, Pigment pressed, int part)
@@ -323,9 +329,10 @@ namespace BloomGame.Core
             {
                 case "rush": case "mirror":
                     if (!Locked) { Yaw = Mathf.MoveTowardsAngle(Yaw, Hero.YawOf(ToHero(b)), 5); Pos -= Hero.Dir(Yaw) * .03f; main.Pos = new Vector3(Pos.x, 0, Pos.z); main.Yaw = Yaw; from = Pos; to = Pos + Hero.Dir(Yaw) * 24; }
-                    if (T == Move.W - 19 && move == "mirror") { float y = Yaw + 90; var h = Warn(b, Zone.Lane, b.Hero.Pos - Hero.Dir(y) * 13, y, 26, 2.3f, Move.damage, active: 30); h.T = Move.W - 62; h.Mirror = true; }
+                    Waver(b); if (T == Move.W - 19 && move == "mirror") { float y = Yaw + 90; var h = Warn(b, Zone.Lane, b.Hero.Pos - Hero.Dir(y) * 13, y, 26, 2.3f, Move.damage, active: 30); h.T = Move.W - 62; h.Mirror = true; }
                     if (T >= Move.W && T <= Move.W + 36) Pos = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, (T - Move.W) / 36f));
                     if (T > Move.W + 36) Low = Mathf.MoveTowards(Low, 1, .08f); break;
+                case "flood": Flood(b); break;
                 case "tail":
                     if (!Locked) { var d = ToHero(b); if (d.magnitude > 6) Swim(13, Hero.YawOf(d), 5); else Face(b, 5); main.Pos = new Vector3(Pos.x, 0, Pos.z); main.Yaw = Yaw; }
                     else if (T < Move.W + Move.A) { Yaw += 360f / (20 + Move.A); Pos += Hero.Dir(Yaw) * .16f; }
@@ -357,7 +364,7 @@ namespace BloomGame.Core
     /// Master of saturation, a white wolf the size of a house. Colour stays on it: each covered part is weaker, and once all of it is covered it shakes everything off, at a price.
     /// What it throws depends on the colours that covered it. While its heart is open, three different colours fill it with white.
     /// </summary>
-    public sealed class Wolf : Boss
+    public sealed partial class Wolf : Boss
     {
         public float HeadLow, Walk, Crouch, Leap; public int Paw; Vector3 from, to; float turn = 1; readonly List<Hazard> echoes = new();
         public const int Parts = 5; static readonly string[] names = { "claws", "legs", "eyes", "tail", "back" }; public readonly float[] Soak = new float[Parts]; public readonly Pigment[] Dye = new Pigment[Parts];
@@ -369,7 +376,7 @@ namespace BloomGame.Core
         public bool Full(int part) => Soak[part] >= 1;
         bool Covered { get { foreach (float x in Soak) if (x < 1) return false; return true; } }
         float Wet { get { float n = 0; foreach (float x in Soak) n += x; return n / Parts; } }
-        public override string Advice => Heart ? "heart" : Wet > .7f ? "shake" : Age > 300 ? "paint" : null;
+        public override string Advice => Guise != "" ? Guise : Heart ? "heart" : Wet > .7f ? "shake" : Age > 300 ? "paint" : null;
         public override int Spots(Spot[] into) { for (int k = 0; k < Parts; k++) into[k] = new Spot { Name = names[k], Colour = Dye[k], Fill = Soak[k] }; return Parts; }
         static int Part(int body) => body < 0 ? -1 : body < 2 ? 0 : body < 4 ? 1 : body == 4 ? 4 : body == 5 ? 3 : 2;
 
@@ -380,7 +387,7 @@ namespace BloomGame.Core
             bool was = Full(p); Soak[p] = Mathf.Min(1, Soak[p] + (pressed == Pigment.None ? Def.mark * .3f : Def.mark)); Dye[p] = tint; if (!was && Full(p)) Tell(b, names[p], tint, p); return fresh ? 1 : 0;
         }
 
-        protected override void Tend(Battle b) { if (!Stunned && !Attacking && Covered) Start(b, "shake"); }
+        protected override void Tend(Battle b) { if (!Stunned && !Attacking && Melt <= 0 && Covered) Start(b, "shake"); }
 
         /// <summary>The paint flies off as what it is made of: red bursts, yellow shoots out in lines, blue rolls over the ground.</summary>
         void Shake(Battle b)
@@ -431,6 +438,7 @@ namespace BloomGame.Core
                 case "bite":
                     if (!Locked) { Face(b, 3); main.Pos = Pos; main.Yaw = Yaw; from = Pos; to = Pos + Hero.Dir(Yaw) * (Full(1) ? 5 : 8); } if (T >= Move.W && T <= Move.W + 18) Pos = Vector3.Lerp(from, to, Mathf.SmoothStep(0, 1, (T - Move.W) / 18f)); Ease(T > Move.W - 10 ? 1 : .1f, T < Move.W ? .8f : .7f); break;
                 case "howl": Ease(-1, 0); if (T == Move.W) for (int k = 0; k < 2; k++) b.Summon("ShadowWolf", b.Hero.Pos + Hero.Dir(Yaw + (k == 0 ? 70 : -70)) * 15, 4, 10); break;
+                case "moon": Moon(b); break;
                 case "shake": Ease(.5f, .8f); if (T == Move.W) Shake(b); break;
                 case "lanes": Ease(-.2f, .9f); Face(b, 1); break;
                 case "heart": Ease(-.8f, 1); break;      // rears its head back and shows the eclipse on its chest

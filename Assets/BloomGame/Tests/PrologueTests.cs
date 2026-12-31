@@ -21,7 +21,7 @@ namespace BloomGame.Tests
             var (p, b) = Wake(); var bot = new Bot(); int reading = 0, t = 0; var said = new List<string>(); var beats = new List<string>(); var cues = new Dictionary<string, int>(); Beat was = Beat.Dark;
             for (; t < 60 * 60 * 7 && p.Beat != Beat.Done; t++) { Tick(p, b, bot.Dream(p, b, b.Hero.Yaw, order), ref reading, said); foreach (var c in p.Cues) cues[c] = cues.GetValueOrDefault(c) + 1; if (p.Beat != was) { beats.Add($"{p.Beat} {t / 60}"); was = p.Beat; } Assert.Greater(b.Hero.Hp, 0); }
             Debug.Log($"{order}: {string.Join(", ", beats)}; {said.Count} lines; {string.Join(" ", cues.Select(c => c.Key + ":" + c.Value))}"); Assert.AreEqual(Beat.Done, p.Beat, $"stuck in {was} at {b.Hero.Pos}, scene '{p.Scene}', got {p.Got} did {p.Did}");
-            foreach (var c in new[] { "got R", "got Y", "got B", "did R", "did Y", "did B", "wash", "shed", "touch" }) Assert.AreEqual(1, cues[c], c); Assert.AreEqual(said.Count, said.Distinct().Count(), "a line was said twice"); Assert.AreEqual(25, said.Count);
+            foreach (var c in new[] { "got R", "got Y", "got B", "did R", "did Y", "did B", "wash", "shed", "touch" }) Assert.AreEqual(1, cues[c], c); Assert.AreEqual(said.Count, said.Distinct().Count(), "a line was said twice"); Assert.GreaterOrEqual(said.Count, 28, string.Join(" ", said)); Assert.AreEqual(1, cues["blots"]);
         }
 
         [Test] public void AScenePassesOverToTheSameWorldWhenItIsSkipped()
@@ -32,6 +32,23 @@ namespace BloomGame.Tests
         [Test] public void TheLightsWaitUntilTabiHasSaidThatSomethingIsMissing()
         {
             var (p, b) = Wake(); var bot = new Bot(); int reading = 0; var said = new List<string>(); for (int t = 0; t < 60 * 60 * 3 && p.Lights == 0; t++) Tick(p, b, bot.Dream(p, b, b.Hero.Yaw, "BYR"), ref reading, said); Assert.Greater(p.Lights, 0); Assert.Contains("intro.brush.03", said); Assert.AreEqual(0, p.Got);
+        }
+
+        /// <summary>Before the deer with everything she needs. Play: what the player presses, given the tick.</summary>
+        static (Prologue p, Battle b, List<string> said) Lesson(int ticks, System.Func<Prologue, Battle, int, InputFrame> play)
+        {
+            var (p, b) = Wake(); p.Load(7, 7, b); int reading = 0; var said = new List<string>(); for (int t = 0; t < 60 * 60 && p.Beat != Beat.Fight; t++) Tick(p, b, new InputFrame { Move = Vector3.forward }, ref reading, said);
+            for (int t = 0; t < ticks && p.Drill; t++) { var i = play(p, b, t); if (p.Waits && !p.Offer(i)) continue; Tick(p, b, i, ref reading, said); } return (p, b, said);
+        }
+
+        [Test] public void TheDeerKeepsRunningAndEveryWoundIsMended()
+        {
+            var (p, b, said) = Lesson(60 * 40, (_, _, _) => default); Assert.IsTrue(p.Drill); Assert.GreaterOrEqual(p.Missed, 4); Assert.IsTrue(p.Waits, "the world does not wait for her"); Assert.Contains("intro.help.01", said); Assert.Contains("intro.help.02", said); Assert.AreEqual(b.Hero.MaxHp, b.Hero.Hp, 1); Assert.AreEqual(0, b.Count);
+        }
+
+        [Test] public void OneCounterEndsTheLesson()
+        {
+            var (p, b, said) = Lesson(60 * 60, (p, b, t) => new InputFrame { Dodge = p.Waits, R = b.Hero.Ink > 0 && b.Tick - b.Hero.Evaded > 200 }); Assert.IsFalse(p.Drill, "after waiting three seconds with a loaded brush the counter found nobody"); Assert.AreEqual(6, b.Count); Assert.Less(p.Deer.Share, 1);
         }
 
         [Test] public void NothingHappensToSomeoneWhoStandsStill() { var (p, b) = Wake(); int r = 0; var said = new List<string>(); for (int t = 0; t < 3600; t++) Tick(p, b, default, ref r, said); Assert.AreEqual(Beat.Dark, p.Beat); Assert.AreEqual("move", p.Hint); Assert.IsEmpty(said); }

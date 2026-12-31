@@ -43,7 +43,7 @@ namespace BloomGame.Tests
 
         [Test] public void WhoeverIsThrownIntoTheRiverIsBeaten()
         {
-            var (b, way) = AtTheBank(0); b.SpawnBlock(b.Hero.Pos + way * 1.5f, 180 + Hero.YawOf(way), "Ashigaru 8", 1, false); b.Hero.White = 3; for (int t = 0; t < 200; t++) { b.Events.Clear(); b.Step(new InputFrame { Move = way * .3f, White = true, R = t % 60 == 5, B = t % 60 == 35 }); } Assert.Greater(b.Kills, 0); for (int k = 0; k < b.Count; k++) Assert.Greater(b.Banks.Dry(b.Agents[k].Pos), 0);
+            var (b, way) = AtTheBank(0); b.SpawnBlock(b.Hero.Pos + way * 1.5f, 180 + Hero.YawOf(way), "Ashigaru 8", 1, false); b.Hero.White = 3; for (int t = 0; t < 200; t++) { b.Events.Clear(); b.Step(new InputFrame { Move = way * .3f, R = t % 60 == 5, B = t % 60 == 35 }); } Assert.Greater(b.Kills, 0); for (int k = 0; k < b.Count; k++) Assert.Greater(b.Banks.Dry(b.Agents[k].Pos), 0);
         }
 
         [Test] public void EveryRoadThatMeetsARiverHasABrokenBridge([Values(0, 1, 2)] int map)

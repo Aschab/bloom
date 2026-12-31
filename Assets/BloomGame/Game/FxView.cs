@@ -72,11 +72,13 @@ namespace BloomGame
                 int first = col.Count; float t = h.T + ahead * 60; if (h.T < 0) continue; float p = Mathf.Clamp01(t / h.Windup), vis = Mathf.Clamp01(t / 12) * (!h.Live ? 1 : h.EndSize > 0 ? Mathf.Clamp01((1 - h.Strike) * 6) : 1 - .7f * h.Strike), flag = h.Mirror ? 2 : h.Low ? 1 : 0; var f = Hero.Dir(h.Yaw);
                 switch (h.Shape)
                 {
+                    case Zone.Wave: if (h.Live) Quad(h.Pos + f * (h.Size * h.Strike + 1.2f), f, h.Width, 1.3f, 1, 1, vis * .7f, flag); else Quad(h.Pos + f * (h.Size * .25f), f, h.Width, h.Size * .25f, p, 1, vis * .55f, flag); break;      // where it rises, then its edge
                     case Zone.Lane: Quad(h.Pos + f * (h.Size * .5f), f, h.Width, h.Size * .5f, p, 1, vis, flag); break;
                     case Zone.Fan: Quad(h.Pos, f, h.Size, h.Size, p, 2, vis, flag, h.Width * .5f * Mathf.Deg2Rad); break;
                     case Zone.Ring: float far = Mathf.Max(h.Size, h.EndSize) + h.Width; Quad(h.Pos, h.Gap > 0 ? Hero.Dir(h.GapYaw) : Vector3.forward, far, far, p, 3, vis, flag + h.Gap / 360 * .9f, h.Reach, h.Width); break;
                     default: Quad(h.Pos, Vector3.forward, h.Size, h.Size, p, 0, vis, flag); break;
                 }
+                if (spray && h.Live && h.Shape == Zone.Wave) for (int k = 0; k < 9; k++) Splash(h.Pos + f * (h.Size * h.Strike + .6f) + Hero.Dir(h.Yaw + 90) * (Random.Range(-1f, 1f) * h.Width) + Vector3.up * 1.3f, f, rng.Value < .5f ? Pigment.W : h.Tint == Pigment.None ? Pigment.B : h.Tint, 1, .8f);
                 if (spray && h.Live && h.Shape == Zone.Ring && h.EndSize > 0) for (int k = 0; k < 7; k++) { float turn = (h.Gap * .5f + Random.value * (360 - h.Gap)) + h.GapYaw; var way = Hero.Dir(turn); Splash(h.Pos + way * h.Reach + Vector3.up * .2f, way * (h.EndSize > h.Size ? .6f : -.6f), h.Tint == Pigment.None ? Pigment.B : h.Tint, 2, .9f); }      // the ring is a wave
                 if (h.Tint != Pigment.None) { var c = Look.Of(h.Tint).linear; for (int k = first; k < col.Count; k++) { c.a = col[k].a; col[k] = c; } }
             }

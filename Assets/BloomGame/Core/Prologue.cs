@@ -77,7 +77,7 @@ namespace BloomGame.Core
             }
             if (Beat == Beat.Dark) return new InputFrame { CameraYaw = i.CameraYaw, Move = T < 150 ? Vector3.zero : i.Move * Walk };
             if (Beat == Beat.Brush && i.Jump && Near(b, this["brush"], 3.4f)) { Play("take", b); return new InputFrame { CameraYaw = i.CameraYaw }; }
-            if (!Armed) return new InputFrame { CameraYaw = i.CameraYaw, Move = i.Move }; i.Goddess = false; if (!Has(Pigment.B)) i.HoldDodge = false; if (Got != All) i.White = false;
+            if (!Armed) return new InputFrame { CameraYaw = i.CameraYaw, Move = i.Move }; i.Goddess = false; if (!Has(Pigment.B)) i.HoldDodge = false;
             if (Task == Pigment.B && Current && i.HoldDodge && b.Hero.Mode == HeroMode.Free && Near(b, this["ripple"], 24)) i.Dodge = true; return i;      // the hint says hold, so holding is enough
         }
 
@@ -164,9 +164,30 @@ namespace BloomGame.Core
         }
 
         // ------------------------------------------------------------ the deer
+        /// <summary>The deer runs at her until she has dodged at the last moment and struck back once. Whatever hurts is mended, and the more often it goes wrong the more Tabi helps.</summary>
+        public bool Drill => Deer is { Drill: true }; public int Missed { get; private set; }
+        /// <summary>Time runs slowly just before the blow. Waits: the world stands still at the right moment until she dodges.</summary>
+        public bool Slows { get; private set; } public bool Waits { get; private set; } int mend, stepped = -99; bool passed; const int Kind = 2, Kinder = 4;
+
+        /// <summary>While the world waits: true once she dodges. Only that input may then reach the battle.</summary>
+        public bool Offer(in InputFrame i) { if (!Waits || !i.Dodge) return false; Waits = false; return true; }
+
+        void Practise(Battle b)
+        {
+            var h = b.Hero; var d = Deer; d.Calm = T < 150; if (T == 30) Say("drill.01"); foreach (var e in b.Events) if (e.Kind == EventKind.CounterHit) { d.Drill = Slows = Waits = false; Lines.Clear(); Say("drill.02", "drill.03"); Blots(b); T = 0; return; } else if (e.Kind == EventKind.Dodge) stepped = b.Tick;
+            foreach (var e in b.Events) if (e.Kind == EventKind.HeroHurt) Help(Missed == 0 ? "help.01" : Missed == 1 ? "help.02" : Missed == Kinder - 1 ? "help.04" : Missed % 2 == 0 ? "help.03" : "help.05");
+            bool over = d.Move != null && d.T > d.Move.W + d.Move.A; if (over && !passed && h.Ink == 0 && h.Mercy == 0) Help(b.Tick - stepped < 100 ? "help.early" : "help.away"); passed = over; if (h.Ink is > 0 and < 60) h.Ink = 60;      // the brush stays loaded until she has used it
+            Slows = Waits = false; if (Missed < Kind || h.Safe > 0 || h.Dodges == 0 || !h.Grounded || h.Mode is not (HeroMode.Free or HeroMode.Strike)) return; foreach (var x in b.Threats) if (x.Sure && x.Left > 0) { Slows |= x.Left < 26; Waits |= Missed >= Kinder && x.Left <= 3; }
+        }
+
+        /// <summary>A line from Tabi, instead of whatever is still waiting to be said.</summary>
+        void Help(string line) { Missed++; Lines.Clear(); Say(line); }
+
         void Fight(Battle b)
         {
-            var d = Deer; d.Pos = InTheOpen(d.Pos); if (d.Dead) { if (d.Fallen > 150 && b.Curtain == 0) { To(Beat.Hand); Calf = d.Pos; Play("hand", b); } return; } if (d.Dying) { Hint = ""; return; }
+            var d = Deer; d.Pos = InTheOpen(d.Pos); foreach (var e in b.Events) if (e.Kind == EventKind.HeroHurt) mend = 100; if (mend == 52) Cue("mend"); if (mend > 0 && --mend == 0) b.Hero.Heal(b.Hero.MaxHp);      // the drops need a moment to reach her
+             if (Drill) { Practise(b); Hint = d.Calm ? "" : b.Hero.Ink > 0 ? "black" : "dodge"; return; }
+            if (d.Dead) { if (d.Fallen > 150 && b.Curtain == 0) { To(Beat.Hand); Calf = d.Pos; Play("hand", b); } return; } if (d.Dying) { Hint = ""; return; }
             Hint = d.Covered ? b.Hero.White > 0 ? "white" : "three" : T < 420 ? "mix" : d.Move?.id is "rush" && b.Hero.Ink == 0 && T < 3000 ? "dodge" : b.Hero.Ink > 0 ? "black" : "";
         }
 
@@ -212,7 +233,9 @@ namespace BloomGame.Core
 
         void Shed(Battle b)
         {
-            Deer = (Deer)Boss.Make(Array.Find(b.Data.Bosses, x => x.id == "deer"), this["deer"], Plan.Seed); b.Boss = Deer; b.Hero.White = 0; for (int k = 0; k < 6; k++) b.SpawnBlock(Deer.Pos + Hero.Dir(k * 60 + 30) * 3.5f, 180, "Blot 1", 1, false); Equip(b);
+            Deer = (Deer)Boss.Make(Array.Find(b.Data.Bosses, x => x.id == "deer"), this["deer"], Plan.Seed); b.Boss = Deer; b.Hero.White = 0; Deer.Drill = Deer.Calm = true; Missed = 0; Equip(b);
         }
+
+        void Blots(Battle b) { for (int k = 0; k < 6; k++) b.SpawnBlock(InTheOpen(Deer.Pos + Hero.Dir(k * 60 + 30) * 3.5f), 180, "Blot 1", 1, false); Cue("blots"); }
     }
 }

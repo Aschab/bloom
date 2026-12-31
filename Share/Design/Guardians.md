@@ -42,7 +42,22 @@ Where this section and the rest differ, this section is right. Health, timing, d
 - The heart still opens. All three primary colours into it break the Wolf.
 - It howls in every phase and calls two files of 12.
 
-Not built yet: lily pads in the eclipse phase, and the guardians of the later worlds (the user's ideas are in `Notes/2026-12-30.md`).
+**Shapes of paint.** Like Tabi, a guardian can dissolve and come back as something else. Every second round of its attacks it does (`Core/Guises.cs`, `Game/GuiseView.cs`; in `Bosses.json` a move with `guise`).
+- Nothing can hurt it then: its bar turns grey, and it only attacks. The bar below shows how much longer the shape holds.
+- It ends by itself after 9 to 14 seconds. Perfect dodges, counters and ridden waves tear it apart sooner, and then the guardian falls out of it broken. Dodging well roughly halves the time.
+- *The Edict:* the General becomes a brush and writes a sign on the field, stroke by stroke. Then every stroke burns at once. Stand where the paper is white. A stroke dodged at the last moment is smudged and does not burn.
+- *The Flood:* the Serpent becomes the river. Waves cross the field: jump, or ride through on the brush.
+- *The Swallowed Moon:* the Wolf hangs in the sky. Beams, rings and lanes of moonlight, and at the end it falls on her.
+
+**Three washes** are the difficulties. The second opens when the valley is finished, the third when it is finished on the second; a new scroll then asks how dark the ink is. Numbers are in `washes`; in a pattern `2:flood` means "only from the second wash".
+
+| Wash | Health | Damage | Time between attacks | Ink | New |
+|---|---|---|---|---|---|
+| First | 100% | 100% | 100% | 100% | each changes shape only after its first part |
+| Second | 135% | 130% | 85% | 150% | the General and the Serpent change shape from the start, crossing coloured waves, an eclipse with one safe spot |
+| Third | 175% | 165% | 70% | 220% | the General's shape paints a lost piece of armour back, the Serpent changes its colour late, the moon calls shadow wolves |
+
+Not built yet: lily pads in the eclipse phase, and the guardians of the later worlds. Thirty of them are proposed in `Bosses.md`.
 
 ## River Serpent
 Jade antlers, flowing water mane, moon scale behind the jaw. Patrol a figure eight through (−38,−26), (35,5), (−36,20), (35,−18) at 7 m/s. Engage within 20 m. Ground contact hurts only during signalled attacks. Only head and three marked coils take damage. Deduplicate across volumes. On reaching patrol boundary redirect through player. Sample head at 4 Hz for last 12 s.

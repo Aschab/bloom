@@ -7,8 +7,10 @@ namespace BloomGame
     public sealed class CameraRig
     {
         readonly Camera cam;
-        Vector3 focus, vel; float yaw, pitch = 24, dist = 8.5f, crowd, manual, trauma, kick, pitchOffset, seed;
+        Vector3 focus, vel; const float Steep = 56; float yaw, pitch = 24, dist = 8.5f, crowd, manual, trauma, kick, pitchOffset, seed;
         public float Yaw => yaw;
+        /// <summary>In a map closed in by trees: how far a point is outside the clearings. The camera stays inside and looks down more steeply where there is no space behind her.</summary>
+        public System.Func<Vector2, float> Room;
 
         public CameraRig(Camera c) { cam = c; cam.fieldOfView = 55; }
 
@@ -35,10 +37,17 @@ namespace BloomGame
             float wantDist = Mathf.Lerp(7.2f, 11.2f, e) + (h.Mode == HeroMode.Surf ? 1.2f : 0), wantPitch = Mathf.Lerp(18, 31, e);
             if (b.Boss is { Dead: false } boss)
             {
-                wantDist = boss is General ? 11.5f : boss is Serpent ? 14 : 16.5f; wantPitch = boss is Wolf ? 15 : 21; float off = Mathf.DeltaAngle(yaw, Hero.YawOf(new Vector3(boss.Pos.x - hero.x, 0, boss.Pos.z - hero.z)));      // keep the boss in view unless the player looks elsewhere
-                if (manual <= 0 && Mathf.Abs(off) > 12) yaw += (off - Mathf.Sign(off) * 12) * (1 - Mathf.Exp(-dt * 1.5f));
+                wantDist = boss is General ? 11.5f : boss is Serpent ? 14 : 16.5f; wantPitch = boss is Wolf ? 15 : 21; bool away = boss.Guise != ""; if (away) { wantDist = boss is General ? 15.5f : boss is Serpent ? 15 : 18; wantPitch = boss is General ? 42 : boss is Serpent ? 27 : 6; } float off = Mathf.DeltaAngle(yaw, Hero.YawOf(new Vector3(boss.Pos.x - hero.x, 0, boss.Pos.z - hero.z)));      // keep the boss in view unless the player looks elsewhere. What the General writes must be read from above
+                if (manual <= 0 && Mathf.Abs(off) > 12 && !(away && boss is not Wolf)) yaw += (off - Mathf.Sign(off) * 12) * (1 - Mathf.Exp(-dt * 1.5f));
             }
-            dist = Mathf.Lerp(dist, wantDist, 1 - Mathf.Exp(-dt * 2.6f)); pitch = Mathf.Lerp(pitch, wantPitch, 1 - Mathf.Exp(-dt * 2.2f));
+            float haste = 1;
+            if (Room != null)
+            {
+                float tilt = Mathf.Clamp(wantPitch + pitchOffset, 0, Steep), flat = wantDist * Mathf.Cos(tilt * Mathf.Deg2Rad), free = 0; var back = -Hero.Dir(yaw);
+                while (free < flat && Room(new Vector2(hero.x + back.x * (free + 1), hero.z + back.z * (free + 1))) < 0) free++;
+                if (free < flat) { float p = Mathf.Clamp(Mathf.Acos(Mathf.Clamp01(free / wantDist)) * Mathf.Rad2Deg, tilt, Steep); wantPitch = p - pitchOffset; wantDist = Mathf.Clamp(free / Mathf.Cos(p * Mathf.Deg2Rad), 6.5f, wantDist); haste = 2.2f; }
+            }
+            dist = Mathf.Lerp(dist, wantDist, 1 - Mathf.Exp(-dt * 2.6f * haste)); pitch = Mathf.Lerp(pitch, wantPitch, 1 - Mathf.Exp(-dt * 2.2f * haste));
             var goal = hero + Vector3.up * 1.25f; goal.y = hero.y * .55f + 1.25f;
             focus = Vector3.SmoothDamp(focus, goal, ref vel, .075f, 200, Mathf.Max(dt, 1e-4f));
             if ((focus - goal).magnitude > 12) focus = goal;

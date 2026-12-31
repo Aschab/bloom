@@ -6,7 +6,7 @@ namespace BloomGame.Core
     public sealed partial class Battle
     {
         /// <summary>Ink won in this battle: the currency of the colour wheel.</summary>
-        public float Harvest;
+        public float Harvest; public int Wash;
 
         /// <summary>A stroke leaves its colour behind. nth: which foe of this strike it is, because effects that reach others only start from the first few.</summary>
         void Soil(ref Agent a, int index, Hero h, int nth)

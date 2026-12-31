@@ -14,7 +14,7 @@ Material:
   m_ValidKeywords:
   - _STRAND
   m_InvalidKeywords:
-  - _MODE_NONE
+  - _MODE_STRAND
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0

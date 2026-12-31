@@ -49,15 +49,23 @@ namespace BloomGame.Tests
         {
             var d = Data(); var english = Load("English.csv"); foreach (var n in d.Nodes) { var ids = Enumerable.Repeat(n.id, n.cost.Length).ToArray(); Assert.DoesNotThrow(() => d.With(ids), n.id); foreach (var end in new[] { "", ".text" }) Assert.IsTrue(english.Contains("\nnode." + n.id + end + ","), "no text for " + n.id); }
             Assert.Greater(d.With(new[] { "R.a" }).Stain.bleed, d.Stain.bleed); Assert.Greater(d.With(new[] { "O.boost" }).Gift.Damage[(int)Pigment.O], 1); Assert.AreEqual(1, d.With(new[] { "O.boost" }).Gift.Damage[(int)Pigment.R]);
-            var p = new Profile { ink = 500 }; NodeDef a = d.Nodes.First(n => n.id == "R.a"), b = d.Nodes.First(n => n.id == "R.b"); Assert.IsTrue(p.Take(a, d.Nodes)); Assert.IsTrue(p.Take(b, d.Nodes)); float left = p.ink; Assert.AreEqual(500 - a.cost[0] - b.cost[0], left); CollectionAssert.AreEqual(new[] { "R.b" }, p.InUse);
+            var p = new Profile { ink = 5000 }; NodeDef a = d.Nodes.First(n => n.id == "R.a"), b = d.Nodes.First(n => n.id == "R.b"); Assert.AreEqual(a.cost[0], p.Price(a)); Assert.IsTrue(p.Take(a, d.Nodes)); int second = p.Price(b); Assert.Greater(second, b.cost[0], "the next one costs more"); Assert.IsTrue(p.Take(b, d.Nodes)); float left = p.ink; Assert.AreEqual(5000 - a.cost[0] - second, left); CollectionAssert.AreEqual(new[] { "R.b" }, p.InUse);
             Assert.IsTrue(p.Take(a, d.Nodes)); Assert.AreEqual(left, p.ink); CollectionAssert.AreEqual(new[] { "R.a" }, p.InUse); Assert.IsTrue(p.Take(a, d.Nodes)); CollectionAssert.IsEmpty(p.InUse); Assert.AreEqual(left, p.ink);
         }
 
         [Test] public void OneInkAndOneStyleOfAColourAtATime()
         {
-            var d = Data(); var p = new Profile { ink = 1e5f }; NodeDef N(string id) => d.Nodes.First(n => n.id == id); foreach (var id in new[] { "R.a", "R.sun", "Y.lotus", "R.dash", "R.tremor", "O.a", "O.splash", "wings" }) Assert.IsTrue(p.Take(N(id), d.Nodes), id); CollectionAssert.AreEquivalent(new[] { "R.a", "Y.lotus", "R.dash", "R.tremor", "O.splash", "wings" }, p.InUse);
+            var d = Data(); var p = new Profile { ink = 1e5f, beaten = new List<string> { "general:0", "serpent:0", "wolf:0" } }; NodeDef N(string id) => d.Nodes.First(n => n.id == id); foreach (var id in new[] { "R.a", "R.sun", "Y.lotus", "R.dash", "R.tremor", "O.a", "O.splash", "wings" }) Assert.IsTrue(p.Take(N(id), d.Nodes), id); CollectionAssert.AreEquivalent(new[] { "R.a", "Y.lotus", "R.dash", "R.tremor", "O.splash", "wings" }, p.InUse);
             var use = d.With(p.InUse); Assert.AreEqual("R.tremor", use.Gift.Style[(int)Pigment.R].id); Assert.AreEqual(1, use.Gift.Wings); Assert.AreEqual(0, d.Gift.Wings); p.ink = 0; Assert.IsFalse(p.Take(N("wings"), d.Nodes), "bought without ink"); Assert.IsFalse(p.Take(N("R.dash"), d.Nodes), "a move is not put away");
             p.free = true; Assert.IsTrue(p.Take(N("wings"), d.Nodes), "unlocked, but not free"); Assert.AreEqual(0, p.ink); Assert.AreEqual(3, p.Learned); Assert.AreEqual(1, p.tier); p.free = false; Assert.IsFalse(p.Take(N("life"), d.Nodes)); Assert.AreEqual(1, p.Learned);
+        }
+
+        [Test] public void GuardiansOpenTheWheel()
+        {
+            var d = Data(); var english = Load("English.csv"); var p = new Profile { ink = 1e6f }; NodeDef N(string id) => d.Nodes.First(n => n.id == id); foreach (var n in d.Nodes) if (n.after != "") Assert.IsTrue(english.Contains("\nafter." + n.after.Replace(':', '.') + ","), n.after); foreach (var c in Pigments.Primaries) Assert.IsTrue(d.Nodes.Any(n => n.Pigment == c && !p.Shut(n)));
+            Assert.IsTrue(p.Shut(N("R.cyclone"))); Assert.IsFalse(p.Take(N("R.cyclone"), d.Nodes)); Assert.AreEqual(1e6f, p.ink); Assert.Greater(p.Beat("general", 0, d.Nodes), 0); Assert.AreEqual(0, p.Beat("general", 0, d.Nodes)); Assert.IsTrue(p.Take(N("R.cyclone"), d.Nodes));
+            p.Beat("wolf", 0, d.Nodes); Assert.IsTrue(p.Beaten("wolf")); Assert.IsFalse(p.Beaten("wolf:2")); Assert.IsTrue(p.Shut(N("R.summit"))); p.Beat("wolf", 2, d.Nodes); p.Beat("wolf", 0, d.Nodes); Assert.IsTrue(p.Beaten("wolf:2"), "an easier wash must not take back what a harder one gave"); Assert.IsFalse(p.Shut(N("R.summit")));
+            Assert.IsTrue(p.Shut(N("W.b"))); p.free = true; Assert.IsFalse(p.Shut(N("W.b"))); var old = new Profile { memories = new List<string> { "deer:W:tide", "general:P:dusk" }, owned = new List<string> { "R.summit" } }; old.Tidy(d.Nodes); CollectionAssert.AreEqual(new[] { "general:0" }, old.beaten); Assert.IsFalse(old.Shut(N("R.summit")), "owned things stay");
         }
 
         [Test] public void AnOldProfileKeepsItsWorth() { var d = Data(); var p = new Profile { ink = 10, chapters = 1, owned = new List<string> { "memory", "R.a", "gone" }, off = new List<string> { "gone" } }; p.Tidy(d.Nodes); Assert.AreEqual(910, p.ink); CollectionAssert.AreEquivalent(new[] { "R.a", "wings" }, p.owned); CollectionAssert.IsEmpty(p.off); }

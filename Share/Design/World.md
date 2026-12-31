@@ -12,7 +12,8 @@ The artist can imagine every consequence before she makes a mark. To recover sur
 The journey is one long scroll (`Presentation.md`, stops in `World.json`).
 1. **The First Stroke**, the prologue.
 2. **Valley of a Thousand Moons:** General, Serpent, Wolf. The long tutorial: primary colours, mixtures, combos (`Valley.md`).
-3. **The forks.** From here the player chooses the way. Every chapter has three guardians, drawn at random from a large selection, so that no two journeys meet the same ones.
+3. **The forks.** From here the player chooses the way. Every chapter has three guardians, drawn at random from a large selection, so that no two journeys meet the same ones. The proposal for the thirty of them, and for how a run mixes them, is `Bosses.md`.
+   The first of these chapters is where Sumi meets the **Goddess**: her ring, her button and what the wheel has for her appear only then.
 4. **The last chapter:** guardians already beaten come back, two at a time.
 
 Only 1 and 2 are built. The rest is the direction (`Notes/2026-12-31.md`), to be worked out later. For it, guardians must not depend on their map, and two must be able to share an arena.

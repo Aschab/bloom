@@ -9,20 +9,20 @@ namespace BloomGame
 {
     /// <summary>
     /// Acts out one lesson for the camera and writes down which button was pressed when. Share/Tools/clips.sh films every row of ArtSource/clips.csv this way and makes the clips on the lesson cards.
-    /// Script: R Y B strike, H before one of them keeps the button held, T before one strikes out of a dodge, W before one holds white, P rests until the brush glints, J jump, D dodge the next blow, S surf, F the Goddess, N the colours of what waits for paint, U walk up to the target, M walk on, L look around, V follow a vein, . wait a little.
+    /// Script: R Y B strike, H before one of them keeps the button held, T before one strikes out of a dodge, P rests until the brush glints, J jump, D dodge the next blow, S surf, F the Goddess, N the colours of what waits for paint, U walk up to the target, M walk on, L look around, V follow a vein, . wait a little.
     /// </summary>
     public sealed class Rehearsal
     {
         [Serializable] sealed class Press { public string key; public float at, to; }
         [Serializable] sealed class Notes { public float seconds; public List<Press> presses = new(); }
         public const int Start = 60;      // the first frame that is filmed
-        readonly Game game; readonly string script; readonly Notes notes = new(); readonly Dictionary<string, Press> held = new(); readonly bool hud; int at, wait, tick, age; string queue = ""; char now = '.'; Site easel; bool white, struck; char kept;
+        readonly Game game; readonly string script; readonly Notes notes = new(); readonly Dictionary<string, Press> held = new(); readonly bool hud; int at, wait, tick, age; string queue = ""; char now = '.'; Site easel; bool struck; char kept;
 
-        /// <summary>Row: id;map;tier;white;place;who;state;seconds;hud;near;turn;own;script. Place is x,z,yaw or the name of a site, with a distance to it. State is "empty" for a map without camps and "full" for a well that is ready. Turn is how far the camera stands aside, and how far it looks up or down. Who are soldiers in front of her, own is what the wheel has sold.</summary>
+        /// <summary>Row: id;map;tier;white;place;who;state;seconds;hud;near;turn;own;script. Place is x,z,yaw or the name of a site, with a distance to it. State is "empty" for a map without camps "full" for a well that is ready and "calm" for soldiers who only stand there. Turn is how far the camera stands aside, and how far it looks up or down. Who are soldiers in front of her, own is what the wheel has sold.</summary>
         public Rehearsal(Game g, string row)
         {
-            var c = row.Split(';'); float F(string s) => float.Parse(s, CultureInfo.InvariantCulture); game = g; int map = int.Parse(c[1]); string place = c[4]; notes.seconds = F(c[7]); hud = c[8] == "1"; var view = c[10].Split('/'); script = c[12]; Store.Profile.owned = new List<string>(c[11].Split(',', StringSplitOptions.RemoveEmptyEntries));
-            var p = place.Split(','); bool site = p.Length < 3; g.Stage(map, site ? p[0] : "", c[6], F(c[9])); var b = g.Battle; b.Hero.Tier = int.Parse(c[2]); b.Hero.White = int.Parse(c[3]); Vector3 pos; float yaw;
+            var c = row.Split(';'); float F(string s) => float.Parse(s, CultureInfo.InvariantCulture); game = g; int map = int.Parse(c[1]); string place = c[4]; notes.seconds = F(c[7]); hud = c[8] == "1"; var view = c[10].Split('/'); script = c[12]; Store.Profile.bestStroke = Store.Profile.bestCombo = 9999; Store.Profile.owned = new List<string>(c[11].Split(',', StringSplitOptions.RemoveEmptyEntries));
+            var p = place.Split(','); bool site = p.Length < 3; g.Stage(map, site ? p[0] : "", c[6], F(c[9])); var b = g.Battle; b.Peaceful = c[6] == "calm"; b.Hero.Tier = int.Parse(c[2]); b.Hero.White = int.Parse(c[3]); Vector3 pos; float yaw;
             if (site) { easel = g.Chapter[p[0]]; float far = p.Length > 1 ? F(p[1]) : 7; var way = p[0].StartsWith("tree") ? -QuestView.Wind : Vector3.forward; if (p[0].StartsWith("well") && far > 20) { var v = g.Chapter.Plan.Veins[Array.IndexOf(g.Chapter.Sites, easel)]; int k = v.Length / 4; pos = new Vector3(v[k].x, 0, v[k].y); way = new Vector3(v[k + 2].x, 0, v[k + 2].y) - pos; } else pos = easel.Pos - way * far; yaw = Hero.YawOf(way); }
             else { pos = new Vector3(F(p[0]), 0, F(p[1])); yaw = F(p[2]); }
             b.Hero.Pos = pos; b.Hero.Yaw = yaw; int row_ = 0; foreach (var part in c[5].Split('/', StringSplitOptions.RemoveEmptyEntries)) { var w = part.Split('@'); b.SpawnBlock(pos + Hero.Dir(yaw) * F(w[1]), yaw + 180, w[0], (byte)(90 + row_++), false); } g.Aim(pos, yaw + F(view[0]), view.Length > 1 ? F(view[1]) : 0, hud);
@@ -43,12 +43,12 @@ namespace BloomGame
             tick++; age++; var h = b.Hero; h.Hp = Mathf.Max(h.Hp, 600); var f = new InputFrame { CameraYaw = yaw }; var d = Target(b, out float gap); var to = d.normalized; if (tick < Start + 8) return f;
             if (wait > 0) { wait--; Going(ref f, b, to, d.magnitude - gap, yaw); if (now == 's' && h.Mode == HeroMode.Strike && h.StrikeT >= h.S + h.Strike.A) wait = 0; if (wait > 0) return f; }
             if (h.Mode is not (HeroMode.Free or HeroMode.Strike) || h.Mode == HeroMode.Strike && h.StrikeT < h.S + h.Strike.A) return f; if (queue == "" && at >= script.Length) return f;
-            char c = queue != "" ? queue[0] : script[at++]; if (queue != "") queue = queue[1..]; if (c == 'N') { queue = (easel is { Thirsty: true, Find: false } ? easel.Pigment.Recipe() : "R") + queue; c = queue[0]; queue = queue[1..]; } if (c == 'W') { white = true; c = script[at++]; } if (c is 'H' or 'T') { kept = script[at++]; if (c == 'T') { f.Dodge = true; f.Move = to; Key("Dodge", 9); Do('T', 60); return f; } }
+            char c = queue != "" ? queue[0] : script[at++]; if (queue != "") queue = queue[1..]; if (c == 'N') { queue = (easel is { Thirsty: true, Find: false } ? easel.Pigment.Recipe() : "R") + queue; c = queue[0]; queue = queue[1..]; } if (c is 'H' or 'T') { kept = script[at++]; if (c == 'T') { f.Dodge = true; f.Move = to; Key("Dodge", 9); Do('T', 60); return f; } }
             switch (c == 'H' ? kept : c)
             {
-                case 'R': case 'Y': case 'B': Tap(ref f, c == 'H' ? kept : c); f.Move = to; if (h.Ink > 0) Key("Move", 14); f.White = white; if (white) Key("White", 26); white = false; Do(c == 'H' ? 'H' : 's', c == 'H' ? 150 : 40); break;
+                case 'R': case 'Y': case 'B': Tap(ref f, c == 'H' ? kept : c); f.Move = to; if (h.Ink > 0) Key("Move", 14); Do(c == 'H' ? 'H' : 's', c == 'H' ? 150 : 40); break;
                 case 'J': f.Jump = true; Key("Jump", 9); Do('j', 13); break;
-                case 'F': f.Goddess = true; Key("Goddess", 16); Do('.', 55); break;
+                case 'F': h.Ripen(); f.Goddess = true; Key("Goddess", 16); Do('.', 55); break;
                 case 'S': f.Dodge = f.HoldDodge = true; f.Move = Hero.Dir(h.Yaw); Key("Dodge", 100); Do('S', 100); break;
                 case 'D': Do('D', 260); break; case 'U': Do('U', 150); break; case 'M': Do('M', 70); break; case 'L': Do('L', 64); break; case 'P': Do('P', 110); break; case 'V': Do('V', 330); break; default: Do('.', 12); break;
             }

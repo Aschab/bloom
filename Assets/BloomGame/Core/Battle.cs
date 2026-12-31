@@ -93,7 +93,7 @@ namespace BloomGame.Core
                 ref var a = ref Agents[k]; if (a.State != AgentState.Attack || a.Bodies < 0) continue; var d = Def(a); if (d.Style == Style.Drum) continue; var r = Reach(a); int left = r.Lands - a.T; if (left < 0) continue; float m = Flat(me - a.Pos).magnitude; bool marked = d.Style is Style.Bow or Style.Leap;
                 bool sure = marked || d.Style == Style.Burst || a.T >= Settled(d) ? r.Covers(me, .25f) : m < d.Range + 1.4f; if (sure || m < d.Range + 4 || marked) Warn(new Threat { From = a.Pos, Left = left, Windup = r.Lands, Agent = k, Sure = sure, Low = r.Low });
             }
-            foreach (var h in Hazards) { int left = h.Lands(me) - h.T; if (h.T >= 0 && left >= 0 && !h.Done) Warn(new Threat { From = h.Shape == Zone.Lane || Boss == null ? h.Pos : Boss.Pos, Left = left, Windup = h.Windup, Agent = -1, Sure = h.Covers(me), Low = h.Low, Mirror = h.Mirror }); }
+            foreach (var h in Hazards) { int left = h.Lands(me) - h.T; if (h.T >= 0 && left >= 0 && !h.Done) Warn(new Threat { From = h.Shape == Zone.Wave ? me - Hero.Dir(h.Yaw) * 6 : h.Shape == Zone.Lane || Boss == null || Boss.Away ? h.Pos : Boss.Pos, Left = left, Windup = h.Windup, Agent = -1, Sure = h.Covers(me), Low = h.Low, Mirror = h.Mirror }); }
             void Warn(Threat t) { t.Sure &= t.Left >= Hero.Safe; Threats.Add(t); if (t.Sure && t.Left == CueTicks) Emit(EventKind.Cue, Pigment.None, t.From, count: t.Low ? 1 : 0); }
         }
 
@@ -233,7 +233,11 @@ namespace BloomGame.Core
             for (int k = Hazards.Count - 1; k >= 0; k--)
             {
                 var h = Hazards[k]; h.T++; if (h.T == h.Windup) Emit(EventKind.HazardHit, h.Tint, h.Pos, Hero.Dir(h.Yaw), size: h.Size, count: (int)h.Shape);
-                if (h.Live && !h.Done && h.Hits(Hero.Shadow) && !(Hero.Mode == HeroMode.Surf && h.Tint.Suits(Hero.Shown, Hero.Shown))) h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos) || Hero.Evaded == Tick;
+                if (h.Live && !h.Done && h.Hits(Hero.Shadow))
+                {
+                    bool wave = h.Shape == Zone.Wave, rides = Hero.Mode == HeroMode.Surf && (h.Tint.Suits(Hero.Shown, Hero.Shown) || wave && h.Tint == Pigment.None);
+                    if (!rides) { h.Done = Hero.TakeHit(h.Damage, h.Pos, this, Boss?.Pos) || Hero.Evaded == Tick; if (Hero.Evaded == Tick) Boss?.Slip(this, h); } else if (wave) { h.Done = true; Boss?.Slip(this, h); }
+                }
                 if (h.T >= h.Windup + h.Active) { int at = Hazards.IndexOf(h); if (at >= 0) Hazards.RemoveAt(at); } if (k > Hazards.Count) k = Hazards.Count;
             }
         }

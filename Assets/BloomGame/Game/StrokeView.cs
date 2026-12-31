@@ -184,7 +184,7 @@ namespace BloomGame
         /// <summary>The ooze a boss leaves where its attack lands: the whole place loses its colour. Count is the zone shape. Power: how corrupted it still is.</summary>
         public void Slash(in SimEvent e, float now, float power)
         {
-            float yaw = Hero.YawOf(e.Dir), wide = Mathf.Lerp(.55f, 1, power), size = e.Size; var at = e.Pos; void Spot(float turn, float far, float r) => Foul(at + Hero.Dir(yaw + turn) * far, r * wide, 1, .5f * power);
+            if ((Zone)e.Count == Zone.Wave) return; float yaw = Hero.YawOf(e.Dir), wide = Mathf.Lerp(.55f, 1, power), size = e.Size; var at = e.Pos; void Spot(float turn, float far, float r) => Foul(at + Hero.Dir(yaw + turn) * far, r * wide, 1, .5f * power);
             switch ((Zone)e.Count) { case Zone.Lane: for (float d = 1; d < size; d += 2.4f) Spot(0, d, 3.4f); break; case Zone.Fan: Spot(0, size * .3f, size * .45f); for (int k = -2; k < 3; k++) Spot(k * 30, size * .68f, size * .42f); break; case Zone.Ring: for (int k = 0; k < 12; k++) Spot(k * 30, size, 2.6f); break; default: Foul(at, size * 1.35f * wide, 1, .8f * power); break; }
             Open(Pigment.K, now, .22f, .6f, .8f); cur.Foul = true;
             switch ((Zone)e.Count)

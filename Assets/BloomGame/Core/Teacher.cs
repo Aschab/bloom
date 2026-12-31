@@ -57,11 +57,11 @@ namespace BloomGame.Core
                 new Lesson { Id = "find", Told = true, Here = true, When = (b, c) => Near(b, c, s => s.Find, 14) != null },
                 new Lesson { Id = "mix", When = (b, c) => b.Hero.Tier > 1 && Foes(b, 9) > 4, Count = (e, b) => Hit(e) && e.Pigment.Tier() == 2 },
                 new Lesson { Id = "third", When = (b, c) => b.Hero.Tier > 2 && Foes(b, 9) > 4, Count = (e, b) => Hit(e) && e.Pigment.Tier() == 3 },
-                new Lesson { Id = "goddess", When = (b, c) => b.Hero.White >= b.Data.Hero.whiteMax && b.Hero.Divine == 0 && b.Hero.Grounded && Foes(b, 12) > 4, Count = (e, b) => e.Kind == EventKind.Ascend },
+                new Lesson { Id = "goddess", When = (b, c) => b.Hero.Ripe && b.Hero.Grounded && Foes(b, 12) > 4, Count = (e, b) => e.Kind == EventKind.Ascend },
                 new Lesson { Id = "jump", When = (b, c) => Foes(b, 6) > 3, Count = (e, b) => e.Kind == EventKind.StrikeActive && e.Strike.id.StartsWith("Air") },
                 new Lesson { Id = "air", When = (b, c) => b.Data.Gift.Wings > 0 && Foes(b, 6) > 3, Count = (e, b) => e.Kind == EventKind.StrikeActive && b.Hero.Climb > 0 },
                 new Lesson { Id = "ink", Told = true, When = (b, c) => Array.Exists(b.Hero.Buff, x => x > 0) && b.Kills > 25 },
-                new Lesson { Id = "white", When = (b, c) => b.Hero.White > 0 && (Foes(b, 9) > 5 || b.Hero.Hp < b.Hero.MaxHp * .4f && Foes(b, 9) > 1), Count = (e, b) => Brush(e, Pigment.W) },
+                new Lesson { Id = "white", When = (b, c) => b.Hero.White > 0 && Foes(b, 9) > 5, Count = (e, b) => Brush(e, Pigment.W) },
                 new Lesson { Id = "harmony", When = (b, c) => b.Hero.White == 0 && Foes(b, 9) > 7 && b.Kills > 40, Count = (e, b) => e.Kind == EventKind.WhiteGained },
                 new Lesson { Id = "surf", When = (b, c) => c is { Arrived: true, Active: null } && Foes(b, 14) == 0, Measure = (b, c) => surfed / 60 },
             };

@@ -40,7 +40,7 @@ namespace BloomGame
         /// <summary>The parts that were painted most are the first to come out of the ooze. A face keeps its eyes, an open heart and hardened scales must be seen.</summary>
         void Ooze(Part p, string key, Mesh m, in Matrix4x4 at, float scale, Color wash, Color light)
         {
-            bool worm = last is Serpent, face = key is "head" or "jaw"; float amount = foul * (1 - .65f * p.Clean) * (face ? .62f : .92f) * (key == "chest" ? 1 - Mathf.Clamp01(glow * 1.7f) : 1) * (worm && !face ? 1 - .55f * covered : 1); if (amount <= .01f) return; if (p.Seed == 0) p.Seed = 1 + parts.Count * 1.37f;
+            bool worm = last is Serpent, face = key is "head" or "jaw"; float amount = foul * (1 - dissolve) * (1 - .65f * p.Clean) * (face ? .62f : .92f) * (key == "chest" ? 1 - Mathf.Clamp01(glow * 1.7f) : 1) * (worm && !face ? 1 - .55f * covered : 1); if (amount <= .01f) return; if (p.Seed == 0) p.Seed = 1 + parts.Count * 1.37f;
             int places = m == meshes["WolfChest"] ? 18 : m == meshes["WolfHips"] ? 13 : m == meshes["WolfHead"] ? 11 : m == meshes["SerpentHead"] ? 12 : m == meshes["SerpentBody"] ? 6 : m == meshes["WolfTail"] ? 5 : face ? 2 : 3; var s = goo.Of(m, places); float size = Mathf.Clamp(s.Size * .42f, .5f, 1.5f) * scale;
             float thick = Mathf.Clamp(s.Size * .065f, .08f, .22f); goo.Coat(s, at, amount, p.Seed, thick, light, p.Goo); bool stare = !face && (!worm || p.Seed % 3 < 1.2f); for (int k = 0; k < s.At.Length; k++) goo.Sprout(s, k, at, amount, p.Seed, size, thick, fury, p.Drag, stare);
         }
@@ -52,7 +52,7 @@ namespace BloomGame
         {
             cage.Draw(b as General, time, delta);
             if (b != last) { last = b; foul = b?.Foul ?? 0; parts.Clear(); stride = walked = glow = covered = calling = wet = 0; } if (b == null || b is General) return;
-            dt = delta; now = time; foul = Mathf.MoveTowards(foul, b.Foul, dt * (b.Dying ? 1.4f : .35f)); fury = Mathf.MoveTowards(fury, Mathf.Max(Roar, b.Attacking ? 1 : b.Stunned ? .15f : .25f), dt * 3); dissolve = b.Dead ? Mathf.Clamp01((b.Fallen - 40) / 130f) : 0; flash = b.Dead ? Mathf.Clamp01(b.Fallen / 30f) * .75f : b.Flash / 7f * .15f; flashTint = b.Dead || b.Tint != Pigment.K ? Look.Of(b.Tint) : Color.white; if (dissolve >= 1) return;
+            dt = delta; now = time; foul = Mathf.MoveTowards(foul, b.Foul, dt * (b.Dying ? 1.4f : .35f)); fury = Mathf.MoveTowards(fury, Mathf.Max(Roar, b.Attacking ? 1 : b.Stunned ? .15f : .25f), dt * 3); dissolve = b.Dead ? Mathf.Clamp01((b.Fallen - 40) / 130f) : b.Melt; flash = b.Dead ? Mathf.Clamp01(b.Fallen / 30f) * .75f : b.Flash / 7f * .15f; flashTint = b.Melt > 0 && !b.Dead ? Look.Ink : b.Dead || b.Tint != Pigment.K ? Look.Of(b.Tint) : Color.white; if (dissolve >= 1) return;
             if (b is Serpent worm) { covered = Mathf.MoveTowards(covered, worm.Scale != Pigment.None && !b.Dead ? .9f : 0, dt * 2); if (worm.Scale != Pigment.None) cover = Look.Of(worm.Scale); if (b.Calls.Count > 0) call = Look.Of(b.Calls[0]); calling = Mathf.MoveTowards(calling, b.Calls.Count > 0 ? .62f + .22f * Mathf.Sin(time * 14) : 0, dt * 6); }
             if (b is Wolf dog) { float sum = 0; foreach (float x in dog.Soak) sum += x; if (sum < wet - 1) foreach (var p in parts.Values) { p.Painted = -100; p.Want = new Color(grey.r, grey.g, grey.b, .25f); } wet = sum; }
             if (b is Serpent s) Draw(s, time); else if (b is Wolf w) Draw(w, hero, time);
@@ -61,7 +61,7 @@ namespace BloomGame
         // ------------------------------------------------------------ serpent
         void Draw(Serpent s, float time)
         {
-            Vector3 P(int k) { var q = s.Spine[Mathf.Clamp(k, 0, Serpent.Links - 1)]; return new Vector3(q.x, q.y + .55f, q.z); }
+            Vector3 P(int k) { var q = s.Spine[Mathf.Clamp(k, 0, Serpent.Links - 1)]; return new Vector3(q.x, q.y + .55f - 2.6f * s.Melt, q.z); }      // it sinks into the ground as it becomes the river
             for (int k = Serpent.Links - 1; k > 0; k--)
             {
                 var f = P(k - 1) - P(k + 1); if (k == Serpent.Links - 1) f = P(k - 1) - P(k); var rot = Quaternion.LookRotation(f.sqrMagnitude > .001f ? f : Vector3.forward, Vector3.up) * Quaternion.Euler(0, 0, Mathf.Sin(time * 1.7f - k * .5f) * 9); float size = Serpent.Girth[k];
@@ -71,7 +71,7 @@ namespace BloomGame
                 if (k is 4 or 18) foreach (int x in Sides) Put(k == 4 ? x < 0 ? "c0" : "c1" : x < 0 ? "c2" : "c3", "SerpentClaw", P(k) + rot * new Vector3(x * .85f, -.35f, 0) * size, rot * Quaternion.Euler(Mathf.Sin(time * 3.4f + k + x) * 24, 0, x * 24), size);
             }
             var h = s.Spine[0]; float beat = s.Beat, open = s.Stunned ? 10 + Mathf.Sin(time * 5) * 5 : Roar > 0 ? 7 + 30 * Roar : s.Doing is "rush" or "mirror" ? beat < 1 ? 30 * beat : beat < 2 ? 34 : 8 : 7 + Mathf.Sin(time * 2) * 4, rear = s.Doing is "rush" or "mirror" && beat < 1 ? Mathf.Sin(beat * Mathf.PI) : Roar * 1.6f;
-            var at = new Vector3(h.x, h.y + .75f + rear * .9f, h.z); var look = Quaternion.Euler(s.Low * 14 - rear * 16 + Mathf.Sin(time * 1.9f) * 3, h.w, Mathf.Sin(time * 1.3f) * 4);
+            var at = new Vector3(h.x, h.y + .75f + rear * .9f - 2.6f * s.Melt, h.z); var look = Quaternion.Euler(s.Low * 14 - rear * 16 + Mathf.Sin(time * 1.9f) * 3, h.w, Mathf.Sin(time * 1.3f) * 4);
             Put("head", "SerpentHead", at, look, 1.12f); Put("jaw", "SerpentJaw", at + look * new Vector3(0, -.30f, 1.25f) * 1.12f, look * Quaternion.Euler(open, 0, 0), 1.12f);
         }
 

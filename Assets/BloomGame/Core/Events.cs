@@ -7,7 +7,7 @@ namespace BloomGame.Core
         public Vector3 Move;          // camera-relative, world XZ, length 0..1
         public float CameraYaw;
         public bool R, Y, B, Jump, Dodge, Goddess;               // pressed this tick
-        public bool HoldR, HoldY, HoldB, HoldDodge, White;       // held
+        public bool HoldR, HoldY, HoldB, HoldDodge;              // held
         public bool Held(Pigment p) => p == Pigment.R ? HoldR : p == Pigment.Y ? HoldY : HoldB;
     }
 
@@ -16,9 +16,10 @@ namespace BloomGame.Core
         StrikeStart, StrikeActive, StrikeHit, Kill, Blast, HeroHurt, HeroDead, HeroRevive, Dodge, PerfectDodge, Jump, Land,
         SurfStart, SurfEnd, SurfHit, WhiteGained, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock,
         Warn, HazardHit, BossHit, BossBreak, BossPhase, BossMove, FinalOffer, FinalStroke, BossDown, Zone, Echo,
-        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, Learn, BossPart, Drum, Summon, Poised, FinalPick, Splash, Crossed
+        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, Learn, BossPart, Drum, Summon, Poised, FinalPick, Splash, Crossed, Ripe, Shift
         // FinalOffer: a guardian has no strength left. FinalPick: the player chose offer number Count. FinalStroke: the brush moves, and lands Size ticks later.
         // Splash: she has fallen into deep water and is back on the bank, or with Count 1 a soldier was washed away. Crossed: her brush carried her over a river.
+        // Ripe: the Goddess would answer now. Shift: a guardian turns into paint, Foe says into what, or back when Foe is empty.
         // Poised: the brush has rested long enough for a finisher of its own. Drum: soldiers within Size are driven on. Summon: a guardian calls soldiers of type Count.
         // Chain: lightning from Pos to Dir. Shield: teal ink takes a blow. Learn: Count colours of a phrase mix from now on.
         // BossHit: Count is 1 for a fitting colour, 2 for a perfect one, -1 for one that is resisted. BossPart: something on a guardian gave way, Foe says what.

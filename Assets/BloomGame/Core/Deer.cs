@@ -7,13 +7,17 @@ namespace BloomGame.Core
     /// </summary>
     public sealed class Deer : Boss
     {
-        const int Enough = 6; public bool Covered { get; private set; } public float Speed; public int Knelt; int strokes; Vector3 from;
+        const int Enough = 6; public bool Covered { get; private set; } public float Speed; public int Knelt; int strokes; float skid; Vector3 from;
+        /// <summary>The lesson: it only runs at her, again and again, and nothing wears it down until it has been countered.</summary>
+        public bool Drill, Calm;      // Calm: it only watches her
         public Deer(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; }
 
         public float Paint => Covered || Dying || Dead ? 1 : 1 - Share;
         public override bool Gentle => true;
         protected override float Leash => 17;
-        protected override bool Ready(Battle b) => ToHero(b).magnitude < 15;
+        protected override bool Ready(Battle b) => !Calm && ToHero(b).magnitude < 15;
+
+        protected override string Choose(string move) => Drill ? "rush" : move;
 
         /// <summary>Only White opens the shell.</summary>
         protected override bool Yields(Battle b, Pigment tint)
@@ -23,7 +27,7 @@ namespace BloomGame.Core
 
         protected override void Tend(Battle b)
         {
-            if (!Covered) return; Reeling = 3; Knelt++; Speed = 0; foreach (var e in b.Events) if (e.Kind == EventKind.StrikeHit && e.Foe == Id && e.Pigment != Pigment.W) strokes++;
+            if (Drill) { Hp = Mathf.Max(Hp, Def.hp * .8f); Poise = Def.poise; } if (!Covered) return; Reeling = 3; Knelt++; Speed = 0; foreach (var e in b.Events) if (e.Kind == EventKind.StrikeHit && e.Foe == Id && e.Pigment != Pigment.W) strokes++;
             if (strokes >= Enough && b.Hero.White == 0) { strokes = 0; b.Hero.White = 1; b.Emit(EventKind.WhiteGained, Pigment.W, b.Hero.Pos); Tell(b, "lent", Pigment.W); }      // two tries without a white charge: Tabi adds what was missing
         }
 
@@ -35,13 +39,16 @@ namespace BloomGame.Core
 
         protected override void Open(Battle b, string move)
         {
-            Speed = 0; from = Pos; if (move == "rush") main = Warn(b, Zone.Lane, Pos, Yaw, 19, 1.9f, Move.damage); else { main = Warn(b, Zone.Ring, Pos, 0, 2, 1.1f, Move.damage, low: true); main.EndSize = 15; }
+            Speed = skid = 0; from = Pos; if (move == "rush") main = Warn(b, Zone.Lane, Pos, Yaw, 19, 1.9f, Move.damage); else { main = Warn(b, Zone.Ring, Pos, 0, 2, 1.1f, Move.damage, low: true); main.EndSize = 15; }
         }
 
         protected override void Act(Battle b, string move)
         {
             if (move != "rush") return; if (!Locked) { Face(b, 3); if (main != null) main.Yaw = Yaw; }
-            float u = Mathf.Clamp01((T - Move.W) / (float)Move.A); if (T >= Move.W && u < 1) { var was = Pos; Pos = from + Hero.Dir(Yaw) * (18 * Mathf.SmoothStep(0, 1, u)); Speed = (Pos - was).magnitude * 60; if (T % 4 == 0) b.Emit(EventKind.BossPart, Pigment.K, Pos, Hero.Dir(Yaw), foe: "trail"); } else Speed = 0;
+            if (skid > 0) { skid = skid < .02f ? 0 : skid * .86f; Speed = skid * 60; Pos += Hero.Dir(Yaw) * skid; }
+            int end = Move.W + Move.A; if (Drill && T > end + 70) T = b.Hero.Ink > 0 ? end + 70 : end + Move.R;      // it stands open for as long as the black ink waits, and does not keep her waiting otherwise
+            float u = Mathf.Clamp01((T - Move.W) / (float)Move.A); if (T >= Move.W && u < 1) { var was = Pos; Pos = from + Hero.Dir(Yaw) * (18 * Mathf.SmoothStep(0, 1, u)); Speed = (Pos - was).magnitude * 60; if (T % 4 == 0) b.Emit(EventKind.BossPart, Pigment.K, Pos, Hero.Dir(Yaw), foe: "trail"); if (b.Hero.Evaded >= b.Tick - 1 && b.Hero.Evaded > 0) { skid = Mathf.Min((Pos - was).magnitude, .5f); T = end; } }      // it ran into nothing and stumbles, so the counter can reach it
+            else if (skid <= 0) Speed = 0;
         }
 
         protected override void Shape(Battle b)

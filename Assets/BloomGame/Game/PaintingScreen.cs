@@ -76,7 +76,7 @@ namespace BloomGame
             foreach (var m in memory) m.enabled = false; if (now >= 1 || unrolled > .3f || speed > 1.5f / Seconds) return; int n = 0;
             for (int k = 0; k < painting.captions.Count; k++)
             {
-                var c = painting.captions[k]; float t = (now - c.at) / Read; if (t < 0 || t > 1 || Mathf.Abs(c.pos.x - centre) > span * .5f) continue; var m = memory[n++ % memory.Length]; m.enabled = true; m.text = $"{(int)c.seconds / 60}:{(int)c.seconds % 60:00}  {Loc.Get(c.key).Replace("{count}", c.count.ToString("0"))}";
+                var c = painting.captions[k]; float t = (now - c.at) / Read; if (t < 0 || t > 1 || Mathf.Abs(c.pos.x - centre) > span * .5f) continue; var m = memory[n++ % memory.Length]; m.enabled = true; m.text = Loc.Get(c.key).Replace("{count}", c.count.ToString("0"));
                 float half = m.preferredWidth * .5f + 14; var at = new Vector2(Mathf.Clamp((c.pos.x - centre) / span * size.x, half - size.x * .5f, size.x * .5f - half), Mathf.Clamp((c.pos.y - .5f) * size.y + 22 + 16, 48 - size.y * .5f, size.y * .5f - 4)); m.rectTransform.anchoredPosition = at + Vector2.up * (6 * Mathf.SmoothStep(0, 1, t)); float a = Mathf.Clamp01(t * 8) * Mathf.Clamp01((1 - t) * 5); m.color = new Color(Look.Ink.r, Look.Ink.g, Look.Ink.b, a);
             }
         }

@@ -67,8 +67,8 @@ namespace BloomGame.Core
         public int part;      // picture: 1, 2 or 3 for a hard part. Stroke: bit mask of the hard parts it may bring out
     }
 
-    /// <summary>A line shown while the timelapse passes a deed. Seconds: when it happened in the battle.</summary>
-    [Serializable] public struct Caption { public string key; public float count, seconds, at; public Vector2 pos; }
+    /// <summary>A line shown while the timelapse passes a deed.</summary>
+    [Serializable] public struct Caption { public string key; public float count, at; public Vector2 pos; }
 
     /// <summary>A finished composition. Saved whole, so later additions to the kit never change old paintings.</summary>
     [Serializable] public sealed class Painting

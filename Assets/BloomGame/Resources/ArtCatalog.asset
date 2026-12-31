@@ -102723,6 +102723,17 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 4f978c90123c9484ebec974da172fddd, type: 3}
     volume: 0.5
+  - name: taiko
+    clips:
+    - {fileID: 8300000, guid: df3fe3de9adff4a2080999616878c842, type: 3}
+    - {fileID: 8300000, guid: 6cac2a756f30f450ea267d186dff0f0e, type: 3}
+    - {fileID: 8300000, guid: c4d93b50bb472443c95425295255076e, type: 3}
+    volume: 0.85
+  - name: taiko_double
+    clips:
+    - {fileID: 8300000, guid: 95599a2e0bd5e48a7ad36b56b661781f, type: 3}
+    - {fileID: 8300000, guid: 415f61780091d411bb8ffb8d9605e25c, type: 3}
+    volume: 0.95
   - name: splat
     clips:
     - {fileID: 8300000, guid: e94b1c6ad8cb547209a0daceb4f2da2f, type: 3}
@@ -102935,6 +102946,20 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 6d85dab0f291c9545a77b7a103c07213, type: 3}
     - {fileID: 8300000, guid: 20aaa67b3d8ec0649ba183df275722e6, type: 3}
     volume: 0.9
+  - name: shift
+    clips:
+    - {fileID: 8300000, guid: 6d85dab0f291c9545a77b7a103c07213, type: 3}
+    - {fileID: 8300000, guid: 20aaa67b3d8ec0649ba183df275722e6, type: 3}
+    volume: 0.95
+  - name: wave
+    clips:
+    - {fileID: 8300000, guid: 7405c7f5caba6ae448a00cbb39f1f077, type: 3}
+    - {fileID: 8300000, guid: 0263b1b5281f77546a0499bddcd47791, type: 3}
+    - {fileID: 8300000, guid: ceeaca6ba0407b4499af16a38edb34fc, type: 3}
+    - {fileID: 8300000, guid: 70304c43de8c0d24895efaabbec08bfe, type: 3}
+    - {fileID: 8300000, guid: 3ff47bbcf28a4e143b989dba2d3ffb3a, type: 3}
+    - {fileID: 8300000, guid: bd765aa2f73942444a9271382ec904d2, type: 3}
+    volume: 0.8
   stems:
   - {fileID: 8300000, guid: bf5d02f94bed640b38ce0ff7aa5e878e, type: 3}
   - {fileID: 8300000, guid: d740a1db0abfa43a6a86972f717e9b1b, type: 3}

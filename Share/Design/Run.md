@@ -10,18 +10,31 @@ Sumi grows in one way only: with ink, on the colour wheel, for good. There are n
 ## Ink
 What beaten enemies leave. A banner gives 30 more, a well 40, a tree 50. A hidden jar gives twice that, a hidden scroll four times, a guardian five times. Free painting earns none. In tests an automated player who wastes no time earned about 550 in the pass, 1100 at the river and 690 at the lake.
 
+Darker washes leave more: half as much again in the second, 220% in the third (`Guardians.md`).
+
 ## The colour wheel
 It opens between two chapters, after the last one and from the title. Twelve colours in a ring, white and black in the middle, Sumi herself below them. Whatever is chosen shows a short clip of itself, with the buttons lighting up as they are pressed.
 
 | Group | What it is | Price |
 |---|---|---|
-| Boost | three ranks for each colour: 6% more damage and a stronger buff | 80, 160, 280 for a primary, more for a mixture |
-| Moves | new strokes with their own button (below) | 200 to 260 |
-| Its strokes | how a primary behaves. Four for each, **one in use** | 240 |
-| Its ink | what a colour does to enemies and to her. Two or three for each, **one in use** | 220, 260 or 300 |
-| Sumi | life (four ranks), wings (two), held breath, light feet, fast ink | 90 to 340 |
+| Boost | three ranks for each colour: 6% more damage and a stronger buff | 160, 420, 950 for a primary, up to 300, 700, 1500 for a mixture |
+| Moves | new strokes with their own button (below) | 380 to 500 |
+| Its strokes | how a primary behaves. Four for each, **one in use** | 520 |
+| Its ink | what a colour does to enemies and to her. Two or three for each, **one in use** | 340 to 600 |
+| Sumi | life (four ranks), wings (two), held breath, light feet, fast ink | 160 to 1700 |
 
-Changing between owned variations is free, and a variation can be set aside. The whole wheel costs 23 440 ink in 101 purchases.
+**The ramp.** Every purchase makes the next one 3% dearer (`grow`). The 101 purchases cost 60 000 ink before that and about 178 000 with it. A first run leaves about 2300, enough for a handful of things, never for one of each. So a build is chosen, and filling the wheel is the work of a whole game. Changing between owned variations is free, and a variation can be set aside.
+
+**What has to be earned first.** Some rows are pale and say after whom they open (`after` in `Wheel.json`):
+
+| After | Opens |
+|---|---|
+| The General | Crimson Cyclone, Reed Bed, Current, Passing Flame, Sun Lance, Held Breath |
+| The Serpent | Tremor, Deep Root, Cloud Step, Comet, Rising Tide, Great Wave, light feet, Wings |
+| The Wolf | Falling Sun, Lotus Heart, Dewpoint, the third ink of orange, green, purple and white |
+| The Wolf in the second wash | Summit, Lake Garden, Deep Water, the third ink of magenta |
+
+Later guardians each open one thing of their own (`Bosses.md`).
 
 **Strokes to choose from**
 
@@ -34,9 +47,8 @@ Changing between owned variations is free, and a variation can be set aside. The
 
 **Moves:** see "Moves that are bought" in `Combat.md`.
 
-Profiles from before this change keep their worth: what had no equal on the new wheel was paid back in ink, and whoever had finished a chapter owns the first Wings.
+Profiles from before a change keep what they own. When the wheel was rebuilt they kept their worth too: what had no equal on the new wheel was paid back in ink, and whoever had finished a chapter owns the first Wings.
 
 ## Later
-- Difficulty: Story, Standard, Master.
 - Forks on the journey: a choice of ways, each with three guardians from a large selection.
 - New moves and styles come with new worlds. Buying must keep changing how she plays, not only how hard she hits.

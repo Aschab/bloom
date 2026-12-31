@@ -39,7 +39,8 @@ Each of the 39 has its own animation (`clip`) and its own look (`draw`, a short 
 - **In the prologue** she finds the three pigments one by one, in any order, and mixes the first two of them.
 - **From the first chapter:** the second stroke mixes. The third stays pure.
 - **After the General:** the third stroke mixes too, white included.
-- White charges (three different colours landed in a row), healing, black counters and the Goddess work at every tier.
+- White charges (three different colours landed in a row) and black counters work at every tier. A charge turns the end of the next phrase white (`Combat.md`).
+- **The Goddess** comes after the valley. Five different buffs at once call her.
 
 What was learned stays for every later run.
 

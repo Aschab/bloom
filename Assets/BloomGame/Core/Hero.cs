@@ -28,6 +28,13 @@ namespace BloomGame.Core
         public int S, R;                         // start-up and recovery of this strike in ticks, with buffs
         public bool Crit;
 
+        /// <summary>How close she is to becoming the Goddess, 0 to 1. It only rises while many colours of ink work in her at the same time, and it runs out again when they do not.</summary>
+        public float Grace { get; private set; }
+        /// <summary>The Goddess would answer now. A little may run out again before the chance is gone.</summary>
+        public bool Ripe { get; private set; }
+        /// <summary>She has met the Goddess. Before that nothing gathers.</summary>
+        public bool Blessed;
+
         /// <summary>Ticks left of what each colour of ink gives her.</summary>
         public readonly int[] Buff = new int[Pigments.Count];
         public bool Buffed(Pigment p) => Buff[(int)p] > 0;
@@ -43,7 +50,7 @@ namespace BloomGame.Core
         readonly HeroRules r;
         readonly GameData data;
         int phrase, next, phraseExpire, wet; Pigment last, lastShown;
-        Pigment h1, h2; int harmonyExpire;
+        Pigment h1, h2; int harmonyExpire;      // the last two buttons that landed, for a white charge
         Want want; int wantT;
         bool ghost; int primaries, pure;
         int immune, refill, coyote, holdT, aloft; bool crashed, airDodge, perfectUsed, counted;
@@ -67,8 +74,10 @@ namespace BloomGame.Core
         /// <summary>Two strokes are written and the brush has rested for a moment: the third becomes a finisher of its own, if she knows how.</summary>
         public bool Poised => data.Gift.Breath > 0 && Grounded && Pigments.Strokes(Phrase) == 2 && Pause >= GameData.Ticks(r.pauseMs) && Pause <= GameData.Ticks(r.pauseEndMs);
         int Pause => GameData.Ticks(r.memoryMs) - phraseExpire;
+        /// <summary>Two strokes are written and a white charge waits: the third comes out white, whatever its colour.</summary>
+        public bool Whitens => White > 0 && Ink == 0 && Divine == 0 && Grounded && Pigments.Strokes(Phrase) == 2;
         /// <summary>The colour the next stroke would have.</summary>
-        public Pigment Preview(Pigment c) => Technique(Follow(c)).Pigment;
+        public Pigment Preview(Pigment c) => Whitens ? Pigment.W : Technique(Follow(c)).Pigment;
         Pigment Wanted => Pigments.Primaries[(int)want - 1];
         public bool Active => Mode == HeroMode.Strike && StrikeT >= S && StrikeT < S + Strike.A;
         public float Progress => Strike == null ? 0 : Mathf.Clamp01((StrikeT - S + 1f) / Strike.A);
@@ -90,9 +99,9 @@ namespace BloomGame.Core
             if (Mode == HeroMode.Dead) { Move(Vector3.zero, b); if (++ModeT > 150 && b.Rank < 0) Revive(b); return; }
             Buffer(i);
 
-            if (i.Goddess && White >= r.whiteMax && Divine == 0 && Grounded)
+            if (i.Goddess && Ripe && Divine == 0 && Grounded)
             {
-                White = 0; Divine = GameData.Ticks(r.goddessMs); Heal(MaxHp * r.goddessHeal); before = b.Kills;
+                Grace = 0; Ripe = false; Divine = GameData.Ticks(r.goddessMs); Heal(MaxHp * r.goddessHeal); before = b.Kills;
                 Begin(data.Strikes["Ascend"], Pigment.W, Pigment.W, false, i, b);
                 b.Emit(EventKind.Ascend, Pigment.W, Pos);
             }
@@ -120,11 +129,23 @@ namespace BloomGame.Core
             }
             if (immune > 0) immune--; if (Mercy > 0) Mercy--;
             if (Ink > 0) Ink--;
-            if (Divine > 0 && --Divine == 0) { b.Emit(EventKind.Descend, Pigment.W, Pos, size: 13, count: b.Kills - before); b.Farewell(Pos); }
+            Kindle(b); if (Divine > 0 && --Divine == 0) { b.Emit(EventKind.Descend, Pigment.W, Pos, size: 13, count: b.Kills - before); b.Farewell(Pos); }
             if (Mode != HeroMode.Dodge && Dodges < r.dodges && ++refill >= GameData.Ticks(r.refillMs)) { Dodges = r.dodges; refill = 0; }
             if (wantT > 0 && --wantT == 0) want = Want.None;
             coyote = Grounded ? 5 : Mathf.Max(0, coyote - 1);
         }
+
+        /// <summary>Colours of ink that work in her right now.</summary>
+        public int Colours { get { int n = 0; foreach (int x in Buff) if (x > 0) n++; return n; } }
+
+        void Kindle(Battle b)
+        {
+            if (!Blessed || IsDivine) { Grace = 0; Ripe = false; return; } int over = Colours - r.graceColours; Grace = Mathf.Clamp01(Grace + (over >= 0 ? (1 + over * .25f) / GameData.Ticks(r.graceMs) : -1f / GameData.Ticks(r.graceLossMs)));
+            if (Grace >= 1 && !Ripe) { Ripe = true; b.Emit(EventKind.Ripe, Pigment.W, Pos); } else if (Grace < .75f) Ripe = false;
+        }
+
+        /// <summary>For lessons and automated players: she may become the Goddess now.</summary>
+        public void Ripen() { Blessed = Ripe = true; Grace = 1; }
 
         void Buffer(in InputFrame i)
         {
@@ -223,11 +244,11 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ strikes
         bool StartStrike(Pigment c, in InputFrame i, Battle b, bool surfed)
         {
-            StrikeDef d; Pigment shown; bool dry = !In(Palette, c), white = !dry && i.White && White > 0 && Grounded, black = !dry && !white && Ink > 0, air = !Grounded && !black, primary = false; 
+            StrikeDef d; Pigment shown; bool dry = !In(Palette, c), black = !dry && Ink > 0, white = !dry && Whitens, air = !Grounded && !black, primary = false; 
             if (air) { if (crashed || aloft > data.Gift.Wings) return false; Climb = aloft++; crashed = c == Pigment.R; } else Climb = 0;      // red falls on whoever is below and ends the flight
             next = Follow(c); var technique = Technique(next);
             if (dry) { d = air ? data.Strikes["Air" + c] : technique; shown = Pigment.None; }
-            else if (white) { White--; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
+            else if (white) { White--; h1 = h2 = Pigment.None; harmonyExpire = 0; Heal(r.dawn); d = data.Strikes["W" + c]; shown = Pigment.W; }
             else if (black) { Ink = 0; d = data.Strikes["K" + c]; shown = Pigment.K; }
             else
             {
@@ -272,7 +293,7 @@ namespace BloomGame.Core
             if (StrikeT == S)
             {
                 Origin = Pos; StrikeYaw = Yaw;
-                if (Primary) { phrase = next; last = Base; lastShown = Shown; phraseExpire = GameData.Ticks(r.memoryMs); wet = GameData.Ticks(r.wetMs); }
+                if (Primary || Strike.id[0] == 'W') { phrase = next; last = Base; lastShown = Shown; phraseExpire = GameData.Ticks(r.memoryMs); wet = GameData.Ticks(r.wetMs); }
                 b.StrikeActive(this);
             }
 
@@ -295,7 +316,7 @@ namespace BloomGame.Core
             else if (into > R * .75f && i.Move.sqrMagnitude > .25f) To(HeroMode.Free);
         }
 
-        /// <summary>Called on the first contact of a stroke that belongs to a phrase. Three different colours in a row earn a white charge.</summary>
+        /// <summary>Called on the first contact of a stroke that belongs to a phrase. Three different colours in a row earn a white charge, which the end of a later phrase spends.</summary>
         public void Connected(Battle b)
         {
             if (!Primary || counted) return;
@@ -327,7 +348,7 @@ namespace BloomGame.Core
             if (IsDivine) dmg *= r.goddessGuard; bool heavy = dmg >= 90 && !IsDivine; if (!heavy && Buffed(Pigment.T)) { Buff[(int)Pigment.T] = 0; immune = 30; b.Emit(EventKind.Shield, Pigment.T, Pos, (from - Pos).normalized); return false; }
             Hp -= dmg; Mercy = GameData.Ticks(heavy ? r.mercyHeavyMs : r.mercyMs);
             var dir = Pos - from; dir.y = 0; dir = dir.sqrMagnitude > .01f ? dir.normalized : -Forward;
-            b.Emit(EventKind.HeroHurt, Pigment.None, Pos, dir, size: dmg);
+            Grace = Mathf.Max(0, Grace - r.graceWound); b.Emit(EventKind.HeroHurt, Pigment.None, Pos, dir, size: dmg);
             if (Hp <= 0) { Hp = 0; Vel = Vector3.zero; Divine = 0; To(HeroMode.Dead); b.Emit(EventKind.HeroDead, Pigment.None, Pos); return true; }
             if (heavy || (Mode != HeroMode.Strike && Mode != HeroMode.Surf && !IsDivine)) { Vel = dir * (heavy ? 13 : 5); To(HeroMode.Hurt); }
             return true;

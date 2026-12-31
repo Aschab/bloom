@@ -8,10 +8,9 @@ namespace BloomGame
     public sealed class Controls
     {
         readonly InputActionMap map = new("Battle");
-        readonly InputAction move, look, r, y, b, jump, dodge, white, lt, rt, goddess;
+        readonly InputAction move, look, r, y, b, jump, dodge, goddess;
         public readonly InputAction Pause, Report, Finish, More, Less, Oni, Clear, Back, Again, Save, Fresh, Next, Previous, Confirm, Cancel, Click; readonly InputAction navigate, point; Vector2Int navLast; float navT;
         InputFrame latched;
-        bool chord;
 
         public bool Gamepad { get; private set; }
 
@@ -25,9 +24,7 @@ namespace BloomGame
             b = Button("Blue", "<Gamepad>/buttonWest", "<Keyboard>/q");
             jump = Button("Jump", "<Gamepad>/buttonSouth", "<Keyboard>/space");
             dodge = Button("Dodge", "<Gamepad>/rightShoulder", "<Keyboard>/leftShift");
-            white = Button("White", "<Gamepad>/leftShoulder", "<Keyboard>/e");
-            lt = Button("GoddessLeft", "<Gamepad>/leftTrigger"); rt = Button("GoddessRight", "<Gamepad>/rightTrigger");
-            goddess = Button("Goddess", "<Keyboard>/f");
+            goddess = Button("Goddess", "<Gamepad>/leftShoulder", "<Keyboard>/f");
             Pause = Button("Pause", "<Gamepad>/start", "<Keyboard>/escape");
             Report = Button("Report", "<Keyboard>/f8"); Finish = Button("Finish", "<Gamepad>/select", "<Keyboard>/tab");
             Back = Button("Back", "<Gamepad>/buttonEast", "<Keyboard>/escape"); Again = Button("Again", "<Gamepad>/buttonSouth", "<Keyboard>/space"); Save = Button("Save", "<Gamepad>/buttonWest", "<Keyboard>/enter"); Fresh = Button("Fresh", "<Gamepad>/buttonNorth", "<Keyboard>/n");
@@ -58,7 +55,6 @@ namespace BloomGame
 
         /// <summary>A button of the fight went down in this frame.</summary>
         public bool Pressed => r.WasPressedThisFrame() || y.WasPressedThisFrame() || b.WasPressedThisFrame() || jump.WasPressedThisFrame() || dodge.WasPressedThisFrame() || goddess.WasPressedThisFrame();
-        public bool WhiteHeld => white.IsPressed();
         public Vector2 Pointer => point.ReadValue<Vector2>();
         public bool PointerMoved => Mouse.current != null && Mouse.current.delta.ReadValue().sqrMagnitude > 0;
 
@@ -71,7 +67,7 @@ namespace BloomGame
         /// <summary>The name of the button bound to an action on the device in use, so prompts follow rebinding.</summary>
         public string Label(string action)
         {
-            if (Gamepad && action == "Goddess") return Label("GoddessLeft") + " + " + Label("GoddessRight"); if (!Gamepad && action is "Move") return "WASD"; var a = map.FindAction(action); if (a == null) return action;
+            if (!Gamepad && action is "Move") return "WASD"; var a = map.FindAction(action); if (a == null) return action;
             foreach (var x in a.bindings) { var path = x.effectivePath; if (x.isComposite || x.isPartOfComposite || string.IsNullOrEmpty(path) || path.StartsWith("<Gamepad>") != Gamepad) continue; return names.TryGetValue(path, out var n) ? n : path[(path.LastIndexOf('/') + 1)..].ToUpperInvariant(); }
             return action;
         }
@@ -95,11 +91,10 @@ namespace BloomGame
             if (used != null) Gamepad = used is Gamepad;
             latched.R |= r.WasPressedThisFrame(); latched.Y |= y.WasPressedThisFrame(); latched.B |= b.WasPressedThisFrame();
             latched.Jump |= jump.WasPressedThisFrame(); latched.Dodge |= dodge.WasPressedThisFrame();
-            bool both = lt.IsPressed() && rt.IsPressed();
-            latched.Goddess |= goddess.WasPressedThisFrame() || (both && !chord); chord = both;
+            latched.Goddess |= goddess.WasPressedThisFrame();
             var m = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1); if (m.magnitude < .15f) m = Vector2.zero;
             latched.Move = Quaternion.Euler(0, cameraYaw, 0) * new Vector3(m.x, 0, m.y); latched.CameraYaw = cameraYaw;
-            latched.HoldR = r.IsPressed(); latched.HoldY = y.IsPressed(); latched.HoldB = b.IsPressed(); latched.HoldDodge = dodge.IsPressed(); latched.White = white.IsPressed();
+            latched.HoldR = r.IsPressed(); latched.HoldY = y.IsPressed(); latched.HoldB = b.IsPressed(); latched.HoldDodge = dodge.IsPressed();
         }
 
         public InputFrame Take()

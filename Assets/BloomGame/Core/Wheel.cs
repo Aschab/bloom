@@ -11,7 +11,7 @@ namespace BloomGame.Core
     /// </summary>
     [Serializable] public sealed class NodeDef
     {
-        public string id, colour = "", group = ""; public string[] change; public int[] cost; [NonSerialized] public Pigment Pigment;
+        public string id, colour = "", group = "", after = ""; public string[] change; public int[] cost; [NonSerialized] public Pigment Pigment; [NonSerialized] public float Grow;      // after: which guardian has to be beaten first, "wolf:2" in the second wash. Grow: how much dearer it gets with everything that is owned
         public bool Choice => group != ""; public bool Rivals(NodeDef o) => Choice && o.id != id && o.group == group && o.colour == colour;
     }
 
@@ -26,12 +26,12 @@ namespace BloomGame.Core
         static float[] One() { var a = new float[Pigments.Count]; Array.Fill(a, 1); return a; }
     }
 
-    [Serializable] public sealed class WheelRules { public NodeDef[] nodes; }
+    [Serializable] public sealed class WheelRules { public float grow; public NodeDef[] nodes; }
 
     /// <summary>What a player keeps between runs: ink, the wheel, and what Tabi has already explained.</summary>
     [Serializable] public sealed class Profile
     {
-        public float ink; public int tier = 1, chapters, lessons, intro, introGot, introDid; public List<string> owned = new(), off = new(), known = new(), falls = new();
+        public float ink; public int bestStroke, bestCombo, tier = 1, chapters, wash, lessons, intro, introGot, introDid; public List<string> owned = new(), off = new(), known = new(), falls = new(), beaten = new();      // wash: the hardest one that is open. beaten: guardian:wash
         public List<string> past = new(), memories = new();      // past: what the latest last strokes offered (Battle.Past). memories: guardian:colour:way, how each guardian was painted the last time
 
         public bool free;      // debug: ink never runs out, every colour is known and every chapter open. What was really earned stays as it is
@@ -44,17 +44,25 @@ namespace BloomGame.Core
         public int Rank(string id) => owned.Count(x => x == id);
         public List<string> InUse => owned.Where(x => !off.Contains(x)).ToList();
         public bool Uses(string id) => owned.Contains(id) && !off.Contains(id);
-        public int Price(NodeDef n) => Rank(n.id) is var r && r < n.cost.Length ? n.cost[r] : 0;
+        /// <summary>What the next rank costs, 0 if there is none. The more colours she holds, the more ink the next one drinks.</summary>
+        public int Price(NodeDef n) => Rank(n.id) is var r && r < n.cost.Length ? (int)Math.Round(n.cost[r] * (1 + n.Grow * owned.Count) / 10) * 10 : 0;
+
+        /// <summary>Whether this guardian fell, "wolf:2" for the second wash or a later one.</summary>
+        public bool Beaten(string who) { int at = who.IndexOf(':'), least = at < 0 ? 0 : who[at + 1] - '1'; string id = at < 0 ? who : who[..at]; return beaten.Exists(b => b.StartsWith(id + ":", StringComparison.Ordinal) && b[^1] - '0' >= least); }
+        /// <summary>Not for sale yet. What is owned already stays open.</summary>
+        public bool Shut(NodeDef n) => n.after != "" && !free && Rank(n.id) == 0 && !Beaten(n.after);
+        /// <summary>A guardian fell in this wash. Returns how many things that puts on the wheel.</summary>
+        public int Beat(string who, int inWash, NodeDef[] all) { int was = all.Count(Shut), old = beaten.FindIndex(b => b.StartsWith(who + ":", StringComparison.Ordinal)); if (old >= 0) { inWash = Math.Max(inWash, beaten[old][^1] - '0'); beaten.RemoveAt(old); } beaten.Add(who + ":" + inWash); return was - all.Count(Shut); }
 
         /// <summary>Buys a rank, or takes a choice that is already owned into use and out of it again. False when there is not enough ink or nothing left to do.</summary>
         public bool Take(NodeDef n, NodeDef[] all)
         {
-            int price = Price(n); if (!Affords(price) || price == 0 && !n.Choice) return false; if (price > 0) { if (!free) ink -= price; owned.Add(n.id); } else if (Uses(n.id)) { off.Add(n.id); return true; }
+            int price = Price(n); if (Shut(n) || !Affords(price) || price == 0 && !n.Choice) return false; if (price > 0) { if (!free) ink -= price; owned.Add(n.id); } else if (Uses(n.id)) { off.Add(n.id); return true; }
             if (n.Choice) { off.Remove(n.id); foreach (var o in all) if (n.Rivals(o) && Uses(o.id)) off.Add(o.id); } return true;
         }
 
         /// <summary>Brings an older profile up to date: gives the ink back for what the wheel no longer sells, and the wings of a Serpent that was beaten before it had any to give.</summary>
-        public void Tidy(NodeDef[] all) { ink += 900 * Rank("memory"); if (chapters > 0 && Rank("wings") == 0) owned.Add("wings"); owned.RemoveAll(id => !Array.Exists(all, n => n.id == id)); off.RemoveAll(id => !owned.Contains(id)); }
+        public void Tidy(NodeDef[] all) { foreach (var m in memories) if (m[..m.IndexOf(':')] is var who && who != "deer" && !Beaten(who)) Beat(who, 0, all); if (chapters > 0) foreach (var who in new[] { "general", "serpent", "wolf" }) if (!Beaten(who)) Beat(who, 0, all); ink += 900 * Rank("memory"); if (chapters > 0 && Rank("wings") == 0) owned.Add("wings"); owned.RemoveAll(id => !Array.Exists(all, n => n.id == id)); off.RemoveAll(id => !owned.Contains(id)); }
     }
 
     public sealed partial class GameData

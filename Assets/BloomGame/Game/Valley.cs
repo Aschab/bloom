@@ -8,7 +8,7 @@ namespace BloomGame
     public sealed class Valley
     {
         const int Small = 9, Tall = 10; const float Washed = 46;      // layers for things that need not be drawn far away: small ones, and trees where the forest is closed
-        readonly ArtCatalog art; readonly FloraView flora; readonly Land land = new(); readonly Transform root = new GameObject("Scenery").transform; readonly Vector4[] wash = new Vector4[4], veins = new Vector4[4]; readonly MaterialPropertyBlock[] ink; readonly Mesh disc; readonly Material sky; readonly Light sun; readonly Camera view; readonly Color daylight; readonly float bright; Plan plan; readonly List<Site> wells = new(); float eclipse, calm; Rng rng = new(77);
+        readonly ArtCatalog art; readonly FloraView flora; readonly Land land = new(); readonly Transform root = new GameObject("Scenery").transform; readonly Vector4[] wash = new Vector4[4], veins = new Vector4[4]; readonly MaterialPropertyBlock[] ink; readonly Mesh disc; readonly Material sky; readonly Light sun; readonly Camera view; readonly Color daylight; readonly float bright; Plan plan; readonly List<Site> wells = new(); float eclipse, calm, moonlit; Rng rng = new(77);
 
         bool dim; readonly Dictionary<Vector2Int, List<CombineInstance>> bunches = new(); readonly List<Mesh> tufts = new(); readonly Material grass;
 
@@ -77,7 +77,7 @@ namespace BloomGame
                 Graphics.RenderMesh(new RenderParams(art.ink) { matProps = ink[n], receiveShadows = true }, disc, 0, Matrix4x4.TRS(s.Pos + Vector3.up * (.86f + level * .1f), Quaternion.identity, Vector3.one * 1.5f));
             }
             Shader.SetGlobalVectorArray("_BloomWash", wash); Shader.SetGlobalVectorArray("_BloomVeins", veins);
-            eclipse = Mathf.MoveTowards(eclipse, boss is Wolf { Dead: false } ? 1 : 0, dt * .5f); sky.SetFloat("_Eclipse", Mathf.SmoothStep(0, 1, eclipse)); calm = eclipse; sun.intensity = bright * (1 - .12f * calm);
+            eclipse = Mathf.MoveTowards(eclipse, boss is Wolf { Dead: false, Guise: "" } ? 1 : 0, dt * .5f); sky.SetFloat("_Eclipse", Mathf.SmoothStep(0, 1, eclipse)); calm = eclipse; bool up = boss is Wolf { Guise: "moon" }; if (moonlit > 0 || up) { moonlit = Mathf.MoveTowards(moonlit, up ? 1 : 0, dt * .8f); sky.SetFloat("_Night", Mathf.Max(plan.Def.night, moonlit)); } sun.intensity = bright * (1 - .12f * calm) * (1 - .42f * moonlit);      // the moon he swallowed is out: it turns to night
         }
     }
 }

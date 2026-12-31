@@ -25,7 +25,7 @@ namespace BloomGame
 
         void Dreaming(in InputFrame raw)
         {
-            from = battle.Hero.Pos; battle.Events.Clear(); battle.Step(story.Filter(raw, battle)); log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails(); story.Step(battle); foreach (var c in story.Cues) Heed(c); Tread(); if (story.Task != Pigment.None && !story.Busy && ++pointed % 80 == 0) Point(); if (story.Beat == Beat.Done && !ending) Awake2();
+            from = battle.Hero.Pos; battle.Events.Clear(); battle.Step(story.Filter(raw, battle)); log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails(); story.Step(battle); foreach (var c in story.Cues) Heed(c); if (story.Slows) slowT = Mathf.Max(slowT, .05f); Tread(); if (story.Task != Pigment.None && !story.Busy && ++pointed % 80 == 0) Point(); if (story.Beat == Beat.Done && !ending) Awake2();
         }
 
         /// <summary>A ring opens around everything that waits to be painted.</summary>
@@ -76,6 +76,8 @@ namespace BloomGame
                 case "crane": tabi.Post = null; tabi.Force = TabiForm.Crane; sfx.Play("reel", .4f, .7f); break;
                 case "swell": sfx.Play("white", .7f, .6f); rig.Shake(.5f); fx.Splash(story["deer"] + Vector3.up, Vector3.zero, Pigment.K, 80, 1.6f); Rumble(.7f, .3f, .8f); break;
                 case "shed": sfx.Play("slam"); rig.Shake(.8f); rig.Kick(1.3f); tabi.Force = null; strokes.Foul(story["deer"], 11, 1, .9f); goo.Tear(story["deer"] + Vector3.up * 1.6f, Vector3.zero, 26, 1.1f); sfx.Play("goo"); for (int k = 0; k < 6; k++) fx.Splash(story["deer"] + Hero.Dir(k * 60) * 3 + Vector3.up, Hero.Dir(k * 60), Pigment.K, 20, 1.4f); hud.Banner("name.deer", Look.Ink, true); break;
+                case "mend": ink.Fly(tabi.Position, 10, clock, Pigment.W); gifts.Enqueue((clock + InkView.Time, 1)); break;
+                case "blots": sfx.Play("goo"); sfx.Play("splat"); rig.Shake(.4f); strokes.Foul(story.Deer.Pos, 9, 1, .9f); for (int k = 0; k < 6; k++) fx.Splash(story.Deer.Pos + Hero.Dir(k * 60 + 30) * 3.5f, Vector3.up, Pigment.K, 24, 1.3f); break;
                 case "kneel": hero.Act("Touch"); tabi.Force = TabiForm.Fox; tabi.Post = at - h.Forward * 1.4f + Vector3.Cross(Vector3.up, h.Forward) * .9f; break;
                 case "hand": sfx.Play("heal"); hero.Flash(.25f); fx.Petals(story.Calf, .8f, Pigment.W, 14); break;
                 case "lift": hud.Show(false); break;

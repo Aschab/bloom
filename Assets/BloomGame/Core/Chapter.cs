@@ -113,7 +113,7 @@ namespace BloomGame.Core
         void Begin(Battle b, Site s)
         {
             s.State = SiteState.Fighting; s.Hold = 0; if (s != Gate) { Wave(b, s); return; }
-            b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, SeedOf(s)); if (Done > Def.needed) b.Boss.Favour(b); Tell(NewsKind.Boss, s);
+            b.ClearAround(s.Pos, 12); b.Boss = Boss.Make(Array.Find(b.Data.Bosses, x => x.id == s.Def.kind), s.Pos, SeedOf(s), b.Wash); if (Done > Def.needed) b.Boss.Favour(b); Tell(NewsKind.Boss, s);
         }
 
         void Wave(Battle b, Site s)

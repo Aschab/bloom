@@ -26,7 +26,6 @@ error.video,Video encoding unavailable. Save frames or try again.,error
 error.data,This version cannot replay that scroll. Its painting is still available.,error
 settings.language,Language,settings
 settings.text,Text size,settings
-settings.hold,Hold to use white,settings
 settings.shake,Camera shake,settings
 settings.motion,Reduce motion,settings
 settings.sound,Sound effects,settings
@@ -58,8 +57,10 @@ banner.great,{count} IN ONE STROKE,Many enemies beaten at once
 banner.goddess,GODDESS,Transformation
 banner.fallen,UNFINISHED,Defeat
 banner.again,BEGIN AGAIN,Return after defeat
-note.white,White charge earned,note
-note.goddess,Three white charges. Become the Goddess.,note
+note.white,White charge: your next phrase ends in white,note
+note.goddess,"The Goddess answers. Press {Goddess}!",note
+note.best.stroke,"Never before: {count} in one stroke",note
+note.best.combo,"Never before: {count} hits in a row",note
 note.army,Army size,test tool
 note.oni,An Oni arrives,test tool
 note.clear,Fresh paper,test tool
@@ -250,7 +251,7 @@ her.W,life,wheel
 node.W.boost,Deeper white,wheel
 node.W.boost.text,6% more damage. Enemies beaten with white heal you more.,wheel
 node.W.a,Dawn,wheel
-node.W.a.text,Spending a white charge heals 70.,wheel
+node.W.a.text,Ending a phrase in white heals 70.,wheel
 node.W.b,Halo,wheel
 node.W.b.text,The Goddess stays four seconds longer.,wheel
 foes.K,stunned,wheel
@@ -284,6 +285,10 @@ part.tail,Tail covered,boss
 part.back,Back covered,boss
 part.shake,It shakes off the paint,boss
 part.heart,White heart,boss
+part.repaint,He paints his armour anew,boss
+guise.edict,The Edict,the shape a guardian takes: its name while it cannot be touched
+guise.flood,The Flood,the shape a guardian takes: its name while it cannot be touched
+guise.moon,The Swallowed Moon,the shape a guardian takes: its name while it cannot be touched
 spot.helmet,helmet,boss
 spot.shoulders,shoulders,boss
 spot.gauntlets,hands,boss
@@ -365,7 +370,7 @@ learn.third,Mix three,lesson
 learn.third.text,"Now the third stroke mixes too. {Red}, {Blue}, {Blue} makes indigo. More of one colour pulls it that way.",lesson
 learn.third.try,Mix with all three strokes,lesson: what to try now
 learn.goddess,Become the Goddess,lesson
-learn.goddess.text,"Three white charges and {Goddess}: for 15 seconds you are the one who painted all this.\n<b>Every stroke holds every colour</b>, so armour, scales and cages give way. <b>Strokes fly on</b> through the crowd. <b>Whoever you beat heals you</b>, and nothing can stop you. Keep her for a guardian or a crowd that is too much.",lesson
+learn.goddess.text,"Ink of <b>five colours or more</b> is at work in you, and the gold ring around your blossom has closed. Press {Goddess}: for 15 seconds you are the one who painted all this.\n<b>Every stroke holds every colour</b>, so armour, scales and cages give way. <b>Strokes fly on</b> through the crowd. <b>Whoever you beat heals you</b>, and nothing can stop you.\nWith fewer than five colours the ring runs out again, and every wound takes a part of it.",lesson
 learn.goddess.try,You are ready. Do it now!,lesson: what to try now
 learn.jump,Jump stroke,lesson
 learn.jump.text,"{Jump}, then any colour while you are in the air. Red crashes down on everyone below.",lesson
@@ -373,10 +378,10 @@ learn.jump.try,Strike from the air,lesson: what to try now
 learn.ink,Their ink is yours,lesson
 learn.ink.text,"Everyone you beat turns into ink, and each colour helps you for a moment. The drops under your life show what you have. Keep fighting to keep them.",lesson
 learn.white,White,lesson
-learn.white.text,"Hold {White} and press a colour to spend a white charge. It strikes all around you, and whoever it beats gives you life back.",lesson
-learn.white.try,Spend a white charge,lesson: what to try now
+learn.white.text,"You hold a white charge. <b>The third stroke of your next phrase comes out white</b>, whichever button you press. It strikes all around you, and whoever it beats gives you life back.\nWant to keep it for later? Stop after two strokes.",lesson
+learn.white.try,Finish a phrase of three strokes,lesson: what to try now
 learn.harmony,Harmony,lesson
-learn.harmony.text,"Hit with three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge. Three charges can do something wonderful.",lesson
+learn.harmony.text,"Hit with three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge, and a charge turns the end of your next phrase white.",lesson
 learn.harmony.try,Three different colours in a row,lesson: what to try now
 tip.river,Deep water. Hold {Dodge} to ride across.,shown when she stands at a river and cannot go on
 learn.surf,Surf,lesson
@@ -392,6 +397,9 @@ tip.general.prison,Paint one wall in its own colour. Quick!,said during the figh
 tip.general.fan,Not the crossed out colour!,said during the fight: one short line
 tip.general.sequence,He is writing three strokes. Write them too!,said during the fight: one short line
 tip.general.answer,"That was the forbidden one. Dodge late, then strike!",said during the fight: one short line
+tip.general.edict,"He is writing a sign, and then all of it burns. Stand where the paper is white!",said during the fight: one short line
+tip.serpent.flood,The river itself is coming. Ride over the wave on your brush!,said during the fight: one short line
+tip.wolf.moon,Nothing reaches the moon. Dodge late: every time its light grows weaker!,said during the fight: one short line
 tip.serpent.rush,See the colour at its head? Meet it with the same.,said during the fight: one short line
 tip.serpent.tail,The tail rolls in low. {Jump} over it!,said during the fight: one short line
 tip.serpent.mirror,The river repeats it. Look to the side!,said during the fight: one short line
@@ -439,6 +447,16 @@ intro.deer.03,Each one beautiful.,Tabi in the prologue
 intro.deer.04,"Somewhere along the way, they forgot.",Tabi in the prologue
 intro.deer.05,They've forgotten that they can be anything else.,Tabi in the prologue
 intro.deer.06,Will you remind them?,Tabi in the prologue
+intro.drill.01,It will run at you. Let it come.,Tabi in the prologue
+intro.drill.02,There. Its own shadow turned it around.,Tabi in the prologue
+intro.drill.03,Now give it its colours back.,Tabi in the prologue
+intro.help.01,That hurt. I'll mend it. Try again.,Tabi in the prologue
+intro.help.02,I'll help you until you get it right.,Tabi in the prologue
+intro.help.03,Almost. Wait for the ring to turn gold.,Tabi in the prologue
+intro.help.04,I'll hold the moment for you. When it stands still: dodge.,Tabi in the prologue
+intro.help.05,Once more. I'm right here.,Tabi in the prologue
+intro.help.early,A little too soon. Let it come closer.,Tabi in the prologue
+intro.help.away,Running won't teach it anything. Stand and let it come.,Tabi in the prologue
 intro.restore.01,"Welcome back, little one.",Tabi in the prologue
 intro.hint.move,Walk,Quiet hint in the prologue
 intro.hint.take,Take the brush,Quiet hint in the prologue
@@ -451,8 +469,8 @@ intro.hint.hold,Hold to cut the black roots,Quiet hint in the prologue
 intro.hint.mix,Two colours in a row mix,Quiet hint in the prologue
 intro.hint.dodge,Dodge at the last moment,Quiet hint in the prologue
 intro.hint.black,Your brush drank its shadow. Strike!,Quiet hint in the prologue
-intro.hint.three,Red yellow and blue in one phrase become white,Quiet hint in the prologue
-intro.hint.white,Hold white and strike,Quiet hint in the prologue
+intro.hint.three,Hit with red yellow and blue: that earns white,Quiet hint in the prologue
+intro.hint.white,Three strokes: the last one is white,Quiet hint in the prologue
 memory.river,The river remembered,Caption in the timelapse
 memory.lanterns,One light woke another,Caption in the timelapse
 memory.grove,The maples burned again,Caption in the timelapse
@@ -529,8 +547,21 @@ learn.wings,The Serpent leaves you its leap: two strokes in one jump.,wheel
 learn.air,Stay in the air,wheel
 learn.air.text,"You can strike twice in one jump now. {Yellow} lifts you, {Blue} carries you on, and {Red} crashes down harder after each of them.",wheel
 learn.air.try,Two strokes in one jump,wheel
-help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Red} held  A heavy stroke\n{Jump}  Jump. Any colour strikes from the air.\n{Dodge}  Dodge. Keep holding to surf.\n{White} + a colour  White strike. Uses one charge. Each soldier it beats heals you a little.\n{Goddess}  Goddess. Uses three charges.\n\nThree strokes make a phrase, and different colours mix.\nHit with three different colours to earn a white charge.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",wheel
+help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Red} held  A heavy stroke\n{Jump}  Jump. Any colour strikes from the air.\n{Dodge}  Dodge. Keep holding to surf.\n{Goddess}  Goddess\n\nThree strokes make a phrase, and different colours mix.\nHit with three different colours to earn a white charge. It turns the end of your next phrase white: each soldier that beats heals you a little.\nKeep ink of five colours at work and a gold ring fills: then the Goddess answers.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",wheel
 wheel.away,Set it aside,wheel
+after.general,After the General,wheel: what must be done before this is for sale (short)
+after.serpent,After the River Serpent,wheel: what must be done before this is for sale (short)
+after.wolf,After the Moon Devourer,wheel: what must be done before this is for sale (short)
+after.wolf.2,"Moon Devourer, second wash",wheel: what must be done before this is for sale (short)
+after.goddess,Beyond the valley,wheel: what must be done before this is for sale (short)
+note.unlocked,New on the colour wheel: {count},note
+wash.title,How dark is the ink?,choosing a difficulty for a new scroll
+wash.text,In a darker wash the guardians are stronger and know more. They also leave more ink.,choosing a difficulty for a new scroll
+wash.1,First wash,difficulty
+wash.2,Second wash,difficulty
+wash.3,Third wash,difficulty
+wash.new.2,The second wash is open.,after finishing the valley
+wash.new.3,The third wash is open.,after finishing the valley
 done.ink,Ink,slice
 title.journey,The journey,title
 done.on,Unroll the journey,slice

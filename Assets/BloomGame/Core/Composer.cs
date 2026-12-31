@@ -161,13 +161,13 @@ namespace BloomGame.Core
 
         int Final => log.Deeds.Where(d => d.Name == "falls").Select(d => d.Tick).DefaultIfEmpty(-1).Max();
         readonly List<(float worth, Caption c)> notes = new();
-        void Note(Deed d, Rect area) => notes.Add((d.Name switch { "wolf" or "serpent" or "general" => 1000, "goddess" => 90, "well" or "river" or "lanterns" or "grove" => 80, "oni" => 40, _ => 20 } + d.Size, new Caption { key = "memory." + d.Name, count = d.Size, seconds = d.Tick / 60f, at = When(d.Tick), pos = new Vector2(area.center.x, area.yMax) }));
+        void Note(Deed d, Rect area) => notes.Add((d.Name switch { "wolf" or "serpent" or "general" => 1000, "goddess" => 90, "well" or "river" or "lanterns" or "grove" => 80, "oni" => 40, _ => 20 } + d.Size, new Caption { key = "memory." + d.Name, count = d.Size, at = When(d.Tick), pos = new Vector2(area.center.x, area.yMax) }));
 
         /// <summary>The best moments, far enough apart in the timelapse to be read.</summary>
         void Captions()
         {
             foreach (var d in log.Deeds.Where(d => story && Guardian(d.Name))) { int k = p.ops.FindIndex(o => o.part > 0 && o.stage == Stage.Picture && kit.Owner(o.subject)?.foe == d.Name); if (k >= 0) { var o = p.ops[k]; Note(d, new Rect(o.pos.x - o.size.x * .5f, o.pos.y, o.size.x, o.size.y)); } }
-            if (lost) notes.Add((900, new Caption { key = "memory.end", seconds = log.Ticks / 60f, at = .885f, pos = new Vector2(last + Epilogue * .5f, .46f) }));
+            if (lost) notes.Add((900, new Caption { key = "memory.end", at = .885f, pos = new Vector2(last + Epilogue * .5f, .46f) }));
             foreach (var (_, c) in notes.OrderByDescending(q => q.worth).ThenBy(q => q.c.at)) if (p.captions.Count < kit.captions && p.captions.All(q => Mathf.Abs(q.at - c.at) > .085f)) p.captions.Add(c); p.captions.Sort((a, b) => a.at.CompareTo(b.at));
         }
 

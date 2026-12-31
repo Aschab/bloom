@@ -14,7 +14,7 @@ Material:
   m_ValidKeywords:
   - _EYE
   m_InvalidKeywords:
-  - _MODE_NONE
+  - _MODE_EYE
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0

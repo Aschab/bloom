@@ -12,7 +12,7 @@ namespace BloomGame
         readonly Ui ui = new("Caption", 6); readonly Image top, low; readonly Inked band, plate, titleWet, titleLine; readonly Text line, more, hint, title; readonly KeyRow keys; string now = "", shownHint = ""; float t, bars, hintIn, titleIn; public bool Letters { get; private set; }      // Letters: some are still being written
         const float Pace = 34; static readonly Color pale = new(.96f, .94f, .89f);
         /// <summary>Moments that show the button rather than explain: hint, actions to press.</summary>
-        static readonly Dictionary<string, string> buttons = new() { ["move"] = "Move", ["take"] = "Jump", ["swing"] = "Blue Yellow Red", ["blue"] = "Blue", ["surf"] = "Dodge+", ["yellow"] = "Yellow", ["hold"] = "Red+", ["mix"] = "Blue Yellow Red", ["dodge"] = "Dodge", ["black"] = "Blue Yellow Red", ["three"] = "Blue Yellow Red", ["white"] = "White+ Red" };
+        static readonly Dictionary<string, string> buttons = new() { ["move"] = "Move", ["take"] = "Jump", ["swing"] = "Blue Yellow Red", ["blue"] = "Blue", ["surf"] = "Dodge+", ["yellow"] = "Yellow", ["hold"] = "Red+", ["mix"] = "Blue Yellow Red", ["dodge"] = "Dodge", ["black"] = "Blue Yellow Red", ["three"] = "Blue Yellow Red", ["white"] = "Blue Yellow Red" };
 
         public Caption(ArtCatalog a)
         {
