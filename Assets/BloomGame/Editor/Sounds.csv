@@ -6,7 +6,7 @@ poised;0.4;3;NOTIFICATION_Glass_04;The brush glints after a short pause: the nex
 cue;0.5;1;SWORD_Hit_Sword_RR2,SWORD_Hit_Sword_RR9;An enemy weapon glints: press dodge now (a quarter of a second before the hit);Short and high, a clear "ting" that never tires. It plays very often. Under 0.2 s
 hit;0.55;2;IMPACT_Punch_0;The brush hits soldiers (the most heard sound of the game);A wet brush slapping paper with some weight. Soft top end. 4 to 6 variations. 0.1 to 0.2 s
 hit_big;0.75;2;IMPACT_Punch_1,IMPACT_Generic_14,IMPACT_Generic_15;The third strike of a colour lands;Same family as hit, deeper and wider. 3 or 4 variations. 0.2 to 0.4 s
-pop;0.55;2;NOTIFICATION_Pop_02,NOTIFICATION_Pop_10;A beaten soldier bursts into butterflies, petals or fish;A drop of water or a soft pluck, on one clean note (C). The game plays it higher with every soldier, up a five note scale. 0.1 to 0.3 s
+pop;0.55;2;-;Soldiers are beaten: two or three pops for a whole stroke, then silence for a second;One bubble popping, nothing else in the file. The game plays two or three in a row, each a little higher. Under 0.1 s
 swing_red;0.8;2;WHOOSH_Air_Slow;Red strike, wide arc;A big wet brush through air, slow and heavy. 3 variations. 0.3 s
 swing_yellow;0.75;2;WHOOSH_Air_Fast_Wind;Yellow stroke, a quick thrust;Leaves and wind being gathered inwards. 3 variations. 0.3 s
 swing_blue;0.7;2;WHOOSH_Air_Very_Fast;Blue strike, dashes through a line;Quick water, like a small wave. 3 variations. 0.2 s
@@ -23,10 +23,13 @@ stream;0.65;1;-;Three streams of ink run into the brush, and three lanterns are 
 colour;0.85;1;-;A colour belongs to Sumi;Koto. One big chord from the lowest string to the highest. 4 s
 restored;0.85;1;-;Colour runs out over the land, an inkwell or a tree is restored;Koto. A sweep over every string that ends in a chord. 5 to 6 s
 heal;0.45;1;NOTIFICATION_Pop_02;White ink from beaten soldiers reaches Sumi and heals her;Small drops sinking into paper. Plays several times in a row. 0.3 s
-great;0.6;3;MUSIC_EFFECT_Solo_Harp_Positive_07;A perfect answer: exactly the colour a guardian asked for;A short proud phrase of koto or harp. 1 s
-right;0.85;1;-;She does what the riddle of a guardian wants, and a good piece of its shell goes;Koto (Share/Tools/koto.py). One short chord, all strings at once. 3 variations. Under 1.5 s
-flow;0.5;3;MUSIC_EFFECT_Solo_Harp_Positive_14;Something learned or bought, and a covered part of the Wolf;A lighter version of great. 0.8 s
-taiko;0.85;2;IMPACT_Stone_Deep;A feat: a combo of 50, 100, 200... or twelve and more beaten with one stroke;One short deep blow on a taiko. Dry, so that it can come often. 0.4 to 0.7 s. The first ones are computed by Share/Tools/taiko.py
+right;0.85;1;-;She does what the riddle of a guardian wants, and a good piece of its shell goes. At most once in five seconds, a taiko answers in between;Koto (Share/Tools/koto.py). One short chord, all strings at once. 3 variations. Under 1.5 s
+sparkle;0.7;1;-;A riddle is solved and the shell of a guardian bursts, or she learns to mix three colours;Your Koto-Sparkle. Rare, so that it stays special. 1.5 s
+wrong;0.6;1;-;The wrong colour, or something else that feeds the Blight. At most once in seven seconds;Your Koto-Bend. A note that bends the wrong way. Under 1.5 s
+grudge;0.8;1;-;A guardian has had enough of wrong strokes and is about to strike back;Your Koto-Depth. Low and uneasy: get away. 2 s
+roll;0.9;1;-;A fight with a guardian begins. The guardian roars on its last blow;Your Taiko-Roll. It swells for a second and ends in one blow. 1.5 s
+flow;0.5;3;-;Something is bought on the colour wheel, and Sumi is complete when she has been painted at the start;Your Koto-Warm. A soft open chord. 2 s
+taiko;0.85;2;IMPACT_Stone_Deep;A perfect colour on an open guardian, a feat (a combo of 50, 100, 200... or twelve and more beaten with one stroke), a small step in a riddle;One short deep blow on a taiko. Dry, so that it can come often. 0.4 to 0.7 s. The first ones are computed by Share/Tools/taiko.py
 taiko_double;0.95;2;IMPACT_Stone_Deep;The same feat, but better than ever before;don-DON: a light stroke that lifts the arm, then the whole weight. Under 1 s
 splat;0.6;3;GORE_;Ink splashing when soldiers are hit (plays under hit);Thick ink on paper, never gore. 4 variations. 0.2 s
 water;0.5;3;IMPACT_Water_Whoosh;Blue and cyan strikes, start of surfing;A small wave breaking. 0.4 s
@@ -64,8 +67,8 @@ tabi_fold;0.6;2;PAPER;Tabi folds into another shape;Crisp paper: quick folds, a 
 tabi_warn;0.5;2;NOTIFICATION_Glass_05;Tabi the crane sees an attack coming;A small bright call, friendly, never louder than the attack itself. 0.2 to 0.4 s
 drum;0.7;3;IMPACT_Stone_Deep;A drummer beats the war drum and the soldiers around go faster (from the General's pass on);A war drum, one dry deep stroke with skin on it. It repeats, so it must stay short. 0.4 s
 jar;0.7;4;IMPACT_Wood;Sumi breaks a hidden jar full of ink;A clay jar cracking and ink running out. 0.6 s
-find;0.6;4;MUSIC_EFFECT_Solo_Harp_Positive_14;Sumi finds a shrine or a hidden scroll;Three soft plucked notes going up, curious and warm. 1 s
-step_water;0.5;2;FOOTSTEP_Water_Walk_01;Sumi walks on the black water at the start, through the pool or a shallow;Bare steps on shallow still water: a soft slap and a few drops, no splashing about. 5 variations. 0.3 to 0.5 s
+find;0.6;4;-;Sumi finds a shrine or a hidden scroll, and when she touches Tabi for the first time;Your Koto-Ripple. Curious and warm. 2 s
+step_water;0.5;2;-;Sumi walks on the black water at the start, through the pool or a shallow. Always in this order: 1 left, 2 right, 3 left, 4 right;A slow beat that she walks herself: the left foot deep with a drop that rings, the right one light. 4 files, each starts with the step. 0.3 to 0.5 s
 river;0.4;4;STREAM_FOUNTAIN_Wide_Outlet_Smooth;Near a river, looped;Broad quiet water over stones, no splashing. Must loop without a click. 10 to 20 s
 goo;0.55;2;THUD_Squishy_0;Her brush tears black ooze off a guardian or a big enemy (plays under hit);Thick wet tar coming loose: a short sticky pull and a slap. Never gore. 4 variations. 0.2 to 0.4 s
 goo_off;0.9;2;THUD_Head_Drop_Roll_Squishy_0;A guardian loses a large part of its ooze: at half its strength, and all of it when it kneels;A heavy wet mass sliding off and slapping on the ground, then quiet. 1 to 1.5 s

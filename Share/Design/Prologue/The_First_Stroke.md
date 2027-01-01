@@ -28,8 +28,8 @@ The sequence, dialogue and visual beats below are the creative brief. Durations,
 
 | Beat | Target | Completion event |
 |---|---:|---|
-| Wake and meet Tabi | 0:45 | The tree folds into a fox |
-| Follow the fox | 0:40 | Enter the sanctuary |
+| Wake and meet Tabi | 0:45 | The tree folds into a crane |
+| Follow the crane | 0:40 | Enter the sanctuary |
 | Take the brush | 0:35 | Reveal three paths |
 | Recover three pigments | 3 × 1:15 | Complete every route in any order |
 | Return and meet the deer | 0:40 | The first enemy appears |
@@ -40,11 +40,11 @@ The sequence, dialogue and visual beats below are the creative brief. Durations,
 
 **Reference** [The distant tree](First_Stroke/01_Remember.png)
 
-Hold black for two seconds. Silence. Fade in the girl from behind, empty-handed, in grey clothes. Her muted red hair ribbon is the sole exception to the monochrome world. Keep her in the lower left third. A folded ivory bonsai stands far ahead, reflected in black water. Its silhouette is the only destination marker.
+Hold black for a second and a half. Silence. Then a brush that nobody holds paints the girl onto the dark, from behind: her hair, her back, both sleeves, both legs, the water she stands on. Each white stroke falls on a beat of her song, with the sound of wet bristles; where it passes she stays, in grey clothes, and the ink beside her dries away. The last stroke is red: her ribbon, the sole exception to the monochrome world. A soft chord, and she can move, after not quite six seconds. Keep her in the lower left third. Only now a folded ivory bonsai lights up far ahead, reflected in black water. Its silhouette is the only destination marker.
 
-Enable movement alone. Keep pause and accessibility controls available. No music, footstep audio, weapon, combat HUD, map or objective banner. Each step makes a silent white ripple that fades. If she walks away, ease the camera towards the tree when she stops. After eight seconds without movement, fade in the bound Move glyph.
+Enable movement alone. Keep pause and accessibility controls available. No music, weapon, combat HUD, map or objective banner. Each step makes a white ripple that fades, and a sound: the left foot deep, the right one light, always at the same pace, two steps for every beat. She walks the rhythm before the music has begun. If she walks away, ease the camera towards the tree when she stops. After eight seconds without movement, fade in the bound Move glyph.
 
-At arm's reach, ease the camera to a shared profile. A branch reaches out and stops just short. Tabi asks the first question. Hold for a breath. She closes the gap with her fingertips. There is no dialogue choice. Start the first koto note as he reassures her. After his last line, the paper canopy folds into fox ears and the trunk unfolds into a tail. His first paw lands with a paper rustle.
+At arm's reach, ease the camera to a shared profile. A branch reaches out and stops just short. Tabi asks the first question. Hold for a breath. She closes the gap with her fingertips. There is no dialogue choice. Start the first koto note as he reassures her. After his last line the canopy closes, the tree folds down into a small packet, and the packet rises before her. It trembles for a good second, as if something in it wanted to get out. Then it opens into a crane that looks at her, turns, and flies ahead into the dark.
 
 ## 02 · Follow Tabi
 
@@ -197,7 +197,7 @@ One original instrumental theme. Intimate koto, breathy shakuhachi, organic perc
 | Event | Musical behaviour |
 |---|---|
 | Tabi reassures her | Begin the transport with solo koto |
-| Fox runs | Add pizzicato and a soft wooden pulse |
+| The crane flies ahead | Add pizzicato and a soft wooden pulse |
 | Brush pickup | Play a drop immediately. Add sustained strings and harp at the next loop start |
 | Blue acquired | Add flowing strings and shakuhachi |
 | Yellow acquired | Add light bells and rhythmic plucked strings |
@@ -206,7 +206,7 @@ One original instrumental theme. Intimate koto, breathy shakuhachi, organic perc
 | Deer reveal and fight | Thin the arrangement for dialogue, then restore its pulse for combat |
 | Hand contact and title | Return to solo koto, then resolve with the full ensemble |
 
-Start with 100 BPM, 4/4, D pentatonic and eight-bar loops. One loop lasts 19.2 seconds. Transport stays synchronized across paths. Use the existing audio middleware or Unity DSP scheduling with aligned stems. Acknowledge each pickup immediately with a short flourish, then bring its stem in at the next two-bar boundary, at most 4.8 seconds later. Increase energy with each pickup regardless of order. Keep the first instrument sparse even if Red is first. Reserve the fullest percussion for three pigments. Combine queued changes without restarting the piece or doubling a layer.
+(First idea, before there was a song: 100 BPM, D pentatonic. What plays now is in `Presentation.md`.) Eight-bar loops. Transport stays synchronized across paths. Use the existing audio middleware or Unity DSP scheduling with aligned stems. Acknowledge each pickup immediately with a short flourish, then bring its stem in at the next two-bar boundary, at most 4.8 seconds later. Increase energy with each pickup regardless of order. Keep the first instrument sparse even if Red is first. Reserve the fullest percussion for three pigments. Combine queued changes without restarting the piece or doubling a layer.
 
 Keep the camera behind the player through traversal. Use short guided reframes, then return facing the next playable action. Reserve input locks for pickups and transformations: three to six seconds, and about thirteen when a pigment comes back. Restore the player's prior camera settings on exit. Respect reduced motion, avoid forced camera roll and keep attack telegraphs visible. A skipped shot must apply the same final state and release control exactly once.
 
@@ -215,7 +215,7 @@ Keep the camera behind the player through traversal. Use short guided reframes, 
 - Track the current beat, acquired and practised pigment sets, partial local objectives, seen lines, encounter stage, final colour, painting data and completion flag. The practised set is always a subset of acquired. Derive HUD, music layers, path appearances and available actions from this state.
 - Start with no HUD. Paint in each reservoir on acquisition. Show health on the first hostile action and the combo counter on the first valid chain. Show prompts with localized action names and current glyphs. Pair each pigment with a distinct shape or source symbol.
 - Save at the brush reveal, each pickup, each completed exercise, the start of the deer encounter and the finished painting. If interrupted during a shot, resume at a stable beat. Persist the final colour before playing the restoration. Rebuild the same painting on retry.
-- Ensure one Tabi is visible at a time. Use tree, fox, koi, butterfly and crane at the specified beats. Keep Tabi a fox during the red grove. Restore the fox between routes. Use the latest ribbon-free crane. Temporary model swaps may stand in for folding while prototyping.
+- Ensure one Tabi is visible at a time. Use tree, crane, fox, koi and butterfly at the specified beats: the crane leads to the brush and lands beside it as the fox. Keep Tabi a fox during the red grove. Restore the fox between routes. Use the latest ribbon-free crane. Temporary model swaps may stand in for folding while prototyping.
 - Use the seven linked images for framing, lighting and palette. Where details vary between images, follow the gameplay state and the project's existing character and brush assets.
 
 ## Acceptance checks

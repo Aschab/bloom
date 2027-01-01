@@ -21,7 +21,7 @@ namespace BloomGame
         void Fresh(Mode m, uint s, Plan at = null)
         {
             Bank(); banked = 0; var use = rules.With(Store.Profile.InUse); at ??= Place(0, 7); if (use != data || at != plan) { data = use; plan = at; recorder = new Recorder(data, plan); valley.Build(plan); strokes.Cover(plan.Def); } recorder.Cut(); mode = m; battle = new Battle(data, s) { Population = 0 }; battle.Hero.Blessed = m == Mode.Free || Store.Profile.free && m == Mode.Chapter; battle.Past.AddRange(Store.Profile.past); battle.Hour = bot != null ? 12 : DateTime.Now.Hour; last.Clear(); choice.Hide(); journey.Close(); side = 0; plan.Shape(battle); battle.Hero.Pos = new Vector3(plan.Def.startX, 0, plan.Def.startZ); battle.Hero.Yaw = 0; log = new Chronicle(); log.Stats["hour"] = bot != null ? 12 : DateTime.Now.Hour; log.Stats["month"] = bot != null ? 6 : DateTime.Now.Month; chapter = null; teacher = null; story = null; trial = null; swoopT = 0; voids.Off(); scene.Reset(null); deer.Reset(); ink.Clear(); caption.Clear(); hero.Armed = true; hero.Act(null); hud.Dress(true, 7, true); strokes.Clear(); signs.Clear(); flock.Clear(); gifts.Clear(); valley.Reset(null);
-            focusT = focus = impact = 0; popT = -9; acc = freeze = slowT = introT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f); var here = plan; rig.Room = here.Def.glades.Length > 0 ? p => here.Room(p) : null; tabi.Reset();
+            focusT = focus = impact = 0; popT = pluckT = -9; acc = freeze = slowT = introT = endT = 0; slow = 1; from = wake = battle.Hero.Pos; screens.Clear(); hud.Show(m != Mode.Title); rig.Cut(battle.Hero.Pos + Vector3.up * 1.25f, 0, 18, 7.5f); var here = plan; rig.Room = here.Def.glades.Length > 0 ? p => here.Room(p) : null; tabi.Reset();
         }
 
         /// <summary>Moves the ink won in this fight into the profile. It stays the player's whatever happens next.</summary>
@@ -108,7 +108,7 @@ namespace BloomGame
         {
             switch (n.Kind)
             {
-                case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.return" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
+                case NewsKind.Boss: introT = 2.6f; hud.Banner("name." + n.Site.Def.kind, Look.Ink, true); hud.Line(n.Site.Def.kind == "general" ? "story.return" : n.Site.Def.kind == "wolf" ? "story.wolf" : "boss.serpent"); Overture(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind); break;
                 case NewsKind.Opened: if (n.Site != chapter.Gate) break; hud.Line("open." + n.Site.Def.kind); sfx.Play(n.Site.Def.kind == "wolf" ? "howl" : "roar_" + n.Site.Def.kind, .55f); rig.Shake(.25f); break;
                 case NewsKind.Wave: if (n.Site != null) { sfx.Play("fallen", .35f, 1.4f); hud.Note($"{Loc.Get("aim.waves")}  {n.Site.Wave} / {chapter.Def.waves.Length}"); } break;
                 case NewsKind.Done: if (n.Site.Def.kind == "well") { strokes.Cleanse(n.Site.Pos, 44); log.Do("well", n.Site.Pigment, n.Site.Pos, 10); hud.Banner("banner.well", Look.Of(n.Site.Pigment)); Koto("restored", .9f); rig.Kick(1); rig.Shake(.3f); fx.Petals(n.Site.Pos, 5, n.Site.Pigment, 120); } else if (n.Site.Def.kind == "serpent") hud.Line("story.after"); else if (n.Site.Find) Found(n.Site); else if (n.Site.Canvas) Blossomed(n.Site); break;
@@ -122,7 +122,7 @@ namespace BloomGame
         void Painted(in News n)
         {
             var at = n.Site.Pos + Vector3.up * (n.Site.Def.kind == "banner" ? 4.5f : n.Site.Def.kind == "tree" ? 3 : 1.2f); if (n.Site.Find) { fx.Splash(at, Vector3.up, n.Pigment, 16, 1); sfx.Play("splat"); return; } fx.Splash(at + Vector3.up * .1f, Vector3.up, n.Pigment, 2, 1); fx.Splash(at, Vector3.up, n.Pigment, n.Site.Right ? 40 : 14, n.Site.Right ? 1.7f : 1); signs.Splat(at, Look.Of(n.Pigment), n.Site.Right ? 3.4f : 1.6f, clock, .35f); sfx.Play("splat"); if (!n.Site.Right) return;
-            sfx.Play("water", .8f); sfx.Play("pop", 1, 1 + n.Site.Hold * .7f); rig.Shake(.18f); rig.Kick(.35f);
+            sfx.Play("water", .8f); Pop(1, 0); rig.Shake(.18f); rig.Kick(.35f);
         }
 
         /// <summary>A side quest is finished: the banner turns into ink, or the tree wakes.</summary>
@@ -136,7 +136,7 @@ namespace BloomGame
         {
             var at = s.Pos + Vector3.up; log.Count("finds"); rig.Kick(.5f); hud.Note(Loc.Get("find." + s.Def.kind));
             if (s.Def.kind == "jar") { sfx.Play("jar"); sfx.Play("splat"); fx.Splash(at, Vector3.up, Pigment.K, 70, 1.6f); ink.Fly(at, 16, clock, Pigment.K, .11f, 1, 1.1f, .8f, .5f); strokes.Blot(s.Pos, Look.Ink, 3.4f, .9f); for (int k = 0; k < 7; k++) strokes.Blot(s.Pos + Hero.Dir(k * 51) * rng.Range(2.4f, 4.6f), Look.Ink, rng.Range(.4f, 1.1f)); return; }
-            sfx.Play("find"); fx.Petals(at, 1.6f, Pigment.W, 50); flock.Butterflies(at, s.Def.kind == "shrine" ? Pigment.W : Pigment.Y, 9, clock); if (s.Def.kind == "shrine") { hud.Mend(); hero.Flash(.6f); ink.Fly(at, 12, clock); } else for (int k = 0; k < 3; k++) ink.Fly(at, 9, clock, Pigments.Primaries[k], .10f, 1.1f, 1.2f, 1, .8f);
+            Koto("find"); fx.Petals(at, 1.6f, Pigment.W, 50); flock.Butterflies(at, s.Def.kind == "shrine" ? Pigment.W : Pigment.Y, 9, clock); if (s.Def.kind == "shrine") { hud.Mend(); hero.Flash(.6f); ink.Fly(at, 12, clock); } else for (int k = 0; k < 3; k++) ink.Fly(at, 9, clock, Pigments.Primaries[k], .10f, 1.1f, 1.2f, 1, .8f);
         }
 
         bool Last => plan.Def.Index == world.chapters.Length - 1;

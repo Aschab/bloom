@@ -15,7 +15,11 @@ namespace BloomGame.Core
         /// <summary>Trees that stand across a road until it opens. Way: where the road leads.</summary>
         public struct Gate { public string When; public Vector3 Pos; public float Way; }
         public readonly List<Gate> Gates = new();
-        public const int Lanterns = 3, Roots = 3; const int Lit = 300; const float Walk = .24f; const int All = 7;
+        public const int Lanterns = 3, Roots = 3; const int Lit = 300; const float Walk = .24f;
+        /// <summary>Ticks until she has been painted and may move.</summary>
+        public const int Born = 346;
+        /// <summary>In the first scene: when the tree begins to fold, and when the crane that comes out of it flies ahead.</summary>
+        public const int Folds = 310, Flies = Folds + 180; const int All = 7;
         public readonly Plan Plan; public readonly Queue<string> Lines = new(); public readonly List<string> Cues = new();      // Cues: what happened in this tick, for pictures and sound
         public Beat Beat { get; private set; }
         public int T, Got, Did;      // Got: pigments that came back to her, Did: those she has used where they belong. Bits as in Bit
@@ -75,7 +79,7 @@ namespace BloomGame.Core
             {
                 var f = new InputFrame { CameraYaw = i.CameraYaw }; if (!going) return f; var to = goal - b.Hero.Pos; to.y = 0; if (to.magnitude < .12f) going = false; else f.Move = to.normalized * Mathf.Min(Walk, to.magnitude); return f;
             }
-            if (Beat == Beat.Dark) return new InputFrame { CameraYaw = i.CameraYaw, Move = T < 150 ? Vector3.zero : i.Move * Walk };
+            if (Beat == Beat.Dark) return new InputFrame { CameraYaw = i.CameraYaw, Move = T < Born || i.Move.magnitude < .25f ? Vector3.zero : i.Move.normalized * Walk };      // always the same pace, so that her steps on the water are a beat
             if (Beat == Beat.Brush && i.Jump && Near(b, this["brush"], 3.4f)) { Play("take", b); return new InputFrame { CameraYaw = i.CameraYaw }; }
             if (!Armed) return new InputFrame { CameraYaw = i.CameraYaw, Move = i.Move }; i.Goddess = false; if (!Has(Pigment.B)) i.HoldDodge = false;
             if (Task == Pigment.B && Current && i.HoldDodge && b.Hero.Mode == HeroMode.Free && Near(b, this["ripple"], 24)) i.Dodge = true; return i;      // the hint says hold, so holding is enough
@@ -100,7 +104,7 @@ namespace BloomGame.Core
             Cues.Clear(); T++; var h = b.Hero; h.Hp = Mathf.Max(h.Hp, h.MaxHp * .35f); if (Busy) { SceneT++; Act(b); if (looks) h.Yaw = Mathf.MoveTowardsAngle(h.Yaw, face, 4); h.Pos = Keep(h.Pos); return; } b.Fordable = Current; h.Pos = Keep(h.Pos); idle = h.Vel.sqrMagnitude < .5f && h.Mode == HeroMode.Free ? idle + 1 : 0;
             switch (Beat)
             {
-                case Beat.Dark: Hint = T > 150 + 480 && idle > 200 ? "move" : ""; if (Near(b, this["tree"], 2.6f)) Play("tree", b); break;
+                case Beat.Dark: Hint = T > Born + 420 && idle > 200 ? "move" : ""; if (Near(b, this["tree"], 2.6f)) Play("tree", b); break;
                 case Beat.Follow: Follow(b); break;
                 case Beat.Brush: if (T == 30) Say("brush.01"); Hint = Near(b, this["brush"], 3.4f) ? "take" : ""; break;
                 case Beat.Paths: Paths(b); break;
@@ -180,8 +184,9 @@ namespace BloomGame.Core
             Slows = Waits = false; if (Missed < Kind || h.Safe > 0 || h.Dodges == 0 || !h.Grounded || h.Mode is not (HeroMode.Free or HeroMode.Strike)) return; foreach (var x in b.Threats) if (x.Sure && x.Left > 0) { Slows |= x.Left < 26; Waits |= Missed >= Kinder && x.Left <= 3; }
         }
 
-        /// <summary>A line from Tabi, instead of whatever is still waiting to be said.</summary>
-        void Help(string line) { Missed++; Lines.Clear(); Say(line); }
+        readonly HashSet<string> helped = new();
+        /// <summary>A line from Tabi, instead of whatever is still waiting to be said. He never repeats himself: for the same mistake again he finds other words, and at last he only mends.</summary>
+        void Help(string line) { Missed++; Lines.Clear(); foreach (var l in new[] { line, "help.03", "help.05" }) if (helped.Add(l)) { Say(l); return; } }
 
         void Fight(Battle b)
         {
@@ -204,7 +209,7 @@ namespace BloomGame.Core
             {
                 case "tree":
                     if (At(1)) Look(b, this["tree"]); if (At(60)) Cue("reach"); if (At(110)) Say("tree.01"); if (Hold(150)) return; if (At(151)) Go(this["tree"] + Flat(h.Pos - this["tree"]).normalized * 1.35f); if (At(200)) { Look(b, this["tree"]); Cue("her hand"); }
-                    if (At(250)) { Cue("touch"); Say("tree.02", "tree.03", "tree.04", "tree.05"); } if (Hold(300)) return; if (At(310)) Cue("fold"); if (At(400)) { End(); To(Beat.Follow); Lead = 7; Guide = On(0, Lead); } break;
+                    if (At(250)) { Cue("touch"); Say("tree.02", "tree.03", "tree.04", "tree.05"); } if (Hold(300)) return; if (At(Folds)) Cue("fold"); if (At(Folds + 90)) Cue("rise"); if (At(Flies)) Cue("fly"); if (At(Flies + 50)) { End(); To(Beat.Follow); Lead = 7; Guide = On(0, Lead); } break;
                 case "take":
                     if (At(1)) Look(b, this["brush"]); if (At(45)) Go(this["brush"] + new Vector3(-.15f, 0, -1.15f)); if (At(115)) { h.Pos = this["brush"] + new Vector3(-.15f, 0, -1.15f); Look(b, this["brush"] + Vector3.right * .3f); Cue("grasp"); } if (At(165)) { Armed = true; Cue("loose"); Equip(b); } if (At(213)) Cue("drop"); if (At(Washed)) Cue("wash");
                     if (At(345)) Cue("ways"); if (At(480)) { End(); To(Beat.Paths); Cue("save"); } break;

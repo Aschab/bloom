@@ -80,7 +80,7 @@ namespace BloomGame
 
         void Buy()
         {
-            var n = all[at][row]; bool paid = p.Price(n) > 0; if (!p.Take(n, data.Nodes)) { sfx.Play("ui_back"); if (paid && !p.Shut(n)) poor = 1; return; } pop[at] = paid ? 1 : .4f; sfx.Play(paid ? "flow" : "ui_go"); if (paid) sfx.Play("splat"); Store.SaveProfile();
+            var n = all[at][row]; bool paid = p.Price(n) > 0; if (!p.Take(n, data.Nodes)) { sfx.Play("ui_back"); if (paid && !p.Shut(n)) poor = 1; return; } pop[at] = paid ? 1 : .4f; if (paid) sfx.Koto("flow"); else sfx.Play("ui_go"); if (paid) sfx.Play("splat"); Store.SaveProfile();
         }
 
         void Layout(Controls c)

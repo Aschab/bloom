@@ -26,9 +26,9 @@ The prologue teaches the first steps inside its story, without cards (`Prologue/
 ## How the folding works
 Every model is cut into 26 to 48 flat **facets**. Facets never bend. Each one is hinged on a neighbour along the edge they share, so together they form a tree that starts at one facet in the middle of the body.
 
-1. **Close (0.34 s).** The outermost facets turn over their edges and lie down on their neighbours, then those turn, and so on inwards. Everything ends as a packet on the middle facet.
-2. **Press.** The packet is pressed into a flat paper diamond. All eight forms end in the same diamond, so the change from one to the next cannot be seen.
-3. **Open (0.46 s).** The next form does the same backwards while the paper makes one full turn. The back of the sheet is bare paper.
+1. **Close (0.42 s).** The outermost facets turn over their edges and lie down on their neighbours, then those turn, and so on inwards. Everything ends as a packet on the middle facet.
+2. **Press.** The packet is pressed into a flat paper diamond. All eight forms end in the same diamond, so the change from one to the next cannot be seen. He stays a packet for 0.36 s, when danger calls only 0.14 s. In the first scene, where the tree becomes a crane, everything takes about twice as long and the packet trembles in the air for a good second (`Care` in `Tabi.cs`): the user wanted to have time to see it.
+3. **Open (0.56 s).** The next form does the same backwards while the paper makes one full turn. The back of the sheet is bare paper.
 
 `ArtSource/tabi.py` cuts a model, finds the hinges and writes `Tabi<Form>.fbx`, `.jpg` and `.folds.json`. `PaperView.cs` plays the folding, `Paper.shader` moves the finished form (wings, legs, fins), `Tabi.cs` decides the form and the place. A new form needs a model that already looks folded, one line in `FORMS` and one entry in `TabiForm`.
 

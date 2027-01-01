@@ -8,9 +8,9 @@ namespace BloomGame
     /// </summary>
     public sealed class Tabi
     {
-        const float Closing = .34f, Opening = .46f, Whole = Closing + Opening, Patience = 75;
+        const float Closing = .42f, Ball = .36f, Opening = .56f, Patience = 75;      // Ball: how long he stays a folded packet in between
         readonly PaperView paper; readonly Sfx sfx; readonly FxView fx; readonly SignView signs; Rng rng = new(77);
-        TabiForm form = TabiForm.Crane, next = TabiForm.Crane, wish; float change, since = 9, wished, clock, idle, astray, phase, look, alarm, called = 9, act, still, planted, petal, flap; Vector3 pos, vel, root, goal, trailing; float yaw, goalFar, front; bool placed, had, wet;
+        TabiForm form = TabiForm.Crane, next = TabiForm.Crane, wish; float change, since = 9, wished, clock, idle, astray, phase, look, alarm, called = 9, act, still, planted, petal, flap; Vector3 pos, vel, root, goal, trailing; int rustle; float yaw, goalFar, front, ball = Ball, opening = Opening, whole = 9; bool placed, had, wet;
         readonly Vector3[] path = new Vector3[64]; int head; readonly Vector4[] spine = new Vector4[72]; const float Step = .22f, Size = 1.55f, Long = 4.21f;
 
         public Tabi(ArtCatalog a, Sfx s, FxView f, SignView g) { paper = new PaperView(a); sfx = s; fx = f; signs = g; }
@@ -19,6 +19,8 @@ namespace BloomGame
         /// <summary>For captures: this form, whatever happens.</summary>
         public TabiForm? Force;
         /// <summary>A scene says where he is, which way he looks (degrees) and how large he is. Null and 1 leave that to him.</summary>
+        /// <summary>1 for a change in passing. More for one that should be watched: he takes that much longer, most of all as a packet.</summary>
+        public float Care = 1;
         public Vector3? Post; public float? Gaze; public float Size1 = 1; public Pigment Spray = Pigment.B; public bool Mirror { get => paper.Mirror; set => paper.Mirror = value; }
         /// <summary>Puts him somewhere at once, already in this form.</summary>
         public void Appear(TabiForm f, Vector3 at, float turn) { placed = true; pos = root = at; vel = Vector3.zero; yaw = turn; form = next = wish = f; change = 0; planted = 99; since = 9; for (int k = 0; k < path.Length; k++) path[k] = at + Vector3.up; }
@@ -27,7 +29,7 @@ namespace BloomGame
         public bool Calls { get { bool c = calls; calls = false; return c; } } bool calls, leads; int count;
 
         /// <summary>A new battle: Tabi starts as a folded sheet beside Sumi.</summary>
-        public void Reset() { placed = false; Force = null; Post = null; Gaze = null; Size1 = 1; change = Closing; form = next = TabiForm.Crane; since = 0; idle = astray = 0; leads = calls = false; count = -1; }
+        public void Reset() { placed = false; Force = null; Post = null; Gaze = null; Size1 = 1; change = Closing; form = next = TabiForm.Crane; since = 0; Care = 1; ball = Ball; opening = Opening; whole = Closing + Opening; idle = astray = 0; leads = calls = false; count = -1; }
 
         TabiForm Want(Battle b, float speed)
         {
@@ -41,8 +43,8 @@ namespace BloomGame
             var h = b.Hero; var flat = new Vector3(h.Vel.x, 0, h.Vel.z); float speed = flat.magnitude; clock += dt; since += dt; called += dt; idle = speed < .5f && h.Mode == HeroMode.Free ? idle + dt : 0; Goal(b, c, dt);
             front = cam.transform.eulerAngles.y + 170; var side = cam.transform.right; side.y = 0; side.Normalize(); if (!placed || (pos - hero).sqrMagnitude > 900) { placed = true; pos = hero + side * 1.6f; vel = Vector3.zero; yaw = h.Yaw; for (int k = 0; k < path.Length; k++) path[k] = pos + Vector3.up - Hero.Dir(yaw) * (k * Step); }
             var want = Want(b, speed); wished = want == wish ? wished + dt : 0; wish = want; bool urgent = want is TabiForm.Lotus or TabiForm.Dragon or TabiForm.Koi or TabiForm.Crane;
-            if (want != next && change <= 0 && wished > (urgent ? .12f : .40f) && since > (urgent ? .5f : 1.6f)) { next = want; change = Whole; since = 0; act = 0; planted = 0; trailing = hero; sfx.Play("tabi_fold", .55f); if (want == TabiForm.Tree) root = hero + side * 1.7f; if (want == TabiForm.Dragon) for (int k = 0; k < path.Length; k++) path[k] = pos + Vector3.up; }
-            float was = change; change = Mathf.Max(0, change - dt); if (was > Opening && change <= Opening) { form = next; signs.Puff(pos + PaperView.Centre, Look.Paper, 1.1f, clock, .2f); fx.Petals(pos + Vector3.up * .5f, .4f, Pigment.W, 3); }
+            if (want != next && change <= 0 && wished > (urgent ? .12f : .40f) && since > (urgent ? .5f : 1.6f)) { next = want; ball = Ball * (Care > 1 ? Care * 1.5f : urgent ? .4f : 1); opening = Opening * Care; change = whole = Closing * Care + ball + opening; since = 0; rustle = 0; act = 0; planted = 0; trailing = hero; sfx.Play("tabi_fold", .55f); if (want == TabiForm.Tree) root = hero + side * 1.7f; if (want == TabiForm.Dragon) for (int k = 0; k < path.Length; k++) path[k] = pos + Vector3.up; }
+            float was = change; change = Mathf.Max(0, change - dt); if (Care > 1 && change > 0 && rustle < 2 && change < (rustle == 0 ? opening + ball * .8f : opening)) { sfx.Play("tabi_fold", rustle == 0 ? .3f : .6f, rustle == 0 ? .8f : 1.1f); rustle++; } if (was > opening && change <= opening) { form = next; signs.Puff(pos + PaperView.Centre, Look.Paper, 1.1f, clock, .2f); fx.Petals(pos + Vector3.up * .5f, .4f, Pigment.W, 3); }
 
             var target = Place(b, hero, side, flat, speed, dt, out float stiff, out float aimYaw); vel = Vector3.Lerp(vel, (target - pos) * stiff, 1 - Mathf.Exp(-dt * 11)); vel = Vector3.ClampMagnitude(vel, 34); pos += vel * dt; yaw = Mathf.LerpAngle(yaw, aimYaw, 1 - Mathf.Exp(-dt * 8));
             Draw(b, hero, dt);
@@ -83,7 +85,7 @@ namespace BloomGame
 
         void Draw(Battle b, Vector3 hero, float dt)
         {
-            bool closing = change > Opening; float fold = change <= 0 ? 0 : closing ? 1 - (change - Opening) / Closing : change / Opening; float spin = change > 0 ? Mathf.SmoothStep(0, 1, 1 - change / Whole) * 360 : 0, v = new Vector3(vel.x, 0, vel.z).magnitude; var turn = Quaternion.Euler(0, yaw + spin, 0); var at = pos;
+            float fold = change <= 0 ? 0 : change > opening ? Mathf.Clamp01((whole - change) / (whole - ball - opening)) : change / opening, stir = change > opening && change < opening + ball ? Mathf.Sin(Mathf.PI * (change - opening) / ball) * Mathf.Min(1, ball * 1.5f) : 0; float spin = change > 0 ? Mathf.SmoothStep(0, 1, 1 - change / whole) * (Care > 1 ? 720 : 360) : 0, v = new Vector3(vel.x, 0, vel.z).magnitude; var turn = Quaternion.Euler(0, yaw + spin, 0); var at = pos; if (stir > 0) { turn *= Quaternion.Euler(13 * stir * Mathf.Sin(clock * 19), 0, 11 * stir * Mathf.Sin(clock * 26)); at.y += .09f * stir; }      // something in the packet wants to get out
             var p = new PaperPose { Scale = 1, Fold = fold, Amount = 1, Look = look, Alarm = alarm * .8f, Grow = 1 };
             switch (form)
             {

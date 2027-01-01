@@ -29,7 +29,19 @@ Dialogue priority story > tutorial > chatter. Pin lines to a safe margin with sp
 ## Nonverbal score
 **The taiko.** A short note about what she did ("60 beaten in one ride") comes with one low stroke of a taiko, a new personal best with two (`taiko`, `taiko_double`, computed by `Share/Tools/taiko.py`). Bests are kept in the profile: most beaten with one stroke, longest chain.
 
-**The koto.** In a fight, "that was right" is one short chord (`right_1` to `right_3`) or one stroke of the taiko, never a tune: the user's decision. (A library harp still answers a perfect colour on an open guardian; whether the taiko takes its place is asked in `Share/Audio/Review.html`.) Outside of fights everything that is won is answered by a koto: a pigment, a lantern, a restored well or tree, the Goddess, the question when a guardian kneels, the answer, and a long arpeggio when it falls. `Share/Tools/koto.py` computes these sounds string by string, all in F, and the game tunes them to the song that plays (`key` in `Music.json`, semitones from F). The bell voices of the first builds are gone.
+**The koto.** In a fight, "that was right" is one short chord (`right_1` to `right_3`) or one stroke of the taiko, never a tune: the user's decision. There is no harp anywhere in the game, and never will be: the user's decision too. Outside of fights everything that is won is answered by a koto: a pigment, a lantern, a restored well or tree, the Goddess, the question when a guardian kneels, the answer, and a long arpeggio when it falls. `Share/Tools/koto.py` computes these sounds string by string, all in F, and the game tunes them to the song that plays (`key` in `Music.json`, semitones from F). The bell voices of the first builds are gone.
+
+**How often.** Good sounds wear out, so `React.cs` counts for all of them together. Two sounds of the koto are never closer than a second.
+| Sound | File | When | At most |
+|---|---|---|---|
+| `right` | koto chord | a good piece of the shell goes | once in 5 s, a taiko in between |
+| `taiko` | one blow | a small step, a perfect colour, a feat | once in 1.6 s |
+| `sparkle` | Koto-Sparkle | the shell bursts: the riddle is solved | rare by itself |
+| `wrong` | Koto-Bend | the wrong colour, or something that feeds the Blight | once in 7 s |
+| `grudge` | Koto-Depth | the guardian is about to strike back | rare by itself |
+| `roll` | Taiko-Roll | a fight with a guardian begins, and it roars on the last blow | |
+| `find`, `flow` | Koto-Ripple, Koto-Warm | a shrine is found; something is bought, Sumi has been painted | |
+| `pop` | one bubble | beaten soldiers | three in a row, then 1.5 s of silence |
 
 Original instrumental layers only. Workshop dry brush and sparse plucked notes. Valley bed is bamboo wind and water, add low drums at first well, string tremolo as river rises and wide resonant percussion at eclipse. Crossfade layers at phrase boundaries without scheduling combat to music. R wood impact, G reed crack, B water sweep, M echo, Y bell, C whirl, K brief silence, W breath of air. Prioritise threats over score, duck music 4 dB for major attacks. Aggregate fodder impacts per 60 ms window. Separate master, music, environment, combat, narrative cue and UI buses. Provide optional visual sound-direction markers. No vocal stems or music in default share exports.
 
@@ -37,9 +49,9 @@ Original instrumental layers only. Workshop dry brush and sparse plucked notes. 
 Every song is the user's, delivered as stems: plucked strings, strings, winds, brass, bass, drums and voice. `Score.cs` plays them out of `Resources/Data/Music.json`, where a song is cut into parts counted in bars.
 - A part repeats until the game wants another, and changes at the end of a bar. Parts are entries, loops and endings.
 - **Each chapter grows.** It begins with a few instruments. Every cleared place adds more, and a fight nearby brings in the drums and bass that belong to its heat. The guardian has a song of its own, and an ending when it falls.
-- **The prologue** plays *Awakening of the Goddess* a tenth slower (the song `dawn`, same pitch) and without its voice, because the brief asks for no singing there. Each pigment brings its own instruments; all three together play the full theme. The voice comes back at the lake.
+- **The prologue** plays *First Stroke* (the song `stroke`, 78 BPM, B flat minor), which is on trial. To hear the old one, *Awakening of the Goddess* a tenth slower and without its voice, write `dawn` instead of `stroke` in `World.json`. Each pigment brings its own instruments; all three together play the full theme. The voice of the Goddess is first heard at the lake. Sumi is painted on the beats of this song before it begins, and her steps on the black water are two for every beat.
 - **The title and the wheel** play *Origami Fox's Journey*.
-- `Share/Tools/mix.sh` prepares new stems; `mix.sh dawn` makes the slower ones of the prologue from `goddess`, and its last number is the speed. After changing it, `first` and `bar` of `dawn` in `Music.json` are those of `goddess` divided by that speed. A new song is its files in `Share/Audio/Music` and an entry in `Music.json`.
+- `Share/Tools/mix.sh` prepares new stems; `mix.sh dawn` makes the slower ones of `dawn` from `goddess`, and its last number is the speed. After changing it, `first` and `bar` of `dawn` in `Music.json` are those of `goddess` divided by that speed. A new song is its files in `Share/Audio/Music` and an entry in `Music.json`.
 
 ## The look
 After the user's mockup `Share/Art/BetterUx.png`: everything is made of the same few things. Paper scrolls between wooden rollers with gold ends, black brushstrokes that paint themselves in, red for what is selected, plum blossoms, gold only for what is special.

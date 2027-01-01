@@ -104,7 +104,7 @@ namespace BloomGame.Tests
 
         [Test] public void AWrongStrokeIsAnsweredAndNothingHelps()
         {
-            var b = Meet("heron", 4, 3); var o = b.Boss; int t = 0; Run(b, 30); while (o.Wrath == 0 && t++ < 60 * 20) { b.Hero.Pos = o.Pos + Vector3.back * 2; Run(b, 1, () => new InputFrame { R = b.Tick % 20 == 0 }); } Assert.Greater(o.Wrath, 0); float hp = b.Hero.Hp; Run(b, Boss.Wind + 2, () => new InputFrame { Dodge = true, Jump = b.Tick % 2 == 0, Move = Vector3.back }); Assert.Less(b.Hero.Hp, hp);
+            var b = Meet("heron", 4, 3); var o = b.Boss; int t = 0; Run(b, 30); while (o.Wrath == 0 && t++ < 60 * 20) { b.Hero.Pos = o.Pos + Vector3.back * 2; Run(b, 1, () => new InputFrame { R = b.Tick % 20 == 0 }); } Assert.Greater(o.Wrath, 0); bool struck = false; for (int k = 0; k < Boss.Wind + 2; k++) { Run(b, 1, () => new InputFrame { Dodge = true, Jump = b.Tick % 2 == 0, Move = Vector3.back }); struck |= b.Events.Exists(e => e.Kind == EventKind.Spite && e.Count == -1) && b.Events.Exists(e => e.Kind == EventKind.HeroHurt); } Assert.IsTrue(struck);
         }
 
         [Test] public void HarderWashesKnowMore()

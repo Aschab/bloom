@@ -102562,6 +102562,7 @@ MonoBehaviour:
   flock: {fileID: 2100000, guid: 7a0a8045d7b5d4fb195c460d1d6d1b0e, type: 2}
   ribbon: {fileID: 2100000, guid: 695c542d8ab1c40f5a71caee4cf80984, type: 2}
   trail: {fileID: 2100000, guid: fefee4d783859422280d25ce0777f01c, type: 2}
+  birth: {fileID: 2100000, guid: ce152033203ab4d66ae93be79ab4052b, type: 2}
   backdrop: {fileID: 2100000, guid: 67beb5b2621b044e393b69ff449a0151, type: 2}
   light: {fileID: 2100000, guid: 1e63583255016422abb16320153e0147, type: 2}
   uiInk: {fileID: 2100000, guid: 4d02cbe185f5c4ffdac50c0f6cb5ea83, type: 2}
@@ -102629,8 +102630,8 @@ MonoBehaviour:
     volume: 0.75
   - name: pop
     clips:
-    - {fileID: 8300000, guid: d5d5f071c40565644a13be5c921c9509, type: 3}
-    - {fileID: 8300000, guid: f707c69ec70821243a477ab6570e00f4, type: 3}
+    - {fileID: 8300000, guid: 33530dba11d0d4fd4afaa771efd17cb5, type: 3}
+    - {fileID: 8300000, guid: a73815d96eeb7410bb6ea426d4f2d811, type: 3}
     volume: 0.55
   - name: swing_red
     clips:
@@ -102715,19 +102716,31 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 9f381b5cddb0549efafb886af8d8d816, type: 3}
     - {fileID: 8300000, guid: c41b596a66bdd481a910c55364ec3191, type: 3}
     volume: 0.45
-  - name: great
-    clips:
-    - {fileID: 8300000, guid: 03af0bd51936aa9439e6af562b9bddd0, type: 3}
-    volume: 0.6
   - name: right
     clips:
     - {fileID: 8300000, guid: 2cd121057408e47db9f4b840f514a315, type: 3}
     - {fileID: 8300000, guid: ec53b1ebc1b6d41a294c7767b217fc2d, type: 3}
     - {fileID: 8300000, guid: 99d8e05a188d54b308997655e37f03d7, type: 3}
     volume: 0.85
+  - name: sparkle
+    clips:
+    - {fileID: 8300000, guid: 826c6db44ea8d4f2da556daf50579b27, type: 3}
+    volume: 0.7
+  - name: wrong
+    clips:
+    - {fileID: 8300000, guid: 68d7383b1afb64437898f7110cef288f, type: 3}
+    volume: 0.6
+  - name: grudge
+    clips:
+    - {fileID: 8300000, guid: 702e4abaad77345c4964495fd2084757, type: 3}
+    volume: 0.8
+  - name: roll
+    clips:
+    - {fileID: 8300000, guid: a79e5d4bc897d4ab4a2b712cfd972a69, type: 3}
+    volume: 0.9
   - name: flow
     clips:
-    - {fileID: 8300000, guid: 4f978c90123c9484ebec974da172fddd, type: 3}
+    - {fileID: 8300000, guid: 8680126943b6247edb38eacf8fae92aa, type: 3}
     volume: 0.5
   - name: taiko
     clips:
@@ -102930,11 +102943,10 @@ MonoBehaviour:
     volume: 0.6
   - name: step_water
     clips:
-    - {fileID: 8300000, guid: 67d8f3374ad69494f81367c406700d91, type: 3}
-    - {fileID: 8300000, guid: 463d95d7869dec84f925a5e91627f6b6, type: 3}
-    - {fileID: 8300000, guid: fcd4510dba4745c44b47122a6bc21394, type: 3}
-    - {fileID: 8300000, guid: 289f372f9579bf049af9959a9d6ea3f8, type: 3}
-    - {fileID: 8300000, guid: 5abb2876a1bad064e9bebe36b927538f, type: 3}
+    - {fileID: 8300000, guid: 6309a2c6d4a4d4807bb294a57a63b95b, type: 3}
+    - {fileID: 8300000, guid: 3c2f699eae9ce43a284a9954d733205b, type: 3}
+    - {fileID: 8300000, guid: cecf1ae2b2c5d43fea89400b081e63ae, type: 3}
+    - {fileID: 8300000, guid: 83f194b5d594a4d39a96a4511c1aaf28, type: 3}
     volume: 0.5
   - name: river
     clips:
@@ -103007,6 +103019,12 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 1430f35c37ec245989269a022187dd4d, type: 3}
   - {fileID: 8300000, guid: 901ed83f569fe41a38f38f721889a77b, type: 3}
   - {fileID: 8300000, guid: 5d5dbcc557db54cc3ae040730eb41a7a, type: 3}
+  - {fileID: 8300000, guid: 5df37ca3cdb7e4c6c893194963eef2df, type: 3}
+  - {fileID: 8300000, guid: 53dba12c0e1974b22adf428419fc19a8, type: 3}
+  - {fileID: 8300000, guid: 0ce52aa769d3449fd875bb40a818a3c9, type: 3}
+  - {fileID: 8300000, guid: 0ce0569de708c4cf190de3a31c1217ab, type: 3}
+  - {fileID: 8300000, guid: 6dd9d7be42b854f8a83884f8cacce89f, type: 3}
+  - {fileID: 8300000, guid: 8e7036a1c44884da9806b4218f120346, type: 3}
   - {fileID: 8300000, guid: e23350c06a08241e087c2f8188f718b3, type: 3}
   - {fileID: 8300000, guid: 126cd9fb20f9546c9ab7b3a0482ad6d8, type: 3}
   - {fileID: 8300000, guid: 27b0af09c008c4ab991d1c2205211929, type: 3}

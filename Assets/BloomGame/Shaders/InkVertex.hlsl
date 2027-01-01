@@ -1,6 +1,7 @@
 #ifndef BLOOM_INK_VERTEX
 #define BLOOM_INK_VERTEX
 #include "Common.hlsl"
+#include "Birth.hlsl"
 
 CBUFFER_START(UnityPerMaterial)
 float4 _Tint, _Flash, _Wash;
@@ -64,6 +65,9 @@ Point Fetch(Attributes v)
 
 void Dissolve(float amount, float3 ws)
 {
+    #if !defined(_CROWD) && !defined(_FLORA)
+    if (_BloomBirth.w > 0 && _Keep >= 1) clip(Born(ws, _Keep > 1.5));
+    #endif
     #if !defined(_CROWD) && !defined(_FLORA)
     if (_BloomHero.w > 0 && _Mirror <= 0)      // roofs, trees and giants open up when they stand between the camera and the girl
     {

@@ -76,6 +76,9 @@ Shader "BloomGame/Ink"
                 float3 flash = i.fx.z > .5 ? _BloomPigments[(uint)i.fx.z].rgb : _Flash.rgb;
                 col = lerp(col, lerp(flash, 1, .35), saturate(i.fx.x));
                 if (i.fx.y > 0) col = lerp(col, flash, saturate(i.fx.y * 2.5));
+                #if !defined(_CROWD) && !defined(_FLORA)
+                if (_BloomBirth.w > 0 && _Keep >= 1 && _Keep < 1.5) col = lerp(float3(.93, .91, .86), col, smoothstep(.10, .95, Born(i.ws, false)));      // still wet: white ink, out of which her own colours come
+                #endif
                 if (_Mirror > 0) return float4(col * .75 * smoothstep(2.4, .1, -i.ws.y), 1);
                 return float4(Aerial(col, i.ws, max(saturate(_Keep), max(i.mood.x > 0, i.mood.z > 0))), 1);
             }

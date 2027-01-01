@@ -19,7 +19,7 @@ poised: Brush glints
 cue: Warning glint
 hit: Brush hits
 hit_big: Third strike hits
-pop: Beaten soldier, rising note
+pop: Bubble pops, soldiers beaten
 swing_red: Red swing
 swing_yellow: Yellow swing
 swing_blue: Blue swing
@@ -36,9 +36,12 @@ stream: Koto, streams of ink
 colour: Koto, a colour is hers
 restored: Koto, land restored
 heal: Healing drops
-great: Harp for a perfect answer
 right: Koto chord for what is right
-flow: Light harp
+sparkle: Koto-Sparkle, riddle solved
+wrong: Koto-Bend, wrong colour
+grudge: Koto-Depth, it strikes back
+roll: Taiko-Roll, a fight begins
+flow: Koto-Warm, bought, or she is painted
 taiko: Taiko, one blow
 taiko_double: Taiko, double blow
 splat: Ink splash
@@ -77,8 +80,8 @@ tabi_fold: Tabi folds
 tabi_warn: Tabi warns
 drum: War drum
 jar: Jar breaks
-find: Something found
-step_water: Steps on water
+find: Koto-Ripple, a shrine is found
+step_water: Steps on water, a beat
 river: River
 goo: Wet ooze
 goo_off: Ooze slides off
@@ -165,12 +168,8 @@ def reason(text, slot):
 steps = [(.62, 'very low'), (.86, 'lower'), (1.17, ''), (1.7, 'higher'), (2.3, 'high'), (99, 'very high')]; step = lambda speed: next(k for k, (top, _) in enumerate(steps) if speed <= top)
 
 # What sounds wrong to somebody who can measure but not hear: as it is, and a proposal. Each sound: slot, loudness (1 as in the game), speed, seconds
-notes = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; climb = lambda top: [['pop', .8, round(2 ** (notes[k if k <= top else top - (k - top - 1) % 4] / 12), 3), round(k * .075, 3)] for k in range(18)]
 doubts = [
-    ('pop', 'The note of beaten soldiers climbs too far', 'It rises with every soldier, up to four times its speed, and stays up there. In a full fight {pop}, most of them as a tiny shrill chirp.', climb(10), climb(5), 'The notes stay within one octave.'),
-    ('great', 'The harp for a perfect answer is out of tune', 'It comes from a library, and each time the game plays it a little higher or lower at random, so it clashes with the music. You asked for one koto chord or one taiko blow for what is right, and I missed this one. {great}.', [['great', .8, 1, 0], ['great', .8, 1.055, 1.1], ['great', .8, .945, 2.2]], [['taiko', .7, 1, 0], ['taiko', .7, 1.05, 1.1], ['taiko', .7, .97, 2.2]], 'One taiko blow.'),
-    ('taiko_double', 'The double taiko drowns the rest', 'It is one of the loudest sounds in the game, and often comes on top of others. {taiko_double} in these films. They begin without any records, so you may hear it less.', [['hit_big', .9, 1, 0], ['taiko_double', 1, 1, .06], ['hit', .9, 1, .5], ['hit', .9, 1, .8]], [['hit_big', .9, 1, 0], ['taiko_double', .5, 1, .06], ['hit', .9, 1, .5], ['hit', .9, 1, .8]], 'Half as loud.'),
-    ('wrong', 'A wrong stroke makes four wet sounds at once', 'The blow, the splash, slow ooze and a low thud together say "nothing happened" as loudly as "that was good".', [[s, v, p, t + d] for t in (0, .55, 1.1) for s, v, p, d in (('hit', .78, 1, 0), ('splat', .5, 1, 0), ('goo', .8, .6, 0), ('body', .9, .45, 0))], [[s, v, p, t] for t in (0, .55, 1.1) for s, v, p in (('body', .8, .5), ('swish', .5, .8))], 'Only a dull thud and dry bristles.'),
+    ('wrong', 'A wrong stroke still makes four wet sounds', 'Your Koto-Bend says it once in seven seconds. The strokes in between still get the blow, the splash, slow ooze and a low thud, as loud as "that was good".', [[s, v, p, t + d] for t in (0, .55, 1.1) for s, v, p, d in (('hit', .78, 1, 0), ('splat', .5, 1, 0), ('goo', .8, .6, 0), ('body', .9, .45, 0))], [[s, v, p, t] for t in (0, .55, 1.1) for s, v, p in (('body', .8, .5), ('swish', .5, .8))], 'Only a dull thud and dry bristles.'),
     ('goo_off', 'Every bit of shell that dissolves squelches', 'It was made for the moment when half the ooze slides off. Played half again as fast, it also answers every small success. {goo_off}.', [['goo_off', .45, p, t] for p, t in ((1.5, 0), (1.45, .5), (1.55, .9), (1.5, 1.5))], [['splat', .7, p, t] for p, t in ((.9, 0), (1, .5), (.95, .9), (.9, 1.5))], 'Your own ink splash, a little lower.'),
     ('roar_serpent', 'One dragon roars for nine guardians', 'The Serpent, Jade, the Carp, the Wave and five others use the same library roar at different speeds. It is as loud as the drum and starts nearly every attack.', [['roar_serpent', .8, 1, 0], ['roar_serpent', .8, 1.25, 1.8]], [['roar_serpent', .4, 1, 0], ['roar_serpent', .4, 1.25, 1.8]], 'Half as loud, until each has a voice of its own.'),
 ]

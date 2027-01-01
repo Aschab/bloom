@@ -49,7 +49,7 @@ namespace BloomGame
         void Meet(string who) => veil.Through(() => { Challenge(who, NextSeed(), trialWash); });
 
         /// <summary>One guardian at full strength against everything she has learned.</summary>
-        public void Challenge(string who, uint s, int wash) { Arena(who, 0, s, wash); trial = new Trial(who, wash); introT = 2.6f; hud.Banner("name." + who, Look.Ink, true); hud.Line("blight." + who); Roar(); }
+        public void Challenge(string who, uint s, int wash) { Arena(who, 0, s, wash); trial = new Trial(who, wash); introT = 2.6f; hud.Banner("name." + who, Look.Ink, true); hud.Line("blight." + who); Overture(); }
 
         /// <summary>Waits until the guardian has fallen or the player has, and lets the moment pass.</summary>
         void Judge(float dt)

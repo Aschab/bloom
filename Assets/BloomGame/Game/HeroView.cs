@@ -21,7 +21,9 @@ namespace BloomGame
         public bool Armed = true, Mirror;
         /// <summary>Feet put down so far. Even: the left one.</summary>
         public int Steps => Mathf.FloorToInt(ground * 2);
-        const float Pace = 1.4f;      // metres she covers in one turn of the walk
+        /// <summary>Seconds until the next foot comes down, and from one foot to the other. Infinite while she does not walk.</summary>
+        public float Due { get; private set; } public float Stride { get; private set; }
+        const float Pace = 1.3846f;      // metres she covers in one turn of the walk. In the dark that makes 156 steps a minute, two for every beat of her song
         public Material Skin => mat; public Material Glass => glass;
         public Vector3 Tip => Armed ? Brush.TransformPoint(tip) : root.position + Vector3.up * 1.1f;
         /// <summary>From the bristles up the handle.</summary>
@@ -91,7 +93,7 @@ namespace BloomGame
                 var c = art.girlClips[index[oneShot]]; oneShotT += dt;
                 if (oneShotT * 30 >= c.count || h.Mode is HeroMode.Strike or HeroMode.Dodge or HeroMode.Surf or HeroMode.Dead || (oneShot == "Land" && v > 3)) oneShot = null;
             }
-            foreach (var t in twins) t.enabled = Mirror; acted += dt; if (acting != null) Play(acting, Mathf.Min(acted, (art.girlClips[index[acting]].count - 1) / 30f), 7);
+            float gait = 0; foreach (var t in twins) t.enabled = Mirror; acted += dt; if (acting != null) Play(acting, Mathf.Min(acted, (art.girlClips[index[acting]].count - 1) / 30f), 7);
             else switch (h.Mode)
             {
                 case HeroMode.Strike:
@@ -105,13 +107,13 @@ namespace BloomGame
                 default:
                     if (oneShot != null) Play(oneShot, oneShotT, 25);
                     else if (!h.Grounded) Play("Fall", loop, 8);
-                    else if (v > 8.6f) { ground += v * dt / 5.4f; Play("Sprint", Mathf.Repeat(ground, 1) * .5f, 9); }
-                    else if (v > (Armed ? .6f : 3.4f)) { ground += v * dt / 4.2f; Play("Run", Mathf.Repeat(ground, 1) * .6f, 14); }
-                    else if (v > .3f) { ground += v * dt / Pace; Play("Walk", Mathf.Repeat(ground, 1), 7); }
+                    else if (v > 8.6f) { ground += v * dt / (gait = 5.4f); Play("Sprint", Mathf.Repeat(ground, 1) * .5f, 9); }
+                    else if (v > (Armed ? .6f : 3.4f)) { ground += v * dt / (gait = 4.2f); Play("Run", Mathf.Repeat(ground, 1) * .6f, 14); }
+                    else if (v > .3f) { ground += v * dt / (gait = Pace); Play("Walk", Mathf.Repeat(ground, 1), 7); }
                     else if (Armed) Play("Idle", loop, 11); else Play("Calm", loop, 5);
                     break;
             }
-            float sum = 0;
+            Stride = gait > 0 ? gait * .5f / v : float.PositiveInfinity; Due = gait > 0 ? (1 - Mathf.Repeat(ground * 2, 1)) * Stride : Stride; float sum = 0;
             for (int k = 0; k < weight.Length; k++) { weight[k] = Mathf.MoveTowards(weight[k], k == current ? 1 : 0, fade * dt); sum += weight[k]; }
             for (int k = 0; k < weight.Length; k++) mixer.SetInputWeight(k, weight[k] / Mathf.Max(sum, .001f));
             var clip = art.girlClips[current]; if (clip.loop) clips[current].SetTime(Mathf.Repeat((float)clips[current].GetTime(), clip.count / 30f));

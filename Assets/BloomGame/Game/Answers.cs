@@ -25,7 +25,7 @@ namespace BloomGame
         /// <summary>False when the table has no answer.</summary>
         bool Answer(in SimEvent e, float pan)
         {
-            if (!replies.TryGetValue(e.Foe, out var r)) return false; var c = Look.Of(e.Pigment); var at = e.Pos; if (at.y < .5f) at.y += .9f; if (r.Sound != "") sfx.Play(r.Sound, r.Feel is Feel.Tick ? .5f : .85f, r.Pitch * (r.Climbs ? 1 + .07f * Mathf.Min(e.Count, 8) : 1), .05f, pan);
+            if (!replies.TryGetValue(e.Foe, out var r)) return false; var c = Look.Of(e.Pigment); var at = e.Pos; if (at.y < .5f) at.y += .9f; if (r.Sound == "pop") Pop(.8f, pan); else if (r.Sound != "" && !(r.Feel is Feel.Bad && r.Text && Pluck("wrong", 7, .9f))) sfx.Play(r.Sound, r.Feel is Feel.Tick ? .5f : .85f, r.Pitch * (r.Climbs ? 1 + .07f * Mathf.Min(e.Count, 8) : 1), .05f, pan);
             if (e.Foe == "beat") { bool heavy = e.Count == 1; sfx.Play("drum", heavy ? 1 : .7f, heavy ? .8f : 1.2f, .05f, pan); sfx.Play("counter", heavy ? .5f : .3f, heavy ? .4f : .5f, .05f, pan); signs.Puff(battle.Boss.Pos + Vector3.up * 2.4f, Look.Of(heavy ? Pigment.R : Pigment.Y), heavy ? 6 : 4, clock, .35f); rig.Shake(heavy ? .22f : .1f); }
             switch (r.Feel)
             {

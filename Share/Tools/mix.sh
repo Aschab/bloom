@@ -1,11 +1,29 @@
 #!/bin/bash
 # Makes game sounds out of the user's recordings: ink sounds, Sumi's voice, and the layers of every song that play in step.
-# Usage: Share/Tools/mix.sh [effects|music|dawn]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg, and Blender for dawn.
-cd "$(dirname "$0")/../Audio" || exit 1; N=New/Effects; Q="ffmpeg -y -loglevel error"
+# Usage: Share/Tools/mix.sh [effects|music|dawn|stroke]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg, and Blender for dawn.
+cd "$(dirname "$0")/../Audio" || exit 1; N=New/Effects; Q="ffmpeg -nostdin -y -loglevel error"; LIB=../../Assets/ThirdParty/UniversalSoundFX
 SPLAT="$N/Ink_Splat.wav"; SWISH="$N/Ink_Swish.wav"
 pitch() { echo "aresample=48000,asetrate=48000*$1,aresample=48000"; }      # higher is also shorter, as with a tape
 
+# own <recording> <slot> <seconds> <gain in dB> [more filters]: one of the user's instruments, without the silence before it and with a soft end
+own() { $Q -i "$N/$1.wav" -af "silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.003,atrim=end=$3,afade=t=out:st=$(awk "BEGIN{print $3*.55}"):d=$(awk "BEGIN{print $3*.45}")${5:+,$5},volume=$4dB,alimiter=limit=0.8:level=0" -ar 48000 "$2.wav"; }
+
+# Everything played on the koto is in F or is brought there, as in koto.py, and the game turns it to the key of the song
+instruments() {
+  own Koto-Sparkle sparkle 1.9 3.7; own Koto-Bend wrong_1 1.5 3.2; own Koto-Depth grudge_1 2.2 4.4; own Koto-Ripple find_1 2.6 12; own Koto-Warm flow_1 2.4 13 "$(pitch 1.18921)"
+  $Q -i $N/Taiko-Roll.wav -af "atrim=end=2,afade=t=out:st=1.5:d=0.5,volume=3dB,alimiter=limit=0.85:level=0" -ar 48000 roll.wav      # the last blow falls one second after the beginning: React.Blow
+}
+
+# The library has three or four pops in one file, and wet steps that come down between 70 and 190 ms after the file begins. Here each file is one pop or one step, and it starts with it
+cut() {
+  $Q -ss 0.0135 -t 0.060 -i $LIB/NOTIFICATION_Pop_02_mono.wav -af "afade=t=in:d=0.001,afade=t=out:st=0.035:d=0.025" -ac 1 -ar 48000 pop_1.wav; $Q -ss 0.0205 -t 0.060 -i $LIB/NOTIFICATION_Pop_10_mono.wav -af "afade=t=in:d=0.001,afade=t=out:st=0.035:d=0.025" -ac 1 -ar 48000 pop_2.wav
+  # she walks in a rhythm: 1 and 3 are the left foot, deep and with a drop that rings on B flat or F (the key of First Stroke), 2 and 4 the right one, light
+  local k=1; for hz in 466.16 349.23; do $Q -ss 0.050 -i $LIB/FOOTSTEP_Water_Walk_01_RR07_mono.wav -f lavfi -i "aevalsrc=sin(2*PI*$hz*(t+.16*t*t))*exp(-t*13)*min(1\\,t*400):d=0.5:s=48000" -filter_complex "[0]aresample=48000,$(pitch 0.80),lowpass=4200,volume=1.5[a];[1]volume=0.34[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=in:d=0.002,atrim=end=0.5,afade=t=out:st=0.3:d=0.2,alimiter=limit=0.8:level=0[o]" -map "[o]" -ac 1 step_water_$k.wav; k=$((k+2)); done
+  k=2; for p in 1.06 1.14; do $Q -ss 0.060 -i $LIB/FOOTSTEP_Water_Walk_01_RR01_mono.wav -af "$(pitch $p),highpass=300,lowpass=7000,volume=0.62,afade=t=in:d=0.002,atrim=end=0.28,afade=t=out:st=0.12:d=0.16" -ac 1 step_water_$k.wav; k=$((k+2)); done
+}
+
 effects() {
+  instruments; cut
   # a white charge is ready: one drop, there at once and gone before the next stroke lands
   k=1; for p in 1 1.09; do $Q -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 2.1*$p),highpass=260,volume=.9[a];[1]$(pitch 3.2*$p),adelay=55|55,volume=.55[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=out:st=0.10:d=0.12,atrim=end=0.22,volume=2dB,alimiter=limit=.8[o]" -map "[o]" -ac 1 charge_$k.wav; k=$((k+1)); done
   # a lesson is done: a seal pressed on paper
@@ -28,11 +46,11 @@ effects() {
   $Q -i $N/Sumi/Run_Loop.wav -filter_complex "[0]asplit[a][b];[a]atrim=start=0:end=0.12,asetpts=PTS-STARTPTS[h];[b]atrim=start=0.12,asetpts=PTS-STARTPTS[t];[t][h]acrossfade=d=0.12:c1=tri:c2=tri,volume=8dB,alimiter=limit=.9[o]" -map "[o]" -ac 1 voice_run.wav
 }
 
-# song <folder> <id>: groups the stems of a song into up to seven layers of equal length, Music/<id>.<layer>.mp3. Played together they are the song as it was written.
+# song <folder> <id> [winds]: groups the stems of a song into up to seven layers of equal length, Music/<id>.<layer>.mp3. Played together they are the song as it was written.
 # Music.json says which of them sound when, counted in bars.
 layer() { local id=$1 name=$2; shift 2; local a=(); for f in "$@"; do [ -f "$f" ] && a+=(-i "$f"); done; [ ${#a[@]} -gt 0 ] || return; $Q "${a[@]}" -filter_complex "amix=inputs=$((${#a[@]}/2)):normalize=0,volume=-1.5dB,alimiter=limit=.97:level=0" -ar 48000 -ac 2 -c:a libmp3lame -q:a 1 "Music/$id.$name.mp3"; }
 song() {
-  local d; d=$(ls -d New/"$1"*Stems*); local n=(); for x in "Drums|Percussion" "Bass" "Strings|Synth" "Guitar|Keyboard" "Woodwinds" "Brass|Other" "Lead Vocals|Backing Vocals"; do n+=("$x"); done; local names=(drums bass strings pluck winds brass voice)
+  local d; d=$(ls -d New/"$1"*Stems*); local n=(); for x in "Drums|Percussion" "Bass" "Strings|Synth" "Guitar|Keyboard" "${3:-Woodwinds}" "Brass|Other" "Lead Vocals|Backing Vocals"; do n+=("$x"); done; [ -n "$3" ] && n[6]=none; local names=(drums bass strings pluck winds brass voice)
   for k in 0 1 2 3 4 5 6; do local f=(); while IFS= read -r g; do f+=("$g"); done < <(ls "$d"/*.mp3 | grep -E "/[0-9]+ (${n[$k]})\.mp3$"); layer "$2" "${names[$k]}" "${f[@]}" & done; wait
 }
 # slow <from> <to> <speed>: the layers of a song again at another speed, at the same pitch. In Music.json divide "first" and "bar" by the speed.
@@ -40,8 +58,9 @@ slow() {
   local t; t=$(mktemp -d); for f in Music/$1.*.mp3; do local l=${f#Music/$1.}; l=${l%.mp3}; [ "$l" = voice ] && continue
     ( $Q -i "$f" -ar 48000 -ac 2 "$t/$l.wav" && "${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}" -b --factory-startup -P ../Tools/slow.py -- "$t/$l.wav" "$t/$l.slow.wav" "$3" >/dev/null 2>&1 && $Q -i "$t/$l.slow.wav" -ar 48000 -ac 2 -c:a libmp3lame -q:a 1 "Music/$2.$l.mp3" ) & done; wait; rm -r "$t"
 }
-dawn() { slow goddess dawn .9; }      # the prologue: the same song, calmer
+dawn() { slow goddess dawn .9; }      # the prologue before it had its own song: the song of the Goddess, calmer
+stroke() { song "First stroke" stroke "Woodwinds|Lead Vocals|Backing Vocals"; }      # nobody sings in it: what was split off as a voice is half of the flute
 
-music() { mkdir -p Music; song "Awakening of the Goddess" goddess; song "Origami Fox" fox; song "Flower Dance" flower; song "Empty Wind" wind; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; dawn; }
+music() { mkdir -p Music; song "Awakening of the Goddess" goddess; song "Origami Fox" fox; song "Flower Dance" flower; song "Empty Wind" wind; song "The Art of War" general; song "Awakening Universe" serpent; song "Celestial Wolf" wolf; dawn; stroke; }
 
-case "$1" in effects) effects;; music) music;; dawn) dawn;; *) effects; music;; esac
+case "$1" in effects) effects;; music) music;; dawn) dawn;; stroke) stroke;; *) effects; music;; esac
