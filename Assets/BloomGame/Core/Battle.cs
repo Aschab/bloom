@@ -181,7 +181,7 @@ namespace BloomGame.Core
             if (hits == 0) return; if (h.Countering && h.HitsThisStrike == 0) { Daze(at / hits); Emit(EventKind.CounterHit, h.Base, at / hits, f, count: hits, foe: foe); }
             h.HitsThisStrike += hits; Combo += hits; ComboT = 150; if (h.Style is { heal: > 0 }) h.Heal(h.Style.heal * Mathf.Min(hits, 8)); if (h.Style is { dodge: true } || Data.Gift.Fresh[(int)h.Shown] > 0) h.Refresh(); h.Heal(Data.Gift.Heal[(int)h.Shown] * Mathf.Min(hits, 8)); if (h.Buffed(Pigment.V)) h.Heal(Data.Buff.leech * Mathf.Min(hits, 8));
             if (h.Primary && h.Shown != h.Base && Data.Gift.Echo > 0 && h.HitsThisStrike == hits) blasts.Add(new Blast { Pos = Flat(at / hits), Radius = 4, Damage = h.Damage * Data.Gift.Echo, At = Tick + 30, Pigment = h.Shown });
-            h.Connected(this);
+            if (h.Shown == Pigment.W && Data.Gift.Choir > 0) foreach (var p in Pigments.Primaries) h.Soak(p);
             Events.Add(new SimEvent { Kind = EventKind.StrikeHit, Pigment = h.Shown, Pos = at / hits, Dir = f, Count = hits, Strike = d, StrikeId = h.StrikeId, Size = d.id[0] is 'A' or 'F' ? 1 : 0, Foe = foe });
         }
 

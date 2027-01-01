@@ -122,7 +122,6 @@ Flow: a long combo
 Jump: she jumps
 Land: she lands
 Poised: the brush is ready
-WhiteGained: a white charge is earned
 Ripe: the Goddess would come now
 Ascend: the Goddess comes
 Descend: the Goddess leaves

@@ -12,6 +12,12 @@ namespace BloomGame.Core
         /// <summary>A phrase is a number in base four, one digit for each colour pressed, so that it costs nothing to look one up: R 1, Y 2, B 3, RY 1*4+2.</summary>
         public static int Digit(this Pigment p) => p == Pigment.R ? 1 : p == Pigment.Y ? 2 : 3;
         public static int Phrase(string s) { int n = 0; foreach (char c in s) n = n * 4 + "RYB".IndexOf(c) + 1; return n; }
+        /// <summary>Red, yellow and blue one after the other, in any order: that is white, whoever has learned to mix what.</summary>
+        public static bool Whole(int phrase) => (phrase >> 4) * (phrase >> 2 & 3) * (phrase & 3) == 6;
+        /// <summary>The primaries in a colour as bits: red 1, yellow 2, blue 4. Of: the colour they make together.</summary>
+        public static int Bits(this Pigment p) { int n = 0; for (int k = 0; k < 3; k++) if (p.Holds(Primaries[k])) n |= 1 << k; return n; }
+        public static Pigment Of(int bits) => bits switch { 1 => Pigment.R, 2 => Pigment.Y, 4 => Pigment.B, 3 => Pigment.O, 5 => Pigment.P, 6 => Pigment.G, 7 => Pigment.W, _ => Pigment.None };
+        public static int Parts(int bits) => (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1);
         public static int Strokes(int phrase) => phrase == 0 ? 0 : phrase < 4 ? 1 : phrase < 16 ? 2 : 3;
         /// <summary>The buttons that make a colour, in the order that is easiest to say: "RY" for orange, "RRB" for magenta.</summary>
         public static string Recipe(this Pigment p) => p switch { Pigment.O => "RY", Pigment.G => "YB", Pigment.P => "RB", Pigment.V => "RRY", Pigment.A => "YYR", Pigment.H => "YYB", Pigment.T => "BBY", Pigment.I => "BBR", Pigment.M => "RRB", Pigment.W => "RYB", _ => p.ToString() };

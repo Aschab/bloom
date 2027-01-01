@@ -15,10 +15,10 @@ namespace BloomGame
         static readonly Color black = new(.035f, .028f, .045f);
         void Piece(Mesh m, in Matrix4x4 at, Color c, float light = 0, bool shadow = true, Material mat = null)
         {
-            if (used == blocks.Count) blocks.Add(new MaterialPropertyBlock()); var b = blocks[used++]; var l = c.linear; b.SetColor("_Wash", new Color(l.r, l.g, l.b, 1)); b.SetVector("_Flash", new Vector4(l.r, l.g, l.b, light)); Graphics.RenderMesh(new RenderParams(mat ? mat : flat) { matProps = b, shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off, receiveShadows = true }, m, 0, at);
+            if (used == blocks.Count) blocks.Add(new MaterialPropertyBlock()); var b = blocks[used++]; b.Clear(); var l = c.linear; b.SetVector("_Wash", Look.Wash(new Color(c.r, c.g, c.b, 1))); b.SetVector("_Flash", new Vector4(l.r, l.g, l.b, light)); Graphics.RenderMesh(new RenderParams(mat ? mat : flat) { matProps = b, shadowCastingMode = shadow ? ShadowCastingMode.On : ShadowCastingMode.Off, receiveShadows = true }, m, 0, at);
         }
         void Coat(Mesh m, in Matrix4x4 at, float amount, float seed, float size, int places = 5) { if (coated == coats.Count) coats.Add(new MaterialPropertyBlock()); var s = goo.Of(m, places); goo.Coat(s, at, amount, seed, .12f, default, coats[coated++]); for (int k = 0; k < s.At.Length; k++) goo.Sprout(s, k, at, amount, seed, size, .1f * size, .6f, Vector3.zero); }
-        void Halo(Vector3 at, float size, Color c) { if (used == blocks.Count) blocks.Add(new MaterialPropertyBlock()); var b = blocks[used++]; b.SetColor("_Tint", c); Graphics.RenderMesh(new RenderParams(glow) { matProps = b }, halo, 0, Matrix4x4.TRS(at, cam.transform.rotation, Vector3.one * size)); }
+        void Halo(Vector3 at, float size, Color c) { if (used == blocks.Count) blocks.Add(new MaterialPropertyBlock()); var b = blocks[used++]; b.Clear(); b.SetColor("_Tint", c); Graphics.RenderMesh(new RenderParams(glow) { matProps = b }, halo, 0, Matrix4x4.TRS(at, cam.transform.rotation, Vector3.one * size)); }
 
         /// <summary>A strand between two points that hangs down in the middle. Beads of Blight run along it towards its end.</summary>
         void Strand(Vector3 a, Vector3 b, float sag, float thick, Color c, float light, int n, float runs = 0)

@@ -102566,6 +102566,7 @@ MonoBehaviour:
   backdrop: {fileID: 2100000, guid: 67beb5b2621b044e393b69ff449a0151, type: 2}
   light: {fileID: 2100000, guid: 1e63583255016422abb16320153e0147, type: 2}
   uiInk: {fileID: 2100000, guid: 4d02cbe185f5c4ffdac50c0f6cb5ea83, type: 2}
+  uiBubbles: {fileID: 2100000, guid: 0be1c54da2a3d4fb9a89c598f914ff3f, type: 2}
   goo: {fileID: 2100000, guid: 23eebf2beab4e432d8bca722bff4962b, type: 2}
   gooCrowd: {fileID: 2100000, guid: 7be394656dbe54e20aba09c1f582635d, type: 2}
   gooStrand: {fileID: 2100000, guid: 8636cccb173c9494e8c54c7aef8774ac, type: 2}

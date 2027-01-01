@@ -59,6 +59,7 @@ namespace BloomGame
                 case "last": game.Arena(cleared, 0, seed); break;
                 case "journey": var mine = Store.Profile; mine.intro = 9; if (cleared != "") { mine.chapters = 1; foreach (var m in cleared.Split(',')) { var w = m.Split(':'); mine.Remember(w[0], Pigments.Parse(w[1]), w[2]); } } game.ShowTitle(); game.Journey(true); break;
                 case "menu": if (cleared is "settings" or "wash") game.ShowTitle(); else game.Chapter_(new RunSave { seed = seed }); game.Menu(cleared); break;
+                case "blank": game.Unfold(cleared == "" ? Leaf.Arrive : (Leaf)int.Parse(cleared)); break;
                 case "prologue": var from = cleared.Split(','); if (cleared == "") game.Dream(true); else game.Dream(true, 1, int.Parse(from[0]), int.Parse(from[1])); break;
                 case "tabi": game.Free(); game.Battle.Population = 0; break;
                 case "chapter": var r = new RunSave { seed = seed, chapter = at0 }; r.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); game.Chapter_(r); break;
@@ -66,16 +67,16 @@ namespace BloomGame
             }
         }
 
-        /// <summary>Script letters: R Y B strike, J jump, D dodge, S surf for a second, W gives white charges, F goddess, K black ink, P waits for an attack and dodges it, . wait. Without a script it plays on its own.</summary>
+        /// <summary>Script letters: R Y B strike, J jump, D dodge, S surf for a second, F goddess, K black ink, P waits for an attack and dodges it, . wait. Without a script it plays on its own.</summary>
         public InputFrame Next(Battle b, float yaw)
         {
-            if (act != null) return act.Next(b, yaw); if (game.Story is { } s) return player.Dream(s, b, yaw, script == "" ? "BYR" : script); if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
+            if (act != null) return act.Next(b, yaw); if (game.Story is { } s) return player.Dream(s, b, yaw, script == "" ? "BYR" : script); if (game.Blank is { } bl) return player.Page(bl, b, yaw); if (mode == "tabi") { game.Tabi.Force = (TabiForm)(tick / 100 % 8); tick++; return new InputFrame { Move = tick / 100 % 8 is 1 or 3 or 4 ? new Vector3(.3f, 0, 1).normalized : Vector3.zero, CameraYaw = yaw }; }
             if (mode == "last") return Kneel(b, yaw); tick++; if (game.Replay is { } r) return at < r.Length ? r[at++] : default; if (game.Teacher != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Learn(game.Teacher, b, yaw, game.Chapter); } if (game.Chapter != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); return player.Next(b, yaw, game.Chapter); } if (person != null) { b.Hero.Hp = Mathf.Max(b.Hero.Hp, 250); return person.Next(b, yaw); } if (script.Length == 0) return player.Next(b, yaw);
             if (mode == "boss") b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400); var f = new InputFrame { CameraYaw = yaw }; var h = b.Hero; var near = Vector3.zero; float best = 1e9f; for (int k = 0; k < b.Count; k++) { var d = b.Agents[k].Pos - h.Pos; d.y = 0; if (Battle.Hittable(b.Agents[k]) && d.sqrMagnitude < best) { best = d.sqrMagnitude; near = d; } }
             if (best > 16) f.Move = near.normalized; if (tick < 100) return f;
             if (idle > 0) { idle--; f.HoldDodge = holding; if (holding) f.Move = Hero.Dir(h.Yaw + 28); return f; }
             holding = false; if (h.Mode is not (HeroMode.Free or HeroMode.Strike) || (h.Mode == HeroMode.Strike && h.StrikeT < h.S + h.Strike.A)) return f;
-            char c = script[at++ % script.Length]; if (c == 'W') { h.White = 3; c = script[at++ % script.Length]; }
+            char c = script[at++ % script.Length];
             switch (c) { case 'R': f.R = true; break; case 'Y': f.Y = true; break; case 'B': f.B = true; break; case 'J': f.Jump = true; idle = 12; return f; case 'D': f.Dodge = true; idle = 20; return f; case 'S': f.Dodge = f.HoldDodge = holding = true; idle = 80; return f; case 'F': h.Ripen(); f.Goddess = true; idle = 40; return f; case 'K': h.Ink = 160; h.Rival = h.Pos + near; h.RivalIsBoss = false; idle = 22; return f; case 'P': foreach (var t in b.Threats) if (t.Sure && t.Left is > 0 and < 7) { f.Dodge = true; idle = 26; return f; } at--; f.Move = default; return f; default: idle = 20; return f; }
             idle = 14; return f;
         }

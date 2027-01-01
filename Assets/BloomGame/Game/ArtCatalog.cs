@@ -21,7 +21,7 @@ namespace BloomGame
         public CrowdModel[] crowd;
         public NamedMesh[] props;
         public PaperForm[] tabi;
-        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, birth, backdrop, light, uiInk, goo, gooCrowd, gooStrand, gooEye;
+        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, birth, backdrop, light, uiInk, uiBubbles, goo, gooCrowd, gooStrand, gooEye;
         public Texture2D[] ui;
         public SoundGroup[] sounds; public AudioClip[] stems;
         public PaintImage[] paintings;
@@ -37,6 +37,9 @@ namespace BloomGame
     /// <summary>Palette and fog, shared by every shader.</summary>
     public static class Look
     {
+        /// <summary>A colour for the "_Wash" of the ink shader, set as a vector. As dark as the looks of all bodies were tuned with, but with its own hue: yellow has to stay yellow, because colour says which stroke to use.</summary>
+        public static Vector4 Wash(Color c) { static float Light(Color x) => .30f * x.r + .56f * x.g + .14f * x.b; var l = c.linear; float deep = Light(l.linear) / Mathf.Max(1e-4f, Light(l)); return new Vector4(l.r * deep, l.g * deep, l.b * deep, c.a); }
+
         public static readonly Color Paper = Hex(0xF3E6CA), Ink = Hex(0x25202A);
         static readonly Color[] pigments = { Ink, Hex(0xCB2E31), Hex(0x388458), Hex(0x255DBB), Hex(0xC23A86), Hex(0xF0C033), Hex(0x27B0AA), Hex(0xFFFBEF), Hex(0x17131C),
             Hex(0xF08A24), Hex(0x7D3F9F), Hex(0xE4532A), Hex(0xF5A31C), Hex(0x9CC23C), Hex(0x3A3B9E) };      // in the order of Pigment

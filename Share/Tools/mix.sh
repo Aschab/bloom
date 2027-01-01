@@ -17,14 +17,14 @@ instruments() {
 # The library has three or four pops in one file, and wet steps that come down between 70 and 190 ms after the file begins. Here each file is one pop or one step, and it starts with it
 cut() {
   $Q -ss 0.0135 -t 0.060 -i $LIB/NOTIFICATION_Pop_02_mono.wav -af "afade=t=in:d=0.001,afade=t=out:st=0.035:d=0.025" -ac 1 -ar 48000 pop_1.wav; $Q -ss 0.0205 -t 0.060 -i $LIB/NOTIFICATION_Pop_10_mono.wav -af "afade=t=in:d=0.001,afade=t=out:st=0.035:d=0.025" -ac 1 -ar 48000 pop_2.wav
-  # she walks in a rhythm: 1 and 3 are the left foot, deep and with a drop that rings on B flat or F (the key of First Stroke), 2 and 4 the right one, light
-  local k=1; for hz in 466.16 349.23; do $Q -ss 0.050 -i $LIB/FOOTSTEP_Water_Walk_01_RR07_mono.wav -f lavfi -i "aevalsrc=sin(2*PI*$hz*(t+.16*t*t))*exp(-t*13)*min(1\\,t*400):d=0.5:s=48000" -filter_complex "[0]aresample=48000,$(pitch 0.80),lowpass=4200,volume=1.5[a];[1]volume=0.34[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=in:d=0.002,atrim=end=0.5,afade=t=out:st=0.3:d=0.2,alimiter=limit=0.8:level=0[o]" -map "[o]" -ac 1 step_water_$k.wav; k=$((k+2)); done
+  # she walks in a rhythm: 1 and 3 are the left foot, deep, 2 and 4 the right one, light. Water and nothing else: a drop that rang on a note was tried and only irritated
+  local k=1; for p in 0.80 0.74; do $Q -ss 0.050 -i $LIB/FOOTSTEP_Water_Walk_01_RR07_mono.wav -af "$(pitch $p),lowpass=4200,volume=1.5,afade=t=in:d=0.002,atrim=end=0.42,afade=t=out:st=0.2:d=0.22,alimiter=limit=0.8:level=0" -ac 1 step_water_$k.wav; k=$((k+2)); done
   k=2; for p in 1.06 1.14; do $Q -ss 0.060 -i $LIB/FOOTSTEP_Water_Walk_01_RR01_mono.wav -af "$(pitch $p),highpass=300,lowpass=7000,volume=0.62,afade=t=in:d=0.002,atrim=end=0.28,afade=t=out:st=0.12:d=0.16" -ac 1 step_water_$k.wav; k=$((k+2)); done
 }
 
 effects() {
   instruments; cut
-  # a white charge is ready: one drop, there at once and gone before the next stroke lands
+  # a drop of ink, there at once and gone before the next stroke lands
   k=1; for p in 1 1.09; do $Q -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 2.1*$p),highpass=260,volume=.9[a];[1]$(pitch 3.2*$p),adelay=55|55,volume=.55[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=out:st=0.10:d=0.12,atrim=end=0.22,volume=2dB,alimiter=limit=.8[o]" -map "[o]" -ac 1 charge_$k.wav; k=$((k+1)); done
   # a lesson is done: a seal pressed on paper
   $Q -i $SPLAT -i $SWISH -filter_complex "[0]$(pitch 0.8),lowpass=1500,volume=1.5[a];[1]$(pitch 2.6),highpass=1200,adelay=70|70,volume=.5[b];[a][b]amix=2:duration=longest:normalize=0,afade=t=out:st=0.22:d=0.16,atrim=end=0.38,alimiter=limit=.8[o]" -map "[o]" -ac 1 learned_1.wav

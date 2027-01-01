@@ -15,22 +15,22 @@ namespace BloomGame.Tests
         [TestCase(1u)] [TestCase(2u)]
         public void ABotCanFinishARun(uint seed)
         {
-            var log = new Chronicle(); log.Count("chapter", 1); for (int chapter = 0; chapter < 3; chapter++) { Play(chapter, seed, log); log = Chronicle.FromJson(log.ToJson()); }
+            var log = new Chronicle(); log.Count("chapter", 1); var way = WorldDef.Parse(Load("World.json")).Route(seed); CollectionAssert.AreEquivalent(new[] { 0, 1, 2 }, way); for (int k = 0; k < 3; k++) { Play(way[k], k, seed, log); log = Chronicle.FromJson(log.ToJson()); }
             var kit = PaintingKit.Parse(Load("Painting.json")); var art = new[] { "Paper", "Wolf", "Serpent", "Temple", "Girl_Back" }.Select(n => new ArtInfo { Name = n, Aspect = 1.4f }).ToArray(); CollectionAssert.IsSubsetOf(new[] { "general", "serpent", "wolf" }, log.Deeds.Select(d => d.Name));
             var p = Composer.Compose(log, kit, art, seed); var open = p.ops.Where(o => o.stage == Stage.Stroke).Aggregate(0, (m, o) => m | o.part); foreach (var o in p.ops.Where(o => o.part > 0 && o.stage == Stage.Picture)) Assert.IsTrue((open & 1 << (o.part - 1)) != 0, o.subject + " was beaten but stays blank"); CollectionAssert.IsSubsetOf(new[] { "Wolf", "Serpent", "Temple" }, p.ops.Where(o => o.part > 0 && o.stage == Stage.Picture).Select(o => o.subject));
         }
 
-        static void Play(int chapter, uint seed, Chronicle log)
+        static void Play(int chapter, int stage, uint seed, Chronicle log)
         {
-            var b = new Battle(Data(), seed); var c = new Chapter(Map(chapter, seed)); var bot = new Bot(); c.Enter(b); var when = new List<string>(); int hurt = 0, learned = 0, most = 0; float yaw = 0;
+            var b = new Battle(Data(), seed); var c = new Chapter(Map(chapter, seed)); var bot = new Bot(); c.Enter(b, stage); var when = new List<string>(); int hurt = 0, most = 0; float yaw = 0;
             for (int t = 0; t < 60 * 60 * 25 && !c.Finished; t++)
             {
-                b.Events.Clear(); yaw = Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f); b.Step(bot.Next(b, yaw, c)); log.Observe(b); c.Step(b); most = Mathf.Max(most, b.Count); foreach (var e in b.Events) { if (e.Kind == EventKind.HeroHurt) hurt++; if (e.Kind == EventKind.Learn) learned = e.Count; }
+                b.Events.Clear(); yaw = Mathf.LerpAngle(yaw, b.Hero.Yaw, .02f); b.Step(bot.Next(b, yaw, c)); log.Observe(b); c.Step(b); most = Mathf.Max(most, b.Count); foreach (var e in b.Events) if (e.Kind == EventKind.HeroHurt) hurt++;
                 foreach (var n in c.News) if (n.Kind is NewsKind.Done or NewsKind.Boss) when.Add($"{n.Site.Def.id}.{n.Kind} {t / 3600}:{t / 60 % 60:00}");
                 b.Hero.Hp = Mathf.Max(b.Hero.Hp, 400);      // this checks the course of the chapter, not the difficulty
             }
             Debug.Log($"{c.Def.id} {seed}: {string.Join(", ", when)}; kills {b.Kills}, times hurt {hurt}, ink {b.Harvest:0}, most soldiers {most}"); Assert.IsTrue(c.Finished, string.Join(", ", when) + " stuck at " + (c.Active?.Def.id ?? "nothing") + " " + b.Hero.Pos);
-            Assert.AreEqual(chapter == 0 ? 3 : 0, learned, "only the General teaches the third stroke"); Assert.Greater(b.Harvest, 150);
+            Assert.Greater(b.Harvest, 150);
         }
 
         [Test] public void AMapIsTheSameForTheSameRunAndNewForTheNext([Values(0, 1, 2)] int chapter)
@@ -76,12 +76,13 @@ namespace BloomGame.Tests
             var log = new Chronicle(); log.Do("general", Pigment.Y, Vector3.one); log.Marks.Add(new Mark { Tick = 5, Pigment = Pigment.R, Weight = 9, Foe = "general" }); log.Count("kills", 7); var back = Chronicle.FromJson(log.ToJson()); Assert.AreEqual("general", back.Deeds[0].Name); Assert.AreEqual("general", back.Marks[0].Foe); Assert.AreEqual(7, back["kills"]);
         }
 
+        /// <summary>With a seed in which every situation comes up that a lesson waits for.</summary>
         [Test] public void TabiStopsForEachThingOnceAndWaitsForTheRightButton()
         {
             var known = new List<string>(); var hints = new HashSet<string>(); var english = Load("English.csv"); var stops = new List<string>(); int from = 0, last = -999; var pupil = new Bot(); bool Said(string key) => english.Contains("\n" + key + ",");
             for (int chapter = 0; chapter < 3; chapter++)
             {
-                var b = new Battle(chapter == 2 ? Data().With(new[] { "wings" }) : Data(), 4); var c = new Chapter(Map(chapter, 4)); c.Enter(b); var t = new Teacher(known, new List<string>()); float yaw = 0;
+                var b = new Battle(chapter == 2 ? Data().With(new[] { "wings" }) : Data(), 6); var c = new Chapter(Map(chapter, 6)); c.Enter(b); var t = new Teacher(known, new List<string>()); float yaw = 0;
                 for (int k = 0; k < 60 * 60 * 14 && !c.Finished; k++)
                 {
                     if (t.Now != null) { Assert.IsTrue(Said("learn." + t.Now.Id), t.Now.Id); Assert.IsTrue(Said("learn." + t.Now.Id + ".text"), t.Now.Id); Assert.IsTrue(t.Now.Told || Said("learn." + t.Now.Id + ".try"), t.Now.Id); } if (t.Tip != null && hints.Add(t.Tip)) Assert.IsTrue(Said(t.Tip), "no text for " + t.Tip); if (b.Boss is { Dead: false }) Assert.IsFalse(t.Frozen || t.Now != null, "a lesson during a guardian");

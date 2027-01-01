@@ -13,7 +13,7 @@ What beaten enemies leave. A banner gives 30 more, a well 40, a tree 50. A hidde
 Darker washes leave more: half as much again in the second, 220% in the third (`Guardians.md`).
 
 ## The colour wheel
-It opens between two chapters, after the last one and from the title. Twelve colours in a ring, white and black in the middle, Sumi herself below them. Whatever is chosen shows a short clip of itself, with the buttons lighting up as they are pressed.
+It opens after the prologue, with enough ink for a first colour, between two chapters, after the last one and from the title. Twelve colours in a ring, white and black in the middle, Sumi herself below them. Whatever is chosen shows a short clip of itself, with the buttons lighting up as they are pressed.
 
 | Group | What it is | Price |
 |---|---|---|

@@ -16,9 +16,9 @@ Where this section and the brief below differ, this section is right. The valley
 
 - **Every run is laid out anew.** The three quests take three of eight possible places, the hidden things five to seven of ten to twelve. The same seed always gives the same map.
 - **No arrows, no distances.** The top of the screen says what to do and what to look for, for nine seconds after it changes; the pause menu repeats it. After about 75 seconds without progress Tabi turns into the lantern and leads the way.
-- **Hidden things**, all opened with any stroke: a *jar* holds ink and a colour buff, a *shrine* heals half and gives a white charge, a *scroll* holds four times as much ink as a banner, well or tree.
+- **Hidden things**, all opened with any stroke: a *jar* holds ink and a colour buff, a *shrine* heals half and gives the ink of all three pigments, a *scroll* holds four times as much ink as a banner, well or tree.
 - Three strokes of the right colour are enough for a banner or tree; any other colour works too, only slower. A well is filled the same way once its three waves are beaten, or slowly by standing in the ring. The next wave comes when 3 soldiers are left.
-- Banners and trees heal 8%, wells 30%. The third one is optional and helps in the fight that follows: the General arrives without his helmet, and Sumi meets the Wolf with one more white charge.
+- Banners and trees heal 8%, wells 30%. The third one is optional and helps in the fight that follows: the General arrives without his helmet, and Sumi meets the Wolf with the ink of all three pigments at work.
 - Camps are asleep until she comes near, and only those around her exist. That keeps a big map as cheap as a small one.
 - Every cleared place saves the run. After a defeat the player may try again from the last one. Ink and everything bought stay.
 

@@ -8,7 +8,7 @@ namespace BloomGame.Core
     [Serializable] public sealed class HeroRules
     {
         public float hp, run, sprint, sprintMs, accel, brake, turn, jump, gravity, dodge, dodgeMs, immuneMs, perfectMs, refillMs, wasteMs, dullMs, skidMs, thirst = 1, relief;      // waste: how long a dodge that got away from nothing dulls the next one. dull: how short that one protects. skid: how long she is open after it in a fight. thirst: how much of all healing is left against a guardian. relief: life for breaking its shell
-        public int dodges, whiteMax, graceColours;
+        public int dodges, graceColours;
         public float surf, surfTurn, surfHit, counterDash, inkMs, memoryMs, wetMs, bufferMs, holdMs, goddessMs, goddessReach, goddessDamage, goddessHeal, goddessMend, goddessGuard, goddessWave, graceMs, graceLossMs, graceWound, cancel, dawn, climb, pauseMs, pauseEndMs;
         public float mercyMs, mercyHeavyMs, whiteHeal, whiteHealGiant; public HeroRules Copy() => (HeroRules)MemberwiseClone();      // grace: how many colours of ink have to work together for the Goddess, how long until she comes and how long until all of it is lost. dawn: life for spending a white charge. climb: how much each stroke in the air adds to the crash. pause: how long to wait before a finisher of its own, and until when. mercy: how long nothing can hurt her after a hit. whiteHeal: life for each soldier beaten with white
     }

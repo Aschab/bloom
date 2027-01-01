@@ -109,7 +109,7 @@ namespace BloomGame.Tests
 
         [Test] public void HarderWashesKnowMore()
         {
-            foreach (var d in data.Bosses) { if (d.id == "deer") continue; Assert.IsTrue(d.window > 0 && d.army > 0 && d.patterns.Length == 3, d.id); int Moves(int w) => string.Join(" ", d.In(w).patterns).Split(' ').Length; Assert.AreEqual(d.hp, d.In(0).hp); Assert.Greater(d.In(1).hp, d.hp); Assert.Greater(d.In(2).hp, d.In(1).hp); Assert.Greater(Moves(1), Moves(0)); Assert.Greater(Moves(2), Moves(1)); for (int w = 0; w < 3; w++) foreach (var p in d.In(w).patterns) foreach (var m in p.Split(' ')) Assert.IsNotNull(d.In(w).Move(m), m); }
+            foreach (var d in data.Bosses) { if (d.id is "deer" or "daruma") continue; Assert.IsTrue(d.window > 0 && d.army > 0 && d.patterns.Length == 3, d.id); int Moves(int w) => string.Join(" ", d.In(w).patterns).Split(' ').Length; Assert.AreEqual(d.hp, d.In(0).hp); Assert.Greater(d.In(1).hp, d.hp); Assert.Greater(d.In(2).hp, d.In(1).hp); Assert.Greater(Moves(1), Moves(0)); Assert.Greater(Moves(2), Moves(1)); for (int w = 0; w < 3; w++) foreach (var p in d.In(w).patterns) foreach (var m in p.Split(' ')) Assert.IsNotNull(d.In(w).Move(m), m); }
         }
 
         [Test] public void TheRightColourStopsTheRush()

@@ -11,14 +11,17 @@ namespace BloomGame.Core
         public const int Lures = 7; public bool Lit; public int Known, Gape; public float Seen; int dark = 60, lamps = 200; float orbit;      // Known: ticks it can still be seen without light. Gape: ticks its mouth stays open
         public Lantern(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { }
         protected override float Leash => 21;
-        public override int Spots(Spot[] into) { into[0] = new Spot { Name = Phase == 1 ? "lure" : Phase == 2 ? "bait" : "light", Colour = Phase == 2 && Gape > 0 ? Pigment.R : Pigment.Y, Fill = Phase == 1 ? 1 : Many(Kind.Lamp) / 6f, Wanted = Phase == 0 && !Lit || Phase == 2 && (Gape > 0 || Many(Kind.Lamp) == 0) }; return 1; }
+        public override int Spots(Spot[] into) { into[0] = new Spot { Name = Phase == 1 ? "lure" : Phase == 2 ? "bait" : "light", Colour = Phase == 2 && Gape > 0 ? Pigment.R : Pigment.Y, Fill = Phase == 1 ? 1 : Many(Kind.Lamp) / 6f, Wanted = Phase == 0 && !Lit || Phase == 2 && (Gape > 0 || Bait == null) }; return 1; }
 
         public override Aid Help(Battle b)
         {
             var me = Flat(b.Hero.Pos); if (Phase == 1) { foreach (var t in Things) if (t.Is == Kind.Lure && t.On && !t.Gone) return new Aid { Any = true, At = Flat(t.At), Near = 1.8f }; return default; }
-            if (Phase == 2) { if (Gape > 0) return new Aid { Any = true, At = Flat(Pos), Near = 2.4f }; var l = Nearest(Kind.Lamp, Pos); return l == null ? new Aid { Any = true, At = me + b.Hero.Forward, Near = 9, Press = Pigment.Y } : new Aid { Any = true, Hold = true, At = l.At, Near = 5 }; }
+            if (Phase == 2) { if (Gape > 0) return new Aid { Any = true, At = Flat(Pos), Near = 2.4f }; var l = Bait; return l == null ? new Aid { Any = true, At = Flat(me - Home).magnitude > Leash - 3 ? Home : me + b.Hero.Forward, Near = 9, Press = Pigment.Y } : new Aid { Any = true, Hold = true, At = l.At, Near = 5 }; }
             return Lit || Known > 0 ? new Aid { Any = true, At = Flat(Pos), Near = 2.4f } : new Aid { Any = true, At = Flat(Pos), Near = 6, Press = Pigment.Y };
         }
+
+        /// <summary>The light it comes for: none that lies where it cannot go.</summary>
+        Thing Bait { get { Thing best = null; float near = 1e9f; foreach (var t in Things) if (t.Is == Kind.Lamp && !t.Gone && Flat(t.At - Home).magnitude < Leash + 1 && Flat(t.At - Pos).sqrMagnitude is var m && m < near) { near = m; best = t; } return best; } }
 
         void Shine(Battle b, Vector3 at) { if (Many(Kind.Lamp) >= 6) { Thing old = null; foreach (var t in Things) if (t.Is == Kind.Lamp && !t.Gone && (old == null || t.T > old.T)) old = t; old.Gone = true; } Put(Kind.Lamp, Flat(at), 5.2f, Pigment.Y); Say(b, "lamp", Pigment.Y, Flat(at)); }
         protected override float Probe(Battle b, Pigment tint, Pigment pressed, int part)
@@ -46,7 +49,7 @@ namespace BloomGame.Core
 
         protected override void Stalk(Battle b)
         {
-            if (Phase == 2) { if (Gape > 0) return; var l = Nearest(Kind.Lamp, Pos); if (l != null) { var d = Flat(l.At - Pos); Yaw = Mathf.MoveTowardsAngle(Yaw, Hero.YawOf(d), 5); Pos += Vector3.ClampMagnitude(d, 1) * (5.4f / 60); if (d.magnitude < 1.2f) { Gape = 100 - 12 * Level; Say(b, "gape", Pigment.R, Pos); } return; } }
+            if (Phase == 2) { if (Gape > 0) return; var l = Bait; if (l != null) { var d = Flat(l.At - Pos); Yaw = Mathf.MoveTowardsAngle(Yaw, Hero.YawOf(d), 5); Pos += Vector3.ClampMagnitude(d, 1) * (5.4f / 60); if (d.magnitude < 1.2f) { Gape = 100 - 12 * Level; Say(b, "gape", Pigment.R, Pos); } return; } }
             orbit += .5f; var goal = Flat(b.Hero.Pos) + Hero.Dir(orbit * 1.5f) * (6.5f + 2.5f * Mathf.Sin(orbit * .03f)); var way = Flat(goal - Pos); Yaw = Mathf.MoveTowardsAngle(Yaw, Hero.YawOf(way), 4); Pos += Vector3.ClampMagnitude(way, 1) * ((Lit ? 2.6f : 4.6f) / 60);
         }
         protected override void Act(Battle b, string move) { base.Act(b, move); if (Move is { guise: false } && !leaps && !rushes && Gape == 0 && T > Move.W) Stalk(b); }

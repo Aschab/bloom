@@ -43,6 +43,21 @@
    {"id": "Lily", "n": 26, "low": 0.8, "high": 1.5, "r": 0, "gap": 1.2, "x": 0, "z": 42, "around": 19},
    {"id": "Grass", "n": 90, "low": 0.8, "high": 1.5, "r": 0, "gap": 0.6, "x": 0, "z": 42, "around": 20}]
  },
+ "blank":
+ {"id": "blank", "music": "stroke", "edge": "Pine", "paper": "F4F1EA", "sun": "CB2E31", "night": 0, "ranks": 0, "halfX": 90, "halfZ": 100, "startX": 0, "startZ": -54, "quest": "", "crowd": "Ashigaru 100", "population": [0, 0, 0, 0], "verge": 2.6,
+  "gate": {"id": "centre", "kind": "clearing", "pigment": "", "guard": "", "x": 0, "z": 4, "radius": 24},
+  "marks": [
+   {"id": "centre", "x": 0, "z": 4, "radius": 24, "kind": "centre"}],
+  "roads": [{"width": 2.4, "when": "", "path": [0, -48, -4, -38, 3, -28, 0, -16]}],
+  "glades": [{"x": 0, "z": -54, "r": 11}, {"x": 0, "z": 4, "r": 25}],
+  "scatter": [
+   {"id": "Pine", "n": 46, "low": 1.0, "high": 1.7, "r": 0.7, "gap": 0.6, "where": "edge", "deep": 7, "apart": 3.2},
+   {"id": "RockB", "n": 54, "low": 0.9, "high": 2.0, "r": 1.05, "gap": 0.0, "where": "edge", "deep": 2.0, "apart": 0.6},
+   {"id": "RockA", "n": 26, "low": 1.1, "high": 2.4, "r": 1.05, "gap": 0.8, "where": "edge", "deep": 6, "apart": 1.5},
+   {"id": "Bamboo", "n": 110, "low": 1.2, "high": 2.1, "r": 0, "gap": 0.2, "where": "edge", "deep": 7, "apart": 1},
+   {"id": "Susuki", "n": 260, "low": 0.9, "high": 1.6, "r": 0, "gap": -1.6, "where": "edge", "deep": 5, "apart": 0},
+   {"id": "Grass", "n": 200, "low": 0.8, "high": 1.6, "r": 0, "gap": -2.2, "where": "edge", "deep": 3.6, "apart": 2.2}]
+ },
  "chapters": [
  {
   "id": "pass", "music": "flower",

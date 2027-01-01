@@ -9,7 +9,8 @@ namespace BloomGame
     [Serializable] public sealed class Settings { public float sound = .9f, music = .6f, shake = 1, look = 1, text = 1; public bool flashes = true, rumble = true, hints = true, teach = true, invert; }
 
     /// <summary>A run in progress, written after every cleared place. Cleared belongs to the current chapter. Ink: what this run has earned so far; it is already in the profile.</summary>
-    [Serializable] public sealed class RunSave { public uint seed; public int chapter, wash; public float hp = 1e9f, seconds, ink; public int white, kills, best; public List<string> cleared = new(); public string chronicle = ""; }
+    [Serializable] public sealed class RunSave { public uint seed; public int chapter, wash; public float hp = 1e9f, seconds, ink; public int kills, best; public List<string> cleared = new(); public string chronicle = ""; public List<int> route = new();      // route: the maps in the order of this run. Empty in older saves, which went through them as they are written
+        public int Stage => route.Count == 0 ? chapter : Mathf.Max(0, route.IndexOf(chapter)); }
 
     [Serializable] public sealed class Work { public string title, date; [NonSerialized] public string File; }
 

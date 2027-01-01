@@ -20,7 +20,7 @@ namespace BloomGame.Core
     {
         public readonly float[] Damage = One(), Reach = One(), Heal = new float[Pigments.Count], Pull = new float[Pigments.Count], Fresh = new float[Pigments.Count];      // Fresh: hits give the dodges back
         public readonly StyleDef[] Style = new StyleDef[Pigments.Count]; public int Hold = 1, Dash;      // Style: by the button pressed. Hold, Dash: the primaries with a heavy stroke or a stroke out of a dodge, as bits
-        public int Wings, Breath, Ghost, Pure; public float Splash, Echo, Garden;      // Wings: more strokes in one jump. Breath: finishers after a pause. Ghost: every so many strokes strikes twice. Pure: so many finishers of one colour give a white charge. Splash: thrown soldiers burst where they hit someone. Echo: share of a mixed stroke that comes back. Garden: seconds a finisher of one colour grows
+        public int Wings, Breath, Ghost, Choir; public float Splash, Echo, Garden;      // Wings: more strokes in one jump. Breath: finishers after a pause. Ghost: every so many strokes strikes twice. Choir: a white stroke that lands leaves red, yellow and blue ink on her. Splash: thrown soldiers burst where they hit someone. Echo: share of a mixed stroke that comes back. Garden: seconds a finisher of one colour grows
         public StyleDef For(Pigment p, int stroke) => Style[(int)p] is { } s && (s.step == 0 || s.step == stroke) ? s : null;
         public static int Bit(Pigment p) => 1 << p.Digit() - 1;
         static float[] One() { var a = new float[Pigments.Count]; Array.Fill(a, 1); return a; }
@@ -34,7 +34,7 @@ namespace BloomGame.Core
 
     [Serializable] public sealed class Profile
     {
-        public float ink; public int bestStroke, bestCombo, tier = 1, chapters, wash, lessons, intro, introGot, introDid; public List<string> owned = new(), off = new(), known = new(), falls = new(), beaten = new();      // wash: the hardest one that is open. beaten: guardian:wash
+        public float ink; public int bestStroke, bestCombo, tier = 1, chapters, wash, lessons, intro, introGot, introDid, introLeaf; public List<string> owned = new(), off = new(), known = new(), falls = new(), beaten = new();      // wash: the hardest one that is open. beaten: guardian:wash
         public List<string> past = new(), memories = new();      // past: what the latest last strokes offered (Battle.Past). memories: guardian:colour:way, how each guardian was painted the last time
 
         public bool free;      // debug: ink never runs out, every colour is known and every chapter open. What was really earned stays as it is

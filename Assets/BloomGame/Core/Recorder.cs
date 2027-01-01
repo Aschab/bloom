@@ -9,7 +9,7 @@ namespace BloomGame.Core
     public sealed class Recorder
     {
         const int Minute = 3600, Gap = 600, Copies = Minute / Gap + 1, Mark = 0x424C4D31;
-        struct Line { public InputFrame In; public Vector3 Pos, Vel; public float Yaw, Hp; public HeroMode Mode; public bool Grounded; public string Strike; public int Tick, ModeT, StrikeT, Safe, Ink, White, Divine, Dodges, Count; public ulong Events; }
+        struct Line { public InputFrame In; public Vector3 Pos, Vel; public float Yaw, Hp; public HeroMode Mode; public bool Grounded; public string Strike; public int Tick, ModeT, StrikeT, Safe, Ink, Divine, Dodges, Count; public ulong Events; }
         sealed class Copy { public int At = -1; public readonly MemoryStream Bytes = new(1 << 18); }
 
         readonly Line[] lines = new Line[Minute]; readonly Copy[] copies = new Copy[Copies]; readonly State state; readonly string bought; readonly int chapter; readonly uint seed; int at, since, nextCopy, first; bool fresh = true;
@@ -30,7 +30,7 @@ namespace BloomGame.Core
         /// <summary>Call after every step. Returns what looks impossible, or null.</summary>
         public string After(Battle b)
         {
-            ref var l = ref lines[at++ % Minute]; var h = b.Hero; l.Tick = b.Tick; l.Pos = h.Pos; l.Vel = h.Vel; l.Yaw = h.Yaw; l.Hp = h.Hp; l.Mode = h.Mode; l.Grounded = h.Grounded; l.ModeT = h.ModeT; l.Strike = h.Mode == HeroMode.Strike ? h.Strike.id : ""; l.StrikeT = h.StrikeT; l.Safe = h.Safe; l.Ink = h.Ink; l.White = h.White; l.Divine = h.Divine; l.Dodges = h.Dodges; l.Count = b.Count; l.Events = 0; foreach (var e in b.Events) l.Events |= 1ul << (int)e.Kind;
+            ref var l = ref lines[at++ % Minute]; var h = b.Hero; l.Tick = b.Tick; l.Pos = h.Pos; l.Vel = h.Vel; l.Yaw = h.Yaw; l.Hp = h.Hp; l.Mode = h.Mode; l.Grounded = h.Grounded; l.ModeT = h.ModeT; l.Strike = h.Mode == HeroMode.Strike ? h.Strike.id : ""; l.StrikeT = h.StrikeT; l.Safe = h.Safe; l.Ink = h.Ink; l.Divine = h.Divine; l.Dodges = h.Dodges; l.Count = b.Count; l.Events = 0; foreach (var e in b.Events) l.Events |= 1ul << (int)e.Kind;
             if (float.IsNaN(h.Pos.x + h.Pos.y + h.Pos.z + h.Hp)) return "the girl is nowhere"; if (h.Grounded && h.Pos.y > .01f) return "she stands in the air"; if (h.Pos.y > 5) return "she is too high"; if (Mathf.Abs(h.Pos.x) > b.Half.x + 1 || Mathf.Abs(h.Pos.z) > b.Half.y + 1) return "she left the map";
             if (h.ModeT > 900 && h.Mode is HeroMode.Strike or HeroMode.Dodge or HeroMode.Hurt) return "she is stuck in one move"; if (b.Count > 0) { ref var a = ref b.Agents[b.Tick % b.Count]; if (float.IsNaN(a.Pos.x + a.Pos.y + a.Pos.z)) return "a soldier is nowhere"; if (a.Pos.y > 30) return "a soldier is too high"; } return null;
         }
@@ -55,10 +55,10 @@ namespace BloomGame.Core
         /// <summary>One line per tick, for reading.</summary>
         public string Table()
         {
-            var s = new StringBuilder("tick;x;y;z;vx;vy;vz;yaw;hp;mode;modeT;strike;strikeT;ground;safe;ink;white;divine;dodges;soldiers;stick;pressed;events\n"); var c = System.Globalization.CultureInfo.InvariantCulture; var names = Enum.GetNames(typeof(EventKind));
+            var s = new StringBuilder("tick;x;y;z;vx;vy;vz;yaw;hp;mode;modeT;strike;strikeT;ground;safe;ink;divine;dodges;soldiers;stick;pressed;events\n"); var c = System.Globalization.CultureInfo.InvariantCulture; var names = Enum.GetNames(typeof(EventKind));
             for (int k = Mathf.Max(0, at - Minute); k < at; k++)
             {
-                var l = lines[k % Minute]; var i = l.In; s.AppendFormat(c, "{0};{1:0.00};{2:0.00};{3:0.00};{4:0.0};{5:0.0};{6:0.0};{7:0};{8:0};{9};{10};{11};{12};{13};{14};{15};{16};{17};{18};{19};{20:0.0} {21:0.0};", l.Tick, l.Pos.x, l.Pos.y, l.Pos.z, l.Vel.x, l.Vel.y, l.Vel.z, l.Yaw, l.Hp, l.Mode, l.ModeT, l.Strike, l.StrikeT, l.Grounded ? 1 : 0, l.Safe, l.Ink, l.White, l.Divine, l.Dodges, l.Count, i.Move.x, i.Move.z);
+                var l = lines[k % Minute]; var i = l.In; s.AppendFormat(c, "{0};{1:0.00};{2:0.00};{3:0.00};{4:0.0};{5:0.0};{6:0.0};{7:0};{8:0};{9};{10};{11};{12};{13};{14};{15};{16};{17};{18};{19:0.0} {20:0.0};", l.Tick, l.Pos.x, l.Pos.y, l.Pos.z, l.Vel.x, l.Vel.y, l.Vel.z, l.Yaw, l.Hp, l.Mode, l.ModeT, l.Strike, l.StrikeT, l.Grounded ? 1 : 0, l.Safe, l.Ink, l.Divine, l.Dodges, l.Count, i.Move.x, i.Move.z);
                 s.Append(i.R ? "R" : "").Append(i.Y ? "Y" : "").Append(i.B ? "B" : "").Append(i.Jump ? " jump" : "").Append(i.Dodge ? " dodge" : "").Append(i.HoldDodge ? " surf" : "").Append(i.Goddess ? " goddess" : "").Append(';'); for (int e = 0; e < names.Length; e++) if ((l.Events >> e & 1) != 0) s.Append(names[e]).Append(' '); s.Append('\n');
             }
             return s.ToString();

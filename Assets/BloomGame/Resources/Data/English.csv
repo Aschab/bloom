@@ -11,7 +11,6 @@ work.route,Choose a landscape,work
 hint.red,Press {action} to sweep the line.,hint
 hint.surf,Hold {action} after dodging to surf.,hint
 hint.black,Dodge just before impact. Point and strike to counter.,hint
-hint.harmony,Land three different colours to earn white.,hint
 pause.resume,Resume,pause
 common.back,Back,common
 gallery.valley,Valley of a Thousand Moons,gallery
@@ -57,7 +56,6 @@ banner.great,{count} IN ONE STROKE,Many enemies beaten at once
 banner.goddess,GODDESS,Transformation
 banner.fallen,UNFINISHED,Defeat
 banner.again,BEGIN AGAIN,Return after defeat
-note.white,White charge: your next phrase ends in white,note
 note.goddess,"The Goddess answers. Press {Goddess}!",note
 note.best.stroke,"Never before: {count} in one stroke",note
 note.best.combo,"Never before: {count} hits in a row",note
@@ -130,7 +128,6 @@ report.failed,The report could not be saved. Is the disk full?,slice
 report.open,Open the folder,slice
 report.key,Report saved,slice
 report.auto,Something odd happened. A report was saved.,slice
-banner.tertiary,THREE COLOURS MIX,slice
 colour.R,Red,slice
 colour.Y,Yellow,slice
 colour.B,Blue,slice
@@ -251,7 +248,7 @@ her.W,life,wheel
 node.W.boost,Deeper white,wheel
 node.W.boost.text,6% more damage. Enemies beaten with white heal you more.,wheel
 node.W.a,Dawn,wheel
-node.W.a.text,Ending a phrase in white heals 70.,wheel
+node.W.a.text,Every white stroke heals 15.,wheel
 node.W.b,Halo,wheel
 node.W.b.text,The Goddess stays four seconds longer.,wheel
 foes.K,stunned,wheel
@@ -306,7 +303,7 @@ open.serpent,Water moves under the mist. It is awake.,quest
 open.wolf,The moon is getting darker. Follow its light.,quest
 tabi.lead,You have been looking for a while. Follow my light!,tabi
 find.jar,"A jar full of ink! That is yours now.",quest
-find.shrine,"A shrine. You feel rested, and a white charge is waiting.",quest
+find.shrine,"A shrine. You feel rested, and red, yellow and blue come with you.",quest
 name.blot,Ink Blot,name
 name.drummer,War Drummer,name
 name.kappa,Kappa,name
@@ -343,7 +340,7 @@ learn.tree,Sleeping tree,lesson
 learn.tree.text,It dreams of one colour. The drops at the top show the three strokes that make it. Any order wakes it.,lesson
 learn.tree.try,Paint the tree in its colour,lesson: what to try now
 learn.find,Something hidden,lesson
-learn.find.text,"Jars are full of ink, scrolls hold even more, and shrines give you rest and a white charge. One stroke of any colour opens them. Look behind things!",lesson
+learn.find.text,"Jars are full of ink, scrolls hold even more, and shrines give you rest and a little of every ink. One stroke of any colour opens them. Look behind things!",lesson
 learn.mix,Mix two colours,lesson
 learn.mix.text,"The colours run together now! {Red}, then {Yellow} makes orange. Red and blue make purple, yellow and blue make green.",lesson
 learn.mix.try,Use two different colours in a row,lesson: what to try now
@@ -359,11 +356,8 @@ learn.jump.try,Strike from the air,lesson: what to try now
 learn.ink,Their ink is yours,lesson
 learn.ink.text,"Everyone you beat turns into ink, and each colour helps you for a moment. The drops under your life show what you have. Keep fighting to keep them.",lesson
 learn.white,White,lesson
-learn.white.text,"You hold a white charge. <b>The third stroke of your next phrase comes out white</b>, whichever button you press. It strikes all around you, and whoever it beats gives you life back.\nWant to keep it for later? Stop after two strokes.",lesson
-learn.white.try,Finish a phrase of three strokes,lesson: what to try now
-learn.harmony,Harmony,lesson
-learn.harmony.text,"Hit with three different colours in a row: {Red}, {Yellow}, {Blue}. That earns a white charge, and a charge turns the end of your next phrase white.",lesson
-learn.harmony.try,Three different colours in a row,lesson: what to try now
+learn.white.text,"Paint {Red}, {Yellow} and {Blue} one after the other and the last stroke comes out <b>white</b>. White breaks any guard, and whoever it beats gives you life back.\nThe order is up to you: each of the six is a different stroke.",lesson
+learn.white.try,"Red, yellow and blue, in any order",lesson: what to try now
 tip.river,Deep water. Hold {Dodge} to ride across.,shown when she stands at a river and cannot go on
 learn.surf,Surf,lesson
 learn.surf.text,"It is a long way. Press {Dodge} and keep holding it to ride your own ink. You run through soldiers, too.",lesson
@@ -432,7 +426,51 @@ intro.help.04,I'll hold the moment for you. When it stands still: dodge.,Tabi in
 intro.help.05,Once more. I'm right here.,Tabi in the prologue
 intro.help.early,A little too soon. Let it come closer.,Tabi in the prologue
 intro.help.away,Running won't teach it anything. Stand and let it come.,Tabi in the prologue
-intro.restore.01,"Welcome back, little one.",Tabi in the prologue
+intro.restore.01,Look at you. Every colour you ever had.,Tabi in the prologue
+intro.restore.02,"It bows to no one, you know.",Tabi in the prologue
+intro.arrive.01,Ah. This page is still empty.,Tabi in the prologue
+intro.arrive.02,Nobody has painted here for a very long time.,Tabi in the prologue
+intro.arrive.03,There are other things you should remember. Come.,Tabi in the prologue
+intro.third.01,Two strokes mix. You remembered that by yourself.,Tabi in the prologue
+intro.third.02,But your brush has room for three.,Tabi in the prologue
+intro.third.03,Here. I'll draw you someone to practise on.,Tabi in the prologue
+intro.third.04,There! Two of one colour and one of another make a colour of their own.,Tabi in the prologue
+intro.third.05,I had almost forgotten how those look.,Tabi in the prologue
+intro.ink.01,"Did you see where they went? They turned to ink, and the ink came to you.",Tabi in the prologue
+intro.ink.02,Each colour makes you better at something.,Tabi in the prologue
+intro.ink.03,Red hits harder. Yellow is quicker. Green mends you.,Tabi in the prologue
+intro.ink.04,"It fades when you rest, so carry a few at once. Beat them in different colours!",Tabi in the prologue
+intro.ink.05,Feel that? It works already.,Tabi in the prologue
+intro.ink.06,What is left over is yours to keep. Soon you can spend it.,Tabi in the prologue
+intro.doll.01,Oh. Somebody else was waiting here.,Tabi in the prologue
+intro.doll.02,A wishing doll. It was painted to keep one single wish.,Tabi in the prologue
+intro.doll.03,But it forgot which. Watch closely: it will show you every way to strike.,Tabi in the prologue
+intro.doll.meet,"A straight white edge: dodge at the last moment, then strike back.",Tabi in the prologue
+intro.doll.dodge2,A jagged edge: nobody can strike back at that. Only dodge.,Tabi in the prologue
+intro.doll.leave,"All black, without an edge: no dodge gets through. Get out!",Tabi in the prologue
+intro.doll.leap,Lines that roll towards you: jump.,Tabi in the prologue
+intro.doll.orb,That one flies after you! Strike it with its own colour.,Tabi in the prologue
+intro.doll.orb2,Two colours in one. It needs both before it turns around.,Tabi in the prologue
+intro.doll.orb3,"All three now, one after the other.",Tabi in the prologue
+intro.again.meet,"Wait until the ring turns gold. Dodge, then strike.",Tabi in the prologue
+intro.again.dodge2,"Dodge when the ring turns gold, and leave it at that.",Tabi in the prologue
+intro.again.leave,Run out of the black before it comes down.,Tabi in the prologue
+intro.again.leap,Jump just before the line reaches you.,Tabi in the prologue
+intro.again.orb,Look at its colour. One of your strokes has the same.,Tabi in the prologue
+intro.again.orb2,"No hurry. One colour, then the other.",Tabi in the prologue
+intro.again.orb3,"Red, yellow, blue. Any order will do.",Tabi in the prologue
+intro.doll.crack,See the crack? Every right answer breaks the Blight a little.,Tabi in the prologue
+intro.doll.open,It lies open! Now it can be hurt. Give it everything!,Tabi in the prologue
+intro.doll.close,"The Blight grows back. It always does, and you open it again.",Tabi in the prologue
+intro.doll.mixed,Now it mixes everything it knows. So do you.,Tabi in the prologue
+intro.doll.spite,Striking the black does nothing. It only makes the Blight angry.,Tabi in the prologue
+intro.tale.01,Both eyes. It knows its wish again.,Tabi in the prologue
+intro.tale.02,Stay with me for a moment.,Tabi in the prologue
+intro.tale.03,"This whole world was painted once. Every river, every wolf, every leaf.",Tabi in the prologue
+intro.tale.04,"Then nobody painted any more, and it forgot about itself.",Tabi in the prologue
+intro.tale.05,It isn't broken. It only forgot that it can be anything it likes.,Tabi in the prologue
+intro.tale.06,The Blight is nothing evil. It is what is left when nobody imagines anything.,Tabi in the prologue
+intro.tale.07,Out there are many who forgot. Shall we help them remember how to make things up?,Tabi in the prologue
 intro.hint.move,Walk,Quiet hint in the prologue
 intro.hint.take,Take the brush,Quiet hint in the prologue
 intro.hint.swing,Swing it,Quiet hint in the prologue
@@ -444,8 +482,15 @@ intro.hint.hold,Hold to cut the black roots,Quiet hint in the prologue
 intro.hint.mix,Two colours in a row mix,Quiet hint in the prologue
 intro.hint.dodge,Dodge at the last moment,Quiet hint in the prologue
 intro.hint.black,Your brush drank its shadow. Strike!,Quiet hint in the prologue
-intro.hint.three,Hit with red yellow and blue: that earns white,Quiet hint in the prologue
-intro.hint.white,Three strokes: the last one is white,Quiet hint in the prologue
+intro.hint.white,"Red, yellow and blue, one after the other: white",Quiet hint in the prologue
+intro.hint.third,"Mix three strokes: two of one colour, one of another",Quiet hint in the prologue
+intro.hint.gather,Beat them in different colours. Colours at work in you:,Quiet hint in the prologue
+intro.hint.meet,"Straight edge: dodge at the last moment, then strike",Quiet hint in the prologue
+intro.hint.dodge2,Jagged edge: only dodge,Quiet hint in the prologue
+intro.hint.leave,Solid black: get out of it,Quiet hint in the prologue
+intro.hint.leap,Rolling lines: jump over them,Quiet hint in the prologue
+intro.hint.orb,Strike it with its colours,Quiet hint in the prologue
+intro.hint.all,It lies open. Strike!,Quiet hint in the prologue
 memory.river,The river remembered,Caption in the timelapse
 memory.lanterns,One light woke another,Caption in the timelapse
 memory.grove,The maples burned again,Caption in the timelapse
@@ -482,7 +527,7 @@ node.P.echo.text,Mixed strokes strike again half a second later.,wheel
 node.M.hands,The Hundred Hands,wheel
 node.M.hands.text,Every tenth stroke strikes twice.,wheel
 node.W.harmony,Quiet Harmony,wheel
-node.W.harmony.text,Three finishers of one pure colour in a row earn a white charge.,wheel
+node.W.harmony.text,"A white stroke that lands leaves red, yellow and blue ink on you.",wheel
 node.R.dash,Passing Flame,wheel
 node.R.dash.text,"{Dodge}, then {Red}: whirl right through them.",wheel
 node.Y.dash,Comet,wheel
@@ -516,13 +561,12 @@ wheel.put,Use it,wheel
 wheel.locked.2,The First Stroke teaches you to mix it.,wheel
 wheel.locked.3,The General guards it. It is yours once he gives way.,wheel
 find.scroll,"A hidden scroll, still wet. So much ink!",wheel
-learn.tertiary,"The third stroke now mixes too. Order picks the move, amounts pick the colour.",wheel
 banner.wings,WINGS,wheel
 learn.wings,The Serpent leaves you its leap: two strokes in one jump.,wheel
 learn.air,Stay in the air,wheel
 learn.air.text,"You can strike twice in one jump now. {Yellow} lifts you, {Blue} carries you on, and {Red} crashes down harder after each of them.",wheel
 learn.air.try,Two strokes in one jump,wheel
-help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Red} held  A heavy stroke\n{Jump}  Jump. Any colour strikes from the air.\n{Dodge}  Dodge. Keep holding to surf.\n{Goddess}  Goddess\n\nThree strokes make a phrase, and different colours mix.\nHit with three different colours to earn a white charge. It turns the end of your next phrase white: each soldier that beats heals you a little.\nKeep ink of five colours at work and a gold ring fills: then the Goddess answers.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nRed warnings: dodge.   Orange warnings: jump over them.",wheel
+help.text,"{Red}  Red: wide arcs\n{Yellow}  Yellow: quick thrusts\n{Blue}  Blue: rushes through a line\n{Red} held  A heavy stroke\n{Jump}  Jump. Any colour strikes from the air.\n{Dodge}  Dodge. Keep holding to surf.\n{Goddess}  Goddess\n\nThree strokes make a phrase, and different colours mix.\nRed, yellow and blue one after the other, in any order, end in white: each soldier it beats heals you a little.\nKeep ink of five colours at work and a gold ring fills: then the Goddess answers.\nDodge just before a hit, then point and strike: a counter that stuns everyone it reaches.\n\nSigns on the ground. Straight edge: dodge, then strike. Jagged edge: only dodge. Solid black: get out. Rolling lines: jump.",wheel
 wheel.away,Set it aside,wheel
 after.general,After the General,wheel: what must be done before this is for sale (short)
 after.serpent,After the River Serpent,wheel: what must be done before this is for sale (short)
@@ -705,6 +749,7 @@ part.company,A COMPANY FALLS,boss
 part.turned,THEY TURN ON HIM,boss
 part.muster,He calls a new company,boss
 part.clean,CLEAN,boss
+part.orbwrong,That colour is not in it,boss
 part.returned,The Blight is back in its fur,boss
 part.poison,IT IS SPOILED,boss
 part.choke,SHE CHOKES,boss
@@ -811,6 +856,11 @@ change.wave.1,"Black water now, between the colours.",one line as the shell grow
 change.wave.2,Somebody is standing on the waves.,one line as the shell grows back: what is different now
 guise.sunk,Open Sea,the shape a guardian takes: its name while it cannot be touched
 tip.wave.sunk,Ride straight through every wave!,said during the fight: one short line
+name.daruma,The Wishing Doll,name
+blight.daruma,The Blight has covered its eyes.,said when the fight begins: what the Blight is to this guardian
+tip.daruma.how0,Answer each blow the way it asks for!,said when nothing has worked for a while: how the shell comes off in this form
+tip.daruma.how1,Every right answer cracks the shell.,said when nothing has worked for a while: how the shell comes off in this form
+tip.daruma.how2,Every right answer cracks the shell. Send the colours back!,said when nothing has worked for a while: how the shell comes off in this form
 name.bell,The Drowned Bell,name
 memory.bell,The Drowned Bell,Caption in the timelapse
 final.ask.bell,How will you remember the Drowned Bell?,last stroke
@@ -1041,6 +1091,8 @@ tip.any.jaws,"First the sides, then the middle!",said during the fight against a
 tip.any.wave,Ride over it on your brush!,said during the fight against any guardian that attacks like this
 tip.any.waves,Ride over them on your brush!,said during the fight against any guardian that attacks like this
 tip.any.fly,"Blades of petal. {Dodge} them, they cannot be countered!",said during the fight against any guardian that attacks like this
+tip.any.orb,Strike it with every colour it holds!,said during the fight against any guardian that attacks like this
+tip.any.orbs,Strike each one with its own colour!,said during the fight against any guardian that attacks like this
 tip.any.spot,Only the small round place is safe!,said during the fight against any guardian that attacks like this
 tip.any.bloom,"Strike the shots away, or walk between them!",said during the fight against any guardian that attacks like this
 tip.any.spray,Strike the shots away!,said during the fight against any guardian that attacks like this

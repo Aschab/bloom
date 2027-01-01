@@ -21,7 +21,7 @@ namespace BloomGame
             for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) crack[y * W + x] = Crack(x * .055f, y * .062f); Ink(0); Show(false);
         }
 
-        public Vector3 Nose => bone["Head"].TransformPoint(Vector3.zero) + root.forward * (.25f * root.localScale.x); public Vector3 Heart => bone["Chest"].position; public bool On => go.activeSelf;
+        public Vector3 Nose => bone["Head"].TransformPoint(Vector3.zero) + root.forward * (.25f * root.localScale.x); public Vector3 Heart => bone["Chest"].position; public Vector3 Skull => bone["Head"].position; public Quaternion Gaze => bone["Head"].rotation * Quaternion.Inverse(rest[bone["Head"]]); public bool On => go.activeSelf;
         public void Show(bool on) { if (go.activeSelf != on) go.SetActive(on); }
         /// <summary>The ooze on it, from 0 to 1.</summary>
         public void Smear(float amount, float fury, Vector3 drag) { wet.SetFloat("_Amount", amount * .8f); if (amount <= .01f || !On) return; for (int k = 0; k < ooze.At.Length; k++) { int b = ooze.Bone[k]; goo.Sprout(ooze, k, joints[b].localToWorldMatrix * bind[b], amount, 5.3f, root.localScale.x * .46f, .11f, fury, drag, true); } }
@@ -50,15 +50,17 @@ namespace BloomGame
             Send();
         }
 
-        /// <summary>The living coat: warm paper with markings of the chosen pigment, white spots, and what the fight has left on it.</summary>
-        public void Coat(Color main, List<(Vector2 at, Color c)> older)
+        /// <summary>The coat of the great stag: every colour runs along it from the tail to the throat, and the chosen one leads.</summary>
+        public void Regal(Color main, List<(Vector2 at, Color c)> older)
         {
-            var cream = new Color(.97f, .92f, .82f); for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
+            var cream = new Color(.97f, .92f, .82f); var run = new Color[7]; for (int k = 0; k < 6; k++) run[k] = Look.Of(new[] { Pigment.P, Pigment.B, Pigment.G, Pigment.Y, Pigment.O, Pigment.R }[k]); run[6] = main;
+            for (int y = 0; y < H; y++) for (int x = 0; x < W; x++)
             {
-                float u = x / (float)W, v = y / (float)H, n = Mathf.PerlinNoise(x * .045f, y * .09f), fine = Mathf.PerlinNoise(x * .16f + 5, y * .05f), back = Mathf.Clamp01((v - .505f + (n - .5f) * .16f) * 13) * Mathf.Clamp01((fine - .16f) * 5), sock = Mathf.Clamp01((.17f - v + (n - .5f) * .1f) * 16); var c = Color.Lerp(cream, main, Mathf.Max(back, sock) * .92f);
-                float sx = x * .085f + (y / 9 % 2) * .5f, sy = y * .11f, dx = Mathf.Repeat(sx, 1) - .5f, dy = Mathf.Repeat(sy, 1) - .5f; if (v is > .50f and < .60f && u is > .12f and < .62f && dx * dx + dy * dy < .055f) c = Color.Lerp(c, new Color(1, .98f, .93f), .95f); px[y * W + x] = c;
+                float u = x / (float)W, v = y / (float)H, n = Mathf.PerlinNoise(x * .040f, y * .07f), fine = Mathf.PerlinNoise(x * .15f + 5, y * .05f), at = Mathf.Clamp((u - .06f) * 8.6f + (n - .5f) * 2.2f + (v - .5f) * 2.6f, 0, 5.99f); int i = (int)at; float f = Mathf.SmoothStep(0, 1, at - i);
+                var c = Color.Lerp(Color.Lerp(run[i], run[i + 1], f), main, .22f + .5f * Mathf.Clamp01((u - .62f) * 5)); float flank = Mathf.Clamp01((v - .43f + (n - .5f) * .14f) * 9) * Mathf.Clamp01((fine - .10f) * 5), sock = Mathf.Clamp01((.24f - v + (n - .5f) * .12f) * 9); c = Color.Lerp(cream, Color.Lerp(c, main, sock), Mathf.Max(flank, sock) * .90f);
+                float sx = x * .085f + (y / 9 % 2) * .5f, sy = y * .11f, dx = Mathf.Repeat(sx, 1) - .5f, dy = Mathf.Repeat(sy, 1) - .5f; if (v is > .50f and < .60f && u is > .10f and < .64f && dx * dx + dy * dy < .05f) c = Color.Lerp(c, new Color(1, .97f, .86f), .92f); px[y * W + x] = c;
             }
-            float s = 2; foreach (var (at, c) in older) Blot(at, .042f, c, s += 5.3f); Send();
+            float s = 2; foreach (var (at, c) in older) Blot(at, .035f, c, s += 5.3f); Send();
         }
 
         void Send() => fresh = true;
@@ -86,10 +88,10 @@ namespace BloomGame
     /// <summary>The deer of the prologue: the small one that rubs itself out, the shell of shadow it hides in, and the living one that steps out of it.</summary>
     public sealed class DeerView
     {
-        readonly DeerBody young, shell; readonly List<(Vector2 at, Color c)> strokes = new(); Rng rng = new(12); float seed, foul = 1; bool painted; public Color Chosen = Color.white; Deer last;
-        public DeerView(ArtCatalog a, GooView g) { young = new DeerBody(a, "Deer"); shell = new DeerBody(a, "Shell", g); }
+        readonly DeerBody young, shell; readonly Antlers crown; readonly List<(Vector2 at, Color c)> strokes = new(); Rng rng = new(12); float seed, foul = 1; bool painted; public Color Chosen = Color.white; Deer last;
+        public DeerView(ArtCatalog a, GooView g) { young = new DeerBody(a, "Deer"); shell = new DeerBody(a, "Shell", g); crown = new Antlers(a); }
 
-        public const float Small = .82f, Large = 1.85f;
+        public const float Small = .82f, Large = 1.85f, Great = 2.5f;      // as it was, as its shadow, and as it remembers itself
         public Vector3 Nose => young.Nose;
         public void Reset() { strokes.Clear(); foul = 1; young.Show(false); shell.Show(false); painted = false; last = null; young.Dissolve = shell.Dissolve = 0; young.Ink(.25f); shell.Ink(0); }
 
@@ -98,6 +100,9 @@ namespace BloomGame
 
         /// <summary>The small deer, black as long as it has not been painted.</summary>
         public void Young(Vector3 at, float yaw, in DeerPose p, float time, float dt, bool show) { young.Show(show); if (show) young.Update(at, yaw, Small, p, time, dt); }
+
+        /// <summary>The great stag. Grown: 0 as large as the shell it steps out of, 1 with its whole crown.</summary>
+        public void Stag(Vector3 at, float yaw, in DeerPose p, float grown, float time, float dt) { young.Show(true); float size = Mathf.Lerp(Large * .93f, Great, Mathf.SmoothStep(0, 1, grown * 1.4f)); young.Update(at, yaw, size, p, time, dt); crown.Draw(young.Skull, young.Gaze, size, Mathf.InverseLerp(.15f, 1, grown), time); }
 
         /// <summary>The shell grows out of the small deer. To: 0 to 1.</summary>
         public void Shell(Vector3 at, float yaw, float to, in DeerPose p, float time, float dt) { shell.Show(to > .01f); if (to > .01f) shell.Update(at, yaw, Mathf.Lerp(Small, Large, Mathf.SmoothStep(0, 1, to)), p, time, dt); shell.Smear(foul * to, p.Rear, Hero.Dir(yaw) * p.Speed); }
@@ -109,8 +114,8 @@ namespace BloomGame
             {
                 var p = new DeerPose { Speed = d.Speed, Kneel = d.Covered ? 1 : 0, Head = d.Covered ? .35f : d.Doing == "rush" && d.Beat < 1 ? .55f : 0, Rear = d.Doing == "wave" ? Mathf.Clamp01(Mathf.Sin(Mathf.Clamp01(d.Beat) * Mathf.PI) * 1.5f) : 0, Shake = d.Covered ? .4f : d.Doing == "rush" && d.Beat < 1 ? d.Beat * .6f : d.Stunned ? .8f : 0 }; shell.Flash(d.Tint == Pigment.None ? Color.white : Look.Of(d.Tint), d.Flash / 7f * .35f); shell.Dissolve = 0; Shell(d.Pos, d.Yaw, 1, p, time, dt); young.Show(false); return;
             }
-            if (!painted) { painted = true; young.Coat(Chosen, strokes); young.Dissolve = 0; }      // the shell peels away like wet paper and the small deer stands in it
-            float u = Mathf.Clamp01((d.Fallen - 24) / 110f); shell.Dissolve = u; shell.Smear(0, 0, default); shell.Flash(Chosen, Mathf.Clamp01(1 - u * 1.4f) * .8f); shell.Show(u < .98f); if (shell.On) shell.Update(d.Pos, d.Yaw, Mathf.Lerp(Large, Large * .86f, u), new DeerPose { Kneel = 1, Head = .2f }, time, dt); Young(d.Pos, d.Yaw, new DeerPose { Kneel = 1 - Mathf.Clamp01((d.Fallen - 60) / 70f), Head = .2f }, time, dt, d.Fallen > 20);
+            if (!painted) { painted = true; young.Regal(Chosen, strokes); young.Dissolve = 0; }      // the shell peels away like wet paper, and what it really is rises out of it
+            float u = Mathf.Clamp01((d.Fallen - 24) / 110f); shell.Dissolve = u; shell.Smear(0, 0, default); shell.Flash(Chosen, Mathf.Clamp01(1 - u * 1.4f) * .8f); shell.Show(u < .98f); if (shell.On) shell.Update(d.Pos, d.Yaw, Mathf.Lerp(Large, Large * .86f, u), new DeerPose { Kneel = 1, Head = .2f }, time, dt); if (d.Fallen > 20) Stag(d.Pos, d.Yaw, new DeerPose { Kneel = 1 - Mathf.Clamp01((d.Fallen - 50) / 60f), Head = d.Fallen < 90 ? .2f : -.12f }, Mathf.Clamp01((d.Fallen - 40) / 150f), time, dt);
         }
     }
 }

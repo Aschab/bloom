@@ -5,10 +5,10 @@ using UnityEngine;
 namespace BloomGame.Core
 {
     /// <summary>What a thing in the field is, which decides how it looks.</summary>
-    public enum Kind : byte { Shot, Ball, Boulder, Stone, Lamp, Lure, Mirror, Gate, Cannon, Card, Seed, Plant, Tree, Feather, Mask, Ice, Rock, Cord, Wagon, Surge }
+    public enum Kind : byte { Shot, Ball, Boulder, Stone, Lamp, Lure, Mirror, Gate, Cannon, Card, Seed, Plant, Tree, Feather, Mask, Ice, Rock, Cord, Wagon, Surge, Orb }
 
     /// <summary>Something a guardian has put into the field: it lies there, stands or flies, and most of it answers to the brush. Step, On, Hot and Fill mean what its guardian wants them to.</summary>
-    public sealed class Thing { public Kind Is; public Vector3 At, Way, Was, Went; public Pigment Tone; public float Size, Fill, Yaw; public int T, Step; public bool On, Hot, Gone; public bool Soft => Is is not (Kind.Shot or Kind.Lamp or Kind.Gate or Kind.Cord); }      // Soft: a stroke turns towards it by itself
+    public sealed class Thing { public Kind Is; public Vector3 At, Way, Was, Went; public Pigment Tone; public float Size, Fill, Yaw; public int T, Step, Mask, All; public bool On, Hot, Gone; public bool Soft => Is is not (Kind.Shot or Kind.Lamp or Kind.Gate or Kind.Cord) && !(Is == Kind.Orb && On); }      // Soft: a stroke turns towards it by itself. Mask: the colours an orb still holds (Pigments.Bit), All: those it came with
 
     /// <summary>
     /// A guardian whose attacks are written in data and whose riddle is played with things in the field. A move says in "acts" which patterns it is made of; a shape of paint plays one after the other until it is worn out.
@@ -22,7 +22,7 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ things
         protected Thing Put(Kind k, Vector3 at, float size, Pigment tone = Pigment.None, float yaw = 0)
         {
-            Thing t; if (spare.Count > 0) { t = spare[^1]; spare.RemoveAt(spare.Count - 1); } else t = new Thing(); t.Is = k; t.At = at; t.Size = size; t.Tone = tone; t.Yaw = yaw; t.Way = Vector3.zero; t.Fill = 0; t.T = t.Step = 0; t.On = t.Hot = t.Gone = false; Things.Add(t); return t;
+            Thing t; if (spare.Count > 0) { t = spare[^1]; spare.RemoveAt(spare.Count - 1); } else t = new Thing(); t.Is = k; t.At = at; t.Size = size; t.Tone = tone; t.Yaw = yaw; t.Way = Vector3.zero; t.Fill = 0; t.T = t.Step = t.Mask = t.All = 0; t.On = t.Hot = t.Gone = false; Things.Add(t); return t;
         }
         protected int Many(Kind k) { int n = 0; foreach (var t in Things) if (t.Is == k && !t.Gone) n++; return n; }
         protected Thing Nearest(Kind k, Vector3 at) { Thing best = null; float near = 1e9f; foreach (var t in Things) if (t.Is == k && !t.Gone && Flat(t.At - at).sqrMagnitude is var m && m < near) { near = m; best = t; } return best; }
@@ -56,7 +56,7 @@ namespace BloomGame.Core
         // ------------------------------------------------------------ every tick
         protected sealed override void Tend(Battle b)
         {
-            stroke = Stroke(b); foreach (var t in Things) { t.T++; t.Went = t.At - t.Was; t.Was = t.At; if (t.Is == Kind.Shot) Drift(b, t); } if (!Away) Play(b); Tidy();
+            stroke = Stroke(b); foreach (var t in Things) { t.T++; t.Went = t.At - t.Was; t.Was = t.At; if (t.Is == Kind.Shot) Drift(b, t); else if (t.Is == Kind.Orb) Roll(b, t); } if (!Away) Play(b); Tidy();
         }
         /// <summary>The riddle, while the shell is closed and it has its own body.</summary>
         protected abstract void Play(Battle b);
@@ -70,6 +70,28 @@ namespace BloomGame.Core
             int was = h.Evaded; if (h.TakeHit(t.Fill, t.At, b, Pos, Blow.Heavy) || h.Evaded != was) t.Gone = true;
         }
         protected void Shoot(Vector3 at, float yaw, float speed, Pigment tone, float damage, float size = .5f) { if (Things.Count > 150) return; at.y = 1; var t = Put(Kind.Shot, at, size, tone, yaw); t.Way = Hero.Dir(yaw) * speed; t.Fill = damage * Def.might; }
+
+        /// <summary>An orb of one, two or three colours follows her slowly. A stroke takes the colours it is made of, each one drives it back a little, and the last one sends it home. Colours it does not hold do nothing. It can be dodged like everything that flies.</summary>
+        void Roll(Battle b, Thing t)
+        {
+            var h = b.Hero; if (t.Hot) { if (Move == null || Away) { t.Gone = true; return; } t.At = Flat(Pos) + Flat(t.Way) + Vector3.up * (Hop + Crown); if (--t.Step <= 0) { t.Hot = false; t.T = 2; t.Way = Flat(h.Shadow - t.At).normalized * t.Yaw; } return; }
+            if (t.On) { var home = Flat(Pos - t.At); t.Way = home.normalized * 25; t.At += t.Way / 60; t.At.y = Mathf.Lerp(t.At.y, 1.8f, .06f); if (home.magnitude < Def.stand * .5f) { t.Gone = true; Answered(b, t); } return; }
+            var d = Flat(h.Shadow - t.At); float pace = t.Yaw; t.At.y = Mathf.Lerp(t.At.y, 1.25f, .05f); bool met = h.Mode == HeroMode.Strike && d.magnitude < 2.3f && ((h.Shown.Bits() | h.Base.Bits()) & t.Mask) != 0;      // a stroke of its own colour is on the way: it must not be quicker than the brush
+            if (t.Step > 0) { t.Step--; t.At += t.Way / 60; t.Way *= .9f; } else { t.Way = Vector3.RotateTowards(Flat(t.Way).normalized, d.normalized, .030f, 1) * pace; if (!met) t.At += t.Way / 60; }
+            if (t.T > 720) { t.Gone = true; Say(b, "orbgone", t.Tone, t.At); return; }
+            if (stroke && t.At.y < 2.6f && Reached(b, t.At, t.Size + .5f) && (b.Hero.Shown != Pigment.None || b.Hero.IsDivine))
+            {
+                int brush = h.IsDivine || h.Shown == Pigment.K ? 7 : h.Shown.Bits() | h.Base.Bits(), takes = t.Mask & brush; t.Way = (d.sqrMagnitude > .01f ? -d.normalized : h.Forward) * (takes != 0 ? 11 : 3); t.Step = takes != 0 ? 26 : 8; Excuse(h.StrikeId); if (takes == 0) { Say(b, "orbwrong", Ink(b), t.At); return; }
+                t.Mask &= ~takes; if (t.Mask != 0) { Say(b, "orbhit", Ink(b), t.At); return; } t.On = true; t.Tone = Ink(b); Say(b, "orbback", t.Tone, t.At, t.All); return;
+            }
+            if (met || t.Step > 0 || h.Pos.y > 1.8f || t.At.y > 2.4f || d.sqrMagnitude > (t.Size + .35f) * (t.Size + .35f)) return; int was = h.Evaded; if (h.TakeHit(t.Fill, t.At, b, Pos, Blow.Heavy) || h.Evaded != was) { t.Gone = true; Say(b, "orbgone", t.Tone, t.At); }
+        }
+        /// <summary>An orb came home.</summary>
+        protected virtual void Answered(Battle b, Thing orb) => Crack(b, .05f + .04f * Pigments.Parts(orb.All), orb.Tone, Pos + Vector3.up * 1.5f);
+        /// <summary>It grows above the guardian while the attack is prepared, so that its colours can be read before it flies. Mask: red 1, yellow 2, blue 4.</summary>
+        protected Thing Launch(Vector3 beside, int mask, float damage, int wait, float speed = 4.4f) { var t = Put(Kind.Orb, Flat(Pos) + beside + Vector3.up * (Hop + Crown), .8f, Pigments.Of(mask), speed); t.Way = beside; t.Hot = true; t.Step = wait; t.Fill = damage * Def.might; t.Mask = t.All = mask; return t; }
+        public Thing Orb { get { foreach (var t in Things) if (t is { Is: Kind.Orb, On: false, Gone: false }) return t; return null; } }
+        protected virtual float Crown => 4;      // how high above the ground its orbs are made
 
         protected override void Opened(Battle b) { foreach (var t in Things) t.Gone = true; Hop = 0; }
 
@@ -142,6 +164,9 @@ namespace BloomGame.Core
                 // small shots, slow enough to walk between
                 case "bloom": float open = Age * 7; for (int k = 0; k < n; k++) Shoot(p + Hero.Dir(open + k * 360f / n) * 1.5f, open + k * 360f / n, 4.6f, tones(k), dmg); break;
                 case "spray": for (int k = 0; k < n; k++) Shoot(p + Hero.Dir(toward) * 1.5f, toward + (k - (n - 1) * .5f) * 9, 7.5f, tones(k), dmg); break;
+                // the digit names the colours, red 1, yellow 2, blue 4: orb5 is purple. 8 any two of them, without a digit any one. orbs: one of each
+                case "orb": int one = rng.Range(0, 3); Launch(default, n == 0 ? 1 << one : n == 8 ? 7 ^ 1 << one : n, dmg, wait); break;
+                case "orbs": for (int k = 0; k < 3; k++) Launch(Hero.Dir(toward + (k - 1) * 90) * 1.9f, 1 << k, dmg, wait + k * 16, 3.6f + .4f * k); break;
                 default: throw new ArgumentException("No pattern " + act);
             }
             void Dye(Hazard w) { if (Level > 0 && shape) w.Tint = Primary(ref rng); } Pigment tones(int k) => Pigments.Primaries[(k / 2 + Age) % 3];

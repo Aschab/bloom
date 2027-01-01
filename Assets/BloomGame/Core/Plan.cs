@@ -27,9 +27,11 @@ namespace BloomGame.Core
 
     [Serializable] public sealed class WorldDef
     {
-        public ChapterDef[] chapters; public ChapterDef prologue; public StopDef[] stops;
-        public ChapterDef this[int at] => at < 0 ? prologue : chapters[at];
-        public static WorldDef Parse(string json) { var w = JsonUtility.FromJson<WorldDef>(json); for (int k = 0; k < w.chapters.Length; k++) w.chapters[k].Index = k; w.prologue.Index = -1; return w; }
+        public ChapterDef[] chapters; public ChapterDef prologue, blank; public StopDef[] stops;      // blank: the second half of the prologue, a page nobody has painted
+        public ChapterDef this[int at] => at == -2 ? blank : at < 0 ? prologue : chapters[at];
+        /// <summary>In which order a run comes through the maps.</summary>
+        public int[] Route(uint seed) { var r = new Rng(seed * 2654435761 ^ 77); var o = new int[chapters.Length]; for (int k = 0; k < o.Length; k++) o[k] = k; for (int k = o.Length - 1; k > 0; k--) { int j = r.Range(0, k + 1); (o[k], o[j]) = (o[j], o[k]); } return o; }
+        public static WorldDef Parse(string json) { var w = JsonUtility.FromJson<WorldDef>(json); for (int k = 0; k < w.chapters.Length; k++) w.chapters[k].Index = k; w.prologue.Index = -1; w.blank.Index = -2; return w; }
     }
 
     /// <summary>A map as this run finds it. Roads, water and the guardian's place are always the same; the run's seed decides where the side quests and the hidden things are, and how the woods grew.</summary>

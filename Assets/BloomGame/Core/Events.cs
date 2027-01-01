@@ -14,9 +14,9 @@ namespace BloomGame.Core
     public enum EventKind : byte
     {
         StrikeStart, StrikeActive, StrikeHit, Kill, Blast, HeroHurt, HeroDead, HeroRevive, Dodge, PerfectDodge, Jump, Land,
-        SurfStart, SurfEnd, SurfHit, WhiteGained, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock,
+        SurfStart, SurfEnd, SurfHit, Ascend, Descend, EnemyStrike, Arrow, BodyHit, GuardBlock,
         Warn, HazardHit, BossHit, BossBreak, BossPhase, BossMove, FinalOffer, FinalStroke, BossDown, Zone, Echo,
-        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, Learn, BossPart, Drum, Summon, Poised, FinalPick, Splash, Crossed, Ripe, Shift, Blight, Flurry, Stumble, Spite, Cleared
+        Cue, Touch, Bloom, Counter, CounterHit, Reel, Great, Flow, Mend, Chain, Shield, BossPart, Drum, Summon, Poised, FinalPick, Splash, Crossed, Ripe, Shift, Blight, Flurry, Stumble, Spite, Cleared
         // FinalOffer: a guardian has no strength left. FinalPick: the player chose offer number Count. FinalStroke: the brush moves, and lands Size ticks later.
         // Splash: she has fallen into deep water and is back on the bank, or with Count 1 a soldier was washed away. Crossed: her brush carried her over a river.
         // Ripe: the Goddess would answer now. Shift: a guardian turns into paint, Foe says into what, or back when Foe is empty.

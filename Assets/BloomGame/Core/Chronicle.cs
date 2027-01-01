@@ -42,7 +42,7 @@ namespace BloomGame.Core
                 switch (e.Kind)
                 {
                     case EventKind.StrikeActive when e.Pigment != Pigment.None:
-                        strikeId = e.StrikeId; strikeMark = Marks.Count;
+                        strikeId = e.StrikeId; strikeMark = Marks.Count; if (e.Pigment == Pigment.W && !h.IsDivine) Count("white");
                         Marks.Add(new Mark { Tick = Ticks, Pigment = e.Pigment, Shape = e.Strike.Shape, Pos = Flat(e.Pos), Yaw = e.Yaw, Reach = e.Size, Angle = e.Strike.angle, Weight = 24 }); break;
                     case EventKind.StrikeHit when e.StrikeId == strikeId && strikeMark >= 0:
                         var m = Marks[strikeMark]; m.Weight = (byte)(e.Pigment is Pigment.W or Pigment.K ? 210 : e.Strike.stop >= 65 ? 155 : 96); m.Hits = (byte)Mathf.Min(250, m.Hits + e.Count); if (e.Foe != null) m.Foe = e.Foe; Marks[strikeMark] = m; break;
@@ -53,7 +53,6 @@ namespace BloomGame.Core
                     case EventKind.CounterHit: Do("counter", Pigment.K, e.Pos, e.Count); break;
                     case EventKind.Great: Do("great", e.Pigment, e.Pos, e.Count); break;
                     case EventKind.Flow when e.Count >= 100: Do("flow", e.Pigment, e.Pos, e.Count); break;
-                    case EventKind.WhiteGained: Count("white"); break;
                     case EventKind.HeroHurt: Count("hurt"); break; case EventKind.Jump: Count("jumps"); break;
                     case EventKind.HeroDead: Do("falls", Pigment.K, e.Pos); break;
                 }

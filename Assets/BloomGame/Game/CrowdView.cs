@@ -167,6 +167,12 @@ namespace BloomGame
             }
         }
 
+        /// <summary>Flowers around a place bow down until they are no higher than this.</summary>
+        public void Bow(Vector3 at, float radius, float height, float dt)
+        {
+            foreach (var b in beds) if (b != ranks) for (int k = 0; k < b.Count; k++) { ref var g = ref b.Data[k]; float x = g.pos.x - at.x, z = g.pos.z - at.z, low = Mathf.Lerp(height, 2, Mathf.InverseLerp(radius * .7f, radius, Mathf.Sqrt(x * x + z * z))); if (g.scale <= low) continue; g.scale = Mathf.MoveTowards(g.scale, low, dt * 1.1f); b.Dirty = true; }
+        }
+
         /// <summary>Everything that grows now has been there before her, and lacks what the land lacks.</summary>
         public void Wild() { foreach (var b in beds) if (b != ranks) { for (int k = 0; k < b.Count; k++) b.Data[k].life = -1; b.Dirty = true; } }
 

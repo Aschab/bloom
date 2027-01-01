@@ -13,7 +13,7 @@ swing_blue;0.7;2;WHOOSH_Air_Very_Fast;Blue strike, dashes through a line;Quick w
 swing_big;1;2;WHOOSH_Wide_Deep,WHOOSH_Deep_Smooth;White and black strikes begin;Very wide and deep. The air itself moves. 0.5 s
 dodge;0.8;2;WHOOSH_Air_Super_Fast;Every dodge;Cloth and air, light, short. 3 variations. 0.15 s
 hurt;0.8;2;IMPACT_Punch_16;Sumi is hit (under her voice);Ink thrown on cloth: dull, close. 0.4 s
-charge;0.45;1;NOTIFICATION_Pop_02;A white charge is earned;One small drop, there at once and gone before the next stroke. It plays in the middle of combos and must never interrupt. 0.2 s
+charge;0.45;1;NOTIFICATION_Pop_02;The first drop of ink falls from the brush, and the brush drinks a colour (prologue);One small drop, there at once and gone quickly. 0.2 s
 learned;0.5;2;NOTIFICATION_Pop_02;A lesson from Tabi is done;A seal pressed on paper: short, dry, satisfied. 0.4 s
 descend;0.6;3;WHOOSH_Air_Slow;The Goddess leaves Sumi;The white stroke runs back into the brush. 1 s
 white;0.9;3;MAGIC_SPELL_Dark;A white strike goes off;A very wide wet brush, then a bucket of ink. 1 s
@@ -68,7 +68,7 @@ tabi_warn;0.5;2;NOTIFICATION_Glass_05;Tabi the crane sees an attack coming;A sma
 drum;0.7;3;IMPACT_Stone_Deep;A drummer beats the war drum and the soldiers around go faster (from the General's pass on);A war drum, one dry deep stroke with skin on it. It repeats, so it must stay short. 0.4 s
 jar;0.7;4;IMPACT_Wood;Sumi breaks a hidden jar full of ink;A clay jar cracking and ink running out. 0.6 s
 find;0.6;4;-;Sumi finds a shrine or a hidden scroll, and when she touches Tabi for the first time;Your Koto-Ripple. Curious and warm. 2 s
-step_water;0.5;2;-;Sumi walks on the black water at the start, through the pool or a shallow. Always in this order: 1 left, 2 right, 3 left, 4 right;A slow beat that she walks herself: the left foot deep with a drop that rings, the right one light. 4 files, each starts with the step. 0.3 to 0.5 s
+step_water;0.5;2;-;Sumi walks on the black water at the start, through the pool or a shallow. Always in this order: 1 left, 2 right, 3 left, 4 right;A slow beat that she walks herself: the left foot deep, the right one light. Only water, nothing that rings. 4 files, each starts with the step. 0.3 to 0.5 s
 river;0.4;4;STREAM_FOUNTAIN_Wide_Outlet_Smooth;Near a river, looped;Broad quiet water over stones, no splashing. Must loop without a click. 10 to 20 s
 goo;0.55;2;THUD_Squishy_0;Her brush tears black ooze off a guardian or a big enemy (plays under hit);Thick wet tar coming loose: a short sticky pull and a slap. Never gore. 4 variations. 0.2 to 0.4 s
 goo_off;0.9;2;THUD_Head_Drop_Roll_Squishy_0;A guardian loses a large part of its ooze: at half its strength, and all of it when it kneels;A heavy wet mass sliding off and slapping on the ground, then quiet. 1 to 1.5 s

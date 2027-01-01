@@ -61,8 +61,7 @@ namespace BloomGame.Core
                 new Lesson { Id = "jump", When = (b, c) => Foes(b, 6) > 3, Count = (e, b) => e.Kind == EventKind.StrikeActive && e.Strike.id.StartsWith("Air") },
                 new Lesson { Id = "air", When = (b, c) => b.Data.Gift.Wings > 0 && Foes(b, 6) > 3, Count = (e, b) => e.Kind == EventKind.StrikeActive && b.Hero.Climb > 0 },
                 new Lesson { Id = "ink", Told = true, When = (b, c) => Array.Exists(b.Hero.Buff, x => x > 0) && b.Kills > 25 },
-                new Lesson { Id = "white", When = (b, c) => b.Hero.White > 0 && Foes(b, 9) > 5, Count = (e, b) => Brush(e, Pigment.W) },
-                new Lesson { Id = "harmony", When = (b, c) => b.Hero.White == 0 && Foes(b, 9) > 7 && b.Kills > 40, Count = (e, b) => e.Kind == EventKind.WhiteGained },
+                new Lesson { Id = "white", When = (b, c) => Foes(b, 9) > 7 && b.Kills > 40, Count = (e, b) => Brush(e, Pigment.W) },
                 new Lesson { Id = "surf", When = (b, c) => c is { Arrived: true, Active: null } && Foes(b, 14) == 0, Measure = (b, c) => surfed / 60 },
             };
             black = Array.Find(Lessons, l => l.Id == "black");

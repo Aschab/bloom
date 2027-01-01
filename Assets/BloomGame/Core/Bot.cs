@@ -81,8 +81,7 @@ namespace BloomGame.Core
                 case "strokes": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "mix": i.R = On(60); i.Y = On(60, 20); break;
                 case "third": i.R = On(80); i.B = On(80, 20) || On(80, 40); break;
-                case "harmony": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
-                case "white": i.R = On(60); i.Y = On(60, 20) || On(60, 40); break;
+                case "white": i.R = On(60); i.Y = On(60, 20); i.B = On(60, 40); break;
                 case "jump": i.Jump = On(90); i.R = On(90, 10); break;
                 case "air": i.Jump = On(90); i.Y = On(90, 8); i.B = On(90, 30); break;
                 case "dodge": if (!t.Holding) { i = Next(b, yaw, c); if (!i.HoldDodge) i.Dodge = false; } else i.Dodge = true; break;
@@ -120,6 +119,12 @@ namespace BloomGame.Core
                 for (int n = 0; n < Prologue.Roots; n++) if (p.Cut[n] < 1) { var d = To(p["root" + n]); f.Move = d.normalized * (d.magnitude > 4 ? 1 : .1f); if (d.magnitude < 5) { f.R = tick % 90 == 0; f.HoldR = tick % 90 < 70; } return f; } return f;
             }
             Go(p["brush"]); return f;
+        }
+
+        /// <summary>Plays the second half of the prologue.</summary>
+        public InputFrame Page(Blank p, Battle b, float yaw)
+        {
+            if (p.Busy || p.Leaf == Leaf.Done) { tick++; return new InputFrame { CameraYaw = yaw }; } if (p.Leaf != Leaf.Arrive) return Next(b, yaw); tick++; var to = p.Centre - b.Hero.Pos; to.y = 0; return new InputFrame { CameraYaw = yaw, Move = to.normalized };
         }
 
         /// <summary>Where the chapter wants the player next, or zero while there is something to fight here.</summary>

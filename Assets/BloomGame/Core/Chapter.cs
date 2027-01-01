@@ -42,20 +42,20 @@ namespace BloomGame.Core
         public int Done { get { int n = 0; foreach (var s in Sites) if (s.Def.kind == Def.quest && s.State == SiteState.Done) n++; return n; } }
         public bool Ready => Done >= Def.needed;
         /// <summary>How many strokes of a phrase mix here: two since the prologue, three once the General has given way.</summary>
-        int Tier => Mathf.Min(3, Def.Index + 2);
+        int stage;      // how many maps of this run lie behind her: the soldiers grow with it, whichever map it is
         byte Group(Site s) => (byte)(200 + Array.IndexOf(Sites, s));
         uint SeedOf(Site s) { uint h = (Plan.Seed + (uint)Def.Index * 7919) * 2654435761; foreach (char c in s.Def.id) h = (h ^ c) * 16777619; return h; }
 
         /// <summary>Puts a fresh or continued chapter into the battle. Known: the strokes that mix because an earlier run got further.</summary>
-        public void Enter(Battle b, int known = 1)
+        public void Enter(Battle b, int after = 0)
         {
-            Plan.Shape(b); b.Hero.Tier = Mathf.Max(Tier, known); b.Population = 0; b.Breath = Def.breath; Rank(b); var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
+            Plan.Shape(b); stage = after; b.Hero.Tier = 3; b.Population = 0; b.Breath = Def.breath; Rank(b); var last = Cleared.Count > 0 ? this[Cleared[^1]] : null;
             b.Hero.Pos = last != null ? b.Ashore(last.Pos, last.Pos + new Vector3(0, 0, -6)) : new Vector3(Def.startX, 0, Def.startZ); Arrived = last != null || Def.arrival.Length == 0; foreach (var c in camps) c.Over = c.Of is { State: SiteState.Done } || (c.At - b.Hero.Pos).magnitude < 22; Settle(b); Open(b); Shield = 180;
         }
 
         public void Load(IEnumerable<string> cleared) { foreach (var id in cleared) { var s = this[id]; if (s == null || s.State == SiteState.Done) continue; s.State = SiteState.Done; Cleared.Add(id); } Finished = Gate.State == SiteState.Done; }
 
-        void Rank(Battle b) => b.Rank = Def.Index == 0 ? 0 : Mathf.Min(3, Def.Index + (Ready ? 1 : 0));
+        void Rank(Battle b) => b.Rank = stage == 0 ? 0 : Mathf.Min(3, stage + (Ready ? 1 : 0));
         void Tell(NewsKind k, Site s) => News.Add(new News { Kind = k, Site = s });
 
         void Open(Battle b)
@@ -135,11 +135,11 @@ namespace BloomGame.Core
             switch (s.Def.kind)
             {
                 case "jar": b.Harvest += Def.questInk * 2; h.Soak(b.Rng.Value < .34f ? Pigment.R : b.Rng.Value < .5f ? Pigment.Y : Pigment.B); break;
-                case "shrine": h.Heal(h.MaxHp * .5f); h.White = Mathf.Min(b.Data.Hero.whiteMax, h.White + 1); break;
+                case "shrine": h.Heal(h.MaxHp * .5f); foreach (var p in Pigments.Primaries) h.Soak(p); break;
                 case "scroll": b.Harvest += Def.questInk * 4; break;
                 default: h.Heal(s.Canvas ? h.MaxHp * .08f : h.MaxHp * .3f); b.Harvest += Def.questInk * (s == Gate ? 5 : 1); Shield = Mathf.Max(Shield, s.Canvas ? 150 : 420); break;
             }
-            if (s == Gate) { Finished = true; if (Def.Index == 0) b.Emit(EventKind.Learn, Pigment.M, h.Pos, count: 3); Tell(NewsKind.Finished, s); } Tell(NewsKind.Saved, s); Rank(b); Open(b);
+            if (s == Gate) { Finished = true; Tell(NewsKind.Finished, s); } Tell(NewsKind.Saved, s); Rank(b); Open(b);
         }
     }
 }

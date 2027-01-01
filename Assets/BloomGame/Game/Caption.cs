@@ -10,9 +10,10 @@ namespace BloomGame
     public sealed class Caption
     {
         readonly Ui ui = new("Caption", 6); readonly Image top, low; readonly Inked band, plate, titleWet, titleLine; readonly Text line, more, hint, title; readonly KeyRow keys; string now = "", shownHint = ""; float t, bars, hintIn, titleIn; public bool Letters { get; private set; }      // Letters: some are still being written
-        const float Pace = 34; static readonly Color pale = new(.96f, .94f, .89f);
+        const float Pace = 34, Wide = 530; bool tall;      // Wide: a longer line is broken, because the pots of ink stand on its left
+        static readonly Color pale = new(.96f, .94f, .89f);
         /// <summary>Moments that show the button rather than explain: hint, actions to press.</summary>
-        static readonly Dictionary<string, string> buttons = new() { ["move"] = "Move", ["take"] = "Jump", ["swing"] = "Blue Yellow Red", ["blue"] = "Blue", ["surf"] = "Dodge+", ["yellow"] = "Yellow", ["hold"] = "Red+", ["mix"] = "Blue Yellow Red", ["dodge"] = "Dodge", ["black"] = "Blue Yellow Red", ["three"] = "Blue Yellow Red", ["white"] = "Blue Yellow Red" };
+        static readonly Dictionary<string, string> buttons = new() { ["move"] = "Move", ["take"] = "Jump", ["swing"] = "Blue Yellow Red", ["blue"] = "Blue", ["surf"] = "Dodge+", ["yellow"] = "Yellow", ["hold"] = "Red+", ["mix"] = "Blue Yellow Red", ["dodge"] = "Dodge", ["black"] = "Blue Yellow Red", ["white"] = "Blue Yellow Red", ["third"] = "Red Red Yellow", ["meet"] = "Dodge", ["dodge2"] = "Dodge", ["leap"] = "Jump", ["all"] = "Blue Yellow Red" };
 
         public Caption(ArtCatalog a)
         {
@@ -34,11 +35,11 @@ namespace BloomGame
 
         void Write(string s, float a, bool dark, float y, bool strip, float dt)
         {
-            t += dt; int n = Mathf.Min(s.Length, Mathf.FloorToInt(t * Pace * Store.Settings.text)); Letters = n < s.Length; line.enabled = true; line.text = n < s.Length ? s[..n] + "<color=#00000000>" + s[n..] + "</color>" : s; var ink = dark ? pale : Look.Ink; ink.a = a; line.color = ink; line.rectTransform.anchoredPosition = band.Rect.anchoredPosition = new Vector2(0, y);
-            band.Shown = strip; if (!strip) return; band.Rect.sizeDelta = new Vector2(Mathf.Min(900, line.preferredWidth) * 1.10f + 130, line.preferredHeight > 50 ? 112 : 72); band.Fill = Ui.Out(t / .4f); band.Color = dark ? new Color(0, 0, 0, .45f * a) : new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .92f * a);
+            t += dt; int n = Mathf.Min(s.Length, Mathf.FloorToInt(t * Pace * Store.Settings.text)); Letters = n < s.Length; line.enabled = true; line.text = n < s.Length ? s[..n] + "<color=#00000000>" + s[n..] + "</color>" : s; var ink = dark ? pale : Look.Ink; ink.a = a; line.color = ink; line.rectTransform.sizeDelta = new Vector2(strip ? Wide : 1500, 90); tall = strip && line.preferredHeight > 50; line.rectTransform.anchoredPosition = band.Rect.anchoredPosition = new Vector2(0, tall ? y - 6 : y);
+            band.Shown = strip; if (!strip) return; band.Rect.sizeDelta = new Vector2(Mathf.Min(Wide, line.preferredWidth) * 1.10f + 130, tall ? 108 : 72); band.Fill = Ui.Out(t / .4f); band.Color = dark ? new Color(0, 0, 0, .45f * a) : new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .92f * a);
         }
 
-        string called = ""; float callA;
+        string called = ""; float callA, rise;
         /// <summary>Something Tabi calls out in the middle of a fight. It writes itself, stays as long as the rules want it and asks for nothing. An empty key lets it fade.</summary>
         public void Call(string key, Controls c, float dt)
         {
@@ -46,10 +47,10 @@ namespace BloomGame
         }
 
         /// <summary>The button that matters now, with a few words, and how much is done. Empty hides it.</summary>
-        public void Hint(string id, string count, bool dark, Controls c, float dt)
+        public void Hint(string id, string count, bool dark, Controls c, float dt, string press = "")
         {
             bool on = id != "" && Store.Settings.hints; if (on && id != shownHint) { shownHint = id; hintIn = 0; } hintIn = Mathf.MoveTowards(hintIn, on ? 1 : 0, dt * 3); if (hintIn <= 0 || shownHint == "") { hint.enabled = plate.Shown = false; keys.Hide(); return; }
-            hint.enabled = true; hint.text = c.Fill(Loc.Get("intro.hint." + shownHint)) + (count == "" ? "" : "    " + count); Ui.Tone(hint, dark ? pale : Look.Ink); var k = hint.color; k.a = hintIn; hint.color = k; hint.rectTransform.anchoredPosition = new Vector2(0, 176); plate.Shown = !dark; plate.Rect.sizeDelta = new Vector2(hint.preferredWidth + 120, 48); plate.Fill = Ui.Out(hintIn); plate.Color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .82f * hintIn); float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5); if (buttons.TryGetValue(shownHint, out var b) && hintIn > .5f) keys.Show(b, new Vector2(0, 226), 42, c, _ => beat * .6f); else keys.Hide();
+            hint.enabled = true; hint.text = c.Fill(Loc.Get("intro.hint." + shownHint)) + (count == "" ? "" : "    " + count); Ui.Tone(hint, dark ? pale : Look.Ink); var k = hint.color; k.a = hintIn; hint.color = k; rise = Mathf.MoveTowards(rise, tall && line.enabled ? 14 : 0, dt * 90); hint.rectTransform.anchoredPosition = plate.Rect.anchoredPosition = new Vector2(0, 176 + rise); plate.Shown = !dark; plate.Rect.sizeDelta = new Vector2(hint.preferredWidth + 120, 48); plate.Fill = Ui.Out(hintIn); plate.Color = new Color(Look.Paper.r, Look.Paper.g, Look.Paper.b, .82f * hintIn); float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * 5); if ((press != "" ? press : buttons.GetValueOrDefault(shownHint)) is { } b && hintIn > .5f) keys.Show(b, new Vector2(0, 226 + rise), 42, c, _ => beat * .6f); else keys.Hide();
         }
 
         /// <summary>The name of the game over the first painting.</summary>

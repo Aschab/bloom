@@ -54,7 +54,7 @@ namespace BloomGame
         /// <summary>Waits until the guardian has fallen or the player has, and lets the moment pass.</summary>
         void Judge(float dt)
         {
-            bool won = battle.Boss is null or { Dead: true }, lost = battle.Hero.Mode == HeroMode.Dead; if (trial.End < 0) { if (won || lost) trial.End = won ? 4.5f : 1.8f; return; } if ((trial.End -= dt) > 0) return; trial.End = 1e9f; var f = trial.Now; f.won = won; if (won) f.left = 0; Store.Fights.Add(f); Store.SaveFights(); Verdict(f);
+            bool won = battle.Boss is null or { Dead: true }, lost = battle.Hero.Mode == HeroMode.Dead; if (trial.End < 0) { if (won || lost) trial.End = won ? 4.5f : 1.8f; return; } if ((trial.End -= dt) > 0) return; trial.End = 1e9f; var f = trial.Now; f.won = won; if (won) f.left = 0; Store.Fights.Add(f); Store.SaveFights(); veil.Through(() => Verdict(f));
         }
 
         void Verdict(Fight f)

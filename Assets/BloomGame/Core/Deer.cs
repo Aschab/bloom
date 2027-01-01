@@ -7,7 +7,7 @@ namespace BloomGame.Core
     /// </summary>
     public sealed class Deer : Boss
     {
-        const int Enough = 6; public bool Covered { get; private set; } public float Speed; public int Knelt; int strokes; float skid; Vector3 from;
+        public bool Covered { get; private set; } public float Speed; public int Knelt; float skid; Vector3 from;
         /// <summary>The lesson: it only runs at her, again and again, and nothing wears it down until it has been countered.</summary>
         public bool Drill, Calm;      // Calm: it only watches her
         public Deer(BossDef d, Vector3 home, uint seed) : base(d, home, seed) { Yaw = 180; }
@@ -27,8 +27,7 @@ namespace BloomGame.Core
 
         protected override void Tend(Battle b)
         {
-            if (Drill) { Hp = Mathf.Max(Hp, Def.hp * .8f); Poise = Def.poise; } if (!Covered) return; Reeling = 3; Knelt++; Speed = 0; foreach (var e in b.Events) if (e.Kind == EventKind.StrikeHit && e.Foe == Id && e.Pigment != Pigment.W) strokes++;
-            if (strokes >= Enough && b.Hero.White == 0) { strokes = 0; b.Hero.White = 1; b.Emit(EventKind.WhiteGained, Pigment.W, b.Hero.Pos); Tell(b, "lent", Pigment.W); }      // two tries without a white charge: Tabi adds what was missing
+            if (Drill) { Hp = Mathf.Max(Hp, Def.hp * .8f); Poise = Def.poise; } if (!Covered) return; Reeling = 3; Knelt++; Speed = 0;
         }
 
         protected override void Stalk(Battle b)

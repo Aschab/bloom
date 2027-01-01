@@ -45,6 +45,9 @@ Every threat answers three questions before it lands: **who** (the attacker glow
 | Plain | dodge, then counter | black ink, straight white edge |
 | Heavy | dodge only, it gives no ink for a counter | black ink, jagged white edge |
 | No dodge helps | jump over it, or run out | rolling lines: jump. Solid black: run |
+| Orb | strike it with its colours, or dodge | none: it is the one thing that flies in colour |
+
+**Orbs** carry one, two or three primary colours and follow her slowly. A stroke takes the colours it is made of (a mixture both, white and black all), and each right one knocks the orb back. With the last colour gone it flies home and hurts whoever sent it. A colour it does not hold does nothing. Any guardian can use them: `orb1` to `orb7` in its `acts` name the colours (red 1, yellow 2, blue 4, added up), `orb` is any one, `orb8` any two, `orbs` one of each. The prologue teaches them; so far only the Wishing Doll uses them.
 
 Signs have no colour, because all colours are hers. `blow` on a move in `Bosses.json` (`heavy`, `sweep`), or `=` `!` `~` before an act, says which kind it is.
 
@@ -64,10 +67,23 @@ A colour adds one stroke to the phrase; the strike is the one named after the ph
 
 **Rivers** are too deep to wade, on every map. She stops at the bank, and a jump carries three metres at most. Riding the brush carries her over, and she may jump and strike from it on the way. Whoever lets go in the middle is back on the bank with a splash, unhurt. The bridges in the Valley are broken; the only whole one is on the way home in the prologue. Pools and the lake of the Wolf are shallow. Soldiers stop at the bank too, so a river is also a wall to breathe behind, except from Kappa, Toad and Lantern Ghost (`swims` in `Enemies.csv`). Whoever is thrown into a river is washed away and counts as beaten. The rules are in `Ford.cs`, the depth of the water in `Banks.cs`.
 
-**Harmony** uses its own queue. A stroke that lands adds its button's colour, expires after 0.7 s, only the last three count. Three different ones give one white charge, up to three. Misses cannot farm. White, black, echoes and collisions never count. RYBRYB gives two, RYBR one, RRYB one.
+**White is a phrase.** Red, yellow and blue one after the other, in any order, always end in white, from the first day on. There is nothing to save up. Each of the six orders ends in a strike of its own (table below), and the pot of the button that would finish it turns white beforehand.
 
 ## Special actions
-**White** needs no button. With a charge in hand the *third* stroke of a phrase turns white by itself: the button of that stroke says which of the three it is, and the charge is spent. The three pots in the corner turn white before it happens, so a player can end a phrase early to keep the charge, or save it for the moment a guardian lies open. Numbers: R Falling Heaven deals 540 within 8 m, Y Sacred Garden pulls 12 m inward for 3 pulses of 115, B White Dragon travels 20 m hitting once for 400 in 3 m radius. Start 0.15 s, resolve over 0.6 s, recover 0.25 s. Immune during active only. Black consumes token. R Sever deals 280 in 8 m cone and breaks guards, Y Bind deals 140 within 9 m and roots for 2 s, B Vanish pierces 12 m for 215 after 0.25 s. Start 0.08 s, active 0.3 s, recovery 0.2 s. Air black plunges to ground then applies same effect. Ink and white do not overwrite primary memory. Every soldier a white stroke beats returns 4 health, a giant 35: drops of light fly back to her.
+**White**, the six orders (`Combat.json`):
+
+| Order | What happens | Good for |
+|---|---|---|
+| R Y B | a wide burst that throws everyone away, the strongest | getting free |
+| Y B R | a white dragon through a long lane | a guardian that lies open |
+| B R Y | a garden that pulls everyone in, three pulses | gathering a crowd |
+| R B Y | roots that hold everyone around her | a breath |
+| Y R B | two blows that lift | going on in the air |
+| B Y R | a great half circle | a wall of shields |
+
+Every soldier a white stroke beats returns 4 health, a giant 35: drops of light fly back to her. To a guardian that wants one colour, white counts as that colour; the strokes on the way there do not.
+
+**Black.** Black consumes token. R Sever deals 280 in 8 m cone and breaks guards, Y Bind deals 140 within 9 m and roots for 2 s, B Vanish pierces 12 m for 215 after 0.25 s. Start 0.08 s, active 0.3 s, recovery 0.2 s. Air black plunges to ground then applies same effect. Ink does not overwrite primary memory.
  
 **The Goddess** is the answer to a guardian or a crowd that is too much. She belongs to the chapter after the valley (`World.md`); until then only free painting has her. She is earned apart from white:
 - **The gold ring** around the blossom closes only while five or more *different* buffs are at work, in 20 seconds with five and faster with more. With fewer it opens again, in 7 seconds. Every wound takes a quarter of it. So it asks for a spread of colours, kept up, without being hit. In tests an automated player that presses at random got her never in four minutes against 60 soldiers and one to four times against 300 (`graceColours`, `graceMs`, `graceLossMs`, `graceWound` in `Combat.json`).
@@ -78,7 +94,7 @@ She lasts 15 seconds:
 - **Every stroke holds every colour**: armour, scales, cages and forbidden colours give way.
 - **Strokes fly on** for 12 m with 45% of their damage. Reach +40%, damage +35%.
 - **Everyone she beats heals her** by 14, she takes only 35% of any damage, and nothing throws her over.
-- No white is earned until she is done. The bar in the middle shows what she gives and the seconds left. When the ring is full it pulses with the button beside it.
+- The bar in the middle shows what she gives and the seconds left. When the ring is full it pulses with the button beside it.
  
 ## Reactions
 Sumi 1000 HP. Hit grants 0.45 s immunity. No repeated stun within 0.8 s. Fodder launch 1 s, drag 0.35 s, knockback 6 m. First two bodies struck by a launched target take 30 damage, no recursion. Poise breaks for 1.2 s then refills, bosses expose a weak point instead. Hit-stop once per swing, 25/55/80 ms light/heavy/finisher, 100 ms counter. Use presentation clock, cap total at 120 ms per 500 ms. Simulation timers and enemy strikes freeze together. Reduced impact mode disables camera impulse.

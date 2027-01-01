@@ -16,7 +16,7 @@ Resolve saved locale → supported system locale → en. A missing entry falls b
 | Prologue | No interface but a few words, and a button when nothing happens for a while. First black, then the forest. Ends with the first painting and the journey | Pause menu, skip |
 | Colour wheel | Twelve colours, white, black and Sumi. On the right what can be bought, in groups: moves, its strokes, its ink. In the middle a clip of the chosen one with its buttons (`Run.md`) | Back to results or title |
 | Workshop | Brush rack, gallery, sketchbook, seal, scroll. List equivalent to walking | Back to title |
-| Field | Top left a plum blossom, with a gold ring that closes when five buffs are at work (only once the Goddess has been met), life as a brushstroke, white charges as diamonds, buffs as pots of ink. Top right the combo. Bottom left three pots of ink with their buttons and the strokes of the current phrase. Ink only when it changes | Menu pauses, View opens map |
+| Field | Top left a plum blossom, with a gold ring that closes when five buffs are at work (only once the Goddess has been met), life as a brushstroke, buffs as pots of ink. Top right the combo. Bottom left three pots of ink with their buttons and the strokes of the current phrase. Ink only when it changes | Menu pauses, View opens map |
 | Guardian | Name, life as a brushstroke, a gold line for its poise, what fits as pots of ink | The last stroke: three scrolls, one for each attack button (`Guardians.md`) |
 | Results | Full artwork first. Watch, save PNG, export video, continue | Back to gallery or return to route |
 | Gallery | Chronological thumbnails, filter unfinished, pan and zoom scroll, replay, cancel export | Restore focus to selected work |
