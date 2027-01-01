@@ -18,7 +18,27 @@ What was built differs from the brief below in these points. Where they disagree
 - **Every step on water sounds like water** and leaves its ring exactly when her foot comes down. Before she has the brush she walks and runs with free arms.
 - **It can be played again** from the journey ("The First Stroke") and from the pause menu ("Start the prologue again").
 
+- **Tabi speaks as a crane.** The tree folds into a crane when she touches it, the crane says all his lines, and then folds once more into the fox that runs ahead of her.
+- **White is the third stroke of any phrase with all three colours** (`../Combat.md`). That is what opens the deer at the end.
+- **What the deer really is:** a stag two and a half times as large, in every colour, with a crown of branches that blossom in six of them. It rises out of its shell, walks to her, the flowers bow, and both kneel. Then bubbles of ink cover everything.
+
 The rules are in `Prologue.cs`, the map is the `prologue` block of `World.json`.
+
+### The second half: the empty page
+
+A new place, black and white (`blank` in `World.json`, rules in `Blank.cs`, scenes in `EmptyPage.cs`). Everything she remembers gives it a colour back: red, yellow, blue. It saves at each step, and each scene can be skipped.
+
+| Step | What she learns | How it ends |
+|---|---|---|
+| Arrival | there is more to remember | she walks to the middle |
+| Third colours | two strokes of one colour and one of another, on soldiers Tabi draws for her. They do not strike back | three different ones have hit |
+| Ink | the awakened turn into ink, each colour makes her better at something, it fades, what is left over can be spent | three colours at work at once |
+| **The Wishing Doll** | every kind of blow, one after the other, each repeated until it has been answered: straight edge (dodge, then strike back), jagged edge (only dodge), solid black (get out), rolling lines (jump), orbs of one, two and three colours | every right answer cracks the Blight. It opens, closes again, mixes all it knows, and falls |
+| Tabi's tale | a world that forgot about itself | the first painting, the name of the game, and the colour wheel with enough ink for one colour |
+
+The doll is a daruma: a round wishing doll that forgot its wish and lost both eyes. The first opening gives it one eye back, the last stroke the other. It waits while Tabi explains a blow, hops away before it lets go of an orb, and nobody can lose against it. It is not in the *Guardians* menu.
+
+**What is left for the maps:** banners, wells, trees, hidden things and crossing rivers. **Never taught anywhere but on the wheel:** moves that are bought there, each with its clip.
 
 ### Direction for the development AI
 
@@ -33,7 +53,7 @@ The sequence, dialogue and visual beats below are the creative brief. Durations,
 | Take the brush | 0:35 | Reveal three paths |
 | Recover three pigments | 3 × 1:15 | Complete every route in any order |
 | Return and meet the deer | 0:40 | The first enemy appears |
-| First restoration | 1:30 | A painted deer touches her hand |
+| First restoration | 1:30 | The stag kneels with her |
 | First painting and title | 0:25 | Title handoff |
 
 ## 01 · Do you remember?

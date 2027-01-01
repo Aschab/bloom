@@ -71,6 +71,7 @@ Where this section and the rest differ, this section is right. Health, timing, d
 - Colour on a guardian only ever means "hit this with that colour". Warnings are black ink and white paper, see `Combat.md`.
 - **It strikes back.** The wrong colour, or a stroke at the wrong time, is counted (`patience` in `Bosses.json`; the Heron counts to one). Then comes a blow that nothing stops, and each one until the shell opens hits harder. Strokes that hit a special soldier are never held against her.
 - Everything else leaves a way out. What no dodge helps against can be jumped or left in time, and a shape of paint never lays two such areas at once. A test plays all guardians and checks this.
+- An orb in primary colours flies after her and wants all of them (`Combat.md`). Only the Wishing Doll of the prologue has them so far. They are made for later guardians too: `orb` in the `acts` of a move.
 - Special soldiers are larger, take half again as much, carry a white seal with a black drop, and a thread of ink ties them to their guardian.
 - Whatever is right sounds the same everywhere: one koto chord for a big step, one stroke of the taiko for a small one.
 - A counter makes any guardian drop its move and takes a twentieth of the shell. It helps everywhere and solves nothing alone.

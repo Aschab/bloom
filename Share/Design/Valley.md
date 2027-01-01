@@ -31,8 +31,8 @@ Where this section and the brief below differ, this section is right. The valley
 - *Lantern Ghost* (lake): floats close and bursts. Beaten in time, it does not.
 - The Parasol belongs to the pass, the Tengu to the pass, the Oni to the lake.
 
-## The guardians as a long tutorial
-The user's idea, and the plan: the prologue and these three chapters teach. The prologue teaches the brush, the three pigments and the first mixture; the General the counter, the Serpent jumping and strokes in the air, the Wolf three-colour phrases. The real challenge starts after them, with guardians that ask for everything at once (`World.md`).
+## Not a tutorial any more
+The user's decision: the prologue teaches everything, so the General, the Serpent and the Wolf can come in any order and later be drawn with the others. What only these maps have (banners, wells, trees, rivers, hidden things) Tabi still explains when it is first met. What each of the three demands most has stayed: the General counters, the Serpent jumps and strokes in the air, the Wolf phrases of three colours.
 
 ## Objective state machine
 Hidden → available → engaged → resolved → claimed. Entry inside radius starts. Leaving suspends local progress and resets active enemy positions after 20 s without damage. Never reset completed waves or issue duplicate rewards. Once a well is claimed, adjacent forces may threaten it but never revoke it.

@@ -7,13 +7,16 @@ Install the editor-compatible Unity Localization package at project creation. On
    
 Resolve saved locale → supported system locale → en. A missing entry falls back to English and logs once. Missing English is a CI error. Refresh open overlays, choices and prompt glyphs on locale or input change without reopening or rerolling. Allow independent scale 100–175%, adjustable background, reflow, controller scrolling and line height. Test pseudo-locales with +50% expansion, combining accents, CJK glyphs and RTL layout with correctly shaped text before enabling any new locale. No flags as language identifiers. Provide translator context for names and variables. Keep user art free of localized UI. Give exports locale-neutral stable filenames.
  
+## Between two places
+Bubbles of ink, black and white, rise over the whole screen until nothing else is left, and burst again over the new place. It is the one transition between playing and anything else: from guardian to guardian, from a guardian to the wheel, from the wheel or the scroll to the next map, and in the prologue from the deer to the empty page. It covers in 0.8 s, stays 0.1 s and opens in 0.95 s, with water and three pops. The next place is loaded while nothing can be seen. Without flashes (settings) a plain sheet of paper does the same. `Veil.cs`, `UiBubbles.shader`.
+
 ## Flow and focus
 | Surface | Presentation and first focus | Exit |
 |---|---|---|
 | Title | Continue if there is a saved run. The journey, The colour wheel, Free painting, Gallery, Settings, Quit | Nothing |
 | The journey | One long painted scroll with every chapter. What was played is painted, guardians in the colour of their last stroke; the rest is bare paper. Opens after the prologue and after a finished run, and paints the new part first | Title |
 | Tabi's cards | One short line and the button, at the moment it is needed (`Tabi.md`). Lessons stop the world until the button is pressed, never during a boss fight | Pause menu, "I know this already" |
-| Prologue | No interface but a few words, and a button when nothing happens for a while. First black, then the forest. Ends with the first painting and the journey | Pause menu, skip |
+| Prologue | No interface but a few words, and a button when nothing happens for a while. First black, then the forest, then the empty page, where life, ink and the health of the doll are shown. Ends with the first painting, the name of the game, a first visit to the colour wheel and the journey | Pause menu, skip |
 | Colour wheel | Twelve colours, white, black and Sumi. On the right what can be bought, in groups: moves, its strokes, its ink. In the middle a clip of the chosen one with its buttons (`Run.md`) | Back to results or title |
 | Workshop | Brush rack, gallery, sketchbook, seal, scroll. List equivalent to walking | Back to title |
 | Field | Top left a plum blossom, with a gold ring that closes when five buffs are at work (only once the Goddess has been met), life as a brushstroke, buffs as pots of ink. Top right the combo. Bottom left three pots of ink with their buttons and the strokes of the current phrase. Ink only when it changes | Menu pauses, View opens map |

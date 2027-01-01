@@ -10,8 +10,8 @@ The artist can imagine every consequence before she makes a mark. To recover sur
  
 ## Order
 The journey is one long scroll (`Presentation.md`, stops in `World.json`).
-1. **The First Stroke**, the prologue.
-2. **Valley of a Thousand Moons:** General, Serpent, Wolf. The long tutorial: primary colours, mixtures, combos (`Valley.md`).
+1. **The First Stroke**, the prologue, in two halves. It is the whole tutorial, and at its end Tabi tells what has happened: this world was painted once, then nobody painted any more, and it forgot about itself. The Blight is nothing evil, only what is left when nobody imagines anything. Sumi helps the world remember its creativity.
+2. **Valley of a Thousand Moons:** General, Serpent, Wolf, in an order that is new in every run. They teach nothing any more (the user's decision): everything is learned in the prologue (`Valley.md`).
 3. **The forks.** From here the player chooses the way. Every chapter has three guardians, drawn at random from a large selection, so that no two journeys meet the same ones. The proposal for the thirty of them, and for how a run mixes them, is `Bosses.md`.
    The first of these chapters is where Sumi meets the **Goddess**: her ring, her button and what the wheel has for her appear only then.
 4. **The last chapter:** guardians already beaten come back, two at a time.

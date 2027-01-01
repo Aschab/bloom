@@ -15,7 +15,7 @@ A sheet of paper that keeps Sumi company and folds itself into whatever the mome
 A form is kept for at least 1.6 s, or 0.5 s when danger, water or a transformation calls. The dragon opens up where he would hide Sumi.
 
 ## Tabi teaches
-The prologue teaches the first steps inside its story, without cards (`Prologue/The_First_Stroke.md`). After it Tabi explains each thing at the moment it is first needed. `Core/Teacher.cs` decides what and when, the profile remembers what is known.
+The prologue teaches everything that is the same everywhere, inside its story and without cards (`Prologue/The_First_Stroke.md`). After it Tabi only explains what the maps add, at the moment it is first needed; whoever skipped the prologue gets all of it that way. `Core/Teacher.cs` decides what and when, the profile remembers what is known.
 - **The world stops for a card**: a short clip of how it looks, two or three sentences, and the buttons, which light up when they are pressed in the clip. It waits as long as the player likes. Fight buttons do not close it by accident.
 - **Then the player tries it.** A small card stays until it has worked. The dodge and the counter stop the world a second time, at the very moment the button counts.
 - A blow or a place goes before any other lesson. Between two others there are at least eight seconds.

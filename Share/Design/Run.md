@@ -2,10 +2,10 @@
 Sumi grows in one way only: with ink, on the colour wheel, for good. There are no cards or other upgrades inside a run (the user's decision, `Notes/2026-12-30-night.md`). Prices and effects are in `Resources/Data/Wheel.json`, the rules in `Core/Wheel.cs`, the styles and strikes in `Combat.json`.
 
 ## One run
-- The prologue comes before the first run (`Prologue/The_First_Stroke.md`). After that three chapters make one run: the pass, the river, the lake (`Valley.md`). They paint one picture together. She enters the next one with at least 80% health.
+- The prologue comes before the first run (`Prologue/The_First_Stroke.md`). After that three chapters make one run: the pass, the river and the lake, in any order (`Valley.md`). They paint one picture together. She enters the next one with at least 80% health.
 - Those three are one chapter of the journey, the scroll that opens after the prologue, after a finished run and from the title. The chapters after it are not built (`World.md`).
 - Every cleared place saves. After a fall the player goes on from the last one, or gives the scroll up. Ink and everything bought stay either way.
-- The General teaches the third stroke of a phrase to mix (`Colour.md`). The Serpent leaves her leap: the first rank of Wings, free.
+- The three maps come in an order drawn from the seed of the run (`WorldDef.Route`). The soldiers grow stronger with the place in that order, the guardians are as strong as ever. All three strokes mix from the start (`Colour.md`). The Serpent leaves her leap: the first rank of Wings, free.
 
 ## Ink
 What beaten enemies leave. A banner gives 30 more, a well 40, a tree 50. A hidden jar gives twice that, a hidden scroll four times, a guardian five times. Free painting earns none. In tests an automated player who wastes no time earned about 550 in the pass, 1100 at the river and 690 at the lake.
