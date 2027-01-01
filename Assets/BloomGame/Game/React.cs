@@ -16,7 +16,7 @@ namespace BloomGame
 
         void React(in SimEvent e)
         {
-            var h = battle.Hero; float pan = Mathf.Clamp(Vector3.Dot(e.Pos - h.Pos, Cam.transform.right) / 14, -.7f, .7f), far = 1 / (1 + (e.Pos - h.Pos).magnitude * .09f);
+            var h = battle.Hero; float pan = Mathf.Clamp(Vector3.Dot(e.Pos - h.Pos, Cam.transform.right) / 14, -.7f, .7f), far = 1 / (1 + (e.Pos - h.Pos).magnitude * .09f); if (sfx.Diary != null) sfx.Why = System.FormattableString.Invariant($"{e.Kind}/{e.Foe}/{e.Count}/{e.Size:0.#}/{e.Pigment}");
             switch (e.Kind)
             {
                 case EventKind.StrikeStart: strikeStop = 0; sfx.Play("swish"); if (h.Finisher || e.Pigment is Pigment.W or Pigment.K) sfx.Say("voice_attack", 1, .5f); else if (rng.Value < .3f) sfx.Say("voice_attack", .7f, 1.2f); hud.OrbPop(h.Base); sfx.Play(e.Pigment is Pigment.W or Pigment.K ? "swing_big" : h.Base == Pigment.R ? "swing_red" : h.Base == Pigment.Y ? "swing_yellow" : "swing_blue", 1, h.Base == Pigment.R ? .92f : 1); break;
@@ -100,13 +100,14 @@ namespace BloomGame
                     last.Land(); side = 0; var under = new Vector3(e.Pos.x, 0, e.Pos.z); float grand = battle.Boss.Def.stand; slowT = .55f; Stop(140, .3f); if (Store.Settings.flashes) impact = .07f; strokes.Last(Way, under, h.Yaw, grand, e.Pigment, clock); Koto("boss_down"); sfx.Play("blast", .7f); sfx.Play("slam", .7f); if (e.Foe == "wolf") sfx.Play("wolf_end"); rig.Shake(1); rig.Kick(1.5f); Rumble(1, 1, .5f);
                     fx.Petals(under + Vector3.up * 2, grand, e.Pigment, 160); fx.Splash(under + Vector3.up * 2, Vector3.zero, e.Pigment, 90, 2.4f); flock.Butterflies(under + Vector3.up * 2, e.Pigment, 12, clock + .4f); break;
             }
+            sfx.Why = "";
         }
 
         /// <summary>One blow on the taiko for something worth a cheer, and two when she never did as much before.</summary>
         void Feat(ref int best, int now, string words) { bool record = now > best && replay == null; sfx.Play(record ? "taiko_double" : "taiko"); if (!record) return; best = now; hud.Note(Loc.Get(words).Replace("{count}", now.ToString())); }
 
-        /// <summary>The koto, in the key of the song that plays. Take: which of its chords.</summary>
-        void Koto(string name, float volume = 1, int take = 0) => sfx.Play(name, volume, Mathf.Pow(2, score.Key / 12f), 0, 0, true, take);
+        /// <summary>The koto, in the key of the song that plays. Take: which of its chords, or any of them.</summary>
+        void Koto(string name, float volume = 1, int take = -1) => sfx.Play(name, volume, Mathf.Pow(2, score.Key / 12f), 0, 0, true, take);
 
         void Roar(float volume = 1, float gap = .05f, float pan = 0) { var (name, pitch) = battle.Boss switch { Wolf => ("roar_wolf", 1f), Serpent => ("roar_serpent", 1), Jade => ("roar_serpent", 1.25f), Moth => ("howl", 1.5f), Weaver => ("roar_serpent", 1.6f), Monk => ("roar_general", .7f), Mountain => ("roar_wolf", .55f), Eraser => ("roar_serpent", .5f), Hill or Lions or Scarab => ("roar_wolf", .7f), Wave or Carp or Lantern or Mother or Dance => ("roar_serpent", .8f), Falcon or Heron or Wind or Bride => ("howl", 1.6f), Fox or Stag => ("roar_wolf", 1.5f), Bell or Sundial or Prism => ("roar_general", .5f), Empress or Gambler => ("roar_general", 1.4f), Brothers or Hand => ("roar_general", .75f), _ => ("roar_general", 1f) }; sfx.Play(name, volume, pitch, gap, pan); }
 
@@ -130,8 +131,8 @@ namespace BloomGame
         }
 
         float shell = 1, rightT = -9;
-        /// <summary>The one answer to everything a riddle wanted: a short chord of the koto when a good piece of the shell goes, a single beat of the taiko when it is a little. Never more often than anybody can hear.</summary>
-        bool Right(float left) { if (left > shell) shell = left; bool big = shell - left > .09f || left <= 0; if (big) shell = left; if (clock - rightT > (big ? .25f : .7f)) { rightT = clock; if (big) Koto("right"); else sfx.Play("taiko", .55f, 1.15f, .04f); } return big; }
+        /// <summary>The one answer to everything a riddle wanted: a short chord of the koto when a good piece of the shell goes, a single beat of the taiko when it is a little, and nothing yet when the shell bursts, because that has its own. Never more often than anybody can hear.</summary>
+        bool Right(float left) { if (left > shell) shell = left; bool big = shell - left > .09f || left <= 0; if (big) shell = left; if (clock - rightT > (big ? .25f : .7f)) { rightT = clock; if (!big) sfx.Play("taiko", .55f, 1.15f, .04f); else if (left > 0) Koto("right"); } return big; }
 
         /// <summary>It minds what she does to its shell. First the Blight bristles, then it strikes: a black lash straight at her that nothing stops.</summary>
         void Resentment(in SimEvent e, float pan)

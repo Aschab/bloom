@@ -7,29 +7,36 @@ namespace BloomGame
     public sealed class Sfx
     {
         sealed class Layer { public AudioSource Source; public float Want, Speed; }
-        readonly AudioSource[] voices = new AudioSource[28]; readonly Dictionary<string, SoundGroup> groups = new(); readonly Dictionary<string, float> last = new(); readonly Dictionary<string, Layer> layers = new(); readonly AudioSource mouth;
-        int next; readonly GameObject go;
+        readonly AudioSource[] voices = new AudioSource[48]; readonly Dictionary<string, SoundGroup> groups = new(); readonly Dictionary<string, float> last = new(); readonly Dictionary<string, Layer> layers = new(); readonly AudioSource mouth;
+        readonly GameObject go; static float Now => Time.captureDeltaTime > 0 ? Time.frameCount * Time.captureDeltaTime : Time.unscaledTime;      // a film takes longer to make than to watch
         public float Master = .9f;
+        /// <summary>Every sound as it was played and what it was for (frame;slot;file;volume;speed;side;why), for Share/Tools/listen.sh. While somebody writes it, nothing but the music is heard.</summary>
+        public List<string> Diary; public string Why = "";
 
-        public Sfx(ArtCatalog art) { go = new GameObject("Audio"); for (int k = 0; k < voices.Length; k++) voices[k] = Voice(); mouth = Voice(); foreach (var g in art.sounds) groups[g.name] = g; }
+        public Sfx(ArtCatalog art) { go = new GameObject("Audio"); for (int k = 0; k < voices.Length; k++) voices[k] = Voice(); mouth = Voice(); Object.FindAnyObjectByType<AudioListener>().gameObject.AddComponent<Limiter>(); foreach (var g in art.sounds) groups[g.name] = g; }
         AudioSource Voice() { var s = go.AddComponent<AudioSource>(); s.playOnAwake = false; return s; }
 
         bool Ready(string name, float gap, out SoundGroup g)
         {
-            if (!groups.TryGetValue(name, out g) || g.clips.Length == 0) return false; float t = Time.unscaledTime; if (last.TryGetValue(name, out var l) && t - l < gap) return false; last[name] = t; return true;
+            if (!groups.TryGetValue(name, out g) || g.clips.Length == 0) return false; float t = Now; if (last.TryGetValue(name, out var l) && t - l < gap) return false; last[name] = t; return true;
         }
 
         public void Play(string name, float volume = 1, float pitch = 1, float gap = .05f, float pan = 0, bool exact = false, int take = -1)
         {
             if (!Ready(name, gap, out var g)) return;
-            var v = voices[next]; next = (next + 1) % voices.Length; v.clip = g.clips[take < 0 ? Random.Range(0, g.clips.Length) : take % g.clips.Length]; v.volume = g.volume * volume * Master; v.pitch = exact ? pitch : pitch * Random.Range(.94f, 1.06f); v.panStereo = pan; v.Play();
+            var v = Free(); v.clip = g.clips[take < 0 ? Random.Range(0, g.clips.Length) : take % g.clips.Length]; v.volume = g.volume * volume * Master; v.pitch = exact ? pitch : pitch * Random.Range(.94f, 1.06f); v.panStereo = pan; Write(name, v); v.Play();
         }
 
         /// <summary>Sumi has one mouth: pain interrupts effort, effort never interrupts pain.</summary>
         public void Say(string name, float volume = 1, float gap = .35f, bool urgent = false)
         {
-            if (mouth.isPlaying && !urgent || !Ready(name, gap, out var g)) return; mouth.clip = g.clips[Random.Range(0, g.clips.Length)]; mouth.volume = g.volume * volume * Master; mouth.pitch = Random.Range(.98f, 1.03f); mouth.Play();
+            if (mouth.isPlaying && !urgent || !Ready(name, gap, out var g)) return; mouth.clip = g.clips[Random.Range(0, g.clips.Length)]; mouth.volume = g.volume * volume * Master; mouth.pitch = Random.Range(.98f, 1.03f); Write(name, mouth); mouth.Play();
         }
+
+        /// <summary>A voice that has nothing to say, or the one that is nearest to its end: what is cut off in the middle clicks, and a fight has dozens of sounds at once.</summary>
+        AudioSource Free() { AudioSource best = null; float least = float.MaxValue; foreach (var v in voices) { if (!v.isPlaying) return v; float left = (v.clip.length - v.time) / v.pitch; if (left < least) { least = left; best = v; } } return best; }
+
+        void Write(string name, AudioSource v) { if (Diary == null) return; Diary.Add(System.FormattableString.Invariant($"{Time.frameCount};{name};{v.clip.name};{v.volume:0.000};{v.pitch:0.000};{v.panStereo:0.00};{Why}")); v.volume = 0; }
 
         Layer Open(string name)
         {
@@ -38,9 +45,9 @@ namespace BloomGame
 
         public void Loop(string name, float volume, float speed = .8f)
         {
-            if (!layers.TryGetValue(name, out var l) && (volume <= 0 || (l = Open(name)) == null)) return; l.Want = volume * groups[name].volume; l.Speed = speed;
+            if (!layers.TryGetValue(name, out var l) && (volume <= 0 || (l = Open(name)) == null)) return; float want = volume * groups[name].volume; if (Diary != null && Mathf.Abs(want - l.Want) > (want <= 0 ? 0 : .02f)) Diary.Add(System.FormattableString.Invariant($"{Time.frameCount};{name};{l.Source.clip.name};{want * Master:0.000};0;0;loop")); else if (Diary != null) return; l.Want = want; l.Speed = speed;
         }
 
-        public void Update(float dt) { foreach (var l in layers.Values) l.Source.volume = Mathf.MoveTowards(l.Source.volume, Master * l.Want, dt * l.Speed); }
+        public void Update(float dt) { if (Diary == null) foreach (var l in layers.Values) l.Source.volume = Mathf.MoveTowards(l.Source.volume, Master * l.Want, dt * l.Speed); }
     }
 }

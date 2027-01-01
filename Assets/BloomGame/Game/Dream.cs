@@ -25,7 +25,7 @@ namespace BloomGame
 
         void Dreaming(in InputFrame raw)
         {
-            from = battle.Hero.Pos; battle.Events.Clear(); battle.Step(story.Filter(raw, battle)); log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails(); story.Step(battle); foreach (var c in story.Cues) Heed(c); if (story.Slows) slowT = Mathf.Max(slowT, .05f); Tread(); if (story.Task != Pigment.None && !story.Busy && ++pointed % 80 == 0) Point(); if (story.Beat == Beat.Done && !ending) Awake2();
+            from = battle.Hero.Pos; battle.Events.Clear(); battle.Step(story.Filter(raw, battle)); log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails(); story.Step(battle); foreach (var c in story.Cues) { if (sfx.Diary != null) sfx.Why = "Dream/" + c; Heed(c); } sfx.Why = ""; if (story.Slows) slowT = Mathf.Max(slowT, .05f); Tread(); if (story.Task != Pigment.None && !story.Busy && ++pointed % 80 == 0) Point(); if (story.Beat == Beat.Done && !ending) Awake2();
         }
 
         /// <summary>A ring opens around everything that waits to be painted.</summary>

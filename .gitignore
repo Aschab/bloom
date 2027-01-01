@@ -32,3 +32,6 @@ __pycache__/
 
 # Delivered art packages: their pictures are kept in Share/Art/Painting
 /Share/Art/BLOOM_Painting_Expansion_*/
+
+# Films with sound logs for the review page, made by Share/Tools/listen.sh
+/Share/Audio/Review/

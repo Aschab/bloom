@@ -17,7 +17,8 @@
 - 312 rule tests pass: every guardian falls to an automated player who solves its riddle, twice in the first wash and once in the darkest; strokes alone never open a shell; every attack no dodge helps against leaves a way out; an open one closes and has changed; a bug report brings back all 33 in every form.
 - Simulated players, ten fights with each of the 33 in the first wash: average reactions win 36%, about three tries, pure mashing 20%. With perfect dodges, second wash 85%, third 62% (26 of the 33 measured). These are models of people, not people.
 - Ran without errors: all 33 in all three forms, title, prologue, the three maps. Looked at: the 24 new ones in all forms, the menu, two whole fights up to their page.
-- Not checked: how it feels, whether the riddles can be found without help, how it sounds (new moments use sounds that exist), a controller in the hand.
+- The user says fights feel much better now (1 January 2027), but dislikes some sounds without knowing which. Recorded fights start about 25 sounds a second, 12 to 17 dB over the music.
+- Not checked: whether the riddles can be found without help, how it sounds (new moments use sounds that exist), a controller in the hand.
 - M4 Pro at 1600x900, median ms a frame: the heaviest new ones 3.4 to 5.9 (Mother of Whirlpools), Jade Dragon 6.4. Not measured on a mid-range PC or Steam Deck.
 
 ## Decisions
@@ -28,6 +29,7 @@
 - The Great Wave had one rework, around waves to strike, ride or jump. If it is still unclear, it goes.
 
 ## Waiting for the user
+- `Share/Audio/Review.html`: which sounds to change, six proposals, and the balance of music and effects.
 - Play the first ten guardians again, then go on after the Drowned Bell, with notes in `Share/Design/Bosses.html`. Then the ones to keep get their own maps, bodies and music.
 - Should scrolls where she falls hang in the gallery too? Today only winning ones do.
 - Paintings of the deer and the General (`Share/Art/PROMPTS.md`); stand-ins hang there now. Sounds for `poised`, `shift` (a guardian dissolves) and `wave`.

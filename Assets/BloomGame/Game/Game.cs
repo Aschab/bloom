@@ -64,7 +64,7 @@ namespace BloomGame
         void Step(in InputFrame i)
         {
             if (story != null) { Dreaming(i); return; } from = battle.Hero.Pos; battle.Events.Clear(); recorder.Before(battle, chapter, i); battle.Step(i); log.Observe(battle); touches = 0; foreach (var e in battle.Events) React(e); Surfing(); Trails(); trial?.Note(battle);
-            if (chapter != null) { int told = battle.Events.Count; chapter.Step(battle); for (int k = told; k < battle.Events.Count; k++) React(battle.Events[k]); foreach (var n in chapter.News) Hear(n); } if (teacher != null) Teach(); odd ??= recorder.After(battle);
+            if (chapter != null) { int told = battle.Events.Count; chapter.Step(battle); for (int k = told; k < battle.Events.Count; k++) React(battle.Events[k]); foreach (var n in chapter.News) { if (sfx.Diary != null) sfx.Why = "News/" + n.Kind; Hear(n); } sfx.Why = ""; } if (teacher != null) Teach(); odd ??= recorder.After(battle);
         }
 
         string spoken;
@@ -103,6 +103,8 @@ namespace BloomGame
         float side;      // from where a last stroke is filmed: 1 or -1, 0 while there is none
 
         void LateUpdate() => bot?.AfterFrame();
+        /// <summary>Starts to write down every sound, or ends it. First: the frame that counts as zero.</summary>
+        public void Listen(string file = null, int first = 0) { if (file == null) sfx.Diary = new System.Collections.Generic.List<string>(); else System.IO.File.WriteAllLines(file, sfx.Diary.ConvertAll(l => { int k = l.IndexOf(';'); return int.Parse(l[..k]) - first + l[k..]; })); }
 
         /// <summary>Test controls for tuning sessions, in free fights only.</summary>
         void Tools()
@@ -141,7 +143,7 @@ namespace BloomGame
                 else if (painting.Open) score.Play("fox", "scroll"); else if (mode == Mode.Title) score.Play("fox", wheel.Open ? "wheel" : "title"); else if (wheel.Open) score.Play("fox", "wheel");
                 else if (chapter is { Finished: false }) { var song = plan.Def.music.Split(' '); int level = Mathf.Min(2, chapter.Done); if (chapter.Done > 2 || chapter.Ready && (chapter.Gate.Pos - battle.Hero.Pos).magnitude < 50) level = 3; score.Play(song[0], (song.Length > 1 ? song[1] : "") + level); } else if (mode == Mode.Free) { var song = plan.Def.music.Split(' '); score.Play(song[0], (song.Length > 1 ? song[1] : "") + Mathf.Min(3, battle.Stage)); }
             }
-            score.Heat = battle.Boss is { Shelled: true, Dead: false } g ? .15f + .5f * (1 - g.Shell) : combat; score.Volume = Store.Settings.music * hush * (screens.Open && !rest ? .45f : 1); score.Update(Mathf.Max(dt, Time.unscaledDeltaTime));
+            score.Heat = battle.Boss is { Shelled: true, Dead: false } g ? .15f + .5f * (1 - g.Shell) : combat; score.Volume = Store.Settings.music * hush * (screens.Open && !rest ? .45f : 1); score.Update(Mathf.Max(dt, bot == null ? Time.unscaledDeltaTime : Dt));
         }
         float hush = 1;
     }
