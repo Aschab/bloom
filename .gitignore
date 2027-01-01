@@ -35,3 +35,5 @@ __pycache__/
 
 # Films with sound logs for the review page, made by Share/Tools/listen.sh
 /Share/Audio/Review/
+# Pictures of full fights, made by Share/Tools/shots.sh
+/Share/Screenshots/*.jpg

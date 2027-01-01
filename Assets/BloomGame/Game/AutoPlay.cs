@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace BloomGame
 {
-    /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomperson good,early,greed] [-bloomsound yes] [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n] [-bloompaint n]. With -bloomreport folder it replays a bug report, with -bloomreport file.json it paints that battle again.</summary>
+    /// <summary>Plays by itself for captures and timing: -bloomcapture folder [-bloomperson good,early,greed] [-bloomsound yes] [-bloomscript keys] [-bloomarmy n] [-bloomevery ticks] [-bloomticks n] [-bloompaint n] [-bloombusy yes] [-bloomframes 310,522]. With -bloomreport folder it replays a bug report, with -bloomreport file.json it paints that battle again.</summary>
     public sealed class AutoPlay
     {
-        readonly Game game; readonly string dir, script, mode, cleared, row, report, way; readonly uint seed; readonly Bot player = new(); readonly int every, ticks, paintings, army, at0, wash; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly Person person; readonly bool sound; readonly System.Collections.Generic.List<float> music = new(); readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
+        readonly Game game; readonly string dir, script, mode, cleared, row, report, way; readonly uint seed; readonly Bot player = new(); readonly int[] only; readonly System.Collections.Generic.List<string> busy; readonly System.Collections.Generic.Queue<int> dead = new(); readonly bool crowd; readonly int every, ticks, paintings, army, at0, wash; int tick, frame, at, shots, idle; RenderTexture rt; Rehearsal act; readonly Person person; readonly bool sound; readonly System.Collections.Generic.List<float> music = new(); readonly System.Diagnostics.Stopwatch watch = new(); readonly System.Collections.Generic.List<double> times = new(4096); readonly Texture2D sync = new(1, 1, TextureFormat.RGB24, false);
 
         public static AutoPlay FromCommandLine(Game g)
         {
@@ -18,7 +18,7 @@ namespace BloomGame
         AutoPlay(Game g, string[] a, string d)
         {
             string Arg(string n, string def) { int i = Array.IndexOf(a, n); return i < 0 ? def : a[i + 1]; }
-            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); wash = int.Parse(Arg("-bloomwash", "0")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); row = Arg("-bloomrow", ""); way = Arg("-bloomlast", ""); Store.Profile.owned.AddRange(Arg("-bloomwheel", "").Split(',', StringSplitOptions.RemoveEmptyEntries)); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir);
+            game = g; dir = d; script = Arg("-bloomscript", ""); every = int.Parse(Arg("-bloomevery", "40")); ticks = int.Parse(Arg("-bloomticks", "900")); paintings = int.Parse(Arg("-bloompaint", "0")); army = int.Parse(Arg("-bloomarmy", "150")); wash = int.Parse(Arg("-bloomwash", "0")); report = Arg("-bloomreport", ""); mode = Arg("-bloommode", report == "" ? "free" : File.Exists(report) ? "painting" : "report"); cleared = Arg("-bloomcleared", ""); row = Arg("-bloomrow", ""); way = Arg("-bloomlast", ""); Store.Profile.owned.AddRange(Arg("-bloomwheel", "").Split(',', StringSplitOptions.RemoveEmptyEntries)); at0 = int.Parse(Arg("-bloomchapter", "0")); seed = uint.Parse(Arg("-bloomseed", "7")); Directory.CreateDirectory(dir); crowd = Arg("-bloomarmy", "") != ""; only = Arg("-bloomframes", "") is { Length: > 0 } list ? Array.ConvertAll(list.Split(','), int.Parse) : null; busy = Arg("-bloombusy", "") != "" ? new() : null;
             int w = int.Parse(Arg("-bloomwidth", "1600")); rt = new RenderTexture(w, w * 9 / 16, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; g.Cam.targetTexture = rt; QualitySettings.vSyncCount = 0; if (every < 5000) Time.captureDeltaTime = 1 / 60f;      // filmed frames come faster than real time, and particles must not notice
             if (Arg("-bloomperson", "") is { Length: > 0 } p) { var v = Array.ConvertAll(p.Split(','), x => float.Parse(x, System.Globalization.CultureInfo.InvariantCulture)); person = new Person(seed, v[0], v[1], v[2]); }
             if (sound = Arg("-bloomsound", "") != "" && AudioRenderer.Start()) { g.Listen(); AudioListener.pause = false; AudioListener.volume = Faint; }
@@ -38,6 +38,8 @@ namespace BloomGame
         }
 
         public bool Turns => act != null;
+        /// <summary>Takes pictures to show, without figures for testers.</summary>
+        public bool Posing => only != null;
         /// <summary>Plays without Tabi's lessons.</summary>
         public bool Alone => mode != "lessons";
 
@@ -52,7 +54,7 @@ namespace BloomGame
                 case "painting": game.Recall(report); break;
                 case "lessons": var fresh = new RunSave { seed = seed, chapter = at0 }; fresh.cleared.AddRange(cleared.Split(',', StringSplitOptions.RemoveEmptyEntries)); if (fresh.cleared.Count > 0) Store.Profile.known.AddRange(Game.Taught); game.Chapter_(fresh); break;
                 case "wheel": var pr = Store.Profile; pr.ink = 1240; pr.tier = 3; if (pr.owned.Count == 0) { pr.owned.AddRange(new[] { "R.boost", "R.boost", "R.a", "R.sun", "R.tremor", "O.boost", "K.b", "B.boost", "B.boost", "B.boost", "B.a", "B.b", "life", "wings" }); pr.off.AddRange(new[] { "B.a", "R.sun" }); pr.beaten.Add("general:0"); } var spot = (cleared == "" ? "4,-1" : cleared).Split(','); game.ShowTitle(); game.Wheel(null, int.Parse(spot[0]), int.Parse(spot[1])); break;
-                case "boss": var some = cleared.Split(':'); string who = some[0].TrimEnd('+'); game.Arena(who, some[0].Length - who.Length, seed, wash); if (some.Length > 1) { var foe = game.Battle.Boss; foe.Hp = foe.Def.hp * float.Parse(some[1], System.Globalization.CultureInfo.InvariantCulture); } break;
+                case "boss": var some = cleared.Split(':'); string who = some[0].TrimEnd('+'); game.Arena(who, some[0].Length - who.Length, seed, wash); if (some.Length > 1) { var foe = game.Battle.Boss; foe.Hp = foe.Def.hp * float.Parse(some[1], System.Globalization.CultureInfo.InvariantCulture); } if (crowd) game.Battle.Population = army; break;
                 case "trial": game.Challenge(cleared, seed, wash); break;
                 case "last": game.Arena(cleared, 0, seed); break;
                 case "journey": var mine = Store.Profile; mine.intro = 9; if (cleared != "") { mine.chapters = 1; foreach (var m in cleared.Split(',')) { var w = m.Split(':'); mine.Remember(w[0], Pigments.Parse(w[1]), w[2]); } } game.ShowTitle(); game.Journey(true); break;
@@ -95,17 +97,23 @@ namespace BloomGame
             game.Painting.Show(game.Log, 100, ""); game.Hud.Show(false); for (int k = 1; k < 9; k++) { game.Painting.Advance(1.1f); Screen("s" + k); } game.Painting.Advance(100); Screen("screen");
         }
 
+        /// <summary>Writes down how much goes on in every frame: soldiers beaten in the last half second, blows on their way, zones on the ground, her own strokes, and whether the guardian strikes. Share/Tools/shots.sh looks for the fullest moments in it; the same seed plays the same fight, so -bloomframes can draw just those.</summary>
+        void Busy()
+        {
+            if (busy == null) return; var b = game.Battle; var h = b.Hero; dead.Enqueue(b.Kills); if (dead.Count > 30) dead.Dequeue(); int sure = 0; foreach (var t in b.Threats) if (t.Sure) sure++; bool hers = h.Mode == HeroMode.Strike && h.StrikeT >= h.S && h.StrikeT <= h.S + h.Strike.A + 4; busy.Add($"{frame};{b.Kills - dead.Peek()};{sure};{b.Hazards.Count};{(hers ? 1 : 0)};{(b.Boss is { Move: not null, Dead: false } ? 1 : 0)};{b.Count};{(h.IsDivine ? 1 : 0)}");
+        }
+
         public void AfterFrame()
         {
-            frame++; if (sound) Record(); bool shot = frame >= 60 && frame / every > shots; if (shot || every > 5000) { game.Cam.Render(); if (!shot) { var old = RenderTexture.active; RenderTexture.active = rt; sync.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = old; } }   // the read waits for the GPU, so timings are honest
+            frame++; if (sound) Record(); Busy(); bool shot = only != null ? Array.IndexOf(only, frame) >= 0 : frame >= 60 && frame / every > shots; if (shot || every > 5000) { game.Cam.Render(); if (!shot) { var old = RenderTexture.active; RenderTexture.active = rt; sync.ReadPixels(new Rect(0, 0, 1, 1), 0, 0); RenderTexture.active = old; } }   // the read waits for the GPU, so timings are honest
             if (!shot && frame > 130) { double ms = watch.Elapsed.TotalMilliseconds; times.Add(ms); }
             if (shot)
             {
-                shots = frame / every; var old = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = old;
+                shots = only != null ? frame : frame / every; var old = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); RenderTexture.active = old;
                 File.WriteAllBytes($"{dir}/{shots:0000}.jpg", t.EncodeToJPG(88)); UnityEngine.Object.Destroy(t);
             }
             if (act != null && frame >= act.Frames) { act.Write(dir); Application.Quit(); return; }
-            if (frame >= ticks || game.Over || mode == "painting" && frame > 90 || game.Replay is { } r && at >= r.Length) { Paint(); if (sound) WriteSound(); times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\ntick {game.Battle.Tick} at {game.Battle.Hero.Pos.x:0.00};{game.Battle.Hero.Pos.y:0.00};{game.Battle.Hero.Pos.z:0.00}\n"); Application.Quit(); }
+            if (frame >= ticks || game.Over || mode == "painting" && frame > 90 || game.Replay is { } r && at >= r.Length) { Paint(); if (sound) WriteSound(); if (busy != null) File.WriteAllLines(dir + "/busy.csv", busy); times.Sort(); double P(double q) => times.Count == 0 ? 0 : times[(int)((times.Count - 1) * q)]; File.WriteAllText(dir + "/report.txt", $"rendered {every > 5000} frames {times.Count}\nms median {P(.5):0.00} p99 {P(.99):0.00} worst {P(1):0.0}\nagents {game.Battle.Count}\nkills {game.Battle.Kills}\nhp {game.Battle.Hero.Hp}\ntick {game.Battle.Tick} at {game.Battle.Hero.Pos.x:0.00};{game.Battle.Hero.Pos.y:0.00};{game.Battle.Hero.Pos.z:0.00}\n"); Application.Quit(); }
             watch.Restart();
         }
     }
