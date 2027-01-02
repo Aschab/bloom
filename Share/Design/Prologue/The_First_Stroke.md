@@ -20,7 +20,7 @@ What was built differs from the brief below in these points. Where they disagree
 
 - **Tabi speaks as a crane.** The tree folds into a crane when she touches it, the crane says all his lines, and then folds once more into the fox that runs ahead of her.
 - **White is the third stroke of any phrase with all three colours** (`../Combat.md`). That is what opens the deer at the end.
-- **What the deer really is:** a stag two and a half times as large, in every colour, with a crown of branches that blossom in six of them. It rises out of its shell, walks to her, the flowers bow, and both kneel. Then bubbles of ink cover everything.
+- **What the deer really is:** a stag two and a half times as large, in every colour, with a crown of branches that blossom in six of them. It rises out of its shell, walks to her, the flowers bow, and both kneel. Then black and white ink pours over everything.
 
 The rules are in `Prologue.cs`, the map is the `prologue` block of `World.json`.
 

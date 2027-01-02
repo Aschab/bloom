@@ -119,7 +119,7 @@ namespace BloomGame
         /// <summary>The prologue is over: the first painting, and then the game.</summary>
         void Awake2()
         {
-            ending = true; log.Stats["won"] = log.Stats["prologue"] = 1; var p = Store.Profile; bool first = p.intro < Done; p.intro = Done; p.introLeaf = 0; p.tier = 3; if (first) p.ink = Mathf.Max(p.ink, Gift); foreach (var l in Taught) if (!p.known.Contains(l)) p.known.Add(l); Store.SaveProfile(); painting.Again = false; Bank(); Show(() => { caption.Clear(); void On() { Title(); Journey(true); } veil.Through(() => { if (first) Wheel(() => veil.Through(On)); else On(); }); }); painting.Hang();
+            ending = true; log.Stats["won"] = log.Stats["prologue"] = 1; var p = Store.Profile; bool first = p.intro < Done; p.intro = Done; p.introLeaf = 0; p.tier = 3; if (first) p.ink = Mathf.Max(p.ink, Gift); foreach (var l in Taught) if (!p.known.Contains(l)) p.known.Add(l); Store.SaveProfile(); painting.Again = false; Bank(); Show(() => { void On() { Title(); Journey(true); } veil.Through(() => { caption.Clear(); if (first) Wheel(() => veil.Through(On)); else On(); }); }); painting.Hang();
         }
         const int Done = 9; const float Gift = 200;      // enough ink for the first colour on the wheel, so that spending is learned right away
         public static readonly string[] Taught = { "move", "strokes", "surf", "mix", "dodge", "black", "white", "third", "ink" };      // lessons that need no card after the prologue

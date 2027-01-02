@@ -145,11 +145,11 @@ namespace BloomGame
         /// <summary>The way on: first the colour wheel, then the next map. The run is saved in between.</summary>
         void Onward()
         {
-            Save(); int next = run.Stage + 1; run.chapter = run.route.Count == 0 ? next : run.route[next]; run.cleared.Clear(); run.hp = Mathf.Max(run.hp, battle.Hero.MaxHp * .8f); Store.SaveRun(run); var r = run; if (bot != null) Chapter_(r); else veil.Through(() => Wheel(() => veil.Through(() => Chapter_(r))));
+            Save(); int next = run.Stage + 1; run.chapter = run.route.Count == 0 ? next : run.route[next]; run.cleared.Clear(); run.hp = Mathf.Max(run.hp, battle.Hero.MaxHp * .8f); Store.SaveRun(run); var r = run; veil.Through(() => Wheel(() => veil.Through(() => Chapter_(r))));
         }
 
-        /// <summary>Ink bubbles over the screen: water, and a few of them bursting.</summary>
-        void Bubble(bool closes) { sfx.Play("water", closes ? .55f : .4f, closes ? .75f : .95f); for (int k = 0; k < 3; k++) sfx.Play("pop", .55f, (closes ? .7f : 1) + .12f * k, .05f, at: Sfx.In(.12f + .19f * k)); }
+        /// <summary>Ink pours over the screen, and runs off.</summary>
+        void Pour(bool closes) => sfx.Play("pour", closes ? .8f : .5f, closes ? 1 : 1.25f);
 
         /// <summary>Things that wait a moment after the event that caused them.</summary>
         void Follow(float dt)
@@ -170,7 +170,7 @@ namespace BloomGame
         {
             bool named = ending && mode == Mode.Prologue && painting.Done; caption.Title(named, dt); namedT = named ? namedT + dt : 0; bool on = namedT > 9 || namedT > 1.5f && controls.Confirm.WasPressedThisFrame();       // the name of the game leads to its title by itself
             if (!named) painting.Update(controls, dt); bool fresh = painting.Again && controls.Fresh.WasPressedThisFrame(); if (!on && !fresh && !controls.Back.WasPressedThisFrame() && !controls.Finish.WasPressedThisFrame()) return;
-            painting.Hide(); hud.Show(mode != Mode.Title); var f = afterPainting; afterPainting = null; f?.Invoke(); if (fresh) { int army = battle.Population; Free(); battle.Population = army; }
+            var f = afterPainting; afterPainting = null; f?.Invoke(); if (fresh) { int army = battle.Population; veil.Through(() => { Free(); battle.Population = army; }); } veil.Behind(() => { painting.Hide(); hud.Show(mode != Mode.Title); });
         }
 
         // ------------------------------------------------------------ automated runs

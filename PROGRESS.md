@@ -16,7 +16,7 @@
 ## Checked
 - 335 rule tests pass: every guardian falls to an automated player who solves its riddle, twice in the first wash and once in the darkest; strokes alone never open a shell; every attack no dodge helps against leaves a way out; an open one closes and has changed; a bug report brings back all 33 in every form; the empty page can always be finished, and skipped.
 - Simulated players, ten fights with each of the 33 in the first wash: average reactions win 36%, about three tries, pure mashing 20%. With perfect dodges, second wash 85%, third 62% (26 of the 33 measured). These are models of people, not people.
-- Ran without errors: all 33 in all three forms, title, the whole prologue, the three maps, the way from a guardian over the wheel to the next map. Looked at: every scene of the second half, the doll's seven blows, the six white strokes, the transition.
+- Ran without errors: all 33 in all three forms, title, the whole prologue, the three maps, the way from a guardian over the wheel to the next map. Looked at: every scene of the second half, the doll's seven blows, the six white strokes. The ink between two places covers everything in all 288 measured cases.
 - The user answered the first sound review (1 January 2027): no harp anywhere, two or three pops at most, koto and taiko for right and wrong but never often. Measured in 13 recorded fights: no harp, never more than three pops in a row (before: about 190 in 45 s, now about 45), right chords at least 5 s apart. Her steps on the water: every 23 frames, never off by more than one.
 - Not checked: whether the riddles can be found without help, how it sounds (new moments use sounds that exist), a controller in the hand.
 - M4 Pro at 1600x900, median ms a frame: the heaviest new ones 3.4 to 5.9 (Mother of Whirlpools), Jade Dragon 6.4. Not measured on a mid-range PC or Steam Deck.
@@ -29,6 +29,7 @@
 - The Great Wave had one rework, around waves to strike, ride or jump. If it is still unclear, it goes.
 
 ## Waiting for the user
+- The ink between two places (`Share/Art/Ink`): is it the picture, is 2.4 s the right length, and how does `pour` sound? It was mixed from the user's ink recordings.
 - The prologue as a whole: is it too long, and are the orbs fair? And the song *First Stroke*: keep it, or back to `dawn` (one word in `World.json`)?
 - `Share/Audio/Review.html`: three proposals are still open (the wet sounds of a wrong stroke, the squelch of every bit of shell, one dragon roar for nine guardians), and the balance of music and effects.
 - Play the first ten guardians again, then go on after the Drowned Bell, with notes in `Share/Design/Bosses.html`. Then the ones to keep get their own maps, bodies and music.

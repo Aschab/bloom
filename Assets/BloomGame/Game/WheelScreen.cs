@@ -16,7 +16,7 @@ namespace BloomGame
         readonly Ui ui = new("Wheel", 4); readonly Sfx sfx; readonly Butterfly tabi; readonly Clip clip; readonly KeyRow keys; readonly Image[] blob = new Image[15], ring = new Image[15]; readonly float[] pop = new float[15]; readonly Image wash, circle, drop, ringSel, frame, rule; readonly Text title, purse, name, foes, her, text; readonly Hints foot; readonly Text[] head = new Text[Heads]; readonly Line[] lines = new Line[Lines];
         GameData data; Profile p; Action done; NodeDef[][] all; int at, row; bool inside; float shown, poor, read;
 
-        public bool Open { get; private set; }
+        public bool Open { get; private set; } public float Shown => shown;
 
         public WheelScreen(ArtCatalog a, Sfx s)
         {
@@ -49,7 +49,9 @@ namespace BloomGame
             data = d; p = profile; done = after; all = order.Select(o => d.Nodes.Where(n => n.Pigment == o).OrderBy(Part).ToArray()).ToArray(); at = 4; row = 0; inside = false; shown = poor = 0; Open = true; ui.Show(true); sfx.Play("tabi_fold"); Layout(null);
         }
 
-        void Close() { Open = false; ui.Show(false); tabi.Hide(); clip.Stop(); Store.SaveProfile(); var f = done; done = null; f?.Invoke(); }
+        public void Close() { Store.SaveProfile(); var f = done; done = null; f?.Invoke(); Leave(() => { Open = false; ui.Show(false); tabi.Hide(); clip.Stop(); }); }
+        /// <summary>When it may disappear.</summary>
+        public Action<Action> Leave = now => now();
 
         /// <summary>For captures: selects a colour and one of its lines.</summary>
         public void Point(int spot, int line) { at = spot; inside = line >= 0; row = Mathf.Max(0, line); }

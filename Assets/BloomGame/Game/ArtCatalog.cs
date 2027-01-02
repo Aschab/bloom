@@ -21,7 +21,7 @@ namespace BloomGame
         public CrowdModel[] crowd;
         public NamedMesh[] props;
         public PaperForm[] tabi;
-        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, birth, backdrop, light, uiInk, uiBubbles, goo, gooCrowd, gooStrand, gooEye;
+        public Material paper, ink, inkGirl, inkTwoSided, inkCrowd, inkFlora, ground, stroke, drop, petal, warning, sky, painting, sign, flock, ribbon, trail, birth, backdrop, light, uiInk, uiPour, goo, gooCrowd, gooStrand, gooEye;
         public Texture2D[] ui;
         public SoundGroup[] sounds; public AudioClip[] stems;
         public PaintImage[] paintings;

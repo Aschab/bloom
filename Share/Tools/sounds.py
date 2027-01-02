@@ -86,7 +86,8 @@ river: River
 goo: Wet ooze
 goo_off: Ooze slides off
 shift: Guardian dissolves
-wave: Wave of the flood'''.splitlines())
+wave: Wave of the flood
+pour: Ink over the screen, on the way to another place'''.splitlines())
 # What the event in a log line means to somebody who plays
 why = dict(l.split(': ') for l in '''StrikeStart: Sumi swings the brush
 StrikeActive: her stroke goes off
