@@ -12,7 +12,7 @@ Use the Girl's weight and the Goddess's lightness as the pose anchors. Red ribbo
 | [Cast](Cast.png), [Subjects](Subjects.png) | Costume and creature reference. Confirm silhouettes at play distance. |
 | [Play](Play.png) | Surfing late-stage colour density ceiling |
 | [Worlds](Worlds.png) | Expansion composition and palette thumbnails |
-| [Ink](Ink/) | How the ink between two places should look: a tide, fingers, a bloom (`Pour.hlsl`) |
+| The three pictures in `Ink/` | How the ink between two places should look: a tide, fingers, a bloom (`Pour.hlsl`) |
 | [Valley](Valley.png), [Gallery](Gallery.png) | Panoramic mood and results layout. Typeset every label at runtime. |
 
 ## Look development
