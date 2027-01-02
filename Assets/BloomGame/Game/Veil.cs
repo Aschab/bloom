@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace BloomGame
 {
-    /// <summary>What lies between playing and everything else: black and white ink pour over each other until the screen is full, something changes behind them, and they run off. Every time from another side. Where flashes are turned off it is a plain sheet of paper, and out of the dark it is always black.</summary>
+    /// <summary>What lies between playing and everything else: black and white ink is poured over the screen until it is full, something changes behind it, and clear water opens it again. Every time from another side. Where flashes are turned off it is a plain sheet of paper, and out of the dark it is always black.</summary>
     public sealed class Veil
     {
         const float Closes = 1.05f, Stays = .12f, Opens = 1.2f, Still = .06f; static readonly int pour = Shader.PropertyToID("_Pour"), from = Shader.PropertyToID("_From");

@@ -29,7 +29,7 @@
 - The Great Wave had one rework, around waves to strike, ride or jump. If it is still unclear, it goes.
 
 ## Waiting for the user
-- The ink between two places (`Share/Art/Ink`): is it the picture, is 2.4 s the right length, and how does `pour` sound? It was mixed from the user's ink recordings.
+- The ink between two places (`Share/Art/Ink`): the picture and the 2.4 s are right; does it pour and clear now instead of moving across, and how does `pour` sound? It was mixed from the user's ink recordings.
 - The prologue as a whole: is it too long, and are the orbs fair? And the song *First Stroke*: keep it, or back to `dawn` (one word in `World.json`)?
 - `Share/Audio/Review.html`: three proposals are still open (the wet sounds of a wrong stroke, the squelch of every bit of shell, one dragon roar for nine guardians), and the balance of music and effects.
 - Play the first ten guardians again, then go on after the Drowned Bell, with notes in `Share/Design/Bosses.html`. Then the ones to keep get their own maps, bodies and music.
