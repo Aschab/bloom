@@ -4,7 +4,7 @@ import numpy as np
 import tripo
 from bloomrig import srgb
 
-HOME = f'{tripo.SHARE}/New/SerpentHead'; SIZE = 6.5
+HOME = f'{tripo.SHARE}/SerpentHead'; SIZE = 6.5
 HINGE = np.array((0, .335, .075)); SHUT = 33      # the corner of the mouth, and how far the model's jaw hangs open
 JADE, BONE, TONGUE, JAW = (5, 6), (28, 41, 42, 43, 44, 45, 47, 50), (35,), (4, 28, 35, 40, 43, 50, 19)
 FACE = (4, 15, 18, 20, 23, 25, 30, 34, 36, 37, 38, 39, 46, 49)

@@ -10,7 +10,7 @@ SHARE = os.path.join(ROOT, 'Share/Models')
 
 def load(name, height, turn=0.0, up=None):
     """Tripo models look along +X. Returns the welded mesh standing on the ground at this height, looking forward."""
-    before = set(bpy.data.objects); path = f'{SHARE}/New/{name}/{name}.glb'; bpy.ops.import_scene.gltf(filepath=path if os.path.exists(path) else f'{SHARE}/{name}/{name}.glb')      # a newer delivery wins
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{SHARE}/{name}/{name}.glb')
     ob = next(o for o in bpy.data.objects if o not in before and o.type == 'MESH'); ob.parent = None; ob.name = ob.data.name = name + 'High'
     me = ob.data; me.transform(Matrix.Rotation(math.radians(turn - 90), 4, 'Z') @ ob.matrix_world); ob.matrix_world = Matrix()
     if up: me.transform(up)

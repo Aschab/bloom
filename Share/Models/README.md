@@ -4,13 +4,13 @@ In order of how much each one improves the game.
 **State.** 16 models were generated (the girl twice) before the Tripo credits ran out.
 - **In the game:** Girl, Brush (our own bristles), Ashigaru, Spear, Umbrella, Oni, Crow, CrowWing (Tripo made a whole crow, we use its two wings), General, Katana.
 - **Good, waiting for a use:** Goddess, Fan, Wolf (plain, without the hollow in the chest; ours stays for now).
-- **From the second delivery (`New/`), in the game:** Bow, Club, SerpentHead (came without colour, so its paint is copied from your pictures; the jaw, tongue and lower teeth open and close) and the eight forms of Tabi. A file in `New/` wins over an older one with the same name.
+- **From the second delivery, in the game:** Bow, Club, SerpentHead (came without colour, so its paint is copied from your pictures; the jaw, tongue and lower teeth open and close) and the eight forms of Tabi. The Bow, Club and SerpentHead they replaced are in `Replaced/`, used nowhere.
 - **Still to make, best first:** the six small enemies in part 5b (ours are rough), Satchel, GoddessStaff, SerpentBody, SerpentTail, SerpentClaw, then the valley in part 6.
 
 ## How to work
 1. **Pictures give better results than words.** The concept art is already cut into views in `Reference/`. They are small, so first ask your image AI to redraw them large and clean with the *picture prompt*, using our view as the reference image.
 2. Give those pictures to Tripo: multiview when there are three or four views, single image otherwise. The *Tripo prompt* is for when a picture is not enough.
-3. Make 3 or 4, keep the best 1 or 2, and save them as `Share/Models/<Name>/<Name>.glb` (or `.fbx`) **with textures**. Highest detail is fine.
+3. Make 3 or 4, keep the best 1 or 2, and save them as `Share/Models/New/<Name>/<Name>.glb` (or `.fbx`) **with textures**. I move them to `Share/Models/<Name>/` once they are in the game. Highest detail is fine.
 
 **You do not need to** fix the size, reduce polygons, rig, or clean the mesh. I cut, simplify, rig and paint each model for the game's ink look. Please leave Tripo's own rig off.
 

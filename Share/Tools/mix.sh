@@ -1,7 +1,7 @@
 #!/bin/bash
 # Makes game sounds out of the user's recordings: ink sounds, Sumi's voice, and the layers of every song that play in step.
-# Usage: Share/Tools/mix.sh [effects|music|dawn|stroke]   Reads Share/Audio/New, writes Share/Audio. Needs ffmpeg, and Blender for dawn.
-cd "$(dirname "$0")/../Audio" || exit 1; N=New/Effects; Q="ffmpeg -nostdin -y -loglevel error"; LIB=../../Assets/ThirdParty/UniversalSoundFX
+# Usage: Share/Tools/mix.sh [effects|music|dawn|stroke]   Reads Share/Audio/Recordings and Share/Audio/Songs, writes Share/Audio. Needs ffmpeg, and Blender for dawn.
+cd "$(dirname "$0")/../Audio" || exit 1; N=Recordings; Q="ffmpeg -nostdin -y -loglevel error"; LIB=../../Assets/ThirdParty/UniversalSoundFX
 SPLAT="$N/Ink_Splat.wav"; SWISH="$N/Ink_Swish.wav"
 pitch() { echo "aresample=48000,asetrate=48000*$1,aresample=48000"; }      # higher is also shorter, as with a tape
 
@@ -34,6 +34,8 @@ effects() {
   k=1; for p in 1.7 2.0 2.35 2.7; do $Q -i $SPLAT -i $SWISH -filter_complex "[0]$(pitch $p),lowpass=6500,volume=.9[a];[1]$(pitch 1.9),adelay=20|20,volume=.45[b];[a][b]amix=2:duration=longest:normalize=0,aecho=.8:.4:45:.15,volume=5dB,alimiter=limit=.8[o]" -map "[o]" -ac 1 heal_$k.wav; k=$((k+1)); done
   # a white stroke: a very wide wet brush, then a bucket of ink
   $Q -i $SWISH -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 0.5),volume=2.2[a];[1]$(pitch 0.55),adelay=260|260,volume=1.2[b];[2]$(pitch 0.8),adelay=380|380,volume=.7[c];[a][b][c]amix=3:duration=longest:normalize=0,aecho=.8:.6:90|170:.28|.16,alimiter=limit=.89[o]" -map "[o]" -ac 1 white_1.wav
+  # ink pours over the whole screen: two slow wet slides behind each other, and heavy drops in them
+  $Q -i $SWISH -i $SWISH -i $SPLAT -i $SPLAT -i $SPLAT -filter_complex "[0]$(pitch 0.42),lowpass=2600,volume=2[a];[1]$(pitch 0.50),lowpass=3400,adelay=260|260,volume=1.5[b];[2]$(pitch 0.42),lowpass=1800,adelay=90|90,volume=.8[c];[3]$(pitch 0.52),lowpass=2400,adelay=520|520,volume=.6[d];[4]$(pitch 0.66),lowpass=3000,adelay=830|830,volume=.4[e];[a][b][c][d][e]amix=5:duration=longest:normalize=0,aecho=.8:.5:70|130:.2|.1,afade=t=in:d=0.04,afade=t=out:st=0.85:d=0.45,atrim=end=1.3,volume=7dB,alimiter=limit=.8:level=0[o]" -map "[o]" -ac 1 pour_1.wav
   k=1; for p in .86 1 1.17 1.34; do $Q -i $SPLAT -af "$(pitch $p)" -ac 1 splat_$k.wav; k=$((k+1)); done
   k=1; for p in .8 1 1.2; do $Q -i $SWISH -af "$(pitch $p),volume=4dB,alimiter=limit=.9" -ac 1 swish_$k.wav; k=$((k+1)); done
   # she is hit: ink on cloth, dull and close, under her voice
@@ -46,11 +48,11 @@ effects() {
   $Q -i $N/Sumi/Run_Loop.wav -filter_complex "[0]asplit[a][b];[a]atrim=start=0:end=0.12,asetpts=PTS-STARTPTS[h];[b]atrim=start=0.12,asetpts=PTS-STARTPTS[t];[t][h]acrossfade=d=0.12:c1=tri:c2=tri,volume=8dB,alimiter=limit=.9[o]" -map "[o]" -ac 1 voice_run.wav
 }
 
-# song <folder> <id> [winds]: groups the stems of a song into up to seven layers of equal length, Music/<id>.<layer>.mp3. Played together they are the song as it was written.
+# song <beginning of its folder> <id> [winds]: groups the stems of a song into up to seven layers of equal length, Music/<id>.<layer>.mp3. Played together they are the song as it was written.
 # Music.json says which of them sound when, counted in bars.
 layer() { local id=$1 name=$2; shift 2; local a=(); for f in "$@"; do [ -f "$f" ] && a+=(-i "$f"); done; [ ${#a[@]} -gt 0 ] || return; $Q "${a[@]}" -filter_complex "amix=inputs=$((${#a[@]}/2)):normalize=0,volume=-1.5dB,alimiter=limit=.97:level=0" -ar 48000 -ac 2 -c:a libmp3lame -q:a 1 "Music/$id.$name.mp3"; }
 song() {
-  local d; d=$(ls -d New/"$1"*Stems*); local n=(); for x in "Drums|Percussion" "Bass" "Strings|Synth" "Guitar|Keyboard" "${3:-Woodwinds}" "Brass|Other" "Lead Vocals|Backing Vocals"; do n+=("$x"); done; [ -n "$3" ] && n[6]=none; local names=(drums bass strings pluck winds brass voice)
+  local d; d=$(ls -d Songs/"$1"*); local n=(); for x in "Drums|Percussion" "Bass" "Strings|Synth" "Guitar|Keyboard" "${3:-Woodwinds}" "Brass|Other" "Lead Vocals|Backing Vocals"; do n+=("$x"); done; [ -n "$3" ] && n[6]=none; local names=(drums bass strings pluck winds brass voice)
   for k in 0 1 2 3 4 5 6; do local f=(); while IFS= read -r g; do f+=("$g"); done < <(ls "$d"/*.mp3 | grep -E "/[0-9]+ (${n[$k]})\.mp3$"); layer "$2" "${names[$k]}" "${f[@]}" & done; wait
 }
 # slow <from> <to> <speed>: the layers of a song again at another speed, at the same pitch. In Music.json divide "first" and "bar" by the speed.

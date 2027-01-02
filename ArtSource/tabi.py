@@ -10,7 +10,7 @@ SIZE = 1024
 
 
 def load(name, height, turn):
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/Share/Models/New/Tabi/{name}/Tabi{name}.glb')
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f'{ROOT}/Share/Models/Tabi/{name}/Tabi{name}.glb')
     ob = next(o for o in bpy.data.objects if o not in before and o.type == 'MESH'); ob.parent = None; me = ob.data; me.transform(M4.Rotation(math.radians(turn), 4, 'Z') @ ob.matrix_world); ob.matrix_world = M4()
     p = tripo.points(me); lo, hi = p.min(0), p.max(0); k = height / (hi[1] - lo[1]); mid = (lo + hi) / 2; tripo.put(me, (p - (mid[0], lo[1], mid[2])) * k); return ob
 
